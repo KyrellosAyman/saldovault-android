@@ -52,9 +52,58 @@ object DiaryCapture {
         "housing" to listOf("house rent","ايجار الشقة","إيجار الشقة")
     )
 
+    private val groceryWords = listOf(
+        "meat", "beef", "chicken", "fish", "minced meat", "vegetables", "fruit", "milk",
+        "eggs", "bread", "rice", "groceries", "supermarket", "لحمة", "لحمه", "لحم",
+        "فراخ", "دجاج", "سمك", "خضار", "فاكهة", "فاكهه", "لبن", "بيض", "عيش",
+        "رز", "بقالة", "بقاله", "سوبر ماركت", "مشتريات البيت"
+    )
+    private val foodNames = listOf("food", "food & dining", "food and dining", "طعام", "الطعام والمطاعم", "اكل", "أكل", "مأكولات")
+    private val groceryNames = listOf("groceries", "grocery", "supermarket", "بقالة", "بقاله", "مشتريات البيت", "تموين")
+    private val homeNames = listOf("home", "home food", "البيت", "بيت", "اكل البيت", "أكل البيت", "منزل")
+
+    private fun groceryMatch(text: String, categories: List<Category>): CategoryMatch? {
+        if (listOf("restaurant", "dinner", "lunch", "breakfast", "مطعم", "غداء", "عشاء", "فطار").any {
+            CategoryResolver.containsPhrase(text, it)
+        }) return null
+        val evidence = groceryWords.firstOrNull { CategoryResolver.containsPhrase(text, it) } ?: return null
+        val active = categories.filter { it.archivedAt == null }
+        fun named(category: Category, names: List<String>): Boolean =
+            (listOf(category.english, category.arabic) + category.aliases).any { label ->
+                names.any { CategoryResolver.normalize(label) == CategoryResolver.normalize(it) }
+            }
+        val foods = active.filter { it.id == "food" || named(it, foodNames) }
+        val foodIds = foods.map { it.id }.toSet()
+        val groceries = active.filter { it.id == "groceries" || named(it, groceryNames) }
+        // A dedicated grocery category outranks a generic food category. Home is meaningful
+        // for grocery purchases only when it belongs to the food hierarchy.
+        val underFood = groceries.filter { it.parentId in foodIds }
+        val homes = active.filter { it.parentId in foodIds && named(it, homeNames) }
+        val matches = underFood.ifEmpty { homes }.ifEmpty { groceries }.ifEmpty { foods }
+        val ids = matches.map { it.id }
+        return CategoryMatch(ids.singleOrNull(), ids, evidence)
+    }
+
     private fun categoryMatch(text:String,categories:List<Category>,learned:Map<String,String>):CategoryMatch {
         val exact=CategoryResolver.resolve(text,categories,learned)
-        if(exact.categoryId!=null||exact.alternatives.isNotEmpty()||learned.containsKey(CategoryResolver.normalize(text)))return exact
+        if (learned.containsKey(CategoryResolver.normalize(text))) return exact
+        val grocery = groceryMatch(text, categories)
+        if (grocery != null) {
+            val active = categories.filter { it.archivedAt == null }
+            val explicit = active.filter { category ->
+                listOf(category.english, category.arabic).any { CategoryResolver.normalize(it) == CategoryResolver.normalize(text) }
+            }
+            if (explicit.size == 1) return exact
+            // Preserve an explicit, unrelated category or an ambiguous custom match.
+            if (exact.alternatives.isEmpty() || exact.alternatives.all { id ->
+                id in grocery.alternatives || active.any { it.id == id &&
+                    (it.id == "food" || foodNames.any { name ->
+                        listOf(it.english, it.arabic).any { label -> CategoryResolver.normalize(label) == CategoryResolver.normalize(name) }
+                    })
+                }
+            }) return grocery
+        }
+        if(exact.categoryId!=null||exact.alternatives.isNotEmpty())return exact
         return CategoryResolver.resolve(text,categories.map { c->c.copy(aliases=(c.aliases+familiarCategories[c.id].orEmpty()).distinct()) },learned)
     }
 
@@ -215,10 +264,12 @@ object DiaryCapture {
                     compatible.none { account->instruments.any { it.supports(account)&&it.method==method } } }?.let {
                     when (it) { PaymentMethod.CASH -> "Cash"; PaymentMethod.DEBIT -> "Bank"; PaymentMethod.CREDIT -> "Credit card" }
                 }
-            val categoryHint = explicitPurpose?.takeIf {
-                selectedCategory == null && kind in setOf(EntryKind.EXPENSE, EntryKind.REFUND) &&
-                    purposeMatch?.alternatives.isNullOrEmpty() && !blocked
-            }
+            val categoryHint = if (selectedCategory == null && kind in setOf(EntryKind.EXPENSE, EntryKind.REFUND) &&
+                purposeMatch?.alternatives.isNullOrEmpty() && !blocked) {
+                val grocery = groceryMatch(explicitPurpose ?: categoryText.toString(), categories)
+                if (grocery != null && grocery.alternatives.isEmpty()) "Food"
+                else if (grocery == null) explicitPurpose else null
+            } else null
             DiaryDraft(candidate.copy(amount = amount, kind = kind, accountId = inferred?.id,
                 categoryId = selectedCategory, issues = issues, rawAmount=numericText?.takeIf { amount==null }),
                 accountSuggestion = hint, categorySuggestion = categoryHint,

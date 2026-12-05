@@ -118,7 +118,7 @@ class CaptureService(private val repo:VaultRepository) {
 
     /** Keep category identity stable and reuse an existing active name instead of duplicating it. */
     suspend fun createDraftCategory(candidateId:String,id:String,name:String,expectedPayload:String?=null):String=repo.ledgerTransaction {
-        reviewable(candidateId,expectedPayload)
+        val j=reviewable(candidateId,expectedPayload)
         val label=name.trim()
         val normalized=CategoryResolver.normalize(label)
         require(normalized.isNotBlank()) { "Enter a category name." }
@@ -130,7 +130,9 @@ class CaptureService(private val repo:VaultRepository) {
             return@ledgerTransaction existing.id
         }
         require(repo.dao.document(id)==null) { "This category was already saved. Review the current choices." }
-        repo.saveCategory(Category(id,label,label,"lucide:wallet","#D9B76A",listOf(label)))
+        val groceryFood = normalized == "food" && j.optString("suggestedCategory") == "Food"
+        repo.saveCategory(if (groceryFood) Category(id, "Food", "الطعام", "🍽", "#D9B76A", listOf("food", "طعام", "اكل"))
+            else Category(id,label,label,"lucide:wallet","#D9B76A",listOf(label)))
         id
     }
 

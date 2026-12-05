@@ -17,6 +17,8 @@ import com.saldovault.core.SpeechWindows
 import com.saldovault.core.AudioSlice
 import com.saldovault.core.VoiceNoteLimit
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
@@ -29,7 +31,10 @@ import java.nio.ByteOrder
 import java.time.Instant
 import java.util.UUID
 
-internal data class LiveVoiceNote(val samples: Int = 0, val level: Float = 0f, val starting: Boolean = true)
+internal data class LiveVoiceNote(
+    val samples: Int = 0, val level: Float = 0f, val starting: Boolean = true,
+    val transcript: String = "", val previewAvailable: Boolean = true
+)
 
 /** Foreground capture with encrypted windows and explicitly requested transcription. */
 class DiaryService:Service() {
@@ -167,6 +172,10 @@ class DiaryService:Service() {
         var captureError: String? = null
         var audioWriteFailed = false
         var deadline: Job? = null
+        // Queue only encrypted chunk IDs. Capture never waits on inference, and a
+        // single worker owns the model and processes windows in recording order.
+        val previews = Channel<String>(32)
+        var previewJob: Job? = null
         repo.dao.document(DocumentRow(id, "voice", payload.toString()))
 
         suspend fun save(slice: AudioSlice) {
@@ -184,6 +193,7 @@ class DiaryService:Service() {
                     .put("startSample", slice.startSample).put("newSamples", slice.newSamples).put("overlapSamples", slice.overlapSamples)
                 try { repo.dao.document(DocumentRow("chunk:$id:$sequence", "voicechunk", metadata.toString())) }
                 catch (e: Exception) { file.delete(); throw e }
+                previews.trySend("chunk:$id:$sequence")
                 sequence++
                 storedSamples += slice.newSamples
             } finally {
@@ -196,6 +206,49 @@ class DiaryService:Service() {
             DiaryAudio.stopPlayback()
             val recorder = startMicrophone() ?: return
             _liveNote.value = LiveVoiceNote(starting = false)
+            previewJob = scope.launch {
+                var recognizer: DiaryRecognizer? = null
+                try {
+                    var transcript = ""
+                    for (chunkId in previews) {
+                        ensureActive()
+                        val row = repo.dao.document(chunkId) ?: continue
+                        val chunk = JSONObject(row.payload)
+                        val file = File(chunk.getString("path")).canonicalFile
+                        require(file.path.startsWith(dir.canonicalPath + File.separator))
+                        val bytes = secrets.unseal(AtomicFile(file).readFully())
+                        val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+                        val pcm = FloatArray(bytes.size / 2) { buffer.short / 32768f }
+                        val result = try {
+                            val engine = recognizer ?: DiaryRecognizer(this@DiaryService).also {
+                                recognizer = it
+                                activeRecognizer = it
+                            }
+                            engine.transcribe(pcm, minOf(2, Runtime.getRuntime().availableProcessors()), VoiceLanguage.AUTOMATIC)
+                        } finally {
+                            bytes.fill(0)
+                            pcm.fill(0f)
+                        }
+                        val text = try {
+                            ensureActive()
+                            requireNotNull(result) { "Live transcription unavailable" }
+                            String(result, Charsets.UTF_8).trim().let { if (it == "[BLANK_AUDIO]") "" else it }
+                        } finally { result?.fill(0) }
+                        // Reuse completed automatic decoding after the recording is reviewed.
+                        // Forced Arabic/English decoding always reads the original audio again.
+                        repo.dao.document(row.copy(payload = chunk.put("automaticPreview", text).toString()))
+                        transcript = TranscriptJoiner.append(transcript, text)
+                        _liveNote.update { it?.copy(transcript = transcript) }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    _liveNote.update { it?.copy(previewAvailable = false) }
+                } finally {
+                    activeRecognizer = null
+                    recognizer?.close()
+                }
+            }
             deadline = scope.launch { delay(VoiceNoteLimit.deadlineMillis); stopCapture() }
             while (recording && captured < VoiceNoteLimit.maxSamples) {
                 val count = VoiceNoteLimit.readableSamples(captured, frame.size - pending)
@@ -209,7 +262,7 @@ class DiaryService:Service() {
                 pending += read
                 if (pending == frame.size) {
                     val level = VoiceNoteLimit.rms(frame, pending)
-                    _liveNote.value = LiveVoiceNote(captured, level, starting = false)
+                    _liveNote.update { it?.copy(samples = captured, level = level, starting = false) }
                     val slice = windows.accept(frame, speech = level >= 0.006f)
                     pending = 0
                     if (slice != null) try {
@@ -243,6 +296,11 @@ class DiaryService:Service() {
             } catch (_: Exception) {
                 captureError = "Final audio could not be saved"
             } finally {
+                // Stop preview inference before exposing resumable saved audio.
+                // Completed windows remain cached, and unfinished audio remains queued.
+                previews.close()
+                activeRecognizer?.cancel()
+                withContext(NonCancellable) { previewJob?.cancelAndJoin() }
                 frame.fill(0)
                 captureFinished=true
                 if (currentCoroutineContext().isActive) {
@@ -286,11 +344,16 @@ class DiaryService:Service() {
                 val j=JSONObject(queued.payload)
                 val file=File(j.getString("path")).canonicalFile
                 require(file.path.startsWith(File(noBackupFilesDir,"voice/$id").canonicalPath+File.separator)){"Invalid saved audio path"}
-                val bytes=secrets.unseal(AtomicFile(file).readFully())
-                val buffer=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-                val pcm=FloatArray(bytes.size/2){buffer.short/32768f}
-                val result=try { requireNotNull(recognizer.transcribe(pcm,minOf(4,Runtime.getRuntime().availableProcessors()),language)){"Local transcription failed"} }finally { bytes.fill(0);pcm.fill(0f) }
-                val text=try { currentCoroutineContext().ensureActive();String(result,Charsets.UTF_8).trim().let { if (it == "[BLANK_AUDIO]") "" else it } }finally{result.fill(0)}
+                val text = if (language == VoiceLanguage.AUTOMATIC && j.has("automaticPreview")) {
+                    j.getString("automaticPreview")
+                } else {
+                    val bytes=secrets.unseal(AtomicFile(file).readFully())
+                    val buffer=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+                    val pcm=FloatArray(bytes.size/2){buffer.short/32768f}
+                    val result=try { requireNotNull(recognizer.transcribe(pcm,minOf(4,Runtime.getRuntime().availableProcessors()),language)){"Local transcription failed"} }finally { bytes.fill(0);pcm.fill(0f) }
+                    try { currentCoroutineContext().ensureActive();String(result,Charsets.UTF_8).trim().let { if (it == "[BLANK_AUDIO]") "" else it } }finally{result.fill(0)}
+                }
+                j.remove("automaticPreview")
                 transcript=TranscriptJoiner.append(transcript,text)
                 // A crash can commit the chunk, transcript and extracted draft only together.
                 repo.db.withTransaction {

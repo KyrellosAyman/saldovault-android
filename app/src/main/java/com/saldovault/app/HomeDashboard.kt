@@ -44,21 +44,21 @@ internal fun HomeDashboard(
     val colors = MaterialTheme.colorScheme
     val hideAmounts = LocalAmountsHidden.current
     val main = Currency.valueOf(state.setting("currency", "EGP"))
-    val valuation = state.currentValuation(main)
-    val accounts = state.userAccounts().filter { !it.archived }
+    val valuation = remember(state, main) { state.currentValuation(main) }
+    val accounts = remember(state) { state.userAccounts().filter { !it.archived } }
     val pending = state.docs("candidate").size
     val activeVoice = state.docs("voice").any { row ->
         runCatching { JSONObject(row.payload).optString("status") in setOf("recording", "processing") }.getOrDefault(false)
     }
 
-    Column(Modifier.fillMaxWidth().testTag("home-dashboard"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Surface(shape = RoundedCornerShape(24.dp), color = colors.primaryContainer,
+    Column(Modifier.fillMaxWidth().testTag("home-dashboard"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(shape = RoundedCornerShape(16.dp), color = colors.primaryContainer,
             modifier = Modifier.fillMaxWidth().testTag("home-balance-card")) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val totalLabel = if (valuation.complete) tr("Tracked net worth", "صافي حساباتك المسجلة") else tr("Partial account total", "إجمالي حسابات جزئي")
                 val totalAmount = displayMoney(valuation.total.minor, main)
                 Text(totalLabel, style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
-                Text(totalAmount, fontSize = 24.sp, lineHeight = 32.sp,
+                Text(totalAmount, fontSize = 28.sp, lineHeight = 34.sp,
                     fontWeight = FontWeight.SemiBold, color = colors.onPrimaryContainer,
                     modifier = Modifier.fillMaxWidth().testTag("home-total")
                         .semantics { contentDescription = "$totalLabel, $totalAmount" })
@@ -99,12 +99,11 @@ internal fun HomeDashboard(
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(if (activeVoice) tr("Open active voice diary", "فتح اليومية الصوتية الجارية") else tr("Add with your voice", "سجّل بصوتك"),
-                        style = MaterialTheme.typography.titleLarge)
+                        style = MaterialTheme.typography.titleMedium)
                     Text(tr("Arabic + English. Review before saving.", "عربي وEnglish. راجع قبل الحفظ."),
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Caption(tr("On-device speech · experimental", "تفريغ على الجهاز · تجريبي"))
             OutlinedButton(onClick = onAdd, enabled = !LocalBusy.current, colors = readableOutlinedButtonColors(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-manual-entry")) {
                 Text(tr("Add manually", "إضافة معاملة يدويًا"))
@@ -139,7 +138,7 @@ internal fun HomeDashboard(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(tr("Recent activity", "آخر المعاملات"), style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() })
-            val recent = state.entries.sortedByDescending { it.occurredAt }.take(5)
+            val recent = remember(state.entries) { state.entries.sortedByDescending { it.occurredAt }.take(5) }
             if (recent.isEmpty()) Caption(tr("Saved entries will appear here.", "المعاملات المحفوظة هتظهر هنا."))
             recent.forEach { entry -> EntryCard(state, entry) { onEntry(entry.id) } }
             OutlinedButton(onClick = onRecords, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-all-records")) {

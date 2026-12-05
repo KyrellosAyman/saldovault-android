@@ -208,4 +208,28 @@ class DiaryCaptureTest {
         assertEquals(card.id,draft.payment.accountId)
         assertNull(draft.payment.categoryId)
     }
+
+    @Test fun groceryPurchasesUseExistingFoodHierarchyBeforeSuggestingCreation() {
+        val food = categories.first { it.id == "food" }
+        val groceries = categories.first { it.id == "groceries" }
+        val home = Category("home-food", "Home", "البيت", "wallet", "#D9B76A", emptyList(), parentId = food.id)
+        val unrelatedHome = home.copy(id = "housing", parentId = null)
+        val notes = listOf(
+            "دفعت 300 جنيه ثمن كيلو لحمة من حساب CIB",
+            "دفعت 300 جنيه for meat من حساب CIB",
+            "I paid 300 EGP for chicken using CIB"
+        )
+        for (note in notes) {
+            fun draft(available: List<Category>) = DiaryCapture.parse(note, accounts, instruments, available).single()
+            assertEquals(note, "home-food", draft(listOf(food, home)).payment.categoryId)
+            assertEquals(note, "groceries", draft(listOf(food, home, groceries.copy(parentId = food.id))).payment.categoryId)
+            assertEquals(note, "food", draft(listOf(food, unrelatedHome)).payment.categoryId)
+            assertEquals(note, "groceries", draft(listOf(groceries)).payment.categoryId)
+            val missing = draft(listOf(unrelatedHome))
+            assertNull(note, missing.payment.categoryId)
+            assertEquals(note, "Food", missing.categorySuggestion)
+            assertEquals(note, Money(30000, Currency.EGP), missing.payment.amount)
+            assertEquals(note, "cib", missing.payment.accountId)
+        }
+    }
 }

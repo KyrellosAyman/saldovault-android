@@ -65,6 +65,16 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                         strokeWidth = minOf(3.dp.toPx(), step * 0.55f), cap = StrokeCap.Round)
                 }
             }
+            Text(tr("Live transcript", "التفريغ المباشر"), style = MaterialTheme.typography.labelLarge)
+            Text(
+                sample.transcript.ifBlank {
+                    if (sample.previewAvailable) tr("Listening… words appear as audio is processed.", "جارٍ الاستماع… ستظهر الكلمات أثناء معالجة الصوت.")
+                    else tr("Live preview unavailable. Saved audio can still be transcribed.", "التفريغ المباشر غير متاح. يمكنك تفريغ الصوت المحفوظ.")
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("voice-note-live-transcript")
+            )
             Button(onClick = ::stop, colors = readableButtonColors(), modifier = Modifier.fillMaxWidth().testTag("voice-note-stop")) {
                 Text(tr("Stop recording", "إيقاف التسجيل"))
             }
@@ -75,7 +85,7 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
             Button(onClick = { activity.startVoiceNote { error -> model.report(voiceFailureMessage(error, arabic)) } },
                 enabled = "recording" !in status && !LocalBusy.current, colors = readableButtonColors(),
                 modifier = Modifier.fillMaxWidth().testTag("voice-note-start")) { Text(tr("Start recording", "بدء التسجيل")) }
-            Caption(tr("Up to 2 minutes. Listen before transcribing.", "حتى دقيقتين. استمع للمقطع قبل تفريغه."))
+            Caption(tr("Up to 2 minutes · Live offline transcription", "حتى دقيقتين · تفريغ مباشر دون إنترنت"))
         }
     }
 }

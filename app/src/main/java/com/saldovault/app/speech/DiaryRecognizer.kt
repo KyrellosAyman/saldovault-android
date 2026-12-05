@@ -53,18 +53,29 @@ class DiaryRecognizer(context:Context):AutoCloseable {
         // Give native language detection enough input for short confirmations and amounts.
         val input = if (samples.size < VoiceNoteLimit.sampleRate) samples.copyOf(VoiceNoteLimit.sampleRate) else samples
         try {
+            // The dedicated Sawt decoders accept a single target language. Decode
+            // automatic windows with the multilingual model first, retaining both scripts.
+            // For single-language utterances keep the high-accuracy dedicated decoder.
+            val multilingual = if (mode == VoiceLanguage.AUTOMATIC)
+                WhisperNative.transcribe(handle, input, threads) else null
+            if (cancelled.get()) { multilingual?.fill(0); return null }
+            val scripts = multilingual?.toString(Charsets.UTF_8).orEmpty()
+            if (scripts.any { it in '\u0600'..'\u06ff' && it.isLetter() } &&
+                scripts.any { it in 'A'..'Z' || it in 'a'..'z' }) return multilingual
             val useArabic = mode == VoiceLanguage.ARABIC ||
-                mode == VoiceLanguage.AUTOMATIC && WhisperNative.detectLanguage(handle, input, threads) == "ar"
-            if (cancelled.get()) return null
+                mode == VoiceLanguage.AUTOMATIC && (scripts.any { it in '\u0600'..'\u06ff' && it.isLetter() } ||
+                    !scripts.any { it in 'A'..'Z' || it in 'a'..'z' } && WhisperNative.detectLanguage(handle, input, threads) == "ar")
+            if (cancelled.get()) { multilingual?.fill(0); return null }
             val nativeResult = sawt.transcribe(input, threads, useArabic)
-            if (cancelled.get()) { nativeResult?.fill(0); return null }
+            if (cancelled.get()) { nativeResult?.fill(0); multilingual?.fill(0); return null }
             val preferred = nativeResult ?: if (useArabic) transcribeArabic(input) else null
-            if (cancelled.get()) { preferred?.fill(0); return null }
+            if (cancelled.get()) { preferred?.fill(0); multilingual?.fill(0); return null }
             val result = preferred ?: when (mode) {
                 VoiceLanguage.ARABIC -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = true)
                 VoiceLanguage.ENGLISH -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = false)
-                VoiceLanguage.AUTOMATIC -> WhisperNative.transcribe(handle, input, threads)
+                VoiceLanguage.AUTOMATIC -> multilingual
             } ?: return null
+            if (result !== multilingual) multilingual?.fill(0)
             if (cancelled.get()) { result.fill(0); return null }
             return result
         } finally {
