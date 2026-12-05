@@ -62,7 +62,7 @@ class DiaryReviewJourneyTest {
         ui.waitUntil(60000){runBlocking { repo.snapshot().entries.any { it.evidenceId==evidenceId } }}
         val state=runBlocking { repo.snapshot() }
         val entry=state.entries.single { it.evidenceId==evidenceId }
-        assertEquals(setOf(Posting(account.id,-2500,Currency.USD),Posting(categoryId+":USD",2500,Currency.USD)),entry.postings.toSet())
+        assertEquals(setOf(Posting(account.id,-2500,Currency.USD),Posting(categoryId+":USD",2500,Currency.USD,categoryId+":USD")),entry.postings.toSet())
         assertEquals(-2500L,state.balance(account.id))
         assertTrue(state.docs("candidate").none { org.json.JSONObject(it.payload).optString("evidence")==evidenceId })
     }

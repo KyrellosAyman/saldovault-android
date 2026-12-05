@@ -59,7 +59,7 @@ class DiaryDraftIntegrationTest {
         val state=repo.snapshot()
         val entry=state.entries.single()
         assertEquals(EntryKind.EXPENSE,entry.kind)
-        assertEquals(setOf(Posting(account,-2500,Currency.USD),Posting(category+":USD",2500,Currency.USD)),entry.postings.toSet())
+        assertEquals(setOf(Posting(account,-2500,Currency.USD),Posting(category+":USD",2500,Currency.USD,category+":USD")),entry.postings.toSet())
         assertEquals(-2500L,state.balance(account))
         assertEquals(spoken,JSONObject(requireNotNull(repo.dao.document(entry.evidenceId!!)).payload).getString("text"))
         assertTrue(state.docs("candidate").isEmpty())

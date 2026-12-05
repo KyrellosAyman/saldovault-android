@@ -10,16 +10,32 @@
 - A finalized source and an explicit confirmation remain necessary before posting. Ledger posts use integer minor units, existing atomic repository transactions, stable idempotency and duplicate-payment decisions.
 - Existing SMS template parsing retains its established path. The package, schema and pinned native recognition runtime remain compatible with prior wallets.
 
-## Verification checkpoint
+## Verification
+
+The frozen production inputs use the verified Dev.32 native libraries from the prior official build archive and the same pinned speech assets. The QA build reused those native binaries and SDK 36 build tools, independent of the unavailable hosted CI. All ten native library hashes for each ABI matched. No paid ASR or AI service was introduced.
 
 | Check | Result |
 | --- | --- |
 | Core test inventory using the latest parser and JUnit 4.13.2 | 331 passed |
 | New diary test methods within that count | 12 passed |
-| Android Kotlin compilation of initial candidate | Completed |
-| Synchronized full Android build and device tests | In progress |
-| Original owner-certificate signing and phone acceptance | Open |
+| Android application JVM tests | 73 passed |
+| Android debug and instrumentation build | Passed |
+| New Android encrypted database integration tests | 3 passed, 69.514 seconds |
+| New Compose Review inbox journey | 1 passed, 110.122 seconds |
+| Minified release build and full lint | Passed; zero errors, 42 warnings, 2 hints |
+| Existing ledger and payment evidence regressions | Running |
+| Owner certificate signing | Owner approved; signer unavailable in current workspace |
+| Physical Samsung acceptance | Open |
 
-Two earlier Gradle attempts compiled the parser before the corresponding regression updates were copied. The merchant and purpose-before-amount regressions each failed once against stale compiled code. Both pass in the latest independent core run. The synchronized Gradle build is needed to verify the identical sources together. No production release or arbitrary speech-to-transaction accuracy guarantee is claimed.
+### Candidate identities
+
+- Debug x86_64 APK SHA-256: `f8943563604e57d465f427ccef98a1745c8c01194cccfb36091724f7f61b0364`.
+- Corrected instrumentation APK SHA-256: `290203d7e719761458f6455c64364a14fbd6af9507cb33cb126721727922233d`.
+- ARM64 unsigned release: 141,748,069 bytes, SHA-256 `3eb9dffe070885b787afde6570c0ef439da7e6b2ed65c73ce76e1f280f4a6286`. Package `com.saldovault.app`, version code 34, version name `0.1.0-dev.34`, 16 KB ZIP alignment and ZIP integrity pass.
+- x86_64 unsigned release: 151,587,225 bytes, SHA-256 `39c932a1057c450a31000c11aa650a8b61e0bd90322ad6d9c4c032693e6ad7f3`.
+
+The initial UI run reached the exact ledger postings but failed a test assertion that omitted the expense posting's category metadata. The test expectations were corrected to assert the originating category account identifier as well as its amount, currency and account. The rerun passed both the three database tests and the actual UI journey. The application sources did not change between these runs.
+
+Two earlier Gradle attempts compiled the parser before the corresponding regression updates were copied. The merchant and purpose-before-amount regressions each failed once against stale compiled code. Both pass in the latest independent core run. A synchronized Gradle rerun subsequently passed all 331 core and 73 app JVM tests. No production release or arbitrary speech-to-transaction accuracy guarantee is claimed.
 
 Existing independent speech benchmarks and other release gates remain recorded in RELEASE_GATES.md.
