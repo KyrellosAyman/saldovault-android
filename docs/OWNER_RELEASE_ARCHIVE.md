@@ -1,41 +1,39 @@
-# Cloud-only owner release archive
+# Cloud-only SaldoVault release signing
 
-The owner requires GitHub to retain all SaldoVault releases, source and verification evidence without relying on a PC, a local signing runner or a ChatGPT workspace. The application repository remains private. Each signed APK is associated with the exact reviewed source commit, version code, original owner certificate, verified input manifest and SHA-256 checksums. Existing matching release assets are reused; conflicting assets are rejected. Reviewed unsigned APKs belong only in a private draft until the original owner certificate has been verified on the signed APKs.
+On 5 December 2026 the owner explicitly authorized a fresh signing identity (V2) for Dev.34 because no existing wallet data needs to be preserved. V1 remains the historical certificate for versions up to Dev.33. Preserve the new V2 identity for every subsequent release; never regenerate it when a build fails or a workspace expires. The first V2 installation will require uninstalling the V1 app on the phone after the signed replacement is available. The application package remains `com.saldovault.app`.
 
-## GitHub storage and separation of access
+## One-time cloud setup
 
-- The application repository (`KyrellosAyman/saldovault-android`) holds source code, tests, release manifests, reviewed unsigned build inputs in private drafts, and verified signed owner-test APKs in versioned GitHub Releases. The reviewed packages are below the documented 2 GiB per-asset release limit. Release assets do not have the short retention period of Actions artifacts.
-- The unique Android signing private key is a separate owner-controlled credential. Preserve the original certificate to maintain update compatibility and wallet access. A separate private signing vault, controlled exclusively by the owner and excluded from all development agents and app-repository integrations, can retain an encrypted recovery backup and owner-controlled GitHub Codespaces secrets. GitHub secret values must be provisioned directly by the owner, after verifying the vault's access restrictions. Never place key files, plaintext passwords, or signing credentials in the development repository, its releases or its workflow configuration. Keep recovery authentication independently recoverable by the owner; cloud service and account retention are not an absolute backup guarantee.
-- Owner signing must occur in the owner's separately controlled trusted cloud environment. Use a temporary owner-operated GitHub Codespace in the isolated vault, within the included usage quota and with paid spending disabled. Do not run app-repository workflows, unreviewed changes, agents, or remotely dispatched signing jobs with signing credentials. The signed APKs are the only signing outputs that need to be returned to the application repository. The isolated vault must not grant any development integration access to its secrets, workflow editing, or execution environment.
-- A GitHub-hosted runner previously encountered the account's billing/spending restriction. GitHub Codespaces includes limited personal-account free usage, but availability and remaining quota must be verified by the owner before opening a signing codespace. No paid CI or always-on runner is required by the release publisher. The owner must complete signing in a trusted cloud environment before the APKs can be published.
-
-## Archive reviewed inputs and verified APKs
-
-An authenticated, disposable cloud build or release environment with Python 3.11, JDK 17, Android SDK Build Tools 36.0.0 and GitHub CLI can use the publisher without access to any signing key. `--stage` validates exact unsigned input hashes and APK contents, then creates or reuses a private draft named `qa-unsigned-<12-character source commit>`. It verifies every remotely stored input. This draft must remain unpublished.
+Use the repository owner's GitHub Codespace on `feature/sawt-in-app`. Run the following command in its terminal, with an authenticated owner GitHub CLI session, JDK 17 and Python 3.11 or later:
 
 ```sh
-python scripts/publish_owner_release.py --manifest docs/evidence/dev34-owner-release-inputs.json --inputs /path/to/reviewed-inputs --build-tools /path/to/android-sdk/build-tools/36.0.0 --stage
+python3 scripts/cloud_signer.py initialize
 ```
 
-Once the owner has signed both reviewed APKs using the original pinned certificate in the isolated environment, transfer only the signed APK files to the release environment. The publisher expects `SaldoVault-0.1.0-dev.34-arm64-v8a-OWNER-TEST.apk` and `SaldoVault-0.1.0-dev.34-x86_64-OWNER-TEST.apk` in the signed output directory. Use:
+The command refuses a public or wrong repository, non-owner authentication, or an existing V2 signing identity. It creates a fresh RSA-4096 PKCS12 signing identity with a random password, stores one complete encrypted signer bundle directly in GitHub Codespaces secrets under `SALDOVAULT_RELEASE_SIGNER_V2`, commits only the public certificate fingerprints (SHA-1 and SHA-256), and stores the same bundle in GitHub Actions secrets for future CI use. No private signing material is committed, printed, sent to chat, or retained in the disposable workspace. The old signing archive is not accessed. The GitHub CLI encrypts secrets before uploading them. Restrict repository write access and review any workflow code or Codespace configuration before allowing a signing secret to be used.
+
+A partial setup can resume after the first secret is durably stored. Reopen the Codespace to load its signing secret, then run `python3 scripts/cloud_signer.py resume`. The command restores and verifies the identical certificate, repairs missing public metadata, and creates the Actions secret if absent. It refuses a mismatched public certificate. Run initialization only once and do not run concurrent initializations. Keep the GitHub account recoverable with the owner's normal account recovery arrangements. A second independently controlled encrypted backup is advisable for account loss, but is not part of this GitHub-only setup.
+
+The GitHub Actions quota restriction previously prevented hosted jobs; do not enable paid usage for this project. Codespaces has a separate included personal-account allowance. Verify availability and the zero-spending limit before starting the Codespace. This fallback does not upload temporary Actions artifacts. No always-on machine or PC file is required.
+
+## Build and publish
+
+The private application repository retains source and test evidence, versioned input manifests, and release assets. Build environments without signing credentials can prepare an exact reviewed private draft using `scripts/publish_owner_release.py --stage`. The verified Dev.34 manifest is [dev34-owner-release-inputs.json](evidence/dev34-owner-release-inputs.json). Its two APK SHA-256 values identify the exact already-tested unsigned inputs; do not substitute a rebuilt binary without verification and an updated manifest.
+
+Once the private draft `qa-unsigned-c6b972f3ac43` contains both reviewed APKs and `owner-release-inputs.json`, reopen the owner's Codespace after secret creation, pull the pinned public certificate, ensure Android SDK Build Tools 36.0.0 is available, and run:
 
 ```sh
-python scripts/publish_owner_release.py --manifest docs/evidence/dev34-owner-release-inputs.json --inputs /path/to/reviewed-inputs --output /path/to/owner-signed-apks --build-tools /path/to/android-sdk/build-tools/36.0.0 --publish-signed
+python3 scripts/cloud_signer.py publish-staged --manifest docs/evidence/dev34-owner-release-inputs.json --build-tools "$ANDROID_HOME/build-tools/36.0.0"
 ```
 
-This mode requires no key access. It verifies signed APK package identity, version, ABI, original certificate, bundled model, native-library and ZIP alignment, and exact APK payload equivalence with both reviewed unsigned inputs. It creates checksum and verification reports, uploads the validated assets to a draft, checks the remote bytes and only then publishes a private owner-test prerelease at the reviewed source commit. An interrupted upload may be repeated with matching assets. Do not install unsigned inputs or APKs signed with a replacement certificate.
+This downloads only the exact assets from the private staging draft into temporary cloud storage, checks both reviewed file hashes, verifies the persisted signer against the committed V2 certificate, signs and verifies both APKs, confirms identical application payloads, publishes the signed owner-test prerelease with SHA-256 and package reports, and verifies the remote assets. Temporary inputs and credentials are removed when the command finishes. For a future version supply its reviewed manifest. Do not create another signer for a new build. The new key is also stored in encrypted Actions secrets for a separately reviewed CI signing workflow once hosted quota is usable; no hosted workflow has been dispatched by this setup.
 
-## Dev.34 evidence and outstanding owner actions
+A separate release environment may use the key-free `scripts/publish_owner_release.py --publish-signed` mode to verify and publish APKs already signed by the owner. The V1 fingerprint record stays in Git for historical verification; signed Dev.34 and later packages must match the V2 public record. Do not install unsigned builds. The first signed Dev.34 release is an owner-test build, subject to the physical acceptance and other outstanding release gates.
 
-The release manifest is [dev34-owner-release-inputs.json](evidence/dev34-owner-release-inputs.json). It references the exact final reviewed source and both unsigned APK hashes. The [Dev.34 verification record](DEV34_DIARY_REVIEW.md) records 405 JVM and 17 selected Android tests, all passed. Both reviewed Dev.34 packages passed the existing consumer APK validator in unsigned mode. A disposable QA signing certificate was correctly rejected. The recovered Dev.33 APK passed the full owner-signed consumer validator (version 33, original certificate and alignment). All ten release-process tests passed, including publication of existing signed APKs with no signing credentials, wrong payload rejection, input and destination identity, draft-only staging and idempotent publication.
+## Current evidence and outstanding actions
 
-Live Dev.34 owner signing requires the owner to provision the original signing identity in their isolated cloud environment. No signing credential was accessed, stored or transferred by the release publisher. GitHub binary upload authentication is still required to archive the recovered Dev.33 signed APK and Dev.34 reviewed inputs. Until both signing and publication are actually verified, Dev.34 remains an unsigned candidate. The physical-device release gates remain open.
+The Dev.34 source and both exact unsigned packages are recorded in [Dev.34 verification](DEV34_DIARY_REVIEW.md). 405 JVM and 17 selected Android tests passed. The prior release-process tests passed and the new signer setup was tested with a disposable real RSA key, secret-storage mocks, certificate mismatch checks and replacement prevention. The real new owner identity and actual GitHub secrets have not been provisioned yet: the current repository connector supports source changes but has no secret or release asset write operation. The owner must run the single initialization command in authenticated GitHub Codespaces. The reviewed unsigned binary staging upload also requires authenticated GitHub release write access. After the new public certificate is persisted, verify the Android OAuth client registration for Google Drive sign-in; certificate-bound registrations may need the new SHA-1. No APK signed with the new identity has been delivered yet.
 
-[GitHub Releases](https://github.com/KyrellosAyman/saldovault-android/releases)
+[Private SaldoVault Releases](https://github.com/KyrellosAyman/saldovault-android/releases)
 
-## GitHub documentation
-
-- [Release asset storage](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
-- [Codespaces development environment secrets](https://docs.github.com/en/codespaces/managing-codespaces-for-your-organization/managing-development-environment-secrets-for-your-repository-or-organization)
-- [Codespaces included usage](https://docs.github.com/en/codespaces/troubleshooting/troubleshooting-included-usage)
-- [GitHub Actions billing and usage](https://docs.github.com/en/actions/concepts/billing-and-usage)
+GitHub documentation: [secrets CLI](https://cli.github.com/manual/gh_secret_set), [GitHub Codespaces free quota](https://docs.github.com/en/codespaces/troubleshooting/troubleshooting-included-usage), [release storage](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).

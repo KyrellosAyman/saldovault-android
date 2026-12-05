@@ -12,6 +12,7 @@ import zipfile
 
 PACKAGE = "com.saldovault.app"
 OWNER_CERTIFICATE = "b6af7857c15aa29a99601f219fcfeac29b91fffaddae812a4d0af35b10deb35e"
+NEW_SIGNER_RECORD = pathlib.Path(__file__).resolve().parents[1] / "docs/evidence/release-certificate-v2.json"
 MAX_CONSUMER_BYTES = 150_000_000
 WHISPER_MODEL = "ggml-base-q5_1.bin"
 WHISPER_SHA256 = "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"
@@ -20,6 +21,19 @@ WHISPER_SHA256 = "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a88
 def require(condition, message):
     if not condition:
         raise SystemExit(message)
+
+
+def owner_certificate(version_code):
+    """Preserve the old certificate for historical builds; Dev.34+ requires the new pin."""
+    if version_code is not None and version_code < 34:
+        return OWNER_CERTIFICATE
+    require(NEW_SIGNER_RECORD.is_file(), "The new owner signing identity has not been provisioned.")
+    record = json.loads(NEW_SIGNER_RECORD.read_text(encoding="utf-8"))
+    value = record.get("fingerprints", {}).get("sha256", "").replace(":", "").lower()
+    require(record.get("package") == PACKAGE and record.get("generation") == 2
+            and re.fullmatch(r"[0-9a-f]{64}", value) and value != OWNER_CERTIFICATE,
+            "Invalid new owner signing certificate record.")
+    return value
 
 
 def fingerprint(archive, name):
@@ -126,7 +140,7 @@ def main():
         signature = run("apksigner", "verify", "--verbose", "--print-certs", args.apk)
         if args.consumer_abi:
             digests = re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-f:]+)$", signature, re.M | re.I)
-            require([digest.replace(":", "").lower() for digest in digests] == [OWNER_CERTIFICATE],
+            require([digest.replace(":", "").lower() for digest in digests] == [owner_certificate(args.version_code)],
                     "Expected exactly the pinned owner signer")
             require(re.search(r"^Verified using v3 scheme .*: true$", signature, re.M), "Expected APK Signature Scheme v3")
         result["signer_report"] = signature

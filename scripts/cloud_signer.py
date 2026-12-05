@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Provision a fresh owner-authorized signing identity inside GitHub Codespaces."""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import pathlib
+import secrets
+import subprocess
+import sys
+import tempfile
+
+import publish_owner_release as publisher
+
+REPOSITORY = publisher.REPOSITORY
+BRANCH = "feature/sawt-in-app"
+SECRET_NAME = "SALDOVAULT_RELEASE_SIGNER_V2"
+RECORD_PATH = "docs/evidence/release-certificate-v2.json"
+ALIAS = "saldovault-release-v2"
+PASSWORD_ENV = "SALDOVAULT_KEYSTORE_PASSWORD"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def call(command, *, data=None, env=None):
+    # Capture output: never print subprocess errors that might contain secret input.
+    result = subprocess.run([str(arg) for arg in command], input=data, env=env,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if result.returncode:
+        raise RuntimeError(f"{command[0]} operation failed; verify owner authentication and permissions.")
+    return result.stdout
+
+
+def gh_json(*args):
+    return json.loads(call(["gh", *args]))
+
+
+def verify_destination():
+    require(os.getenv("CODESPACES") == "true", "Run this owner operation in GitHub Codespaces.")
+    repo = gh_json("api", f"repos/{REPOSITORY}")
+    require(repo.get("private") is True and repo.get("full_name", "").lower() == REPOSITORY.lower(),
+            "Expected the existing private SaldoVault repository.")
+    user = gh_json("api", "user")
+    require(user.get("login", "").lower() == REPOSITORY.split("/")[0].lower(),
+            "The repository owner must provision the signing identity.")
+
+
+def secret_exists(app):
+    entries = gh_json("secret", "list", "--repo", REPOSITORY, "--app", app, "--json", "name")
+    return any(item["name"] == SECRET_NAME for item in entries)
+
+
+def record_from_certificate(certificate):
+    return {"package": "com.saldovault.app", "generation": 2, "first_version_code": 34,
+            "algorithm": "RSA-4096/SHA256withRSA",
+            "fingerprints": {"sha1": hashlib.sha1(certificate).hexdigest(),
+                             "sha256": hashlib.sha256(certificate).hexdigest()},
+            "clean_install_required": True}
+
+
+def password_environment(password):
+    return {**os.environ, PASSWORD_ENV: password}
+
+
+def export_certificate(path, password, keytool):
+    return call([keytool, "-exportcert", "-keystore", path, "-alias", ALIAS,
+                 "-storepass:env", PASSWORD_ENV], env=password_environment(password))
+
+
+def create_bundle(directory, keytool):
+    path = directory / "SaldoVault-Release.p12"
+    password = secrets.token_urlsafe(36)
+    call([keytool, "-genkeypair", "-keystore", path, "-storetype", "PKCS12", "-alias", ALIAS,
+          "-keyalg", "RSA", "-keysize", "4096", "-sigalg", "SHA256withRSA", "-validity", "36525",
+          "-dname", "CN=SaldoVault Release V2,O=SaldoVault", "-storepass:env", PASSWORD_ENV,
+          "-keypass:env", PASSWORD_ENV, "-noprompt"], env=password_environment(password))
+    certificate = export_certificate(path, password, keytool)
+    return {"schema": 1, "generation": 2, "alias": ALIAS, "password": password,
+            "keystore_b64": base64.b64encode(path.read_bytes()).decode("ascii"),
+            "certificate": record_from_certificate(certificate)}
+
+
+def restore_bundle(bundle, directory, keytool):
+    require(bundle.get("schema") == 1 and bundle.get("generation") == 2 and bundle.get("alias") == ALIAS,
+            "Invalid cloud signer bundle.")
+    password = bundle.get("password", "")
+    require(isinstance(password, str) and len(password) >= 40, "Invalid signing password.")
+    path = directory / "SaldoVault-Release.p12"
+    path.write_bytes(base64.b64decode(bundle["keystore_b64"], validate=True))
+    path.chmod(0o600)
+    record = record_from_certificate(export_certificate(path, password, keytool))
+    require(record == bundle.get("certificate"), "Stored signing certificate disagrees with the keystore.")
+    credentials = directory / "signing-credentials.json"
+    credentials.write_text(json.dumps({"alias": ALIAS, "password": password}), encoding="utf-8")
+    credentials.chmod(0o600)
+    return record
+
+
+def store_secret(bundle, app):
+    payload = json.dumps(bundle, separators=(",", ":")).encode()
+    require(len(payload) <= 48 * 1024, "Signer bundle exceeds GitHub's secret limit.")
+    require(not secret_exists(app), "A signer secret already exists; refusing to replace it.")
+    call(["gh", "secret", "set", SECRET_NAME, "--repo", REPOSITORY, "--app", app], data=payload)
+    require(secret_exists(app), "GitHub did not confirm creation of the signing secret.")
+
+
+def publish_record(record):
+    # Only the non-secret certificate fingerprints enter source control.
+    path = f"repos/{REPOSITORY}/contents/{RECORD_PATH}"
+    listing = gh_json("api", f"repos/{REPOSITORY}/contents/docs/evidence?ref={BRANCH}")
+    if any(item["name"] == pathlib.Path(RECORD_PATH).name for item in listing):
+        existing = gh_json("api", f"{path}?ref={BRANCH}")
+        value = json.loads(base64.b64decode(existing["content"]))
+        require(value == record, "The pinned public certificate differs; refusing to replace it.")
+        return
+    body = {"message": "[skip ci] Pin owner-authorized SaldoVault signing identity V2",
+            "branch": BRANCH, "content": base64.b64encode((json.dumps(record, indent=2) + "\n").encode()).decode()}
+    call(["gh", "api", "--method", "PUT", path, "--input", "-"], data=json.dumps(body).encode())
+    existing = gh_json("api", f"{path}?ref={BRANCH}")
+    require(json.loads(base64.b64decode(existing["content"])) == record, "Public certificate was not persisted.")
+
+
+def initialize(keytool):
+    verify_destination()
+    require(not secret_exists("codespaces") and not secret_exists("actions"),
+            "The signing identity already exists. Reopen the Codespace and run resume instead.")
+    listing = gh_json("api", f"repos/{REPOSITORY}/contents/docs/evidence?ref={BRANCH}")
+    require(not any(item["name"] == pathlib.Path(RECORD_PATH).name for item in listing),
+            "A public signing identity already exists. Refusing to regenerate it.")
+    with tempfile.TemporaryDirectory(prefix="saldovault-v2-") as tmp:
+        directory = pathlib.Path(tmp)
+        bundle = create_bundle(directory, keytool)
+        # Persist to Codespaces first so a partial setup can resume from that same key.
+        store_secret(bundle, "codespaces")
+        print("New signing identity is stored in GitHub Codespaces secrets.", flush=True)
+        publish_record(bundle["certificate"])
+        store_secret(bundle, "actions")
+        print("Public certificate and encrypted Actions signing secret stored. Setup completed.", flush=True)
+
+
+def resume(keytool):
+    verify_destination()
+    raw = os.environ.get(SECRET_NAME)
+    require(raw, "Reopen the Codespace to load its signing secret. Do not generate another key.")
+    with tempfile.TemporaryDirectory(prefix="saldovault-v2-") as tmp:
+        bundle = json.loads(raw)
+        record = restore_bundle(bundle, pathlib.Path(tmp), keytool)
+        publish_record(record)
+        if not secret_exists("actions"):
+            store_secret(bundle, "actions")
+    print("Existing cloud signing identity and public certificate verified.", flush=True)
+
+
+def sign_and_publish(manifest, inputs, build_tools, output, keytool):
+    verify_destination()
+    raw = os.environ.get(SECRET_NAME)
+    require(raw, "The cloud signing secret is unavailable. Do not generate a replacement.")
+    data = publisher.load_candidate(manifest)
+    require(data["version_code"] >= 34, "V2 only signs Dev.34 and later.")
+    publisher.validate_inputs(data, inputs, build_tools)
+    with tempfile.TemporaryDirectory(prefix="saldovault-v2-") as tmp:
+        directory = pathlib.Path(tmp)
+        record = restore_bundle(json.loads(raw), directory, keytool)
+        pin = publisher.ROOT / RECORD_PATH
+        require(pin.is_file() and json.loads(pin.read_text()) == record,
+                "Pull the committed public V2 certificate before signing.")
+        assets = publisher.sign_inputs(data, inputs, output, directory, build_tools, pathlib.Path(keytool))
+        publisher.publish(data, assets)
+
+
+def publish_staged(manifest, build_tools, keytool):
+    """Fetch the exact reviewed draft and release it from disposable cloud storage."""
+    verify_destination()
+    data = publisher.load_candidate(manifest)
+    tag = publisher.candidate_tag(data)
+    release = publisher.release_view(tag)
+    require(release and release["isDraft"] and release["tagName"] == tag
+            and release["targetCommitish"] == data["source_commit"], "Reviewed staging draft is unavailable.")
+    expected = {row["filename"] for row in data["artifacts"]} | {"owner-release-inputs.json"}
+    require({item["name"] for item in release["assets"]} == expected, "Staging draft has unexpected assets.")
+    with tempfile.TemporaryDirectory(prefix="saldovault-review-") as tmp:
+        inputs = pathlib.Path(tmp) / "inputs"
+        inputs.mkdir()
+        call(["gh", "release", "download", tag, "--repo", REPOSITORY, "--dir", inputs, "--pattern", "*"])
+        require(json.loads((inputs / "owner-release-inputs.json").read_text()) == data,
+                "Downloaded candidate manifest differs from the reviewed GitHub manifest.")
+        sign_and_publish(manifest, inputs, build_tools, pathlib.Path(tmp) / "signed", keytool)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("initialize", "resume", "publish", "publish-staged"))
+    parser.add_argument("--keytool", default="keytool")
+    parser.add_argument("--manifest", type=pathlib.Path)
+    parser.add_argument("--inputs", type=pathlib.Path)
+    parser.add_argument("--build-tools", type=pathlib.Path)
+    parser.add_argument("--output", type=pathlib.Path)
+    args = parser.parse_args()
+    try:
+        if args.mode == "initialize":
+            initialize(args.keytool)
+        elif args.mode == "resume":
+            resume(args.keytool)
+        elif args.mode == "publish-staged":
+            require(args.manifest and args.build_tools, "Supply the reviewed manifest and Android build-tools directory.")
+            publish_staged(args.manifest.resolve(), args.build_tools.resolve(), args.keytool)
+        else:
+            require(all((args.manifest, args.inputs, args.build_tools, args.output)), "Supply the reviewed APK inputs, manifest, build tools and output directory.")
+            sign_and_publish(args.manifest.resolve(), args.inputs.resolve(), args.build_tools.resolve(), args.output.resolve(), args.keytool)
+    except (ValueError, RuntimeError, KeyError, TypeError, OSError, subprocess.CalledProcessError):
+        # Do not expose exception data from malformed secret bundles.
+        sys.exit("Cloud signing stopped safely. Check the owner setup, pinned certificate and GitHub permissions; never regenerate an existing signer.")
+
+
+if __name__ == "__main__":
+    main()

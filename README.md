@@ -1,6 +1,6 @@
 # SaldoVault Android
 
-For durable owner-signed APKs, use the [cloud-only GitHub release archive](docs/OWNER_RELEASE_ARCHIVE.md). The final reviewed Dev.34 input manifest includes both ABI builds. Owner-controlled cloud signing and authenticated release upload are pending.
+The owner authorized one fresh signing identity for Dev.34. The [cloud-only signer setup and release archive](docs/OWNER_RELEASE_ARCHIVE.md) stores the new V2 identity in encrypted GitHub secrets after one-time owner initialization. Dev.34 will require a clean phone install; future releases must retain V2. Both reviewed Dev.34 input builds are recorded. Owner initialization and authenticated release publication remain pending.
 
 The available private test artifacts are the owner-signed [v25-fix01 ARM64 test](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.25-fix01) and the [v24 emulator test](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24). Development 26 work and acceptance are tracked in [the integration record](docs/DEV26_INTEGRATION.md).
 
