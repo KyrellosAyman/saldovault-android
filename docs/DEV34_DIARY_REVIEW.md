@@ -20,7 +20,7 @@ All ten modified source and test files in commit `636dac418449c2a255202caab2d5ad
 | App JVM | 73 passed, zero failed/errors/skipped |
 | Debug and instrumentation build | Passed |
 | Minified release build, full lint | Passed; zero errors, 44 warnings, 2 hints |
-| Final focused Android device regression | Running |
+| Final focused Android device regression | 17/17 passed across six invocations |
 | Owner signing | Approved, existing signing file unavailable |
 | Physical owner acceptance | Open |
 
@@ -33,15 +33,33 @@ Final SHA-256 identities:
 
 The earlier unsigned packages are superseded.
 
+### Final Android run
+
+Android 9 x86_64, disposable four-core software emulator. A previous two-core emulator stalled during installation. The recovered four-core device successfully installed both exact APKs and reported a status code of 0 for all 17 started tests. Each invocation returned a completed JUnit OK summary and no failure or timeout.
+
+| Selected device class/method | Passed | Seconds |
+| --- | ---: | ---: |
+| PaymentEvidenceTest.diaryRelativeDateUsesCairoAndFutureDateStaysInReview | 1 | 21.833 |
+| DiaryDraftIntegrationTest (complete class) | 4 | 75.477 |
+| DiaryReviewJourneyTest (complete class) | 1 | 93.301 |
+| ConfirmTransferTest (complete class) | 9 | 136.588 |
+| LedgerUndoTest.merchantCorrectionsStayScopedAndArchivedChoicesRemainReviewable | 1 | 47.772 |
+| LedgerUndoTest.linkingReviewLearnsItsChoiceWithoutRepostingAndUndoRetiresIt | 1 | 34.384 |
+| Total | 17 | |
+
+The earlier unfiltered LedgerUndoTest and PaymentEvidenceTest runs did not complete within their per-class budget. The latter's one observed date assertion failed on the superseded candidate; the final exact test passed. The final selected run has no failed or incomplete cases. The broader product acceptance gates retain their recorded scope.
+
+All recognition, transaction parsing and creation functions are local. The owner approved signing Dev.34 using the existing certificate, but its private signer was not available in this isolated workspace. The unsigned artifact remains a signing candidate. Original certificate verification, signed delivery and physical owner acceptance remain pending.
+
 ## Mixed-language date correction
 
-The earlier Android PaymentEvidenceTest invocation reached a failure in diaryRelativeDateUsesCairoAndFutureDateStaysInReview: expected Cairo yesterday (2026-12-04) but observed today (2026-12-05). The lead-in date was split away by a verb boundary. The new diary-only contextual split keeps Arabic or English date prefixes with the following payment, and recognizes conjunction-plus-date boundaries for distinct payments. Tests cover Arabic and English yesterday, an explicit calendar date, tomorrow requiring review and two payments on different dates. All 332 core tests passed against the corrected source. The original payment-evidence invocation reached its execution bound and was incomplete, with that observed date assertion failure. The final date-corrected device build is pending.
+The earlier Android PaymentEvidenceTest invocation reached a failure in diaryRelativeDateUsesCairoAndFutureDateStaysInReview: expected Cairo yesterday (2026-12-04) but observed today (2026-12-05). The lead-in date was split away by a verb boundary. The new diary-only contextual split keeps Arabic or English date prefixes with the following payment, and recognizes conjunction-plus-date boundaries for distinct payments. Tests cover Arabic and English yesterday, an explicit calendar date, tomorrow requiring review and two payments on different dates. All 332 core tests passed against the corrected source. The original payment-evidence invocation reached its execution bound and was incomplete, with that observed date assertion failure. The final date-corrected APK and the exact failing Android regression subsequently passed; see the final verification table.
 
 ## Final compatibility refinement
 
-The established service accepted older transfer drafts lacking an evidence reference. Preserve that internal legacy path only when a current expected payload has not been supplied. Current Review confirmations, creation actions and non-transfer confirmation continue requiring their source. A new Android test exercises both paths. The older candidate's APK identities and device results below are retained for that build's scope; the refined candidate is rebuilding and supersedes those unsigned packages.
+The established service accepted older transfer drafts lacking an evidence reference. Preserve that internal legacy path only when a current expected payload has not been supplied. Current Review confirmations, creation actions and non-transfer confirmation continue requiring their source. A new Android test exercises both paths. The older candidate's APK identities and device results below are retained for that build's scope; the refined candidate subsequently passed the final device transfer checks and supersedes those unsigned packages.
 
-The earlier unfiltered LedgerUndoTest invocation reached the seven-minute limit after 14 progress markers. It did not emit a completed test-class summary or any assertion failure before the limit. The existing PaymentEvidenceTest invocation is running; final targeted ledger cases are planned.
+The earlier unfiltered LedgerUndoTest invocation reached the seven-minute limit after 14 progress markers. It did not emit a completed test-class summary or any assertion failure before the limit. The earlier PaymentEvidenceTest invocation was incomplete with the date failure recorded above; the final focused date and ledger cases passed.
 
 ## Verification of the preceding candidate
 
