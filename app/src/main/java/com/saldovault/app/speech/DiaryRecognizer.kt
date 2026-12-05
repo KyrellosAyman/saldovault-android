@@ -60,15 +60,26 @@ class DiaryRecognizer(context:Context):AutoCloseable {
                 WhisperNative.transcribe(handle, input, threads) else null
             if (cancelled.get()) { multilingual?.fill(0); return null }
             val scripts = multilingual?.toString(Charsets.UTF_8).orEmpty()
-            if (scripts.any { it in '\u0600'..'\u06ff' && it.isLetter() } &&
-                scripts.any { it in 'A'..'Z' || it in 'a'..'z' }) return multilingual
+            val mixed = hasBothScripts(scripts)
             val useArabic = mode == VoiceLanguage.ARABIC ||
                 mode == VoiceLanguage.AUTOMATIC && (scripts.any { it in '\u0600'..'\u06ff' && it.isLetter() } ||
                     !scripts.any { it in 'A'..'Z' || it in 'a'..'z' } && WhisperNative.detectLanguage(handle, input, threads) == "ar")
             if (cancelled.get()) { multilingual?.fill(0); return null }
             val nativeResult = sawt.transcribe(input, threads, useArabic)
             if (cancelled.get()) { nativeResult?.fill(0); multilingual?.fill(0); return null }
-            val preferred = nativeResult ?: if (useArabic) transcribeArabic(input) else null
+            // Sawt is trained for code-switched speech with its Arabic language token.
+            // Prefer its output when both scripts survive; fall back to the multilingual
+            // candidate when the stronger model transliterates the entire utterance.
+            val preferred = when {
+                mixed && nativeResult != null && !hasBothScripts(nativeResult.toString(Charsets.UTF_8)) -> {
+                    nativeResult.fill(0)
+                    multilingual
+                }
+                nativeResult != null -> nativeResult
+                mixed -> multilingual
+                useArabic -> transcribeArabic(input)
+                else -> null
+            }
             if (cancelled.get()) { preferred?.fill(0); multilingual?.fill(0); return null }
             val result = preferred ?: when (mode) {
                 VoiceLanguage.ARABIC -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = true)
@@ -82,6 +93,10 @@ class DiaryRecognizer(context:Context):AutoCloseable {
             if (input !== samples) input.fill(0f)
         }
     }
+
+    private fun hasBothScripts(text: String): Boolean =
+        text.any { it in '\u0600'..'\u06ff' && it.isLetter() } &&
+            text.any { it in 'A'..'Z' || it in 'a'..'z' }
 
     private fun transcribeArabic(samples: FloatArray): ByteArray? = try {
             synchronized(arabicRuntime) {
