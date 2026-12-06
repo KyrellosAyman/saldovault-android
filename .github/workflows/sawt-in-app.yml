@@ -52,17 +52,22 @@ jobs:
       - name: Check the ARM64 and x86_64 release packages
         run: |
           mkdir -p owner-test
+          version_code="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+)[[:space:]]*$/\1/p' app/build.gradle.kts)"
+          [[ "$version_code" =~ ^[0-9]+$ ]] || { echo "Expected exactly one numeric versionCode" >&2; exit 1; }
           for abi in arm64-v8a x86_64; do
             release=(app/build/outputs/apk/release/*"$abi"*.apk)
             test "${#release[@]}" -eq 1
             unzip -p "${release[0]}" "lib/$abi/libvaultsawt.so" > checked-runtime.so
             cmp "sawt-runtime/$abi/libvaultsawt.so" checked-runtime.so
             unzip -Z1 "${release[0]}" | awk '$0=="assets/sawt/sawt-recipe.txt" { seen=1 } END { exit !seen }'
-            python3 scripts/check_apk.py "${release[0]}" --consumer-abi "$abi" --version-code 33 --unsigned \
+            size_args=()
+            # The x86_64 owner-test package may exceed the consumer APK size limit.
+            if [[ "$abi" == x86_64 ]]; then size_args+=(--allow-larger-consumer); fi
+            python3 scripts/check_apk.py "${release[0]}" --consumer-abi "$abi" --version-code "$version_code" --unsigned "${size_args[@]}" \
                 --build-tools "$ANDROID_HOME/build-tools/36.0.0" --output "owner-test/$abi.json"
           done
           cp app/build/outputs/apk/release/*arm64-v8a*.apk owner-test/
-          cp app/build/outputs/apk/debug/*arm64-v8a*.apk app/build/outputs/apk/debug/*x86_64*.apk owner-test/
+          cp app/build/outputs/apk/debug/*x86_64*.apk owner-test/
           cp app/build/outputs/apk/androidTest/debug/*.apk owner-test/
           sha256sum owner-test/*.apk > owner-test/APK-SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
@@ -70,7 +75,7 @@ jobs:
           name: sawt-in-app-android-build
           path: owner-test
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   emulator:
     needs: build
