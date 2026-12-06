@@ -62,6 +62,15 @@ object DiaryCapture {
     private val groceryNames = listOf("groceries", "grocery", "supermarket", "بقالة", "بقاله", "مشتريات البيت", "تموين")
     private val homeNames = listOf("home", "home food", "البيت", "بيت", "اكل البيت", "أكل البيت", "منزل")
 
+    // A bare, measured grocery item is useful as a category hint in a diary,
+    // but its quantity is not a monetary amount and it does not prove a payment.
+    private val groceryQuantity = Regex("^(?:(?:[0-9]+|one|two|three|half|ربع|نص|نصف) )?(?:kg|kgs|kilo|kilos|kilogram|kilograms|كيلو|كيلوجرام|كيلوغرام)(?: of)? (.+)$")
+
+    private fun isBareGroceryQuantity(text: String): Boolean {
+        val item = groceryQuantity.matchEntire(CategoryResolver.normalize(text))?.groupValues?.get(1) ?: return false
+        return groceryWords.any { CategoryResolver.normalize(it) == item }
+    }
+
     private fun groceryMatch(text: String, categories: List<Category>): CategoryMatch? {
         if (listOf("restaurant", "dinner", "lunch", "breakfast", "مطعم", "غداء", "عشاء", "فطار").any {
             CategoryResolver.containsPhrase(text, it)
@@ -178,6 +187,20 @@ object DiaryCapture {
         text: String, accounts: List<Account>, instruments: List<Instrument>, categories: List<Category>,
         learned: Map<String, String> = emptyMap()
     ): List<DiaryDraft> {
+        if (isBareGroceryQuantity(text)) {
+            val category = categoryMatch(text, categories, learned)
+            val issues = buildSet {
+                add("amount_or_currency_unknown")
+                add("account_ambiguous")
+                add("intent_ambiguous")
+                if (category.categoryId == null) add("category_unknown")
+            }
+            return listOf(DiaryDraft(
+                CaptureCandidate(FinancialParser.fingerprint(text), text.trim(), null, null, null,
+                    null, category.categoryId, issues, 0, text.length),
+                categorySuggestion = "Food".takeIf { category.alternatives.isEmpty() && category.categoryId == null }
+            ))
+        }
         val active = accounts.filter(Ledger::isFundingAccount)
         val normalized = Digits.normalize(text)
         val parsed = FinancialParser.parse(text, accounts, instruments, categories, learned, diaryHints = true)

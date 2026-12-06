@@ -232,4 +232,24 @@ class DiaryCaptureTest {
             assertEquals(note, "cib", missing.payment.accountId)
         }
     }
+
+    @Test fun groceryQuantityWithoutPriceIsOnlyAnUnresolvedCategoryDraft() {
+        val food = categories.first { it.id == "food" }
+        val home = Category("home-food", "Home", "البيت", "wallet", "#D9B76A", emptyList(), parentId = food.id)
+        for (note in listOf("كيلو لحمة", "one kilo of meat", "2 kg chicken")) {
+            val existing = DiaryCapture.parse(note, accounts, instruments, listOf(food, home)).single()
+            assertEquals(note, "home-food", existing.payment.categoryId)
+            assertNull(note, existing.payment.amount)
+            assertNull(note, existing.payment.kind)
+            assertNull(note, existing.payment.accountId)
+            assertTrue(note, "intent_ambiguous" in existing.payment.issues)
+            val missing = DiaryCapture.parse(note, accounts, instruments, emptyList()).single()
+            assertEquals(note, "Food", missing.categorySuggestion)
+            assertNull(note, missing.payment.amount)
+            assertNull(note, missing.payment.kind)
+        }
+        assertTrue(parse("I like meat").isEmpty())
+        assertTrue(parse("كيلو لحمة وصفة للشوربة").isEmpty())
+    }
+
 }
