@@ -53,6 +53,47 @@ The prototype expands compressed weights back to the compute dtype during infere
 
 The public calibration split has 96 recordings and the fresh bilingual split has 56. A deterministic selection excluded repeated recording IDs, normalized transcripts, source hashes and decoded PCM hashes across the splits and the original corpus. The CPU fitting job logged 32 of 96 calibration clips before its 25-minute runner limit. The fresh 56-clip evaluation did not start in that run. The current accuracy results come from the repeated 76-clip diagnostic. [Frozen corpus](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46768259160)
 
+## Native repeat and calibration
+
+2 December 2026. The app's pinned native runtime ran all 56 fresh recordings with the installed-model format, two beams and the Arabic language hint on Linux CPU. Egyptian Arabic–English had 65 word edits in 454 reference words (85.68%) and Saudi Arabic–English had 124 in 684 (81.87%). All 56 transcripts completed. The result reproduced the previous native scores. [Frozen corpus](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46768259160) · [Independent audit data](evidence/voice-larger/native-sawt-fresh.json)
+
+Sixteen recordings from the separate calibration split were selected across clip durations before decoding. All candidates used the same quantized weights and completed the same eight clips per group.
+
+| Configuration | Egyptian Arabic–English | Saudi Arabic–English |
+| --- | ---: | ---: |
+| Two beams, Arabic hint | 82.03% (23/128) | 84.97% (29/193) |
+| Four beams, Arabic hint | 82.03% (23/128) | 83.94% (31/193) |
+| Two beams, English hint | 85.94% (18/128) | 83.94% (31/193) |
+
+The wider search and a global hint change each lost accuracy in Saudi mixed speech. Neither qualified for fresh validation.
+
+## Audar offline candidates
+
+2 December 2026. The existing 16-recording calibration sample was replayed using the same word scorer. Each group used the same eight recordings across the three configurations. The reference texts and the 56-recording held-out split were kept separate from candidate selection.
+
+| Configuration | Egyptian Arabic–English | Saudi Arabic–English |
+| --- | ---: | ---: |
+| Sawt Q8, two beams and Arabic hint | 82.03% (23/128) | 84.97% (29/193) |
+| Audar Flash Q8, explicit bilingual system prompt | 35.16% (83/128) | 50.78% (95/193) |
+| Audar Turbo Q4, Arabic system prompt | 54.69% (58/128) | 59.07% (79/193) |
+
+All three scored configurations produced 16 transcripts. Audar Turbo Q8 exhausted the host's available memory and could not be scored. The Audar decoder and BF16 projector files were verified against their published SHA-256 values. Sawt remains the best tested candidate on the calibration sample. Its separate 56-recording audit remains at 85.68% Egyptian mixed and 81.87% Saudi mixed, below the 90% release minimum. [Flash weights](https://huggingface.co/audarai/Audar-ASR-V1-Flash/tree/54274d39245beba38f30048128e231d4176bd91d) · [Turbo weights](https://huggingface.co/audarai/Audar-ASR-V1-Turbo/tree/371428bea487c7aec82b27dc21f8d4324002e98e)
+
+## Recording window replay
+
+2 December 2026. The pinned native Sawt Q8 runtime used two beams and the Arabic language hint on the same independent calibration sample of eight Egyptian and eight Saudi mixed-language recordings. The host replay used the Android app's actual `SpeechWindows`, RMS threshold, short-input padding and `TranscriptJoiner`. It decoded 29 windows and assembled 16 transcripts. Microphone capture and automatic language detection were outside the replay scope.
+
+| Input to Sawt | Egyptian Arabic–English | Saudi Arabic–English |
+| --- | ---: | ---: |
+| Original whole clips | 82.03% (23/128) | 84.97% (29/193) |
+| Current Android recording windows, replayed on Linux | 69.53% (39/128) | 81.35% (36/193) |
+| Existing eight-second hard limit and overlap, with early pause cuts disabled | 79.69% (26/128) | 80.31% (38/193) |
+| Whole recordings up to nine seconds, current windows for longer notes | 79.69% (26/128) | 81.35% (36/193) |
+| One split at the longest eligible acoustic pause, without overlap | 81.25% (24/128) | 84.46% (30/193) |
+| Whole clips with pitch-preserving 0.90× playback | 82.81% (22/128) | 86.53% (26/193) |
+
+Every variant produced 16 complete transcripts. The pause experiment used a minimum pause of 280 ms at −36 dB and a minimum of 1.4 seconds on either side. The nine-second experiment reuses the matching whole-clip hypotheses for eligible recordings. The loss from recording windows is a separate optimization target. All variants remained below the 90% per-group requirement and the app's shipped decoder and audio window behavior were retained. The independent whole-clip audit remains 85.68% Egyptian and 81.87% Saudi across 56 recordings.
+
 ## APK acceptance
 
 The package checker accepts an explicit larger speech APK allowance for a consumer candidate and records when it applies. Publisher weights remain subject to provenance and digest verification. ABI, package identity, test and debug flags, native and ZIP alignment, and the pinned owner signer continue to apply through the same checker. Three synthetic tests cover the old exact byte boundary, the larger allowance and refusal of a wrong signer.

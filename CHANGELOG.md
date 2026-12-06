@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.0-dev.34 — internal transaction-review candidate
+
+- Resolve spoken amounts, currencies, named funding accounts, multiple expenses, refunds and explicit transfers in Arabic and English.
+- Suggest and create missing accounts/categories from draft review, then select the saved entity automatically. Preserve the original evidence and require transaction confirmation. Block unintended currency changes and duplicate confirmation.
+- Speech runtime and application identity retain their previous configuration. See [current verification](docs/DEV34_DIARY_REVIEW.md).
+
 ## 0.1.0-dev.31 — owner test candidate
 
 - Choose Automatic, Arabic or English for a saved voice note, independently of the app language. Automatic handles mixed notes. Keep the choice when resuming transcription.

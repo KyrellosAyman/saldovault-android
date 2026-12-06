@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -43,22 +44,24 @@ internal fun HomeDashboard(
     val colors = MaterialTheme.colorScheme
     val hideAmounts = LocalAmountsHidden.current
     val main = Currency.valueOf(state.setting("currency", "EGP"))
-    val valuation = state.currentValuation(main)
-    val accounts = state.userAccounts().filter { !it.archived }
+    val valuation = remember(state, main) { state.currentValuation(main) }
+    val accounts = remember(state) { state.userAccounts().filter { !it.archived } }
     val pending = state.docs("candidate").size
     val activeVoice = state.docs("voice").any { row ->
         runCatching { JSONObject(row.payload).optString("status") in setOf("recording", "processing") }.getOrDefault(false)
     }
 
-    Column(Modifier.fillMaxWidth().testTag("home-dashboard"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Surface(shape = RoundedCornerShape(24.dp), color = colors.primaryContainer,
+    Column(Modifier.fillMaxWidth().testTag("home-dashboard"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(shape = RoundedCornerShape(16.dp), color = colors.primaryContainer,
             modifier = Modifier.fillMaxWidth().testTag("home-balance-card")) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(if (valuation.complete) tr("Tracked net worth", "صافي حساباتك المسجلة") else tr("Partial account total", "إجمالي حسابات جزئي"),
-                    style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
-                Text(displayMoney(valuation.total.minor, main), fontSize = 24.sp, lineHeight = 32.sp,
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val totalLabel = if (valuation.complete) tr("Tracked net worth", "صافي حساباتك المسجلة") else tr("Partial account total", "إجمالي حسابات جزئي")
+                val totalAmount = displayMoney(valuation.total.minor, main)
+                Text(totalLabel, style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
+                Text(totalAmount, fontSize = 28.sp, lineHeight = 34.sp,
                     fontWeight = FontWeight.SemiBold, color = colors.onPrimaryContainer,
-                    modifier = Modifier.fillMaxWidth().testTag("home-total"))
+                    modifier = Modifier.fillMaxWidth().testTag("home-total")
+                        .semantics { contentDescription = "$totalLabel, $totalAmount" })
                 if (!valuation.complete) Text(
                     tr("Missing exchange rates: ", "أسعار صرف غير متاحة: ") + "\u2066" + valuation.missingCurrencies.joinToString(" · ") + "\u2069",
                     style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer,
@@ -96,15 +99,21 @@ internal fun HomeDashboard(
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(if (activeVoice) tr("Open active voice diary", "فتح اليومية الصوتية الجارية") else tr("Add with your voice", "سجّل بصوتك"),
-                        style = MaterialTheme.typography.titleLarge)
-                    Text(tr("Arabic + English. Review before saving.", "عربي وEnglish. راجع قبل الحفظ."),
+                        style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Speak · review · save", "تحدث · راجع · احفظ"),
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Caption(tr("On-device speech · experimental", "تفريغ على الجهاز · تجريبي"))
             OutlinedButton(onClick = onAdd, enabled = !LocalBusy.current, colors = readableOutlinedButtonColors(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-manual-entry")) {
                 Text(tr("Add manually", "إضافة معاملة يدويًا"))
+            }
+        }
+
+        if (pending > 0) SurfaceCard {
+            Text(tr("Ready for your review", "جاهز للمراجعة"), style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = onReview, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-review")) {
+                Text(tr("Review drafts", "مراجعة المسودات") + " · " + pending)
             }
         }
 
@@ -126,17 +135,12 @@ internal fun HomeDashboard(
             else if(calculated?.isFailure==true)Notice(tr("This month's cash flow could not be calculated.","تعذّر حساب التدفق النقدي لهذا الشهر."))
         }
 
-        if (pending > 0) SurfaceCard {
-            Text(tr("Ready for your review", "جاهز للمراجعة"), style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = onReview, modifier = Modifier.heightIn(min = 48.dp).testTag("home-review")) {
-                Text(tr("Review drafts", "مراجعة المسودات") + " · " + pending)
-            }
-        }
+
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(tr("Recent activity", "آخر المعاملات"), style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() })
-            val recent = state.entries.sortedByDescending { it.occurredAt }.take(5)
+            val recent = remember(state.entries) { state.entries.sortedByDescending { it.occurredAt }.take(5) }
             if (recent.isEmpty()) Caption(tr("Saved entries will appear here.", "المعاملات المحفوظة هتظهر هنا."))
             recent.forEach { entry -> EntryCard(state, entry) { onEntry(entry.id) } }
             OutlinedButton(onClick = onRecords, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-all-records")) {

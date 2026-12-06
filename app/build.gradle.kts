@@ -15,25 +15,38 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 val sawtRuntime = providers.gradleProperty("saldovaultSawtRuntime").map { file(it) }
+val prebuiltNative = providers.gradleProperty("saldovaultPrebuiltNative").map { it.toBoolean() }.getOrElse(false)
+if (prebuiltNative) {
+    check(sawtRuntime.isPresent) { "A verified native runtime directory is required" }
+    val manifest = JsonSlurper().parse(rootProject.file("docs/evidence/dev34-native-reuse.json")) as Map<*, *>
+    val pins = manifest["files"] as Map<*, *>
+    for ((name, value) in pins) {
+        val pin = value as Map<*, *>
+        check(verifiedInput(File(sawtRuntime.get(), name as String), (pin["bytes"] as Number).toLong(), pin["sha256"] as String)) {
+            "Previously verified native speech input changed: $name"
+        }
+    }
+}
 
 android {
     namespace = "com.saldovault.app"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
     defaultConfig {
         applicationId = "com.saldovault.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 32
-        versionName = "0.1.0-dev.32"
+        versionCode = 36
+        versionName = "0.1.0-dev.36"
         buildConfigField("boolean", "SAWT_RUNTIME_ENABLED", sawtRuntime.isPresent.toString())
         testInstrumentationRunner = "com.saldovault.app.VaultTestRunner"
-        externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += listOf("vaultwhisper","moonshine-jni"); arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }
+        if (!prebuiltNative) externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += listOf("vaultwhisper","moonshine-jni"); arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }
         kapt { arguments { arg("room.schemaLocation", "$projectDir/schemas") } }
     }
     buildFeatures { compose = true; buildConfig = true }
     splits { abi { isEnable=true;reset();include("arm64-v8a","x86_64");isUniversalApk=false } }
-    ndkVersion = "27.0.12077973"
-    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
+    if (!prebuiltNative) ndkVersion = "27.0.12077973"
+    if (!prebuiltNative) externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildTypes {
@@ -48,7 +61,19 @@ android {
             check(File(runtime, "$abi/libvaultsawt.so").isFile) { "Missing Sawt runtime for $abi" }
         }
         sourceSets.getByName("main").jniLibs.srcDir(runtime)
-        sourceSets.getByName("main").assets.srcDir(File(runtime, "assets"))
+        // The immutable recipe is already checked into the app. Including both
+        // asset directories produces a duplicate-resource packaging failure.
+        // Require identical recipe bytes and reject unexpected runtime assets.
+        val runtimeAssets = File(runtime, "assets")
+        val relativeAssets = runtimeAssets.walkTopDown().filter { it.isFile }
+            .map { it.relativeTo(runtimeAssets).invariantSeparatorsPath }.toSet()
+        check(relativeAssets == setOf("sawt/sawt-recipe.txt")) { "Unexpected Sawt runtime asset inventory" }
+        val committedRecipe = file("src/main/assets/sawt/sawt-recipe.txt")
+        val runtimeRecipe = File(runtimeAssets, "sawt/sawt-recipe.txt")
+        check(committedRecipe.isFile && runtimeRecipe.isFile &&
+            Files.mismatch(committedRecipe.toPath(), runtimeRecipe.toPath()) == -1L) {
+            "Bundled Sawt recipe does not match the verified runtime recipe"
+        }
     }
     testOptions { unitTests.isReturnDefaultValues = true }
 }

@@ -13,6 +13,8 @@ import androidx.compose.ui.semantics.semantics
 import com.saldovault.app.data.*
 import com.saldovault.app.speech.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import org.json.JSONObject
 import java.time.*
 
@@ -30,15 +32,18 @@ import java.time.*
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var retention by rememberSaveable { mutableStateOf(s.setting("audioRetentionDays","0")) }
     DisposableEffect(Unit){onDispose{player?.cancel()}}
-    HelpDetails(tr("Audio storage","تخزين الصوت")) {
-    Field(tr("Keep original audio · days · 0 means forever","الاحتفاظ بالصوت الأصلي · أيام · صفر دائماً"),retention,{retention=it},numeric=true)
-    OutlinedButton(onClick={model.execute { val days=retention.toInt();require(days in 0..3650);model.repo.setting("audioRetentionDays",days.toString());DiaryAudio.prune(activity,model.repo,days) }}){Text(tr("Save audio retention","حفظ مدة الاحتفاظ بالصوت"))}
-    Caption(tr("Retention removes only finished original audio. Transcripts and financial records remain. Interrupted audio stays available for recovery.","تزيل مدة الاحتفاظ الصوت المكتمل فقط. تبقى النصوص والمعاملات المالية. يبقى الصوت المتوقف متاحاً للاستكمال."))
+    val liveActive by remember {
+        DiaryService.liveNote.map { it != null }.distinctUntilChanged()
+    }.collectAsState(initial = true) // Hide history until capture state is observed.
+    // Avoid recomposing the whole note history on waveform updates, and keep the
+    // recording experience distraction-free. Saved history returns after capture.
+    if (liveActive) return
+    val rows = remember(s.documents) {
+        s.docs("voice").sortedByDescending { JSONObject(it.payload).optLong("startedAt",it.updatedAt) }
     }
-    val live by DiaryService.liveNote.collectAsState()
-    val recording=live!=null||s.docs("voice").any { JSONObject(it.payload).optString("status") in setOf("recording","processing") }
-    OfflineVoiceModel(activity, enabled = ready && !recording && !LocalBusy.current)
-    val rows=s.docs("voice").sortedByDescending { JSONObject(it.payload).optLong("startedAt",it.updatedAt) }
+    val recording=rows.any { JSONObject(it.payload).optString("status") in setOf("recording","processing") }
+    SectionLabel(tr("Saved voice notes","المقاطع الصوتية المحفوظة"))
+    if (rows.isEmpty()) Caption(tr("Your saved recordings appear here.", "ستظهر تسجيلاتك المحفوظة هنا."))
     rows.take(visible).forEach { row->key(row.id) {
         val j=JSONObject(row.payload);val transcript=j.optString("transcript")
         val audioFlow=remember(row.id) { model.repo.dao.observeAudioExists("chunk:${row.id}:%") }
@@ -53,6 +58,9 @@ import java.time.*
             } else Text(Instant.ofEpochMilli(j.optLong("startedAt",row.updatedAt)).atZone(s.homeZone()).toLocalDate().toString())
             if(!preview)Caption(when(status){"recording"->tr("Recording","جارٍ التسجيل");"processing"->tr("Processing on this phone","تتم المعالجة على الهاتف");"ready"->tr("Ready for review","جاهز للمراجعة");"interrupted"->tr("Interrupted · saved audio retained","متوقف · الصوت المحفوظ متاح");"restored"->tr("Restored","تمت الاستعادة");else->tr("Partial transcript · check original audio","نص جزئي · راجع الصوت الأصلي")})
             if(!preview)PagedEvidence(voiceTranscriptPreview(transcript,status in setOf("recording","processing"),ar),row.id)
+            if(j.optString("speechQuality") != "" && j.optString("speechQuality") == "compact")
+                Caption(tr("Compact offline recognition was used. Check names and amounts before confirming.",
+                    "استُخدم نموذج صوت خفيف. راجع الأسماء والمبالغ قبل التأكيد."))
             if(j.optBoolean("manualEdit",false))Caption(tr("Edited transcript · original and audit preserved","نص مُعدل · الأصل والتاريخ محفوظان"))
             if(status in setOf("ready","restored","partial"))OutlinedButton(onClick={editing=row.id}){Text(tr("Edit transcript","تعديل النص"))}
             listOf(j.optString("error"),j.optString("processingError")).filter { it.isNotBlank() }.distinct().forEach { Caption(voiceFailureMessage(it,ar)) }
@@ -107,6 +115,12 @@ import java.time.*
         }
     } }
     if(rows.size>visible)OutlinedButton(onClick={visible+=10}){Text(tr("Show 10 more diaries","عرض ١٠ يوميات أخرى"))}
+    HelpDetails(tr("Audio storage","تخزين الصوت")) {
+    Field(tr("Keep original audio · days · 0 means forever","الاحتفاظ بالصوت الأصلي · أيام · صفر دائماً"),retention,{retention=it},numeric=true)
+    OutlinedButton(onClick={model.execute { val days=retention.toInt();require(days in 0..3650);model.repo.setting("audioRetentionDays",days.toString());DiaryAudio.prune(activity,model.repo,days) }}){Text(tr("Save audio retention","حفظ مدة الاحتفاظ بالصوت"))}
+    Caption(tr("Retention removes only finished original audio. Transcripts and financial records remain. Interrupted audio stays available for recovery.","تزيل مدة الاحتفاظ الصوت المكتمل فقط. تبقى النصوص والمعاملات المالية. يبقى الصوت المتوقف متاحاً للاستكمال."))
+    }
+    OfflineVoiceModel(activity, enabled = ready && !recording && !LocalBusy.current)
     discard?.let { id -> VaultDialog(onDismissRequest={discard=null},title={DialogHeading(tr("Discard this recording?","حذف هذا المقطع؟"))},
         text={Text(tr("This removes the untranscribed recording.","سيُحذف المقطع قبل تفريغه."))},
         confirmButton={Button(onClick={discard=null;player?.cancel();model.execute { DiaryAudio.discardVoiceNote(activity,model.repo,id) }}) { Text(tr("Discard","حذف")) }},

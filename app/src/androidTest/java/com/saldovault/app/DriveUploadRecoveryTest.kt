@@ -174,7 +174,9 @@ class DriveUploadRecoveryTest {
             server.interrupt=false
             assertEquals("qa09_uploaded",DriveFiles(context,repo,server,server.json).upload("synthetic-token","Synthetic recovery 2026".toCharArray(),resumePending=true))
             assertEquals(1,server.starts);assertTrue(server.verified)
-            assertArrayEquals(acknowledged,server.bytes.inputStream().use { it.readNBytes(acknowledged.size) })
+            val resumedPrefix=ByteArray(acknowledged.size)
+            java.io.DataInputStream(server.bytes.inputStream()).use { it.readFully(resumedPrefix) }
+            assertArrayEquals(acknowledged,resumedPrefix)
             assertEquals(originalEntries,repo.snapshot().entries)
         }finally {
             repo.dao.deleteDocument(id);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""))

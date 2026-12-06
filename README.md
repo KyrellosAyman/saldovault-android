@@ -1,5 +1,7 @@
 # SaldoVault Android
 
+The current [Dev.36 V2-signed owner-test release](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.36) addresses voice-recording instability by isolating local native speech decoding. Install over Dev.35 without uninstalling; the package and V2 certificate are unchanged. All 410 JVM tests pass, release lint has zero errors, and both signed APKs are verified. See [the reliability record](docs/DEV36_VOICE_RELIABILITY.md) and [cloud release process](docs/OWNER_RELEASE_ARCHIVE.md). Physical phone acceptance, mixed-language accuracy and OAuth remain pending.
+
 The available private test artifacts are the owner-signed [v25-fix01 ARM64 test](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.25-fix01) and the [v24 emulator test](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24). Development 26 work and acceptance are tracked in [the integration record](docs/DEV26_INTEGRATION.md).
 
 Native implementation of the approved Black Gold / Porcelain money manager.

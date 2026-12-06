@@ -124,15 +124,17 @@ class CompactDesignTest {
             ui.onNodeWithText(if(ar)"تم"else"Done").performClick()
         }
     }
-    @Test fun voiceShowsBundledExperimentalSpeechWithoutDownloadSelectors() {
+    @Test fun voiceShowsFocusedIdleRecorderAndOptionalOfflineModelSettings() {
         ui.onNodeWithTag("nav-more").performClick()
         ui.onNodeWithText("Voice diary").performScrollTo().performClick()
-        ui.onNodeWithText("On-device speech · experimental").assertIsDisplayed()
-        ui.onNodeWithText("Included in the app. Check the transcript and every draft before saving.").assertIsDisplayed()
-        ui.onNodeWithText("Install selected speech model").assertDoesNotExist()
-        ui.onNodeWithText("Private speech quality").assertDoesNotExist()
-        ui.onNodeWithText("Start recording").assertIsEnabled()
-        ui.onNodeWithText("Stop recording").assertIsNotEnabled()
+        ui.onNodeWithText("New voice note").assertIsDisplayed()
+        ui.onNodeWithTag("voice-note-start").assertIsEnabled()
+        ui.onNodeWithTag("voice-note-stop").assertDoesNotExist()
+        ui.onNodeWithText("Saved voice notes").performScrollTo().assertIsDisplayed()
+        if (BuildConfig.SAWT_RUNTIME_ENABLED) {
+            ui.onNodeWithText("Offline speech model").performScrollTo().assertIsDisplayed()
+            ui.onNodeWithTag("sawt-model-install").assertDoesNotExist()
+        }
     }
     @Test fun nonSpeechResultHasLocalizedGuidanceAndRetainsRawEvidenceInFourModes() {
         val id=java.util.UUID.randomUUID().toString();val raw="[BLANK_AUDIO] [BLANK_AUDIO]"
@@ -155,8 +157,8 @@ class CompactDesignTest {
             runBlocking { repo.dao.document(com.saldovault.app.data.DocumentRow(id,"voice",org.json.JSONObject().put("status","processing").put("startedAt",System.currentTimeMillis()).put("transcript","").toString())) }
             ui.onNodeWithTag("nav-more").performClick();ui.onNodeWithText("Voice diary").performScrollTo().performClick()
             ui.onNodeWithText("Pause processing").assertIsEnabled()
-            ui.onNodeWithText("Start recording").assertIsNotEnabled()
-            ui.onNodeWithText("Stop recording").assertDoesNotExist()
+            ui.onNodeWithTag("voice-note-start").assertDoesNotExist()
+            ui.onNodeWithTag("voice-note-stop").assertDoesNotExist()
         }finally { runBlocking { repo.dao.deleteDocument(id) } }
     }
     @Test fun settingsSwitchExposesItsNameStateAndWholeRowAction() {

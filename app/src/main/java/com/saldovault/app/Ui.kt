@@ -522,20 +522,33 @@ private data class RecordsResult(
     }
 }
 @Composable internal fun EntryCard(s:VaultState,e:JournalEntry,onSelect:(()->Unit)?=null) {
-    val ids=s.userAccounts().map { it.id }.toSet()
-    val category=s.categoryRows().firstOrNull { c->e.postings.any { it.accountId.startsWith("${c.id}:") } }
-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().testTag("entry-${e.id}").then(if(onSelect!=null)Modifier.heightIn(min=48.dp).clickable(role=Role.Button,onClick=onSelect)else Modifier)) {
-        Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+    val accounts = remember(s) { s.userAccounts().associateBy { it.id } }
+    val category = remember(s, e) { s.categoryRows().firstOrNull { c ->
+        e.postings.any { it.accountId.startsWith("${c.id}:") }
+    } }
+    val postings = remember(e, accounts) { e.postings.filter { it.accountId in accounts } }
+    val colors = MaterialTheme.colorScheme
+    Surface(shape=RoundedCornerShape(8.dp),color=colors.surface,
+        modifier=Modifier.fillMaxWidth().testTag("entry-${e.id}").then(
+            if(onSelect!=null)Modifier.heightIn(min=56.dp).clickable(role=Role.Button,onClick=onSelect)else Modifier)) {
+        Row(Modifier.padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,
+            horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             if(category!=null)CategoryIcon(category,s)
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                e.postings.filter { it.accountId in ids }.forEach { p->
-                    FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                        Text(displayMoney(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.titleMedium,color=when { p.signedMinor<0->MaterialTheme.colorScheme.error;p.signedMinor>0->MaterialTheme.colorScheme.secondary;else->MaterialTheme.colorScheme.onSurface })
-                        Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.bodyMedium)
-                    }
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                Text(category?.let { categoryName(it, LocalArabic.current) } ?: tr("Transaction","معاملة"),
+                    style=MaterialTheme.typography.titleSmall,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text(postings.mapNotNull { accounts[it.accountId]?.name }.distinct().joinToString(" · "),
+                    style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant,maxLines=2,overflow=TextOverflow.Ellipsis)
+                val note = if (LocalAmountsHidden.current) tr("Details hidden","التفاصيل مخفية") else entryDisplayNote(e,LocalArabic.current)
+                if(note.isNotBlank())Text(note,style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis)
+            }
+            Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                postings.forEach { p ->
+                    Text(displayMoney(p.signedMinor,p.currency,signed=true),
+                        style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold,
+                        color=when { p.signedMinor<0->colors.error;p.signedMinor>0->colors.secondary;else->colors.onSurface })
                 }
-                Caption(listOfNotNull(category?.let { categoryName(it,LocalArabic.current) },"\u2066${e.occurredAt.atZone(s.homeZone()).toLocalDate()}\u2069").joinToString(" · "))
-                Text(if(LocalAmountsHidden.current)tr("Details hidden","التفاصيل مخفية")else entryDisplayNote(e,LocalArabic.current),style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text("\u2066${e.occurredAt.atZone(s.homeZone()).toLocalDate()}\u2069",style=MaterialTheme.typography.labelSmall,color=colors.onSurfaceVariant)
             }
         }
     }

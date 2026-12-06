@@ -1,0 +1,120 @@
+name: Sawt in-app installation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: ['feature/sawt-android-owner']
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'scripts/sawt/**'
+      - '.github/workflows/sawt-in-app.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sawt-in-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.head_ref == 'feature/sawt-in-app' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install pinned Android tools
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$sdkmanager" --licenses > /dev/null
+          set -o pipefail
+          "$sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'cmake;3.22.1' 'ndk;27.0.12077973'
+      - name: Build the pinned Sawt runtime
+        run: |
+          bash scripts/sawt/prepare_android.sh "$ANDROID_HOME/ndk/27.0.12077973" "$ANDROID_HOME/cmake/3.22.1" "$PWD/sawt-runtime"
+      - name: Test and build SaldoVault
+        run: |
+          export PATH="$ANDROID_HOME/cmake/3.22.1/bin:$PATH"
+          node scripts/check_feature_progress.mjs
+          ./gradlew -PsaldovaultSawtRuntime="$PWD/sawt-runtime" :core:test :app:testDebugUnitTest :app:lintDebug \
+              :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --console=plain
+      - name: Check the ARM64 and x86_64 release packages
+        run: |
+          mkdir -p owner-test
+          version_code="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+)[[:space:]]*$/\1/p' app/build.gradle.kts)"
+          [[ "$version_code" =~ ^[0-9]+$ ]] || { echo "Expected exactly one numeric versionCode" >&2; exit 1; }
+          for abi in arm64-v8a x86_64; do
+            release=(app/build/outputs/apk/release/*"$abi"*.apk)
+            test "${#release[@]}" -eq 1
+            unzip -p "${release[0]}" "lib/$abi/libvaultsawt.so" > checked-runtime.so
+            cmp "sawt-runtime/$abi/libvaultsawt.so" checked-runtime.so
+            unzip -Z1 "${release[0]}" | awk '$0=="assets/sawt/sawt-recipe.txt" { seen=1 } END { exit !seen }'
+            size_args=()
+            # The x86_64 owner-test package may exceed the consumer APK size limit.
+            if [[ "$abi" == x86_64 ]]; then size_args+=(--allow-larger-consumer); fi
+            python3 scripts/check_apk.py "${release[0]}" --consumer-abi "$abi" --version-code "$version_code" --unsigned "${size_args[@]}" \
+                --build-tools "$ANDROID_HOME/build-tools/36.0.0" --output "owner-test/$abi.json"
+          done
+          cp app/build/outputs/apk/release/*arm64-v8a*.apk owner-test/
+          cp app/build/outputs/apk/debug/*x86_64*.apk owner-test/
+          cp app/build/outputs/apk/androidTest/debug/*.apk owner-test/
+          sha256sum owner-test/*.apk > owner-test/APK-SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sawt-in-app-android-build
+          path: owner-test
+          if-no-files-found: error
+          retention-days: 1
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/sawt
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: sawt-in-app-android-build
+          path: owner-test
+      - uses: actions/download-artifact@v4
+        id: voice_inputs
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-inputs
+          path: voice-inputs
+      - name: Prepare public Arabic and English fixtures
+        if: steps.voice_inputs.outcome == 'success'
+        continue-on-error: true
+        run: python3 scripts/sawt/stage_emulator_fixtures.py voice-inputs sawt-qa
+      - name: Enable KVM on the disposable runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo rm -rf -- /usr/share/dotnet /usr/share/swift /opt/ghc
+      - name: Install the model through the app and exercise offline speech
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 5120 -partition-size 10240
+          script: bash scripts/sawt/run_in_app_smoke.sh "$PWD"

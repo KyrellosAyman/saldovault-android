@@ -46,7 +46,10 @@ class CaptureService(private val repo:VaultRepository) {
         // Identical receipts can arrive late; keep them reviewable beyond the matching window.
         val possibleDuplicate=indexed!=null
         val zone=s.homeZone()
-        val candidates=FinancialParser.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned,splitClauses=sender==null).map { parsed->
+        val drafts=if(sender==null)DiaryCapture.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned)
+            else FinancialParser.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned,splitClauses=false).map { DiaryDraft(it) }
+        val candidates=drafts.map { draft->
+            val parsed=draft.payment
             val dateHint=CaptureDates.resolve(if(sender==null)parsed.text else text,occurredAt,zone)
             val whenPaid=dateHint.date?.takeIf { dateHint.issues.isEmpty() }?.let { CaptureDates.at(it,occurredAt,zone) }
             val eventAt=whenPaid?:occurredAt
@@ -54,7 +57,7 @@ class CaptureService(private val repo:VaultRepository) {
             val account=c.accountId;val amount=c.amount;val kind=c.kind
             val ledgerMatch=account!=null&&amount!=null&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&repo.possiblePayments(account,amount,kind!!,eventAt).isNotEmpty()
             val candidate=if(possibleDuplicate||ledgerMatch)c.copy(issues=c.issues+"possible_duplicate")else c
-            candidate to eventAt
+            Triple(candidate,eventAt,draft)
         }
         run {
             if(repo.dao.document(evidenceId)!=null&&!replaceDraft)return@ledgerTransaction 0
@@ -62,23 +65,90 @@ class CaptureService(private val repo:VaultRepository) {
             repo.dao.document(DocumentRow(evidenceId,"source",JSONObject().put("text",text).put("sender",sender).put("sourceId",sourceId).put("seenAt",occurredAt.toEpochMilli()).toString()))
             if(sender!=null)repo.dao.document(DocumentRow(indexId,"sourceIndex",JSONObject().put("seenAt",occurredAt.toEpochMilli()).put("evidence",evidenceId).toString()))
             for((index,dated) in candidates.withIndex()) {
-                val (c,eventAt)=dated
+                val (c,eventAt,draft)=dated
                 val key="candidate:$evidenceId:$index"
                 val automatic=if(sender!=null&&!provisional)s.docs("smsTemplate").mapNotNull(::template).mapNotNull { it.trusted(c,sender) }.filter { it.kind==EntryKind.INCOME||s.categoryRows().any { category->category.id==it.categoryId&&category.archivedAt==null } }.distinctBy { listOf(it.accountId,it.categoryId,it.kind) }.singleOrNull()else null
                 if(automatic!=null) {
                     repo.postPayment(automatic.accountId!!,automatic.categoryId!!,automatic.amount!!.minor,automatic.kind!!,automatic.text,eventAt,key,evidenceId)
                     repo.dao.document(DocumentRow("capture-result:$key","captureResult",JSONObject().put("evidence",evidenceId).put("status","automatically_posted").put("key",key).toString()))
-                }else repo.dao.document(DocumentRow(key,"candidate",JSONObject().put("evidence",evidenceId).put("provisional",provisional).put("occurredAt",eventAt.toEpochMilli()).put("text",c.text).put("minor",c.amount?.minor).put("rawAmount",c.rawAmount).put("currency",c.amount?.currency?.name).put("kind",c.kind?.name).put("method",c.method?.name).put("account",c.accountId).put("category",c.categoryId).put("issues",JSONArray(c.issues.toList())).toString()))
+                }else repo.dao.document(DocumentRow(key,"candidate",JSONObject().put("evidence",evidenceId).put("provisional",provisional).put("occurredAt",eventAt.toEpochMilli()).put("text",c.text).put("minor",c.amount?.minor).put("rawAmount",c.rawAmount)
+                    .put("currency",if(draft.spokenCurrency!=null)null else (c.amount?.currency?:c.currencyHint)?.name)
+                    .put("kind",c.kind?.name).put("method",c.method?.name).put("account",c.accountId).put("category",c.categoryId)
+                    .put("issues",JSONArray(c.issues.toList())).put("suggestedAccount",draft.accountSuggestion)
+                    .put("suggestedCategory",draft.categorySuggestion).put("destinationAccount",draft.destinationAccount)
+                    .put("suggestedDestination",draft.destinationSuggestion).put("receivedMinor",draft.received?.minor)
+                    .put("receivedCurrency",draft.received?.currency?.name).put("unsupportedCurrency",draft.spokenCurrency).toString()))
             }
         }
         candidates.size
     }
-    suspend fun confirm(candidateId:String,account:String,category:String,amount:Money,kind:EntryKind,at:Instant,existingEntryId:String?=null,separatePayment:Boolean=false,approve:Boolean=false)=repo.ledgerTransaction {
+    private suspend fun reviewable(candidateId:String,expectedPayload:String?=null,allowMissingEvidence:Boolean=false):JSONObject {
+        val row=requireNotNull(repo.dao.document(candidateId)) { "This entry was already handled. Review the current list." }
+        require(row.kind=="candidate")
+        require(expectedPayload==null||row.payload==expectedPayload) { "This draft changed. Review the current details again." }
+        val j=JSONObject(row.payload)
+        require(!j.optBoolean("provisional",false)) { "Finish the recording before reviewing this entry." }
+        val evidence=j.optional("evidence")
+        require(if(evidence==null)allowMissingEvidence else repo.dao.document(evidence)?.kind=="source") { "Original source is unavailable." }
+        return j
+    }
+
+    /** The user explicitly creates or selects a matching account while the draft remains intact. */
+    suspend fun createDraftAccount(candidateId:String,id:String,name:String,currency:Currency,method:PaymentMethod,opening:Long,expectedPayload:String?=null):String=repo.ledgerTransaction {
+        reviewable(candidateId,expectedPayload)
+        val type=if(method==PaymentMethod.CREDIT)AccountType.LIABILITY else AccountType.ASSET
+        val normalized=CategoryResolver.normalize(name)
+        require(normalized.isNotBlank()) { "Use an account name from 1 to 80 characters." }
+        val accounts=repo.dao.accounts().map { it.domain() }
+        if(accounts.any { it.id==id }) {
+            repo.createAccount(name,currency,type,opening,method,null,id)
+            return@ledgerTransaction id
+        }
+        val matches=accounts.filter { it.type in Ledger.userTypes&&it.currency==currency&&CategoryResolver.normalize(it.name)==normalized }
+        if(matches.isNotEmpty()) {
+            val equivalent=matches.singleOrNull()?.takeIf { Ledger.isFundingAccount(it)&&it.type==type }
+            val saved=equivalent?.let { repo.dao.document("instrument:"+it.id)?.let { row->JSONObject(row.payload) } }
+            require(equivalent!=null&&saved?.optString("method")==method.name) { "A matching account already exists. Select it or restore it from Accounts." }
+            require(opening==0L) { "Choose the existing account. Its opening balance is already recorded." }
+            return@ledgerTransaction equivalent.id
+        }
+        repo.createAccount(name,currency,type,opening,method,null,id)
+        id
+    }
+
+    /** Keep category identity stable and reuse an existing active name instead of duplicating it. */
+    suspend fun createDraftCategory(candidateId:String,id:String,name:String,expectedPayload:String?=null):String=repo.ledgerTransaction {
+        val j=reviewable(candidateId,expectedPayload)
+        val label=name.trim()
+        val normalized=CategoryResolver.normalize(label)
+        require(normalized.isNotBlank()) { "Enter a category name." }
+        val categories=repo.metadata(listOf("category")).categoryRows()
+        val matches=categories.filter { c->listOf(c.english,c.arabic).any { CategoryResolver.normalize(it)==normalized } }
+        if(matches.isNotEmpty()) {
+            val existing=matches.singleOrNull()?.takeIf { it.archivedAt==null }
+            require(existing!=null) { "A matching category already exists. Select it or restore it from Categories." }
+            return@ledgerTransaction existing.id
+        }
+        require(repo.dao.document(id)==null) { "This category was already saved. Review the current choices." }
+        val groceryFood = normalized == "food" && j.optString("suggestedCategory") == "Food"
+        repo.saveCategory(if (groceryFood) Category(id, "Food", "الطعام", "🍽", "#D9B76A", listOf("food", "طعام", "اكل"))
+            else Category(id,label,label,"lucide:wallet","#D9B76A",listOf(label)))
+        id
+    }
+
+    private fun checkReviewedCurrency(j:JSONObject,amount:Money,currencyCorrected:Boolean) {
+        val recorded=j.optional("currency")
+        require(recorded==null||recorded==amount.currency.name||currencyCorrected) { "Review the spoken currency before using a different account currency." }
+        require(j.optional("unsupportedCurrency")==null||currencyCorrected) { "Review the unsupported spoken currency before confirming." }
+    }
+
+    suspend fun confirm(candidateId:String,account:String,category:String,amount:Money,kind:EntryKind,at:Instant,existingEntryId:String?=null,separatePayment:Boolean=false,approve:Boolean=false,currencyCorrected:Boolean=false,expectedPayload:String?=null)=repo.ledgerTransaction {
         val row=repo.dao.document(candidateId)?:return@ledgerTransaction
         require(row.kind=="candidate")
         if(repo.dao.countKey(candidateId)>0||repo.dao.document("capture-link:$candidateId")!=null){repo.dao.deleteDocument(candidateId);return@ledgerTransaction}
-        val j=JSONObject(row.payload);require(!j.optBoolean("provisional",false));require(amount.minor>0&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))
-        if(kind==EntryKind.EXPENSE)require(repo.metadata(listOf("category")).categoryRows().any { it.id==category&&it.archivedAt==null }) { "Choose an active category" }
+        val j=reviewable(candidateId,expectedPayload);checkReviewedCurrency(j,amount,currencyCorrected)
+        require(amount.minor>0&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))
+        if(kind!=EntryKind.INCOME)require(repo.metadata(listOf("category")).categoryRows().any { it.id==category&&(kind==EntryKind.REFUND||it.archivedAt==null) }) { "Choose an active category" }
         val a=repo.dao.accounts().first { it.id==account };require(a.currency==amount.currency.name&&Ledger.isFundingAccount(a.domain()))
         require(at<=Instant.now().plusSeconds(60))
         val matches=repo.possiblePayments(account,amount,kind,at)
@@ -106,11 +176,13 @@ class CaptureService(private val repo:VaultRepository) {
      * idempotency key, so a retry after success posts nothing a second time. An existing similar transfer is only a
      * suggestion; the user must pass [separateTransfer] to post anyway. Cross-currency needs an explicit [received] amount.
      */
-    suspend fun confirmTransfer(candidateId:String,fromAccount:String,toAccount:String,debit:Money,received:Money?,at:Instant,separateTransfer:Boolean=false)=repo.ledgerTransaction {
+    suspend fun confirmTransfer(candidateId:String,fromAccount:String,toAccount:String,debit:Money,received:Money?,at:Instant,separateTransfer:Boolean=false,currencyCorrected:Boolean=false,expectedPayload:String?=null)=repo.ledgerTransaction {
         val row=repo.dao.document(candidateId)?:return@ledgerTransaction false
         require(row.kind=="candidate")
         if(repo.dao.countKey(candidateId)>0){repo.dao.deleteDocument(candidateId);return@ledgerTransaction false}
-        val j=JSONObject(row.payload);require(!j.optBoolean("provisional",false))
+        // Imported legacy transfer records may predate evidence. A live Review confirmation
+        // always supplies its expected payload and still requires its original source.
+        val j=reviewable(candidateId,expectedPayload,allowMissingEvidence=expectedPayload==null);checkReviewedCurrency(j,debit,currencyCorrected)
         val evidence=j.optional("evidence")
         require(evidence==null||repo.dao.document(evidence)?.kind=="source") { "Original source is unavailable." }
         require(at<=Instant.now().plusSeconds(60))
