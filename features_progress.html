@@ -50,8 +50,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-12-06T09:10:00+02:00",
-  "published": "0.1.0-dev.34 / code 34",
+  "updatedAt": "2026-12-06T09:40:16.499+02:00",
+  "published": "0.1.0-dev.35 / code 35",
   "working": "SaldoVault 0.1.0-dev.34 / owner TEST",
   "currentTicket": "PLAN-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.34",
@@ -5492,13 +5492,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Score amount, currency, income/expense/transfer/refund, account/method, merchant/category and date separately.",
             "Test negated, hypothetical, planned, owed and already-recorded events, bilingual digits and decimal/spoken amounts."
           ],
-          "note": " ACC-02 core red01 retains an unresolved attached Arabic alias phrase: ببطاقة المشتريات. The explicit phrase control uses من بطاقة المشتريات; include the original natural phrasing in extraction/uncertainty measurement, without treating it as a passed alias case. Development 26 adds mixed-date diary, compound-amount and Arabic tomorrow/lunch regression coverage. Held-out acoustic field scoring remains open. Dev.35 source e68f771: 333/333 core JVM tests passed, including grocery hierarchy and mixed financial parsing. Real acoustic field scoring is still pending. Dev.35 source f7ca225: bare quantified grocery review-only suggestion verified by 334/334 Kotlin core tests; audio and Android UI acceptance remain open.",
+          "note": " ACC-02 core red01 retains an unresolved attached Arabic alias phrase: ببطاقة المشتريات. The explicit phrase control uses من بطاقة المشتريات; include the original natural phrasing in extraction/uncertainty measurement, without treating it as a passed alias case. Development 26 adds mixed-date diary, compound-amount and Arabic tomorrow/lunch regression coverage. Held-out acoustic field scoring remains open. Dev.35 source e68f771: 333/333 core JVM tests passed, including grocery hierarchy and mixed financial parsing. Real acoustic field scoring is still pending. Dev.35 source f7ca225: bare quantified grocery review-only suggestion verified by 334/334 Kotlin core tests; audio and Android UI acceptance remain open. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending.",
           "evidence": [
             "docs/evidence/acc02-instruments/core-red-01.xml",
             "docs/DEV26_INTEGRATION.md",
             "docs/DEV35_OWNER_FEEDBACK.md",
             "docs/evidence/dev35-core-regression.json",
-            "docs/evidence/dev35-grocery-regression.json"
+            "docs/evidence/dev35-grocery-regression.json",
+            "docs/evidence/dev35-v2-signed-release.json"
           ],
           "steps": [
             {
@@ -5916,6 +5917,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Corrupt/fail readiness in an isolated fixture; show recoverable status without runtime download or paid fallback",
               "evidence": []
             }
+          ],
+          "note": "Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending.",
+          "evidence": [
+            "docs/evidence/dev35-v2-signed-release.json"
           ]
         },
         {
@@ -6087,11 +6092,12 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "evidence": []
             }
           ],
-          "note": "Development 31 tested automatic and explicit models on identical PCM. Selected Arabic and English matched the baseline diagnostic word edits, and the mixed-only override was worse and removed. Synthetic audio still recovered all four payment fields in 1/9 cases. See the exact cohort counts and open hardware/quality gates. Dev.35 prefers mixed-script automatic speech candidates; audio accuracy is not yet measured on the new build. The 90% per-cohort gate stays open.",
+          "note": "Development 31 tested automatic and explicit models on identical PCM. Selected Arabic and English matched the baseline diagnostic word edits, and the mixed-only override was worse and removed. Synthetic audio still recovered all four payment fields in 1/9 cases. See the exact cohort counts and open hardware/quality gates. Dev.35 prefers mixed-script automatic speech candidates; audio accuracy is not yet measured on the new build. The 90% per-cohort gate stays open. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending.",
           "evidence": [
             "docs/DEV31_VOICE_ACCURACY.md",
             "docs/DEV35_OWNER_FEEDBACK.md",
-            "docs/evidence/dev35-core-regression.json"
+            "docs/evidence/dev35-core-regression.json",
+            "docs/evidence/dev35-v2-signed-release.json"
           ]
         },
         {
@@ -6122,10 +6128,11 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "evidence": []
             }
           ],
-          "note": "Dev.35 includes live completed-window previews and caches automatic decoding; measured latency, CPU, and battery results remain pending.",
+          "note": "Dev.35 includes live completed-window previews and caches automatic decoding; measured latency, CPU, and battery results remain pending. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending.",
           "evidence": [
             "docs/DEV35_OWNER_FEEDBACK.md",
-            "docs/evidence/dev35-core-regression.json"
+            "docs/evidence/dev35-core-regression.json",
+            "docs/evidence/dev35-v2-signed-release.json"
           ]
         },
         {
@@ -6228,9 +6235,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           ],
           "evidence": [
             "docs/DEV35_OWNER_FEEDBACK.md",
-            "docs/evidence/dev35-core-regression.json"
+            "docs/evidence/dev35-core-regression.json",
+            "docs/evidence/dev35-v2-signed-release.json"
           ],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen. Dev.35 source retains the native C++ speech stack and adds mixed-script selection. No physical accuracy or throughput acceptance is asserted."
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen. Dev.35 source retains the native C++ speech stack and adds mixed-script selection. No physical accuracy or throughput acceptance is asserted. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending."
         }
       ],
       "simplify": "Communicate speech uncertainty without false confidence.",
@@ -6279,12 +6287,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "evidence": []
             }
           ],
-          "note": "Dev.30 Android emulator reaches the two-minute cap with contiguous encrypted frames and no automatically created drafts. The microphone is tested with natural speech on the Samsung in the remaining physical acceptance. Development 31 persists a spoken-language choice independent of UI language and confirms a silent saved note creates no financial entry or candidate. Dev.35 adds a recording-time transcript preview for encrypted audio windows. Device capture, latency, cancellation, and final transcript parity remain unverified.",
+          "note": "Dev.30 Android emulator reaches the two-minute cap with contiguous encrypted frames and no automatically created drafts. The microphone is tested with natural speech on the Samsung in the remaining physical acceptance. Development 31 persists a spoken-language choice independent of UI language and confirms a silent saved note creates no financial entry or candidate. Dev.35 adds a recording-time transcript preview for encrypted audio windows. Device capture, latency, cancellation, and final transcript parity remain unverified. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending.",
           "evidence": [
             "docs/DEV30_PHONE_FEEDBACK.md",
             "docs/DEV31_VOICE_ACCURACY.md",
             "docs/DEV35_OWNER_FEEDBACK.md",
-            "docs/evidence/dev35-core-regression.json"
+            "docs/evidence/dev35-core-regression.json",
+            "docs/evidence/dev35-v2-signed-release.json"
           ]
         },
         {
@@ -6422,9 +6431,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           ],
           "evidence": [
             "docs/DEV35_OWNER_FEEDBACK.md",
-            "docs/evidence/dev35-core-regression.json"
+            "docs/evidence/dev35-core-regression.json",
+            "docs/evidence/dev35-v2-signed-release.json"
           ],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen. Dev.35 source adds a live-transcript area to the two-minute recorder; actual Android UI and hardware acceptance remain pending."
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen. Dev.35 source adds a live-transcript area to the two-minute recorder; actual Android UI and hardware acceptance remain pending. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending."
         }
       ],
       "simplify": "Make the diary feel like a recorder, not a setup form.",
@@ -7926,7 +7936,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Find copies creates/reuses the app-marked folder using the current account, without trusting another account's cached folder ID.",
             "Account switch, cancellation and stale route feedback behave correctly; unrelated/root legacy files remain untouched."
           ],
-          "note": "Fake HTTP contracts pass in selected regression, but live OAuth/service behavior remains unverified.",
+          "note": "Fake HTTP contracts pass in selected regression, but live OAuth/service behavior remains unverified. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending.",
           "steps": [
             {
               "id": "QA-05B.1",
@@ -7946,6 +7956,9 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Preserve same-name unrelated folders and legacy root backups through cancel/retry",
               "evidence": []
             }
+          ],
+          "evidence": [
+            "docs/evidence/dev35-v2-signed-release.json"
           ]
         },
         {
@@ -7975,6 +7988,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Inject unknown/legacy/unverified formats and failed hash verification; assert none are pruned",
               "evidence": []
             }
+          ],
+          "note": "Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending.",
+          "evidence": [
+            "docs/evidence/dev35-v2-signed-release.json"
           ]
         },
         {
