@@ -14,6 +14,10 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.sin
+import kotlin.math.PI
 
 @RunWith(AndroidJUnit4::class)
 class SpeechDecodeIsolationTest {
@@ -71,6 +75,15 @@ class SpeechDecodeIsolationTest {
             val result = next.decode(ByteArray(1024), VoiceLanguage.AUTOMATIC, compact = true, preview = false)
             assertNotNull("A fresh decoder must reconnect after worker death", result)
             assertEquals(0, result!!.size)
+        }
+    }
+    @Test fun nonConstantAudioExercisesTheActualNativeWorker() = runBlocking {
+        // Synthetic tone is a native-path smoke test, not a speech-accuracy fixture.
+        val pcm = ByteBuffer.allocate(32_000).order(ByteOrder.LITTLE_ENDIAN)
+        repeat(16_000) { i -> pcm.putShort((sin(2 * PI * 440 * i / 16_000) * 800).toInt().toShort()) }
+        SpeechDecodeClient(context).use { client ->
+            val result = client.decode(pcm.array(), VoiceLanguage.AUTOMATIC, compact = true, preview = false)
+            assertNotNull("Bundled native model must complete a nonconstant audio window", result)
         }
     }
 }
