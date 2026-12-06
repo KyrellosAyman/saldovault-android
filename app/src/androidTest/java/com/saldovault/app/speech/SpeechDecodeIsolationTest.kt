@@ -1,5 +1,7 @@
 package com.saldovault.app.speech
 
+import android.app.ActivityManager
+import android.os.Process
 import android.content.ComponentName
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -42,6 +44,32 @@ class SpeechDecodeIsolationTest {
             // Constant PCM must yield an empty (successful) transcript, not an error.
             val result = next.decode(ByteArray(1024), VoiceLanguage.AUTOMATIC, compact = true, preview = false)
             assertNotNull("Fresh worker should remain usable", result)
+            assertEquals(0, result!!.size)
+        }
+    }
+    @Test fun workerDeathKeepsWalletAliveAndFreshWorkerRecovers() = runBlocking {
+        val mainPid = Process.myPid()
+        val processName = context.packageName + ":speechdecode"
+        val activityManager = context.getSystemService(ActivityManager::class.java)
+        SpeechDecodeClient(context).use { client ->
+            assertNotNull(client.decode(ByteArray(1024), VoiceLanguage.AUTOMATIC, compact = true, preview = true))
+            val worker = activityManager.runningAppProcesses.orEmpty().firstOrNull { it.processName == processName }
+            assertNotNull("Bound decoder process must be running", worker)
+            val pid = requireNotNull(worker).pid
+            assertNotEquals(mainPid, pid)
+            // Test-only, same-app process termination simulates a native worker crash.
+            Process.killProcess(pid)
+            withTimeout(10_000) {
+                while (activityManager.runningAppProcesses.orEmpty().any { it.pid == pid }) delay(100)
+            }
+            delay(750)
+            assertEquals(mainPid, Process.myPid())
+            assertNull(client.decode(ByteArray(1024), VoiceLanguage.AUTOMATIC, compact = true, preview = true))
+        }
+        delay(750)
+        SpeechDecodeClient(context).use { next ->
+            val result = next.decode(ByteArray(1024), VoiceLanguage.AUTOMATIC, compact = true, preview = false)
+            assertNotNull("A fresh decoder must reconnect after worker death", result)
             assertEquals(0, result!!.size)
         }
     }
