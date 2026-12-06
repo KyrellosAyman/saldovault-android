@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-12-06T09:40:16.499+02:00",
-  "published": "0.1.0-dev.35 / code 35",
-  "working": "SaldoVault 0.1.0-dev.34 / owner TEST",
+  "updatedAt": "2026-12-06T20:56:03.339455+02:00",
+  "published": "0.1.0-dev.36 / code 36",
+  "working": "SaldoVault 0.1.0-dev.36 / owner TEST",
   "currentTicket": "PLAN-01",
-  "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.34",
+  "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.36",
   "current": [
+    "6 December 2026. Dev.36 is published as a private V2-signed owner-test prerelease (https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.36), from exact source 83bfb0a3a10163d322bd70a037b538a9a3988afa. Voice decoding is isolated from the microphone/wallet process; compact live preview, memory-gated final decoding, encrypted audio recovery, and streamlined recorder/home review UI are implemented. The initial build passed 410 JVM and 31 release/feature/APK-policy tests, zero lint errors after correcting one new Compose lint finding, and both ABI, native pin and signing checks. Its Android instrumentation APK was compiled. A workspace reset erased temporary signed files before upload; the durable exact-source rebuild succeeded again (BUILD SUCCESSFUL in 16m 23s), with 337 core and 73 app JVM tests and release lint {'Warning': 56, 'Hint': 2}. The original V2 signer and signed payloads are verified. Runtime execution was blocked by inaccessible KVM in both tried emulator modes (ADB had no device). Actual Samsung recording, physical UI and in-place upgrade, held-out bilingual accuracy and Google OAuth remain open. See docs/DEV36_VOICE_RELIABILITY.md, docs/evidence/dev36-initial-build.json, and docs/evidence/dev36-v2-signed-release.json.",
     "6 December 2026. The owner-authorized fresh V2 RSA-4096 signing identity was created in encrypted SaldoVault GitHub Codespaces secrets and successfully restored after applying the secret to a reloaded Codespace. Its public certificate was committed. All nine cloud signer tests and ten release-process tests passed. Official Android Build Tools 36 verified both exact reviewed unsigned inputs; both signed APKs matched the pinned V2 certificate, package identity, payload bytes, native/model assets and 16 KB alignment. Six final release assets were uploaded and verified. The published private owner-test `v0.1.0-dev.34` points to c6b972f3ac431fe793371315c1aeb6697be543ba. A one-time clean install is needed because the owner authorized changing the signing identity. Future updates must preserve V2 and increase version codes. GitHub Actions secrets are not configured; the Codespaces route works within the zero-dollar spending cap. Physical phone acceptance and Google OAuth registration for the new SHA-1 remain open. [Signed release evidence](evidence/dev34-v2-signed-release.json)",
     "6 December 2026. The actual owner Codespace successfully ran all 18 previous release-process tests. Its authenticated owner identity and private repository were verified. GitHub returned HTTP 403 for Actions-secret metadata while Codespaces-secret metadata was accessible and showed no V2 secret. Signing initialization stopped before creating a key. Codespaces-secret provisioning is now the default, with Actions provisioning an explicit optional owner-authenticated step. The narrower route passed nine signer tests and ten publisher tests. No Actions credential permission was expanded.",
     "6 December 2026. Private GitHub draft `qa-unsigned-c6b972f3ac43` now contains the complete exact reviewed Dev.34 archive in thirteen 16 MiB-or-smaller parts, a transport SHA-256 inventory and the original input manifest. All 15 remote asset sizes and digests matched their original bytes; the actual reconstructed archive reproduced both APK hashes. Eight cloud signer tests and ten release-process tests passed, including rejection of corrupt archive parts. Live V2 owner key initialization and signed publication still require the owner-authorized cloud setup. [Staging verification evidence](evidence/dev34-staged-release.json)",
@@ -191,6 +192,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     "Owned emulator/AVD/private ADB and9072 unused generated files are removed. Final APKs and runtime logs are preserved; the requested preview and its one live log remain in use. Nine design owners remain unverified in this merged register, with shared work held by the active peer and native Google owner-deferred. Whole-screen and independent release gates remain open."
   ],
   "checks": [
+    "Dev.36: 410 JVM and 31 release/feature/APK-policy tests passed; 0 lint errors; V2 signed release verified; device runtime blocked.",
     "Delivery acceptance01 binds383 new/current immutable files and16 changed source inputs. Independent audit rehashes6730 earlier sealed originals/producers with zero mismatches. Final runtime04 preserves exact original whole-wallet JSON and current app/test hashes; cleanup retains20 foreign AVD descriptors unchanged, preserves current APKs/final emulator stream, removes9072 unused generated files and positively qualifies the one retained active preview log. No Docker used.",
     "Final merged production97/native97:239 fresh JVM pass; lint0errors/31warnings. Reader06 four200% modes/212 exact shortcuts uses candidate97 test; only the design-test IME precondition changes in native97. Compact200 design i20, enlarged validation i21 and backup stop i22 pass with48 ordinary originals and exact wallet/font/size recovery. Postflight02 verifies current APK/source bytes, OS/reader restoration, complete idle runtime, empty crash buffer and no new ANR files; old-boot traces remain exact.",
     "UX-F26 acceptance03:27 feature inventories,155 cards,79 exact original files,15 historical native routes and explicit partial scopes. Nine actual browser cases, direct original/Back restoration,375px/44px controls,79 served hashes, exact HTML/JSON and palette/font/console checks pass. Eight altered-data/reference/inventory controls and optimized-Python refusal pass. Native acceptances retain their exact APK scopes.",
@@ -5960,7 +5962,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Execute both recognition paths on representative ARM64/low-end hardware and a real 16KB-page OS.",
             "Check memory, repeated open/close, cancellation, thermal and output correctness; packaging alignment alone is insufficient."
           ],
-          "note": "ARM64 is BUILD-ONLY. Current emulator-only scope cannot establish hardware acceptance.",
+          "note": "ARM64 is BUILD-ONLY. Current emulator-only scope cannot establish hardware acceptance. Dev.36: private speech process, bounded preview, encrypted capture recovery and focused recorder UX implemented; actual phone acceptance and performance remain open.",
           "steps": [
             {
               "id": "MODEL-03.1",
@@ -5980,6 +5982,11 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Measure memory/thermal behavior; keep this blocked while only x86/4KB emulators are available",
               "evidence": []
             }
+          ],
+          "evidence": [
+            "docs/DEV36_VOICE_RELIABILITY.md",
+            "docs/evidence/dev36-initial-build.json",
+            "docs/evidence/dev36-v2-signed-release.json"
           ]
         },
         {
@@ -6128,11 +6135,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "evidence": []
             }
           ],
-          "note": "Dev.35 includes live completed-window previews and caches automatic decoding; measured latency, CPU, and battery results remain pending. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending.",
+          "note": "Dev.35 includes live completed-window previews and caches automatic decoding; measured latency, CPU, and battery results remain pending. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending. Dev.36: private speech process, bounded preview, encrypted capture recovery and focused recorder UX implemented; actual phone acceptance and performance remain open.",
           "evidence": [
             "docs/DEV35_OWNER_FEEDBACK.md",
             "docs/evidence/dev35-core-regression.json",
-            "docs/evidence/dev35-v2-signed-release.json"
+            "docs/evidence/dev35-v2-signed-release.json",
+            "docs/DEV36_VOICE_RELIABILITY.md",
+            "docs/evidence/dev36-initial-build.json",
+            "docs/evidence/dev36-v2-signed-release.json"
           ]
         },
         {
@@ -6143,7 +6153,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Measure exact fields, latency, memory, backlog, battery and thermal behavior during realistic workloads made of recordings up to 120 seconds.",
             "Demonstrate sustained processing or honest deferred-processing behavior, with no acknowledged chunk loss."
           ],
-          "note": "Dev.30 caps a single recording at 120 seconds at the owner's request. The previous 5/30/60/120-minute stress durations now apply to cumulative workloads. Emulator stress does not qualify phone thermal, battery or low-end performance.",
+          "note": "Dev.30 caps a single recording at 120 seconds at the owner's request. The previous 5/30/60/120-minute stress durations now apply to cumulative workloads. Emulator stress does not qualify phone thermal, battery or low-end performance. Dev.36: private speech process, bounded preview, encrypted capture recovery and focused recorder UX implemented; actual phone acceptance and performance remain open.",
           "steps": [
             {
               "id": "ASR-04.1",
@@ -6165,7 +6175,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             }
           ],
           "evidence": [
-            "docs/DEV30_PHONE_FEEDBACK.md"
+            "docs/DEV30_PHONE_FEEDBACK.md",
+            "docs/DEV36_VOICE_RELIABILITY.md",
+            "docs/evidence/dev36-initial-build.json",
+            "docs/evidence/dev36-v2-signed-release.json"
           ]
         },
         {
@@ -6236,9 +6249,12 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "evidence": [
             "docs/DEV35_OWNER_FEEDBACK.md",
             "docs/evidence/dev35-core-regression.json",
-            "docs/evidence/dev35-v2-signed-release.json"
+            "docs/evidence/dev35-v2-signed-release.json",
+            "docs/DEV36_VOICE_RELIABILITY.md",
+            "docs/evidence/dev36-initial-build.json",
+            "docs/evidence/dev36-v2-signed-release.json"
           ],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen. Dev.35 source retains the native C++ speech stack and adds mixed-script selection. No physical accuracy or throughput acceptance is asserted. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending."
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen. Dev.35 source retains the native C++ speech stack and adds mixed-script selection. No physical accuracy or throughput acceptance is asserted. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending. Dev.36: private speech process, bounded preview, encrypted capture recovery and focused recorder UX implemented; actual phone acceptance and performance remain open."
         }
       ],
       "simplify": "Communicate speech uncertainty without false confidence.",
@@ -6287,13 +6303,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "evidence": []
             }
           ],
-          "note": "Dev.30 Android emulator reaches the two-minute cap with contiguous encrypted frames and no automatically created drafts. The microphone is tested with natural speech on the Samsung in the remaining physical acceptance. Development 31 persists a spoken-language choice independent of UI language and confirms a silent saved note creates no financial entry or candidate. Dev.35 adds a recording-time transcript preview for encrypted audio windows. Device capture, latency, cancellation, and final transcript parity remain unverified. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending.",
+          "note": "Dev.30 Android emulator reaches the two-minute cap with contiguous encrypted frames and no automatically created drafts. The microphone is tested with natural speech on the Samsung in the remaining physical acceptance. Development 31 persists a spoken-language choice independent of UI language and confirms a silent saved note creates no financial entry or candidate. Dev.35 adds a recording-time transcript preview for encrypted audio windows. Device capture, latency, cancellation, and final transcript parity remain unverified. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending. Dev.36: private speech process, bounded preview, encrypted capture recovery and focused recorder UX implemented; actual phone acceptance and performance remain open.",
           "evidence": [
             "docs/DEV30_PHONE_FEEDBACK.md",
             "docs/DEV31_VOICE_ACCURACY.md",
             "docs/DEV35_OWNER_FEEDBACK.md",
             "docs/evidence/dev35-core-regression.json",
-            "docs/evidence/dev35-v2-signed-release.json"
+            "docs/evidence/dev35-v2-signed-release.json",
+            "docs/DEV36_VOICE_RELIABILITY.md",
+            "docs/evidence/dev36-initial-build.json",
+            "docs/evidence/dev36-v2-signed-release.json"
           ]
         },
         {
@@ -6368,8 +6387,12 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             }
           ],
           "evidence": [
-            "docs/DEV30_PHONE_FEEDBACK.md"
-          ]
+            "docs/DEV30_PHONE_FEEDBACK.md",
+            "docs/DEV36_VOICE_RELIABILITY.md",
+            "docs/evidence/dev36-initial-build.json",
+            "docs/evidence/dev36-v2-signed-release.json"
+          ],
+          "note": " Dev.36: private speech process, bounded preview, encrypted capture recovery and focused recorder UX implemented; actual phone acceptance and performance remain open."
         },
         {
           "id": "VOICE-04",
@@ -6432,9 +6455,12 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "evidence": [
             "docs/DEV35_OWNER_FEEDBACK.md",
             "docs/evidence/dev35-core-regression.json",
-            "docs/evidence/dev35-v2-signed-release.json"
+            "docs/evidence/dev35-v2-signed-release.json",
+            "docs/DEV36_VOICE_RELIABILITY.md",
+            "docs/evidence/dev36-initial-build.json",
+            "docs/evidence/dev36-v2-signed-release.json"
           ],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen. Dev.35 source adds a live-transcript area to the two-minute recorder; actual Android UI and hardware acceptance remain pending. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending."
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen. Dev.35 source adds a live-transcript area to the two-minute recorder; actual Android UI and hardware acceptance remain pending. Dev.35 owner-test release at 8a3603f is signed and published; all 407 JVM tests pass, zero lint errors and exact native/package checks. Relevant runtime/phone/accuracy acceptance remains pending. Dev.36: private speech process, bounded preview, encrypted capture recovery and focused recorder UX implemented; actual phone acceptance and performance remain open."
         }
       ],
       "simplify": "Make the diary feel like a recorder, not a setup form.",
