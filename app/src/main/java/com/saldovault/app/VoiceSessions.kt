@@ -34,7 +34,7 @@ import java.time.*
     DisposableEffect(Unit){onDispose{player?.cancel()}}
     val liveActive by remember {
         DiaryService.liveNote.map { it != null }.distinctUntilChanged()
-    }.collectAsState(initial = DiaryService.liveNote.value != null)
+    }.collectAsState(initial = true) // Hide history until capture state is observed.
     // Avoid recomposing the whole note history on waveform updates, and keep the
     // recording experience distraction-free. Saved history returns after capture.
     if (liveActive) return
