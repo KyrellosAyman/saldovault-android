@@ -61,7 +61,19 @@ android {
             check(File(runtime, "$abi/libvaultsawt.so").isFile) { "Missing Sawt runtime for $abi" }
         }
         sourceSets.getByName("main").jniLibs.srcDir(runtime)
-        sourceSets.getByName("main").assets.srcDir(File(runtime, "assets"))
+        // The immutable recipe is already checked into the app. Including both
+        // asset directories produces a duplicate-resource packaging failure.
+        // Require identical recipe bytes and reject unexpected runtime assets.
+        val runtimeAssets = File(runtime, "assets")
+        val relativeAssets = runtimeAssets.walkTopDown().filter { it.isFile }
+            .map { it.relativeTo(runtimeAssets).invariantSeparatorsPath }.toSet()
+        check(relativeAssets == setOf("sawt/sawt-recipe.txt")) { "Unexpected Sawt runtime asset inventory" }
+        val committedRecipe = file("src/main/assets/sawt/sawt-recipe.txt")
+        val runtimeRecipe = File(runtimeAssets, "sawt/sawt-recipe.txt")
+        check(committedRecipe.isFile && runtimeRecipe.isFile &&
+            Files.mismatch(committedRecipe.toPath(), runtimeRecipe.toPath()) == -1L) {
+            "Bundled Sawt recipe does not match the verified runtime recipe"
+        }
     }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
