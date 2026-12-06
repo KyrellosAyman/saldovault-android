@@ -31,6 +31,7 @@ if (prebuiltNative) {
 android {
     namespace = "com.saldovault.app"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
     defaultConfig {
         applicationId = "com.saldovault.app"
         minSdk = 28
