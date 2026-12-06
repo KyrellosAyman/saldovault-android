@@ -100,13 +100,20 @@ internal fun HomeDashboard(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(if (activeVoice) tr("Open active voice diary", "فتح اليومية الصوتية الجارية") else tr("Add with your voice", "سجّل بصوتك"),
                         style = MaterialTheme.typography.titleMedium)
-                    Text(tr("Arabic + English. Review before saving.", "عربي وEnglish. راجع قبل الحفظ."),
+                    Text(tr("Speak · review · save", "تحدث · راجع · احفظ"),
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
             OutlinedButton(onClick = onAdd, enabled = !LocalBusy.current, colors = readableOutlinedButtonColors(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-manual-entry")) {
                 Text(tr("Add manually", "إضافة معاملة يدويًا"))
+            }
+        }
+
+        if (pending > 0) SurfaceCard {
+            Text(tr("Ready for your review", "جاهز للمراجعة"), style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = onReview, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-review")) {
+                Text(tr("Review drafts", "مراجعة المسودات") + " · " + pending)
             }
         }
 
@@ -128,12 +135,7 @@ internal fun HomeDashboard(
             else if(calculated?.isFailure==true)Notice(tr("This month's cash flow could not be calculated.","تعذّر حساب التدفق النقدي لهذا الشهر."))
         }
 
-        if (pending > 0) SurfaceCard {
-            Text(tr("Ready for your review", "جاهز للمراجعة"), style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = onReview, modifier = Modifier.heightIn(min = 48.dp).testTag("home-review")) {
-                Text(tr("Review drafts", "مراجعة المسودات") + " · " + pending)
-            }
-        }
+
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(tr("Recent activity", "آخر المعاملات"), style = MaterialTheme.typography.titleLarge,

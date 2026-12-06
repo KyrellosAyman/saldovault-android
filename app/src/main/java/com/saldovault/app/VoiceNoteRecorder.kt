@@ -4,11 +4,16 @@ import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
@@ -18,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.saldovault.app.data.VaultState
 import com.saldovault.app.speech.DiaryService
 import com.saldovault.core.VoiceNoteLimit
+import com.saldovault.core.VoiceDecodePolicy
 import org.json.JSONObject
 import java.util.Locale
 
@@ -34,6 +40,7 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
     val processing = "processing" in status
     val levels = remember { mutableStateListOf<Float>() }
     val sample = live
+    val hidden = LocalAmountsHidden.current
     LaunchedEffect(sample?.samples?.div(1024)) {
         if (sample == null) levels.clear()
         else if (!sample.starting) {
@@ -47,11 +54,23 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
     }
     SurfaceCard {
         if (sample != null) {
-            Text(if (sample.starting) tr("Starting microphone…", "جارٍ فتح الميكروفون…") else tr("Recording voice note", "جارٍ تسجيل مقطع صوتي"),
-                style = MaterialTheme.typography.titleMedium)
-            Text("${voiceNoteTime(sample.samples)} / 02:00",
-                style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Ltr),
-                modifier = Modifier.testTag("voice-note-timer"))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(when {
+                        sample.stopping -> tr("Saving recording…", "جارٍ حفظ التسجيل…")
+                        sample.starting -> tr("Starting microphone…", "جارٍ فتح الميكروفون…")
+                        else -> tr("Recording voice note", "جارٍ تسجيل مقطع صوتي")
+                    }, style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Audio stays on this phone", "يبقى الصوت على هذا الهاتف"),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text("${voiceNoteTime(sample.samples)} / 02:00",
+                    style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Ltr),
+                    modifier = Modifier.testTag("voice-note-timer"))
+            }
+            LinearProgressIndicator(progress = { VoiceDecodePolicy.progress(sample.samples) },
+                modifier = Modifier.fillMaxWidth().height(4.dp))
             val activeColor = MaterialTheme.colorScheme.primary
             val emptyColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             Canvas(Modifier.fillMaxWidth().height(38.dp).clearAndSetSemantics { }) {
@@ -65,27 +84,47 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                         strokeWidth = minOf(3.dp.toPx(), step * 0.55f), cap = StrokeCap.Round)
                 }
             }
-            Text(tr("Live transcript", "التفريغ المباشر"), style = MaterialTheme.typography.labelLarge)
-            Text(
-                sample.transcript.ifBlank {
-                    if (sample.previewAvailable) tr("Listening… words appear as audio is processed.", "جارٍ الاستماع… ستظهر الكلمات أثناء معالجة الصوت.")
-                    else tr("Live preview unavailable. Saved audio can still be transcribed.", "التفريغ المباشر غير متاح. يمكنك تفريغ الصوت المحفوظ.")
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("voice-note-live-transcript")
-            )
-            Button(onClick = ::stop, colors = readableButtonColors(), modifier = Modifier.fillMaxWidth().testTag("voice-note-stop")) {
-                Text(tr("Stop recording", "إيقاف التسجيل"))
+            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(tr("Live transcript · preview", "التفريغ المباشر · معاينة"), style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        if (hidden) tr("Preview hidden by amount privacy.", "المعاينة مخفية لحماية خصوصية المبالغ.")
+                        else (if (sample.transcript.length > 320) "…" + sample.transcript.takeLast(320) else sample.transcript).ifBlank {
+                            if (sample.previewAvailable) tr("Listening…", "جارٍ الاستماع…")
+                            else tr("Preview stopped. Audio is still being saved.", "توقفت المعاينة. لا يزال الصوت يُحفظ.")
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 6, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("voice-note-live-transcript")
+                    )
+                    if (!sample.previewAvailable && sample.transcript.isNotBlank())
+                        Text(tr("Preview stopped. Your audio is still being saved.", "توقفت المعاينة. لا يزال الصوت يُحفظ."),
+                            style = MaterialTheme.typography.bodySmall)
+                    if (!hidden && sample.previewAvailable)
+                        Text(tr("Final text is checked after recording.", "تتم مراجعة النص النهائي بعد التسجيل."),
+                            style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            Button(onClick = ::stop, enabled = !sample.stopping, colors = readableButtonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("voice-note-stop")) {
+                Text(if (sample.stopping) tr("Saving…", "جارٍ الحفظ…") else tr("Stop recording", "إيقاف التسجيل"))
             }
         } else if (processing) {
-            Text(tr("Transcribing on this phone…", "جارٍ تفريغ المقطع على هذا الهاتف…"))
-            OutlinedButton(onClick = ::stop, colors = readableOutlinedButtonColors()) { Text(tr("Pause processing", "إيقاف التفريغ مؤقتاً")) }
+            Text(tr("Transcribing on this phone…", "جارٍ تفريغ المقطع على هذا الهاتف…"),
+                style = MaterialTheme.typography.titleMedium)
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            Caption(tr("Your recording is saved. You can pause and resume.", "تسجيلك محفوظ. يمكنك إيقاف التفريغ واستكماله."))
+            OutlinedButton(onClick = ::stop, colors = readableOutlinedButtonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(tr("Pause processing", "إيقاف التفريغ مؤقتاً")) }
         } else {
+            Text(tr("New voice note", "مقطع صوتي جديد"), style = MaterialTheme.typography.titleMedium)
+            Caption(tr("Speak naturally in Arabic, English or both.", "تحدث بالعربية أو الإنجليزية أو كليهما."))
             Button(onClick = { activity.startVoiceNote { error -> model.report(voiceFailureMessage(error, arabic)) } },
                 enabled = "recording" !in status && !LocalBusy.current, colors = readableButtonColors(),
-                modifier = Modifier.fillMaxWidth().testTag("voice-note-start")) { Text(tr("Start recording", "بدء التسجيل")) }
-            Caption(tr("Up to 2 minutes · Live offline transcription", "حتى دقيقتين · تفريغ مباشر دون إنترنت"))
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("voice-note-start")) { Text(tr("Start recording", "بدء التسجيل")) }
+            Caption(tr("2 minutes max · Saved securely · Offline", "دقيقتان كحد أقصى · حفظ آمن · دون إنترنت"))
         }
     }
 }

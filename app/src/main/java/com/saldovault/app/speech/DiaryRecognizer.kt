@@ -10,14 +10,14 @@ import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** One diary worker owns inference and close; cancellation never waits on its native call. */
-class DiaryRecognizer(context:Context):AutoCloseable {
+class DiaryRecognizer(context:Context, private val compactOnly:Boolean = false):AutoCloseable {
     companion object {
         // Moonshine's native handle registry is shared across recognizer instances.
         private val arabicRuntime=Any()
     }
     private val cancelled=AtomicBoolean(false)
     private var closed=false
-    private val sawt = SawtRecognizer(context)
+    private val sawt = if (compactOnly) null else SawtRecognizer(context)
     private val handle=BundledSpeech.open(context).also { check(it!=0L){"Bundled speech could not load"} }
     private val arabic=lazy(LazyThreadSafetyMode.NONE) {
         val models=linkedMapOf<String,ByteArray>()
@@ -53,6 +53,16 @@ class DiaryRecognizer(context:Context):AutoCloseable {
         // Give native language detection enough input for short confirmations and amounts.
         val input = if (samples.size < VoiceNoteLimit.sampleRate) samples.copyOf(VoiceNoteLimit.sampleRate) else samples
         try {
+            // A lightweight preview/recovery pass must never load the multi-gigabyte model.
+            if (compactOnly) {
+                val result = when (mode) {
+                    VoiceLanguage.AUTOMATIC -> WhisperNative.transcribe(handle, input, threads)
+                    VoiceLanguage.ARABIC -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = true)
+                    VoiceLanguage.ENGLISH -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = false)
+                }
+                if (cancelled.get()) { result?.fill(0); return null }
+                return result
+            }
             // The dedicated Sawt decoders accept a single target language. Decode
             // automatic windows with the multilingual model first, retaining both scripts.
             // For single-language utterances keep the high-accuracy dedicated decoder.
@@ -65,7 +75,7 @@ class DiaryRecognizer(context:Context):AutoCloseable {
                 mode == VoiceLanguage.AUTOMATIC && (scripts.any { it in '\u0600'..'\u06ff' && it.isLetter() } ||
                     !scripts.any { it in 'A'..'Z' || it in 'a'..'z' } && WhisperNative.detectLanguage(handle, input, threads) == "ar")
             if (cancelled.get()) { multilingual?.fill(0); return null }
-            val nativeResult = sawt.transcribe(input, threads, useArabic)
+            val nativeResult = sawt?.transcribe(input, threads, useArabic)
             if (cancelled.get()) { nativeResult?.fill(0); multilingual?.fill(0); return null }
             // Sawt is trained for code-switched speech with its Arabic language token.
             // Prefer its output when both scripts survive; fall back to the multilingual
@@ -106,12 +116,12 @@ class DiaryRecognizer(context:Context):AutoCloseable {
                     ?.text()?.trim()?.takeIf { it.isNotEmpty() }?.toByteArray(Charsets.UTF_8)
             }
         } catch (_: Exception) { null }
-    fun cancel(){cancelled.set(true);sawt.cancel();WhisperNative.cancel(handle)}
+    fun cancel(){cancelled.set(true);sawt?.cancel();WhisperNative.cancel(handle)}
     @Synchronized override fun close() {
         if(closed)return
         closed=true;cancel()
         try {
-            sawt.close()
+            sawt?.close()
             if (arabic.isInitialized()) synchronized(arabicRuntime) { arabic.value.close() }
         } finally { WhisperNative.close(handle) }
     }

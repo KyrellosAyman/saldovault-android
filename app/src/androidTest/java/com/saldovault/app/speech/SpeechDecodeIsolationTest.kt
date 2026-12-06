@@ -1,0 +1,48 @@
+package com.saldovault.app.speech
+
+import android.content.ComponentName
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class SpeechDecodeIsolationTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    @Test fun nativeDecoderIsPrivateAndInDifferentProcess() {
+        @Suppress("DEPRECATION")
+        val info = context.packageManager.getServiceInfo(ComponentName(context, SpeechDecodeService::class.java), 0)
+        assertFalse(info.exported)
+        assertEquals(context.packageName + ":speechdecode", info.processName)
+        @Suppress("DEPRECATION")
+        val recorder = context.packageManager.getServiceInfo(ComponentName(context, DiaryService::class.java), 0)
+        assertNotEquals(recorder.processName, info.processName)
+    }
+
+    @Test fun rejectsInvalidAudioAndCanCancelAndReconnect() = runBlocking {
+        SpeechDecodeClient(context).use { client ->
+            assertNull(client.decode(byteArrayOf(1), VoiceLanguage.AUTOMATIC, compact = true, preview = true))
+            assertNull(client.decode(ByteArray(288002), VoiceLanguage.AUTOMATIC, compact = true, preview = true))
+            val request = async(start = CoroutineStart.UNDISPATCHED) {
+                client.decode(ByteArray(1024), VoiceLanguage.AUTOMATIC, compact = true, preview = true)
+            }
+            client.close()
+            assertNull(withTimeout(5_000) { request.await() })
+        }
+        delay(750)
+        SpeechDecodeClient(context).use { next ->
+            // Constant PCM must yield an empty (successful) transcript, not an error.
+            val result = next.decode(ByteArray(1024), VoiceLanguage.AUTOMATIC, compact = true, preview = false)
+            assertNotNull("Fresh worker should remain usable", result)
+            assertEquals(0, result!!.size)
+        }
+    }
+}
