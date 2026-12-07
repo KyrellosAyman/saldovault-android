@@ -91,8 +91,9 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                 modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(tr("Live transcription", "التفريغ المباشر"), style = MaterialTheme.typography.labelLarge)
-                    Text(tr("Transcribed: ${voiceNoteTime(sample.processedSamples)} / ${voiceNoteTime(sample.samples)}",
-                        "تم تفريغ: ${voiceNoteTime(sample.processedSamples)} / ${voiceNoteTime(sample.samples)}"),
+                    val coverage=VoiceTranscriptionProgress.percent(sample.processedSamples,sample.samples,sample.samples>0 && sample.processedSamples>=sample.samples)
+                    Text(tr("Transcribed: ${voiceNoteTime(sample.processedSamples)} / ${voiceNoteTime(sample.samples)} · $coverage%",
+                        "تم تفريغ: ${voiceNoteTime(sample.processedSamples)} / ${voiceNoteTime(sample.samples)} · $coverage%"),
                         style=MaterialTheme.typography.labelSmall, modifier=Modifier.testTag("voice-note-live-progress"))
                     Text(
                         if (hidden) tr("Preview hidden by amount privacy.", "المعاينة مخفية لحماية خصوصية المبالغ.")

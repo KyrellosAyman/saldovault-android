@@ -229,10 +229,10 @@ class DiaryService:Service() {
         error("Microphone capture unavailable")
     }
 
-    private suspend fun record(id: String, language: VoiceLanguage) = coroutineScope {
+    private suspend fun record(id: String, language: VoiceLanguage):Unit = coroutineScope {
         val repo = (application as VaultApp).repository
         val dir = File(noBackupFilesDir, "voice/$id").apply { check(mkdirs() || isDirectory) }
-        val secrets = DeviceSecrets(this)
+        val secrets = DeviceSecrets(this@DiaryService)
         val windows = SpeechWindows()
         val frame = ShortArray(512)
         val payload = JSONObject().put("status", "recording").put("startedAt", System.currentTimeMillis()).put("transcript", "")
