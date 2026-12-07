@@ -24,6 +24,7 @@ import com.saldovault.app.data.VaultState
 import com.saldovault.app.speech.DiaryService
 import com.saldovault.core.VoiceNoteLimit
 import com.saldovault.core.VoiceDecodePolicy
+import com.saldovault.core.VoiceTranscriptionProgress
 import org.json.JSONObject
 import java.util.Locale
 
@@ -36,8 +37,10 @@ internal fun voiceNoteTime(samples: Int): String {
 internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: MainActivity) {
     val live by DiaryService.liveNote.collectAsState()
     val arabic = LocalArabic.current
-    val status = remember(state.documents) { state.docs("voice").map { JSONObject(it.payload).optString("status") } }
-    val processing = "processing" in status
+    val notes = remember(state.documents) { state.docs("voice").map { JSONObject(it.payload) } }
+    val status = notes.map { it.optString("status") }
+    val processingNote = notes.firstOrNull { it.optString("status") == "processing" }
+    val processing = processingNote != null
     val levels = remember { mutableStateListOf<Float>() }
     val sample = live
     val hidden = LocalAmountsHidden.current
@@ -49,7 +52,7 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
         }
     }
     fun stop() {
-        runCatching { activity.startService(Intent(activity, DiaryService::class.java).setAction("stop").putExtra("arabic", arabic)) }
+        runCatching { activity.startService(Intent(activity, DiaryService::class.java).setAction(if(sample==null && processing)"pause"else"stop").putExtra("arabic", arabic)) }
             .onFailure { model.report("Could not stop the current voice note. Try again.", "تعذر إيقاف التسجيل الحالي. حاول مجدداً.") }
     }
     SurfaceCard {
@@ -87,12 +90,15 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
             Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(tr("Live transcript · preview", "التفريغ المباشر · معاينة"), style = MaterialTheme.typography.labelLarge)
+                    Text(tr("Live transcription", "التفريغ المباشر"), style = MaterialTheme.typography.labelLarge)
+                    Text(tr("Transcribed: ${voiceNoteTime(sample.processedSamples)} / ${voiceNoteTime(sample.samples)}",
+                        "تم تفريغ: ${voiceNoteTime(sample.processedSamples)} / ${voiceNoteTime(sample.samples)}"),
+                        style=MaterialTheme.typography.labelSmall, modifier=Modifier.testTag("voice-note-live-progress"))
                     Text(
                         if (hidden) tr("Preview hidden by amount privacy.", "المعاينة مخفية لحماية خصوصية المبالغ.")
                         else (if (sample.transcript.length > 320) "…" + sample.transcript.takeLast(320) else sample.transcript).ifBlank {
-                            if (sample.previewAvailable) tr("Listening…", "جارٍ الاستماع…")
-                            else tr("Preview stopped. Audio is still being saved.", "توقفت المعاينة. لا يزال الصوت يُحفظ.")
+                            if (sample.previewAvailable) tr("Listening and transcribing…", "جارٍ الاستماع والتفريغ…")
+                            else tr("Live decoding paused. Audio is saved; retrying after stop.", "توقف التفريغ المباشر. الصوت محفوظ؛ ستتم إعادة المحاولة بعد الإيقاف.")
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -100,10 +106,10 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                         modifier = Modifier.testTag("voice-note-live-transcript")
                     )
                     if (!sample.previewAvailable && sample.transcript.isNotBlank())
-                        Text(tr("Preview stopped. Your audio is still being saved.", "توقفت المعاينة. لا يزال الصوت يُحفظ."),
+                        Text(tr("Live decoding paused. Audio is saved; retrying after stop.", "توقف التفريغ المباشر. الصوت محفوظ؛ ستتم إعادة المحاولة بعد الإيقاف."),
                             style = MaterialTheme.typography.bodySmall)
                     if (!hidden && sample.previewAvailable)
-                        Text(tr("Final text is checked after recording.", "تتم مراجعة النص النهائي بعد التسجيل."),
+                        Text(tr("Processing continues automatically after recording.", "يستمر التفريغ تلقائياً بعد التسجيل."),
                             style = MaterialTheme.typography.labelSmall)
                 }
             }
@@ -114,8 +120,14 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
         } else if (processing) {
             Text(tr("Transcribing on this phone…", "جارٍ تفريغ المقطع على هذا الهاتف…"),
                 style = MaterialTheme.typography.titleMedium)
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            Caption(tr("Your recording is saved. You can pause and resume.", "تسجيلك محفوظ. يمكنك إيقاف التفريغ واستكماله."))
+            val note=requireNotNull(processingNote)
+            val done=note.optInt("processedSamples")
+            val total=note.optInt("durationSamples")
+            val percent=VoiceTranscriptionProgress.percent(done,total)
+            Text("$percent%", style=MaterialTheme.typography.headlineSmall,
+                modifier=Modifier.testTag("voice-note-transcription-percent"))
+            LinearProgressIndicator(progress={percent/100f}, modifier = Modifier.fillMaxWidth())
+            Caption(tr("Your recording is saved. Transcription continues in the background. You can pause and resume.", "تسجيلك محفوظ. يستمر التفريغ في الخلفية. يمكنك إيقاف التفريغ واستكماله."))
             OutlinedButton(onClick = ::stop, colors = readableOutlinedButtonColors(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(tr("Pause processing", "إيقاف التفريغ مؤقتاً")) }
         } else {

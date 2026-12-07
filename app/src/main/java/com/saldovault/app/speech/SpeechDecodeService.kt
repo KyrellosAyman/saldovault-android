@@ -38,7 +38,7 @@ class SpeechDecodeService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        workerThread = HandlerThread("private-voice-decode", Process.THREAD_PRIORITY_BACKGROUND).apply { start() }
+        workerThread = HandlerThread("private-voice-decode", Process.THREAD_PRIORITY_DEFAULT).apply { start() }
         worker = Handler(workerThread.looper)
         endpoint = Messenger(Handler(Looper.getMainLooper(), Handler.Callback { message ->
             if (message.sendingUid != Process.myUid()) return@Callback true

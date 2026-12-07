@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class VoiceNoteCaptureTest {
-    @Test fun recordingStopsAtTwoMinutesAndNeedsExplicitApprovalForTranscription()=runBlocking {
+    @Test fun recordingStopsAtTwoMinutesAndTranscribesAutomatically()=runBlocking {
         val instrumentation=InstrumentationRegistry.getInstrumentation()
         val context=instrumentation.targetContext
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE!=0)
@@ -34,20 +34,30 @@ class VoiceNoteCaptureTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { it.startForegroundService(Intent(it,DiaryService::class.java).setAction("start")) }
             withTimeout(20000) { while((DiaryService.liveNote.value?.samples ?: 0)==0) delay(40) }
+            // Live decoding must finish at least one chunk before the microphone stops.
+            withTimeout(60000) { while((DiaryService.liveNote.value?.processedSamples ?: 0)==0) delay(100) }
+            // Background the Activity; the foreground service should finish capture and decode without a tap.
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
             withTimeout(145000) { while(DiaryService.liveNote.value!=null) delay(100) }
-            val note=repo.metadata(listOf("voice")).docs("voice").single { it.id !in known }
+            val note=withTimeout(240000) {
+                var found=repo.metadata(listOf("voice")).docs("voice").single { it.id !in known }
+                while(JSONObject(found.payload).optString("status")=="processing") {
+                    delay(100);found=requireNotNull(repo.dao.document(found.id))
+                }
+                found
+            }
             val payload=JSONObject(note.payload)
-            assertEquals("interrupted",payload.getString("status"))
-            assertTrue(payload.getBoolean("reviewAudio"))
-            assertEquals("",payload.getString("transcript"))
+            assertEquals("ready",payload.getString("status"))
+            assertFalse(payload.optBoolean("reviewAudio"))
             val duration=payload.getInt("durationSamples")
             assertTrue(duration in (115*VoiceNoteLimit.sampleRate)..VoiceNoteLimit.maxSamples)
             val frames=repo.dao.documentsByPrefix("voicechunk","chunk:${note.id}:%")
             assertEquals(duration,frames.sumOf { JSONObject(it.payload).getInt("newSamples") })
-            assertTrue(frames.all { JSONObject(it.payload).getString("status")=="queued" })
+            assertTrue(frames.all { JSONObject(it.payload).getString("status")=="done" })
+            assertEquals(duration,payload.getInt("processedSamples"))
             assertEquals(before.entries,repo.snapshot().entries)
-            DiaryAudio.discardVoiceNote(context,repo,note.id)
-            assertNull(repo.dao.document(note.id))
+            DiaryAudio.remove(context,repo,note.id)
+            assertNotNull(repo.dao.document(note.id))
             assertTrue(repo.dao.documentsByPrefix("voicechunk","chunk:${note.id}:%").isEmpty())
             assertEquals(before.entries,repo.snapshot().entries)
         }

@@ -71,7 +71,7 @@ internal class SpeechDecodeClient(context: Context) : AutoCloseable {
                 bound = runCatching {
                     app.bindService(
                         Intent(app, SpeechDecodeService::class.java), connection,
-                        Context.BIND_AUTO_CREATE or Context.BIND_NOT_FOREGROUND
+                        Context.BIND_AUTO_CREATE
                     )
                 }.getOrDefault(false)
                 if (!bound) {

@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.saldovault.app.data.*
 import com.saldovault.app.speech.*
+import com.saldovault.core.VoiceTranscriptionProgress
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -56,7 +57,7 @@ import java.time.*
                     modifier=Modifier.testTag("voice-note-preview").semantics { heading() })
                 Text(voiceNoteTime(j.optInt("durationSamples")),style=MaterialTheme.typography.bodyMedium.copy(textDirection=TextDirection.Ltr))
             } else Text(Instant.ofEpochMilli(j.optLong("startedAt",row.updatedAt)).atZone(s.homeZone()).toLocalDate().toString())
-            if(!preview)Caption(when(status){"recording"->tr("Recording","جارٍ التسجيل");"processing"->tr("Processing on this phone","تتم المعالجة على الهاتف");"ready"->tr("Ready for review","جاهز للمراجعة");"interrupted"->tr("Interrupted · saved audio retained","متوقف · الصوت المحفوظ متاح");"restored"->tr("Restored","تمت الاستعادة");else->tr("Partial transcript · check original audio","نص جزئي · راجع الصوت الأصلي")})
+            if(!preview)Caption(when(status){"recording"->tr("Recording","جارٍ التسجيل");"processing"->VoiceTranscriptionProgress.percent(j.optInt("processedSamples"),j.optInt("durationSamples")).let { percent->tr("Transcribing · $percent%","جارٍ التفريغ · $percent%") };"ready"->tr("Ready for review","جاهز للمراجعة");"interrupted"->tr("Interrupted · saved audio retained","متوقف · الصوت المحفوظ متاح");"restored"->tr("Restored","تمت الاستعادة");else->tr("Partial transcript · check original audio","نص جزئي · راجع الصوت الأصلي")})
             if(!preview)PagedEvidence(voiceTranscriptPreview(transcript,status in setOf("recording","processing"),ar),row.id)
             if(j.optString("speechQuality") != "" && j.optString("speechQuality") == "compact")
                 Caption(tr("Compact offline recognition was used. Check names and amounts before confirming.",

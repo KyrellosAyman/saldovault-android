@@ -1,5 +1,9 @@
 # Change log
 
+## 0.1.0-dev.37 — continuous voice transcription candidate
+
+- 7 December 2026. Dev.37 candidate implements one durable ordered live/final voice decoder, automatic completion on stop/timeout, unique-sample progress and foreground background processing. Prior Dev.36 evidence remains scoped. Build, runtime, speed, signing and physical-device gates are pending; see docs/DEV37_CONTINUOUS_VOICE.md.
+
 ## 0.1.0-dev.34 — internal transaction-review candidate
 
 - Resolve spoken amounts, currencies, named funding accounts, multiple expenses, refunds and explicit transfers in Arabic and English.

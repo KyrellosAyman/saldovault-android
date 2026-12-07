@@ -17,8 +17,8 @@ import com.saldovault.core.SpeechWindows
 import com.saldovault.core.AudioSlice
 import com.saldovault.core.VoiceNoteLimit
 import com.saldovault.core.VoiceDecodePolicy
+import com.saldovault.core.VoiceTranscriptionProgress
 import kotlinx.coroutines.*
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,26 +34,31 @@ import java.util.UUID
 
 internal data class LiveVoiceNote(
     val samples: Int = 0, val level: Float = 0f, val starting: Boolean = true,
-    val transcript: String = "", val previewAvailable: Boolean = true, val stopping: Boolean = false
+    val transcript: String = "", val previewAvailable: Boolean = true, val stopping: Boolean = false,
+    val processedSamples: Int = 0
 )
 
-/** Foreground capture with encrypted windows and explicitly requested transcription. */
+/** Capture and final transcription share one durable foreground session. */
 class DiaryService:Service() {
     companion object {
         private val _liveNote = MutableStateFlow<LiveVoiceNote?>(null)
         internal val liveNote = _liveNote.asStateFlow()
+        @Volatile internal var activeSessionId: String? = null
+            private set
     }
     private val recorderLock = Any()
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
     @Volatile private var recording=false
     @Volatile private var captureFinished=false
     private var audio:AudioRecord?=null
-    private var session:String?=null
+    @Volatile private var session:String?=null
     private var wake:PowerManager.WakeLock?=null
     @Volatile private var activeDecoder:SpeechDecodeClient?=null
     @Volatile private var processingActive=false
     private var latestStartId=0
-    private var arabic=false
+    @Volatile private var arabic=false
+    @Volatile private var processingPercent=0
+    @Volatile private var finalTotalSamples=0
     override fun onCreate() {
         super.onCreate()
         scope.launch {
@@ -78,9 +83,10 @@ class DiaryService:Service() {
             arabic=intent.getBooleanExtra("arabic",arabic)
             if(session==null) stopSelf(startId)
             else if(recording) stopCapture()
-            else if(captureFinished && _liveNote.value == null && processingActive) {
-                pauseProcessing("Processing paused. Saved audio can be resumed.")
-            }
+            return START_NOT_STICKY
+        }
+        if (intent?.action == "pause") {
+            if (captureFinished && processingActive) pauseProcessing("Processing paused. Saved audio can be resumed.")
             return START_NOT_STICKY
         }
         if(session!=null)return START_NOT_STICKY
@@ -91,7 +97,8 @@ class DiaryService:Service() {
         if(!resume&&checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){stopSelf();return START_NOT_STICKY}
         val id=if(resume)intent?.getStringExtra("session")?:run { stopSelf();return START_NOT_STICKY }else UUID.randomUUID().toString()
         if(!Regex("[a-f0-9-]{36}").matches(id)){stopSelf();return START_NOT_STICKY}
-        session=id;recording=!resume;captureFinished=resume;processingActive=resume
+        session=id;activeSessionId=id;recording=!resume;captureFinished=resume;processingActive=resume
+        processingPercent=0;finalTotalSamples=0
         if(!resume) _liveNote.value = LiveVoiceNote()
         try { showForeground(resume) }catch(e:Exception){pauseProcessing("Speech could not start. Open the app to resume saved audio.");return START_NOT_STICKY}
         wake=runCatching { getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"SaldoVault:diary") }.getOrNull()
@@ -99,7 +106,9 @@ class DiaryService:Service() {
         scope.launch {
             try {
                 (application as VaultApp).repository.setting("speechAttention","")
-                if(resume)process(id, requestedLanguage)else record(id)
+                if(resume) {
+                    if(!process(id, requestedLanguage)) markInterrupted(id, "Speech processing stopped. Saved audio is retained; try Resume saved audio.")
+                } else record(id, requestedLanguage)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -110,46 +119,76 @@ class DiaryService:Service() {
                 _liveNote.value=null;processingActive=false
                 runCatching { wake?.takeIf { it.isHeld }?.release() };wake=null
                 withContext(NonCancellable+Dispatchers.Main) {
-                    session=null;runCatching { stopForeground(STOP_FOREGROUND_REMOVE) };stopSelf(latestStartId)
+                    session=null;activeSessionId=null;runCatching { stopForeground(STOP_FOREGROUND_REMOVE) };stopSelf(latestStartId)
                 }
             }
         }
         return START_NOT_STICKY
     }
-    private fun showForeground(processing:Boolean) {
+    private fun notification(processing:Boolean): Notification {
         val manager=getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("voice",trDeviceMessage(arabic,"Voice diary","اليومية الصوتية"),NotificationManager.IMPORTANCE_LOW))
         val pending=PendingIntent.getActivity(this,1,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE)
-        val stop=PendingIntent.getService(this,2,Intent(this,DiaryService::class.java).setAction("stop"),PendingIntent.FLAG_IMMUTABLE)
-        val notification=NotificationCompat.Builder(this,"voice").setSmallIcon(R.drawable.ic_vault).setContentTitle(trDeviceMessage(arabic,"Voice diary","اليومية الصوتية")).setContentText(if(processing)trDeviceMessage(arabic,"Processing saved audio","جارٍ تفريغ الصوت المحفوظ")else trDeviceMessage(arabic,"Recording on this phone","جارٍ التسجيل على هذا الهاتف")).setContentIntent(pending).addAction(0,if(processing)trDeviceMessage(arabic,"Pause","إيقاف مؤقت")else trDeviceMessage(arabic,"Stop","إيقاف"),stop).setOngoing(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build()
+        // Distinct actions prevent a delayed second Stop tap from pausing transcription.
+        val action=if(processing)"pause"else"stop"
+        val stop=PendingIntent.getService(this,if(processing)3 else 2,Intent(this,DiaryService::class.java).setAction(action),PendingIntent.FLAG_IMMUTABLE)
+        val text=if(processing)trDeviceMessage(arabic,"Transcribing · $processingPercent%","جارٍ التفريغ · $processingPercent%")
+            else trDeviceMessage(arabic,"Recording and transcribing on this phone","جارٍ التسجيل والتفريغ على هذا الهاتف")
+        return NotificationCompat.Builder(this,"voice").setSmallIcon(R.drawable.ic_vault)
+            .setContentTitle(trDeviceMessage(arabic,"Voice diary","اليومية الصوتية"))
+            .setContentText(text).setContentIntent(pending)
+            .addAction(0,if(processing)trDeviceMessage(arabic,"Pause","إيقاف مؤقت")else trDeviceMessage(arabic,"Stop","إيقاف"),stop)
+            .setOngoing(true).setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .apply { if(processing)setProgress(100,processingPercent,false) }.build()
+    }
+    private fun showForeground(processing:Boolean) {
+        val notification=notification(processing)
         if(android.os.Build.VERSION.SDK_INT>=29)startForeground(500,notification,SpeechForeground.type(processing))else startForeground(500,notification)
+    }
+    private fun publishProgress(processed:Int,total:Int,complete:Boolean=false) {
+        val next=VoiceTranscriptionProgress.percent(processed,if(finalTotalSamples>0)finalTotalSamples else total,complete)
+        val changed=next!=processingPercent
+        processingPercent=next
+        if(changed&&captureFinished&&processingActive)runCatching {
+            getSystemService(NotificationManager::class.java).notify(500,notification(true))
+        }
     }
     private suspend fun markInterrupted(id:String?,reason:String) {
         val repo=(application as VaultApp).repository
-        repo.setting("speechAttention",reason)
-        if(id!=null) repo.db.withTransaction {
+        val changed=if(id!=null) repo.db.withTransaction {
             repo.dao.document(id)?.let { row ->
                 val payload = JSONObject(row.payload)
                 if(payload.optString("status") in setOf("recording","processing")) {
                     if(payload.optString("status") == "recording") {
                         val samples = repo.dao.documentsByPrefix("voicechunk","chunk:$id:%")
                             .sumOf { JSONObject(it.payload).optInt("newSamples",0).toLong() }
-                        payload.put("reviewAudio",true).put("durationSamples",samples.coerceIn(0L,VoiceNoteLimit.maxSamples.toLong()))
+                        payload.put("reviewAudio",payload.optString("transcript").isBlank() && payload.optInt("processedSamples")==0)
+                            .put("durationSamples",samples.coerceIn(0L,VoiceNoteLimit.maxSamples.toLong()))
                     }
                     repo.dao.document(row.copy(payload=payload.put("status","interrupted").put("processingError",reason).toString()))
-                }
-            }
+                    true
+                } else false
+            } ?: false
+        } else false
+        if(changed)repo.setting("speechAttention",reason)
+    }
+    private fun preserveAfterCancellation(id:String?,reason:String) {
+        val job=scope.coroutineContext[Job]
+        (application as VaultApp).scope.launch {
+            try {
+                // Never race an in-flight transaction; already committed chunks remain done.
+                job?.join()
+                markInterrupted(id,reason)
+            } catch (e:CancellationException) { throw e }
+              catch (_:Exception) { /* Startup recovery retains committed chunks. */ }
         }
     }
     private fun pauseProcessing(reason:String) {
-        stopCapture();captureFinished=true;activeDecoder?.close()
+        stopCapture();activeDecoder?.close()
         val id=session
-        (application as VaultApp).scope.launch {
-            try { markInterrupted(id,reason) }
-            catch (e:CancellationException) { throw e }
-            catch (_:Exception) { /* Startup recovery will retain already committed chunks. */ }
-        }
-        scope.cancel();runCatching { stopForeground(STOP_FOREGROUND_REMOVE) };stopSelf()
+        scope.cancel()
+        preserveAfterCancellation(id,reason)
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) };stopSelf()
     }
     override fun onTimeout(startId:Int,fgsType:Int){pauseProcessing("Android paused background processing. Saved audio can be resumed from the app.")}
     private fun keepAwake(){runCatching { wake?.let { if(!it.isHeld)it.acquire(10*60*1000L) } }}
@@ -190,13 +229,14 @@ class DiaryService:Service() {
         error("Microphone capture unavailable")
     }
 
-    private suspend fun record(id: String) {
+    private suspend fun record(id: String, language: VoiceLanguage) = coroutineScope {
         val repo = (application as VaultApp).repository
         val dir = File(noBackupFilesDir, "voice/$id").apply { check(mkdirs() || isDirectory) }
         val secrets = DeviceSecrets(this)
         val windows = SpeechWindows()
         val frame = ShortArray(512)
         val payload = JSONObject().put("status", "recording").put("startedAt", System.currentTimeMillis()).put("transcript", "")
+            .put(VoiceLanguage.extra,language.id).put("processedSamples",0)
         var sequence = 0
         var storedSamples = 0
         var captured = 0
@@ -204,10 +244,10 @@ class DiaryService:Service() {
         var captureError: String? = null
         var audioWriteFailed = false
         var deadline: Job? = null
-        // Queue only encrypted chunk IDs. Capture never waits on inference, and a
-        // single worker owns the model and processes windows in recording order.
-        val previews = Channel<String>(32)
-        var previewJob: Job? = null
+        // A single decoder consumes committed encrypted windows in order, while
+        // the recorder keeps capturing. Its completed results are the final results.
+        // The database itself is the queue, so no window can be dropped by backpressure.
+        var decodeJob: Deferred<Boolean>? = null
         repo.dao.document(DocumentRow(id, "voice", payload.toString()))
 
         suspend fun save(slice: AudioSlice) {
@@ -225,7 +265,6 @@ class DiaryService:Service() {
                     .put("startSample", slice.startSample).put("newSamples", slice.newSamples).put("overlapSamples", slice.overlapSamples)
                 try { repo.dao.document(DocumentRow("chunk:$id:$sequence", "voicechunk", metadata.toString())) }
                 catch (e: Exception) { file.delete(); throw e }
-                previews.trySend("chunk:$id:$sequence")
                 sequence++
                 storedSamples += slice.newSamples
             } finally {
@@ -236,46 +275,14 @@ class DiaryService:Service() {
 
         try {
             DiaryAudio.stopPlayback()
-            val recorder = startMicrophone() ?: return
+            val recorder = startMicrophone() ?: return@coroutineScope
             _liveNote.value = LiveVoiceNote(starting = false)
-            previewJob = scope.launch {
-                val decoder = SpeechDecodeClient(this@DiaryService)
-                activeDecoder = decoder
-                try {
-                    var transcript = ""
-                    for (chunkId in previews) {
-                        ensureActive()
-                        val row = repo.dao.document(chunkId) ?: continue
-                        val chunk = JSONObject(row.payload)
-                        val file = File(chunk.getString("path")).canonicalFile
-                        require(file.path.startsWith(dir.canonicalPath + File.separator))
-                        val bytes = secrets.unseal(AtomicFile(file).readFully())
-                        val result = try {
-                            // The preview is deliberately lightweight and lives outside the recorder.
-                            decoder.decode(bytes, VoiceLanguage.AUTOMATIC, compact = true, preview = true)
-                        } finally {
-                            bytes.fill(0)
-                        }
-                        val text = try {
-                            ensureActive()
-                            requireNotNull(result) { "Live transcription unavailable" }
-                            String(result, Charsets.UTF_8).trim().let { if (it == "[BLANK_AUDIO]") "" else it }
-                        } finally { result?.fill(0) }
-                        // Keep preview provisional; final review always decodes the original
-                        // encrypted audio with the best available safe model.
-                        transcript = TranscriptJoiner.append(transcript, text)
-                        _liveNote.update { it?.copy(transcript = transcript) }
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    _liveNote.update { it?.copy(previewAvailable = false) }
-                } finally {
-                    decoder.close()
-                    if (activeDecoder === decoder) activeDecoder = null
+            decodeJob = async {
+                process(id, language, duringCapture = true).also { success ->
+                    if(!success) _liveNote.update { it?.copy(previewAvailable = false) }
                 }
             }
-            deadline = scope.launch { delay(VoiceNoteLimit.deadlineMillis); stopCapture() }
+            deadline = launch { delay(VoiceNoteLimit.deadlineMillis); stopCapture() }
             while (recording && captured < VoiceNoteLimit.maxSamples) {
                 val count = VoiceNoteLimit.readableSamples(captured, frame.size - pending)
                 val read = recorder.read(frame, pending, count)
@@ -324,45 +331,69 @@ class DiaryService:Service() {
             } catch (_: Exception) {
                 captureError = "Final audio could not be saved"
             } finally {
-                // Stop preview inference before exposing resumable saved audio.
-                // All encrypted audio windows remain queued for final transcription.
-                previews.close()
-                activeDecoder?.close()
-                withContext(NonCancellable) { previewJob?.cancelAndJoin() }
                 frame.fill(0)
-                captureFinished=true
-                if (currentCoroutineContext().isActive) {
-                    if (storedSamples == 0) {
+                if (!currentCoroutineContext().isActive || storedSamples == 0) {
+                    activeDecoder?.close()
+                    withContext(NonCancellable) { decodeJob?.cancelAndJoin() }
+                    if (currentCoroutineContext().isActive) {
                         repo.dao.deleteDocument(id)
                         dir.delete()
                         captureError?.let { repo.setting("speechAttention", it) }
-                    } else {
-                        payload.put("status", "interrupted").put("reviewAudio", true).put("durationSamples", storedSamples)
-                        captureError?.let { payload.put("error", it) }
-                        repo.dao.document(DocumentRow(id, "voice", payload.toString()))
                     }
+                } else {
+                    // Hand off to media processing BEFORE exposing the completed recording.
+                    // Merge the latest persisted transcript instead of overwriting it.
+                    val done = repo.db.withTransaction {
+                        val row=requireNotNull(repo.dao.document(id))
+                        val current=JSONObject(row.payload)
+                        current.put("status","processing").put("durationSamples",storedSamples)
+                        current.remove("reviewAudio")
+                        captureError?.let { current.put("error",it) }
+                        repo.dao.document(row.copy(payload=current.toString()))
+                        current.optInt("processedSamples")
+                    }
+                    processingActive=true
+                    finalTotalSamples=storedSamples
+                    processingPercent=VoiceTranscriptionProgress.percent(done,storedSamples)
+                    withContext(Dispatchers.Main) { showForeground(true) }
+                    // Publish EOF only AFTER the last chunk and the stable total are durable.
+                    captureFinished=true
                 }
                 _liveNote.value = null
             }
         }
+        if (storedSamples > 0) {
+            // Do not cancel or restart successful live work. If its process died,
+            // make one fresh attempt, skipping every already committed chunk.
+            if(decodeJob?.await()!=true && !process(id,language)) {
+                markInterrupted(id,"Speech processing stopped. Saved audio is retained; try Resume saved audio.")
+            }
+        }
     }
-    private suspend fun process(id: String, requestedLanguage: VoiceLanguage) {
+    private suspend fun process(id: String, requestedLanguage: VoiceLanguage, duringCapture:Boolean=false):Boolean {
         val repo=(application as VaultApp).repository;val secrets=DeviceSecrets(this)
         var decoder:SpeechDecodeClient?=null
         try {
             val language = repo.db.withTransaction {
                 val row = repo.dao.document(id) ?: return@withTransaction null
                 val payload = JSONObject(row.payload)
-                if (payload.optString("status") != "interrupted") return@withTransaction null
+                val status=payload.optString("status")
+                if (duringCapture && status !in setOf("recording","processing") ||
+                    !duringCapture && status !in setOf("interrupted","processing")) return@withTransaction null
                 val selected = if (payload.optBoolean("reviewAudio")) requestedLanguage
                     else VoiceLanguage.fromId(payload.optString(VoiceLanguage.extra))
                 payload.put(VoiceLanguage.extra, selected.id)
-                payload.put("status", "processing")
+                if(!duringCapture) {
+                    val chunks=repo.dao.documentsByPrefix("voicechunk","chunk:$id:%").map { JSONObject(it.payload) }
+                    payload.put("status","processing")
+                        .put("durationSamples",chunks.sumOf { it.optInt("newSamples") })
+                        .put("processedSamples",chunks.filter { it.optString("status")=="done" }.sumOf { it.optInt("newSamples") })
+                }
                 payload.remove("processingError")
                 payload.remove("reviewAudio")
                 repo.dao.document(row.copy(payload=payload.toString()))
                 selected
-            } ?: return
+            } ?: return false
             val memory = ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
             // Respect current memory pressure before loading the optional heavy model.
             var compact = memory.lowMemory || (SawtPack.installed(this) != null &&
@@ -373,10 +404,20 @@ class DiaryService:Service() {
             newDecoder()
             currentCoroutineContext().ensureActive()
             var transcript=JSONObject(repo.dao.document(id)?.payload?:"{}").optString("transcript")
+            var processed=repo.dao.documentsByPrefix("voicechunk","chunk:$id:%").sumOf {
+                JSONObject(it.payload).let { j->if(j.optString("status")=="done")j.optInt("newSamples")else 0 }
+            }
             while(true) {
                 currentCoroutineContext().ensureActive();keepAwake()
-                val queued=repo.dao.documentsByPrefix("voicechunk","chunk:$id:%").filter { JSONObject(it.payload).optString("status")!="done" }.minByOrNull { JSONObject(it.payload).getInt("sequence") }
-                if(queued==null){if(captureFinished)break;delay(250);continue}
+                // Snapshot EOF *before* searching: observing EOF after an empty
+                // query could incorrectly skip the final just-committed window.
+                val finished=captureFinished
+                val chunks=repo.dao.documentsByPrefix("voicechunk","chunk:$id:%")
+                val total=chunks.sumOf { JSONObject(it.payload).optInt("newSamples") }
+                if(finished && finalTotalSamples==0)finalTotalSamples=total
+                publishProgress(processed,total)
+                val queued=chunks.filter { JSONObject(it.payload).optString("status")!="done" }.minByOrNull { JSONObject(it.payload).getInt("sequence") }
+                if(queued==null){if(finished)break;delay(100);continue}
                 val j=JSONObject(queued.payload)
                 val file=File(j.getString("path")).canonicalFile
                 require(file.path.startsWith(File(noBackupFilesDir,"voice/$id").canonicalPath+File.separator)){"Invalid saved audio path"}
@@ -400,24 +441,47 @@ class DiaryService:Service() {
                 }finally{result.fill(0)}
                 j.remove("automaticPreview")
                 transcript=TranscriptJoiner.append(transcript,text)
+                val nextProcessed=(processed+j.optInt("newSamples")).coerceIn(0,VoiceNoteLimit.maxSamples)
+                currentCoroutineContext().ensureActive()
                 // A crash can commit the chunk, transcript and extracted draft only together.
                 repo.db.withTransaction {
-                    val voice=JSONObject(requireNotNull(repo.dao.document(id)).payload).put("status",if(recording)"recording"else"processing").put("transcript",transcript)
+                    val voice=JSONObject(requireNotNull(repo.dao.document(id)).payload)
+                        .put("transcript",transcript).put("processedSamples",nextProcessed)
                     if(compact)voice.put("speechQuality","compact")
                     repo.dao.document(queued.copy(payload=j.put("status","done").put("transcript",text).toString()))
                     repo.dao.document(DocumentRow(id,"voice",voice.toString()))
                     if (transcript.isNotBlank()) CaptureService(repo).ingest(transcript,"voice:$id",replaceDraft=true,provisional=true,occurredAt=Instant.ofEpochMilli(voice.optLong("startedAt",System.currentTimeMillis())))
                 }
+                processed=nextProcessed
+                _liveNote.update { it?.copy(transcript=transcript,processedSamples=processed,previewAvailable=true) }
+                publishProgress(processed,total)
             }
+            currentCoroutineContext().ensureActive()
             repo.db.withTransaction {
                 val j=JSONObject(requireNotNull(repo.dao.document(id)).payload)
                 j.put("status",if(j.has("error"))"partial"else"ready")
+                    .put("processedSamples",processed)
+                j.remove("processingError")
                 if (transcript.isNotBlank()) CaptureService(repo).ingest(transcript,"voice:$id",replaceDraft=true,provisional=false,occurredAt=Instant.ofEpochMilli(j.optLong("startedAt",System.currentTimeMillis())))
                 repo.dao.document(DocumentRow(id,"voice",j.toString()))
             }
+            publishProgress(processed,processed,complete=true)
+            return true
         }catch(e:CancellationException){throw e}
-        catch(e:Exception){recording=false;runCatching { audio?.stop() };val j=JSONObject(repo.dao.document(id)?.payload?:"{}");val ar=repo.metadata(listOf("setting")).setting("language","en")=="ar";j.put("status","interrupted").put("processingError",trDeviceMessage(ar,"Speech processing stopped. Saved audio is retained; try Resume saved audio.","توقفت معالجة الصوت. الصوت المحفوظ متاح؛ حاول استكماله."));repo.dao.document(DocumentRow(id,"voice",j.toString()))}
+        catch(e:Exception){
+            // A failed decoder must never stop microphone capture or overwrite
+            // durable progress. The caller retries/resumes only the queued windows.
+            return false
+        }
         finally { decoder?.close();if(activeDecoder===decoder)activeDecoder=null }
     }
-    override fun onDestroy(){stopCapture();_liveNote.value=null;activeDecoder?.close();runCatching { wake?.takeIf { it.isHeld }?.release() };scope.cancel();super.onDestroy()}
+    override fun onDestroy(){
+        val id=session
+        stopCapture();_liveNote.value=null;activeDecoder?.close()
+        runCatching { wake?.takeIf { it.isHeld }?.release() }
+        scope.cancel()
+        if(id!=null)preserveAfterCancellation(id,"Processing paused. Saved audio can be resumed.")
+        if(activeSessionId==id)activeSessionId=null
+        super.onDestroy()
+    }
 }

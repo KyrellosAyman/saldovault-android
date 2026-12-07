@@ -36,13 +36,14 @@ class VaultApp:Application() {
         try { database.withTransaction {
             repository.dao.documentsOfKinds(listOf("voice")).forEach { row->
                 val j=org.json.JSONObject(row.payload);val status=j.optString("status")
-                if(status in listOf("recording","processing")) {
+                if(status in listOf("recording","processing") && row.id != com.saldovault.app.speech.DiaryService.activeSessionId) {
                     if(status=="processing")j.put("processingError","Processing paused. Saved audio can be resumed.")
                     else {
                         if(!j.has("error"))j.put("error","Capture was interrupted. Saved audio can be resumed.")
                         val chunks = repository.dao.documentsByPrefix("voicechunk", "chunk:${row.id}:%")
                         val samples = chunks.sumOf { org.json.JSONObject(it.payload).optInt("newSamples",0).toLong() }
-                        j.put("reviewAudio",true).put("durationSamples",samples.coerceIn(0L,com.saldovault.core.VoiceNoteLimit.maxSamples.toLong()))
+                        j.put("reviewAudio",j.optString("transcript").isBlank() && j.optInt("processedSamples")==0)
+                            .put("durationSamples",samples.coerceIn(0L,com.saldovault.core.VoiceNoteLimit.maxSamples.toLong()))
                     }
                     repository.dao.document(row.copy(payload=j.put("status","interrupted").toString()))
                 }

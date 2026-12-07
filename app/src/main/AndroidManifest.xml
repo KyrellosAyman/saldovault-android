@@ -21,6 +21,6 @@
             <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED"/></intent-filter>
         </receiver>
         <service android:name=".speech.SpeechDecodeService" android:exported="false" android:process=":speechdecode"/>
-        <service android:name=".speech.DiaryService" android:exported="false" android:foregroundServiceType="microphone|dataSync|mediaProcessing"/>
+        <service android:name=".speech.DiaryService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="microphone|dataSync|mediaProcessing"/>
     </application>
 </manifest>
