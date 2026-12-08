@@ -34,15 +34,27 @@ class VoiceSavedAudioRegressionTest {
     @Test fun mixedVoiceProgressAndFinalTranscript() = exercise("mixed", VoiceLanguage.AUTOMATIC, true, true)
 
     private fun exercise(name: String, language: VoiceLanguage, arabic: Boolean, latin: Boolean): Unit = runBlocking {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        check(Build.HARDWARE in listOf("ranchu", "goldfish") && context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        // Explicit opt-in permits the owner's disposable physical Firebase Test Lab
+        // device, never a production wallet. The target must always be debuggable.
+        val disposablePhysical = InstrumentationRegistry.getArguments().getString("physicalVoiceRegression") == "true"
+        check((Build.HARDWARE in listOf("ranchu", "goldfish") || disposablePhysical) &&
+            context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
         val app = context.applicationContext as VaultApp
         val repo = app.repository
         withTimeout(20_000) { app.scope.coroutineContext[Job]!!.children.toList().forEach { it.join() } }
         val before = repo.snapshot()
+        // Test-Lab runs only against a fresh, synthetic debug installation.
+        if (disposablePhysical) assertTrue("Use a dedicated empty test installation", before.entries.isEmpty())
         val fixtureDir = File(context.filesDir, "voice-regression")
-        val fixture = JSONObject(File(fixtureDir, "manifest.json").readText()).getJSONObject(name)
-        val pcm = File(fixtureDir, "$name.pcm").readBytes()
+        fun readFixture(file: String): ByteArray {
+            val staged = File(fixtureDir, file)
+            return if (staged.isFile) staged.readBytes()
+            else instrumentation.context.assets.open("voice-regression/$file").use { it.readBytes() }
+        }
+        val fixture = JSONObject(String(readFixture("manifest.json"), Charsets.UTF_8)).getJSONObject(name)
+        val pcm = readFixture("$name.pcm")
         assertEquals(fixture.getString("pcmSha256"), MessageDigest.getInstance("SHA-256").digest(pcm).joinToString("") { "%02x".format(it) })
         assertTrue(pcm.size in 32000..3_840_000 && pcm.size % 2 == 0)
         val id = UUID.randomUUID().toString()

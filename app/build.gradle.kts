@@ -55,6 +55,9 @@ android {
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     androidResources { noCompress += "bin" }
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/speechAssets"))
+    // Optional pinned public fixture inputs are available to instrumentation only.
+    // Stage before :app:assembleDebugAndroidTest for Firebase disposable devices.
+    sourceSets.getByName("androidTest").assets.srcDir(layout.buildDirectory.dir("generated/voiceRegressionAssets"))
     if (sawtRuntime.isPresent) {
         val runtime = sawtRuntime.get()
         for (abi in listOf("arm64-v8a", "x86_64")) {
