@@ -27,6 +27,7 @@ jobs:
             gradle
             scripts
             third_party
+            docs/evidence/dev13
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -81,6 +82,10 @@ jobs:
           if lint.exists():
               print(lint.read_text().splitlines()[-1])
           PY_REPORT
+      - name: Stage pinned real-speech regression inputs
+        run: |
+          command -v ffmpeg
+          python3 scripts/stage_voice_regression.py qa/voice-regression
       - name: Stage Android test inputs on this runner
         run: |
           mkdir -p qa/debug qa/release qa/instrumentation
@@ -123,8 +128,24 @@ jobs:
           emulator-boot-timeout: 240
           disable-animations: true
           script: scripts/run_android_ci_checks.sh
+      - name: Preserve Android test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-evidence-${{ github.sha }}
+          path: |
+            real-speech-regression.log
+            speech-worker-test.log
+            voice-note-limit-test.log
+            voice-language-selection-test.log
+            apk-checks/*.json
+            app/build/test-results/**/*.xml
+            core/build/test-results/**/*.xml
+          if-no-files-found: warn
+          retention-days: 5
       - name: Require packaging and emulator checks to pass
         if: always()
         run: |
           test "${{ steps.packaging_checks.outcome }}" = success
           test "${{ steps.native_checks.outcome }}" = success
+

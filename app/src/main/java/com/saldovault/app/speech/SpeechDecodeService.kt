@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.Intent
 import android.os.*
 import android.os.Process
+import android.util.Log
 import com.saldovault.core.VoiceDecodePolicy
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -36,6 +37,20 @@ class SpeechDecodeService : Service() {
     @Volatile private var activeSession: String? = null
     @Volatile private var cancelledSession: String? = null
 
+    // Only this dedicated subprocess can be retired. A non-responsive native
+    // engine must not hold the wallet or next recording hostage indefinitely.
+    private fun cancelSession(session: String) {
+        cancelledSession = session
+        runCatching { engine?.cancel() }
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (activeSession == session && busy.get()) {
+                Log.w("SaldoVoice", "Retiring stalled speech-only process")
+                check(android.app.Application.getProcessName() == packageName + ":speechdecode")
+                Process.killProcess(Process.myPid())
+            }
+        }, VoiceDecodePolicy.cancelGraceMillis)
+    }
+
     override fun onCreate() {
         super.onCreate()
         workerThread = HandlerThread("private-voice-decode", Process.THREAD_PRIORITY_DEFAULT).apply { start() }
@@ -46,8 +61,7 @@ class SpeechDecodeService : Service() {
                 CANCEL -> {
                     val session = message.data.getString(SESSION)
                     if (session != null && (session == engineSession || session == activeSession)) {
-                        cancelledSession = session
-                        runCatching { engine?.cancel() }
+                        cancelSession(session)
                     }
                 }
                 DECODE -> {
@@ -108,10 +122,11 @@ class SpeechDecodeService : Service() {
                 Runtime.getRuntime().availableProcessors()
             ).coerceAtLeast(1)
             result = recognizer.transcribe(audio, threads, language)
-        } catch (_: Exception) {
-            // A recoverable decoder failure affects only this request.
-        } catch (_: LinkageError) {
-            // A missing native runtime is not a failure of the recording.
+        } catch (e: Exception) {
+            // No audio, transcript, paths, credentials or balances in diagnostics.
+            Log.w("SaldoVoice", "Decoder request failed: ${e.javaClass.simpleName}")
+        } catch (e: LinkageError) {
+            Log.w("SaldoVoice", "Decoder runtime failed: ${e.javaClass.simpleName}")
         } finally {
             raw.fill(0)
             pcm?.fill(0f)
@@ -135,7 +150,7 @@ class SpeechDecodeService : Service() {
     override fun onDestroy() {
         stopping.set(true)
         // Cancellation is thread-safe; native close is performed by the owning thread.
-        runCatching { engine?.cancel() }
+        activeSession?.let(::cancelSession) ?: runCatching { engine?.cancel() }
         worker.post {
             runCatching { engine?.close() }
             engine = null
@@ -144,3 +159,4 @@ class SpeechDecodeService : Service() {
         super.onDestroy()
     }
 }
+

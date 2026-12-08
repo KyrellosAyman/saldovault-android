@@ -98,7 +98,8 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                     Text(
                         if (hidden) tr("Preview hidden by amount privacy.", "المعاينة مخفية لحماية خصوصية المبالغ.")
                         else (if (sample.transcript.length > 320) "…" + sample.transcript.takeLast(320) else sample.transcript).ifBlank {
-                            if (sample.previewAvailable) tr("Listening and transcribing…", "جارٍ الاستماع والتفريغ…")
+                            if (sample.previewAvailable && sample.phase == "retrying") tr("Retrying local speech engine…", "جارٍ إعادة محاولة التفريغ…")
+                            else if (sample.previewAvailable) tr("Listening and transcribing…", "جارٍ الاستماع والتفريغ…")
                             else tr("Live decoding paused. Audio is saved; retrying after stop.", "توقف التفريغ المباشر. الصوت محفوظ؛ ستتم إعادة المحاولة بعد الإيقاف.")
                         },
                         style = MaterialTheme.typography.bodyMedium,
@@ -119,15 +120,20 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                 Text(if (sample.stopping) tr("Saving…", "جارٍ الحفظ…") else tr("Stop recording", "إيقاف التسجيل"))
             }
         } else if (processing) {
-            Text(tr("Transcribing on this phone…", "جارٍ تفريغ المقطع على هذا الهاتف…"),
-                style = MaterialTheme.typography.titleMedium)
             val note=requireNotNull(processingNote)
+            Text(when(note.optString("processingPhase", "waiting")) {
+                "retrying" -> tr("Retrying local speech engine…", "جارٍ إعادة محاولة التفريغ…")
+                "finalizing" -> tr("Saving transcript and suggestions…", "جارٍ حفظ النص والاقتراحات…")
+                "decoding" -> tr("Transcribing on this phone…", "جارٍ تفريغ المقطع على هذا الهاتف…")
+                else -> tr("Preparing offline speech model…", "جارٍ تجهيز نموذج الصوت المحلي…")
+            }, style = MaterialTheme.typography.titleMedium)
             val done=note.optInt("processedSamples")
             val total=note.optInt("durationSamples")
             val percent=VoiceTranscriptionProgress.percent(done,total)
             Text("$percent%", style=MaterialTheme.typography.headlineSmall,
                 modifier=Modifier.testTag("voice-note-transcription-percent"))
-            LinearProgressIndicator(progress={percent/100f}, modifier = Modifier.fillMaxWidth())
+            if (percent == 0) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            else LinearProgressIndicator(progress={percent/100f}, modifier = Modifier.fillMaxWidth())
             Caption(tr("Your recording is saved. Transcription continues in the background. You can pause and resume.", "تسجيلك محفوظ. يستمر التفريغ في الخلفية. يمكنك إيقاف التفريغ واستكماله."))
             OutlinedButton(onClick = ::stop, colors = readableOutlinedButtonColors(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(tr("Pause processing", "إيقاف التفريغ مؤقتاً")) }
@@ -141,3 +147,4 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
         }
     }
 }
+

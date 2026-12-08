@@ -14,6 +14,14 @@ class VoiceDecodePolicyTest {
         assertFalse(VoiceDecodePolicy.validPcmByteCount(VoiceNoteLimit.maxSamples*2))
     }
 
+    @Test fun nativeStallIsBoundedAndReconnectWaitsForRetirement() {
+        assertEquals(25_000L, VoiceDecodePolicy.requestTimeoutMillis(true, true))
+        assertEquals(45_000L, VoiceDecodePolicy.requestTimeoutMillis(true, false))
+        assertEquals(60_000L, VoiceDecodePolicy.requestTimeoutMillis(false, false))
+        assertTrue(VoiceDecodePolicy.reconnectDelayMillis > VoiceDecodePolicy.cancelGraceMillis)
+        assertTrue(VoiceDecodePolicy.bindTimeoutMillis < VoiceDecodePolicy.compactTimeoutMillis)
+    }
+
     @Test fun fullModelRequiresConservativeMemoryHeadroom() {
         assertTrue(VoiceDecodePolicy.canAttemptFull(12_000_000_000L, 5_000_000_000L, false))
         assertFalse(VoiceDecodePolicy.canAttemptFull(12_000_000_000L, 3_999_999_999L, false))
@@ -33,3 +41,4 @@ class VoiceDecodePolicyTest {
         assertEquals(0.5f, VoiceDecodePolicy.progress(VoiceNoteLimit.maxSamples/2), 0.00001f)
     }
 }
+

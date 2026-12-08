@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.os.*
 import android.os.Process
+import android.util.Log
 import com.saldovault.core.VoiceDecodePolicy
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex
@@ -80,7 +81,12 @@ internal class SpeechDecodeClient(context: Context) : AutoCloseable {
                 }
             }
         }
-        return withTimeoutOrNull(VoiceDecodePolicy.bindTimeoutMillis) { connected.await() }
+        return withTimeoutOrNull(VoiceDecodePolicy.bindTimeoutMillis) { connected.await() }.also {
+            if (it == null) {
+                Log.w("SaldoVoice", "Decoder binding unavailable")
+                close()
+            }
+        }
     }
 
     suspend fun decode(raw: ByteArray, language: VoiceLanguage, compact: Boolean, preview: Boolean): ByteArray? =
@@ -101,11 +107,15 @@ internal class SpeechDecodeClient(context: Context) : AutoCloseable {
                         putBoolean(SpeechDecodeService.COMPACT, compact)
                     }
                 })
-                val timeout = if (preview) VoiceDecodePolicy.previewTimeoutMillis else VoiceDecodePolicy.reviewTimeoutMillis
+                val timeout = VoiceDecodePolicy.requestTimeoutMillis(compact, preview)
                 withTimeoutOrNull(timeout) { request.reply.await() }.also {
-                    if (it == null) close()
+                    if (it == null) {
+                        Log.w("SaldoVoice", "Decoder unavailable or failed; retiring binding")
+                        close()
+                    }
                 }
             } catch (_: RemoteException) {
+                Log.w("SaldoVoice", "Decoder process disconnected")
                 close()
                 null
             } finally {
@@ -133,3 +143,4 @@ internal class SpeechDecodeClient(context: Context) : AutoCloseable {
         if (unbind) runCatching { app.unbindService(connection) }
     }
 }
+
