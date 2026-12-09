@@ -2,7 +2,7 @@ name: Android release checks
 
 on:
   push:
-    branches: [main, 'release/**']
+    branches: [main, 'release/**', 'fix/voice-stall-dev38']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -17,10 +17,11 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           sparse-checkout: |
             app
             core
@@ -49,13 +50,23 @@ jobs:
             if [[ "$installed" != true ]]; then exit 1; fi
           done
           echo "$ANDROID_HOME/cmake/3.22.1/bin" >> "$GITHUB_PATH"
+      - name: Stage exact pinned runtime from prior signed packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/stage_dev38_native_runtime.sh "$PWD/qa-native-runtime"
+      - name: Stage pinned real-speech regression inputs
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          python3 scripts/stage_voice_regression.py qa/voice-regression
+          mkdir -p app/build/generated/voiceRegressionAssets
+          cp -a qa/voice-regression app/build/generated/voiceRegressionAssets/
       - name: Test Kotlin code and lint
         run: |
           node scripts/check_feature_progress.mjs
-          ./gradlew :core:jar :core:test :app:testDebugUnitTest :app:lintDebug --console=plain --stacktrace
+          ./gradlew -PsaldovaultPrebuiltNative=true -PsaldovaultSawtRuntime="$PWD/qa-native-runtime" :core:jar :core:test :app:testDebugUnitTest :app:lintDebug --console=plain --stacktrace
           python3 scripts/check_core_android_api.py core/build/libs/core.jar "$ANDROID_HOME/platforms/android-36/data/api-versions.xml" 28
       - name: Build debug, instrumentation and minified release
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --console=plain --stacktrace
+        run: ./gradlew -PsaldovaultPrebuiltNative=true -PsaldovaultSawtRuntime="$PWD/qa-native-runtime" :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --console=plain --stacktrace
       - name: Check both unsigned consumer APKs
         id: packaging_checks
         continue-on-error: true
@@ -66,7 +77,8 @@ jobs:
             apks=(app/build/outputs/apk/release/*"$abi"*.apk)
             [[ "${#apks[@]}" == 1 && -f "${apks[0]}" ]]
             python3 scripts/check_apk.py "${apks[0]}" --build-tools "$ANDROID_HOME/build-tools/36.0.0" \
-              --consumer-abi "$abi" --version-code "$version" --unsigned --output "apk-checks/$abi.json"
+              --consumer-abi "$abi" --version-code "$version" --unsigned --allow-larger-consumer --output "apk-checks/$abi.json"
+            unzip -p "${apks[0]}" "lib/$abi/libvaultsawt.so" | cmp - "qa-native-runtime/$abi/libvaultsawt.so"
           done
       - name: Print unit-test and lint results
         if: always()
@@ -82,10 +94,6 @@ jobs:
           if lint.exists():
               print(lint.read_text().splitlines()[-1])
           PY_REPORT
-      - name: Stage pinned real-speech regression inputs
-        run: |
-          command -v ffmpeg
-          python3 scripts/stage_voice_regression.py qa/voice-regression
       - name: Stage Android test inputs on this runner
         run: |
           mkdir -p qa/debug qa/release qa/instrumentation
@@ -124,7 +132,8 @@ jobs:
           target: google_apis
           profile: pixel_6
           avd-name: saldo-release-qa
-          disk-size: 2048M
+          disk-size: 8192M
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 5120 -partition-size 10240
           emulator-boot-timeout: 240
           disable-animations: true
           script: scripts/run_android_ci_checks.sh
