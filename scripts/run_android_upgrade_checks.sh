@@ -13,7 +13,12 @@ echo "6fee2627d221d4c1f542b2893fd90dad6bad51c4c5e32bde09772d3d162f33b7  $old" | 
 work=$(mktemp -d)
 cleanup() {
   local status=$?
-  if (( status != 0 )); then adb logcat -b crash -d | tail -90 || true; fi
+  if (( status != 0 )); then
+    # Public CI: report only whether our synthetic app crashed; never dump system logs.
+    if adb logcat -b crash -d | grep -q "Process: com.saldovault.app,"; then
+      echo "SaldoVault process crashed during upgrade QA." >&2
+    fi
+  fi
   rm -rf "$work"
 }
 trap cleanup EXIT
