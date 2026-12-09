@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c82848e62b9e1e7100fe6f6a676b7073695a358c
+          ref: 8108614ce43423c4c4eed3bd2de66840d281ef7c
           persist-credentials: false
           sparse-checkout: |
             app
@@ -25,7 +25,7 @@ jobs:
             third_party
             docs/evidence/dev13
       - name: Verify the exact tested app revision
-        run: test "$(git rev-parse HEAD)" = c82848e62b9e1e7100fe6f6a676b7073695a358c
+        run: test "$(git rev-parse HEAD)" = 8108614ce43423c4c4eed3bd2de66840d281ef7c
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -91,7 +91,7 @@ jobs:
           apk=(release-candidate/*.apk)
           python3 scripts/check_apk.py "${apk[0]}" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --consumer-abi arm64-v8a --version-code 38 --unsigned --allow-larger-consumer --output release-candidate/unsigned-verification.json
           sha256sum release-candidate/*.apk > release-candidate/SHA256SUMS.txt
-          printf '%s\n' 'Unsigned consumer package; not installable or authorized for release. Source c82848e62b9e1e7100fe6f6a676b7073695a358c.' > release-candidate/README.txt
+          printf '%s\n' 'Unsigned consumer package; not installable or authorized for release. Source 8108614ce43423c4c4eed3bd2de66840d281ef7c.' > release-candidate/README.txt
       - uses: actions/upload-artifact@v4
         with:
           name: dev38-arm64-unsigned-candidate
