@@ -2,7 +2,7 @@ name: Android security build verification
 
 on:
   push:
-    branches: ['security/public-repo-hardening']
+    branches: ['security/public-repo-hardening', 'security/dependency-toolchain-critical']
     paths:
       - 'gradle/**'
       - 'settings.gradle.kts'
@@ -10,11 +10,10 @@ on:
       - '.github/workflows/android-security-build.yml'
   pull_request:
     branches: [main]
-    paths:
-      - 'gradle/**'
-      - 'settings.gradle.kts'
-      - 'build.gradle.kts'
-      - '.github/workflows/android-security-build.yml'
+
+concurrency:
+  group: android-security-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -48,3 +47,39 @@ jobs:
         run: |
           ./gradlew --version
           ./gradlew --no-daemon :core:test :app:compileDebugKotlin --console=plain
+      - name: Verify resolved security-critical classpath modules
+        run: |
+          ./gradlew --no-daemon buildEnvironment --console=plain > "$RUNNER_TEMP/build-environment.txt"
+          python3 - "$RUNNER_TEMP/build-environment.txt" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          source = Path(sys.argv[1]).read_text()
+          pattern = r"([\w.-]+:[\w.-]+):([\w.-]+)(?:\s+->\s+([\w.-]+))?"
+          effective = {}
+          for module, original, resolved in re.findall(pattern, source):
+              actual = resolved or original
+              effective.setdefault(module, set()).add(actual)
+          fixed = {
+              "org.jdom:jdom2": "2.0.6.1",
+              "com.google.protobuf:protobuf-java": "3.25.5",
+              "com.google.protobuf:protobuf-kotlin": "3.25.5",
+              "com.google.guava:guava": "33.7.2-jre",
+              "org.bitbucket.b_c:jose4j": "0.9.6",
+              "org.apache.commons:commons-compress": "1.26.0",
+              "io.opentelemetry:opentelemetry-api": "1.67.0",
+              "io.opentelemetry:opentelemetry-context": "1.67.0",
+          }
+          for module, versions in sorted(effective.items()):
+              if module in fixed or module.startswith(("org.bouncycastle:", "io.netty:")):
+                  print(module, ", ".join(sorted(versions)))
+              if module in fixed:
+                  assert versions == {fixed[module]}, f"Unexpected pinned version: {module}"
+          print("Not present in the project classpath:", ", ".join(sorted(set(fixed) - set(effective))) or "none")
+          assert effective, "No security-critical build modules were resolved"
+          for module, versions in effective.items():
+              if module.startswith("org.bouncycastle:") and module.endswith("-jdk18on"):
+                  assert versions == {"1.85"}, f"Unexpected Bouncy Castle version: {module}"
+              if module.startswith("io.netty:") and any(v.startswith("4.1.") for v in versions):
+                  assert versions == {"4.1.137.Final"}, f"Unexpected Netty version: {module}"
+          PY
