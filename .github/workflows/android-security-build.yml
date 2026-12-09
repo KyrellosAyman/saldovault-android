@@ -2,7 +2,7 @@ name: Android security build verification
 
 on:
   push:
-    branches: ['security/public-repo-hardening']
+    branches: ['security/public-repo-hardening', 'security/dependency-toolchain-critical']
     paths:
       - 'gradle/**'
       - 'settings.gradle.kts'
@@ -48,3 +48,25 @@ jobs:
         run: |
           ./gradlew --version
           ./gradlew --no-daemon :core:test :app:compileDebugKotlin --console=plain
+      - name: Verify resolved security-critical classpath modules
+        run: |
+          ./gradlew --no-daemon buildEnvironment --console=plain > "$RUNNER_TEMP/build-environment.txt"
+          python3 - "$RUNNER_TEMP/build-environment.txt" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          source = Path(sys.argv[1]).read_text()
+          pattern = r"(org\.bouncycastle:[\w-]+|io\.netty:[\w-]+):([\w.-]+)(?:\s+->\s+([\w.-]+))?"
+          effective = {}
+          for module, original, resolved in re.findall(pattern, source):
+              actual = resolved or original
+              effective.setdefault(module, set()).add(actual)
+          for module, versions in sorted(effective.items()):
+              print(module, ", ".join(sorted(versions)))
+          assert effective, "No security-critical build modules were resolved"
+          for module, versions in effective.items():
+              if module.startswith("org.bouncycastle:") and module.endswith("-jdk18on"):
+                  assert versions == {"1.85"}, f"Unexpected Bouncy Castle version: {module}"
+              if module.startswith("io.netty:") and any(v.startswith("4.1.") for v in versions):
+                  assert versions == {"4.1.137.Final"}, f"Unexpected Netty version: {module}"
+          PY
