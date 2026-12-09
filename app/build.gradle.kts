@@ -145,7 +145,7 @@ dependencies {
     implementation("net.zetetic:sqlcipher-android:4.19.1@aar")
     implementation("androidx.sqlite:sqlite:2.6.1")
     implementation("androidx.work:work-runtime-ktx:2.10.5")
-    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.biometric:biometric:1.4.0")
     implementation("com.google.android.gms:play-services-auth:22.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
     androidTestImplementation(platform("androidx.compose:compose-bom:2025.10.01"))
