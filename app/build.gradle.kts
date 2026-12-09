@@ -32,7 +32,6 @@ android {
     ndkVersion = "27.0.12077973"
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    kotlinOptions { jvmTarget = "17" }
     buildTypes {
         release { isMinifyEnabled=true;proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),"proguard-rules.pro") }
     }
@@ -42,8 +41,12 @@ android {
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+}
+
 // Recognition is a verified build input, shipped in the APK rather than downloaded by users.
-val prepareBundledSpeech by tasks.registering {
+val prepareBundledSpeech = tasks.register("prepareBundledSpeech") {
     val folder=layout.buildDirectory.dir("generated/speechAssets")
     doLast {
         val target=folder.get().file("ggml-base-q5_1.bin").asFile
@@ -77,7 +80,7 @@ fun verifiedInput(file:File,bytes:Long,sha:String):Boolean {
     file.inputStream().use { input->val buffer=ByteArray(65536);while(true){val n=input.read(buffer);if(n<0)break;digest.update(buffer,0,n)} }
     return digest.digest().joinToString(""){"%02x".format(it)}==sha
 }
-val prepareArabicSpeech by tasks.registering {
+val prepareArabicSpeech = tasks.register("prepareArabicSpeech") {
     doLast {
         val manifest=JsonSlurper().parse(file("src/main/assets/speech-ar/manifest.json")) as Map<*,*>
         val models=manifest["files"] as List<*>;check(models.size==8)
@@ -101,9 +104,9 @@ val prepareArabicSpeech by tasks.registering {
         }
     }
 }
-val moonshineArchive by configurations.creating { isCanBeConsumed=false;isTransitive=false }
+val moonshineArchive = configurations.create("moonshineArchive") { isCanBeConsumed=false;isTransitive=false }
 val moonshineInputs=layout.buildDirectory.dir("generated/moonshineRuntime")
-val prepareMoonshineRuntime by tasks.registering {
+val prepareMoonshineRuntime = tasks.register("prepareMoonshineRuntime") {
     inputs.files(moonshineArchive);outputs.dir(moonshineInputs)
     doLast {
         val archive=moonshineArchive.singleFile
