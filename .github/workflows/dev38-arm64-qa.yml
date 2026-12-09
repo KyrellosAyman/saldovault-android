@@ -1,0 +1,66 @@
+name: Dev.38 ARM64 physical QA package
+
+on:
+  push:
+    branches: ['qa/dev38-arm64-validation']
+    paths: ['.github/workflows/dev38-arm64-qa.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c82848e62b9e1e7100fe6f6a676b7073695a358c
+          persist-credentials: false
+          sparse-checkout: |
+            app
+            core
+            gradle
+            scripts
+            third_party
+            docs/evidence/dev13
+      - name: Verify the exact tested app revision
+        run: test "$(git rev-parse HEAD)" = c82848e62b9e1e7100fe6f6a676b7073695a358c
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android build tools
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$sdkmanager" --licenses > /dev/null
+          set -o pipefail
+          "$sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Stage pinned native runtime
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/stage_dev38_native_runtime.sh "$PWD/qa-native-runtime"
+      - name: Prepare synthetic-wallet and real-public-speech fixtures
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          python3 scripts/stage_voice_regression.py qa/voice-regression
+          mkdir -p app/build/generated/voiceRegressionAssets
+          cp -a qa/voice-regression app/build/generated/voiceRegressionAssets/
+      - name: Build an isolated debug test installation
+        run: |
+          ./gradlew -PsaldovaultPrebuiltNative=true -PsaldovaultSawtRuntime="$PWD/qa-native-runtime" :app:assembleDebug :app:assembleDebugAndroidTest --console=plain
+          mkdir physical-qa
+          cp app/build/outputs/apk/debug/*arm64-v8a*.apk physical-qa/
+          cp app/build/outputs/apk/androidTest/debug/*.apk physical-qa/
+          test "$(find physical-qa -name '*.apk' | wc -l)" -eq 2
+          sha256sum physical-qa/*.apk > physical-qa/SHA256SUMS.txt
+          printf '%s\n' 'Synthetic QA only. Not an owner-signed consumer release.' > physical-qa/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev38-arm64-physical-qa
+          path: physical-qa
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
