@@ -1,0 +1,50 @@
+name: Android security build verification
+
+on:
+  push:
+    branches: ['security/public-repo-hardening']
+    paths:
+      - 'gradle/**'
+      - 'settings.gradle.kts'
+      - 'build.gradle.kts'
+      - '.github/workflows/android-security-build.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'gradle/**'
+      - 'settings.gradle.kts'
+      - 'build.gradle.kts'
+      - '.github/workflows/android-security-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-security-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            app
+            core
+            gradle
+            third_party
+            scripts
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned Android build inputs
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$sdkmanager" --licenses > /dev/null
+          set -o pipefail
+          "$sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'cmake;3.22.1' 'ndk;27.0.12077973'
+      - name: Verify fixed Gradle and compile Android code
+        run: |
+          ./gradlew --version
+          ./gradlew --no-daemon :core:test :app:compileDebugKotlin --console=plain
