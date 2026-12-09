@@ -21,3 +21,21 @@ SaldoVault-Signing-Recovery.zip
 
 # Live loopback preview output; frozen evidence snapshots are kept separately.
 /docs/evidence/f14-categories/preview-*.log
+
+# Prevent accidental credential and private recovery material commits.
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.pfx
+*.pkcs12
+*.p8
+*.kdbx
+**/credentials.json
+**/service-account*.json
+**/service_account*.json
+**/client_secret*.json
+**/secrets.properties
+**/keystore.properties
+**/key.properties
+**/private-key*.json
