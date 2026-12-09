@@ -48,9 +48,28 @@ jobs:
           python3 scripts/stage_voice_regression.py qa/voice-regression
           mkdir -p app/build/generated/voiceRegressionAssets
           cp -a qa/voice-regression app/build/generated/voiceRegressionAssets/
+      - name: Scope instrumentation to the disposable physical speech checks
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("app/src/androidTest/java/com/saldovault/app/VaultTestRunner.kt")
+          source = path.read_text()
+          marker = "    override fun onStart() {"
+          assert source.count(marker) == 1
+          source = source.replace(marker, """    // QA-only runner configuration for the Firebase console, which does not expose arguments.
+              override fun onCreate(arguments: android.os.Bundle?) {
+                  val physicalArgs = android.os.Bundle(arguments ?: android.os.Bundle())
+                  physicalArgs.putString("class", "com.saldovault.app.VoiceSavedAudioRegressionTest")
+                  physicalArgs.putString("physicalVoiceRegression", "true")
+                  super.onCreate(physicalArgs)
+              }
+          """ + marker)
+          path.write_text(source)
+          PY
+          test "$(git diff --name-only)" = app/src/androidTest/java/com/saldovault/app/VaultTestRunner.kt
       - name: Build an isolated debug test installation
         run: |
-          ./gradlew -PsaldovaultPrebuiltNative=true -PsaldovaultSawtRuntime="$PWD/qa-native-runtime" :app:assembleDebug :app:assembleDebugAndroidTest --console=plain
+          ./gradlew -PsaldovaultPrebuiltNative=true -PsaldovaultSawtRuntime="$PWD/qa-native-runtime" :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --console=plain
           mkdir physical-qa
           cp app/build/outputs/apk/debug/*arm64-v8a*.apk physical-qa/
           cp app/build/outputs/apk/androidTest/debug/*.apk physical-qa/
@@ -59,8 +78,24 @@ jobs:
           printf '%s\n' 'Synthetic QA only. Not an owner-signed consumer release.' > physical-qa/README.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: dev38-arm64-physical-qa
+          name: dev38-arm64-physical-qa-targeted
           path: physical-qa
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Prepare unsigned release for private owner signing only
+        run: |
+          mkdir release-candidate
+          cp app/build/outputs/apk/release/*arm64-v8a*.apk release-candidate/
+          test "$(find release-candidate -name '*.apk' | wc -l)" -eq 1
+          apk=(release-candidate/*.apk)
+          python3 scripts/check_apk.py "${apk[0]}" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --consumer-abi arm64-v8a --version-code 38 --unsigned --allow-larger-consumer --output release-candidate/unsigned-verification.json
+          sha256sum release-candidate/*.apk > release-candidate/SHA256SUMS.txt
+          printf '%s\n' 'Unsigned consumer package; not installable or authorized for release. Source c82848e62b9e1e7100fe6f6a676b7073695a358c.' > release-candidate/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dev38-arm64-unsigned-candidate
+          path: release-candidate
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
