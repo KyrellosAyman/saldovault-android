@@ -2,7 +2,7 @@ name: Android security build verification
 
 on:
   push:
-    branches: ['security/public-repo-hardening', 'security/dependency-toolchain-critical']
+    branches: ['security/public-repo-hardening', 'security/dependency-toolchain-critical', 'security/kotlin-patched-toolchain']
     paths:
       - 'gradle/**'
       - 'settings.gradle.kts'
@@ -46,7 +46,7 @@ jobs:
       - name: Verify fixed Gradle and compile Android code
         run: |
           ./gradlew --version
-          ./gradlew --no-daemon :core:test :app:compileDebugKotlin --console=plain
+          ./gradlew --no-daemon :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleRelease --console=plain
       - name: Verify resolved security-critical classpath modules
         run: |
           ./gradlew --no-daemon buildEnvironment --console=plain > "$RUNNER_TEMP/build-environment.txt"
