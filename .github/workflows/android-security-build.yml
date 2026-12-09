@@ -2,8 +2,9 @@ name: Android security build verification
 
 on:
   push:
-    branches: ['security/public-repo-hardening']
+    branches: ['security/public-repo-hardening', 'security/app-local-protection']
     paths:
+      - 'app/**'
       - 'gradle/**'
       - 'settings.gradle.kts'
       - 'build.gradle.kts'

@@ -2,6 +2,7 @@ package com.saldovault.app
 
 import android.Manifest
 import android.app.KeyguardManager
+import com.saldovault.app.security.LocalUnlockProof
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
@@ -59,7 +60,10 @@ class MainActivity:FragmentActivity() {
         else runCatching { requireNotNull(Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(result.data).accessToken) }
             .onSuccess { action.invoke(it) }.onFailure { authFailure(it as? Exception) }
     }
-    private val credential=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { if(it.resultCode==RESULT_OK){locked=false;lockError=null}else lockError=trDeviceMessage(arabicAppearance,"Unlock cancelled. Try again.","أُلغي فتح القفل. حاول مجدداً.") }
+    private val credential=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if(it.resultCode==RESULT_OK && LocalUnlockProof.completeLegacy()){locked=false;lockError=null}
+        else lockError=trDeviceMessage(arabicAppearance,"Unlock not verified. Try again.","لم يتم التحقق من فتح القفل. حاول مجدداً.")
+    }
     private val permissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         permissionRevision++
         if(accessStep>=0){accessStep++;launchNextAccess()}
@@ -182,12 +186,28 @@ class MainActivity:FragmentActivity() {
     private fun unlock() {
         val strong=BiometricManager.Authenticators.BIOMETRIC_STRONG
         val device=BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        if(android.os.Build.VERSION.SDK_INT>=30&&BiometricManager.from(this).canAuthenticate(strong or device)==BiometricManager.BIOMETRIC_SUCCESS) {
-            BiometricPrompt(this,ContextCompat.getMainExecutor(this),object:BiometricPrompt.AuthenticationCallback(){override fun onAuthenticationSucceeded(result:BiometricPrompt.AuthenticationResult){locked=false;lockError=null};override fun onAuthenticationError(code:Int,message:CharSequence){lockError=message.toString()}})
-                .authenticate(BiometricPrompt.PromptInfo.Builder().setTitle(trDeviceMessage(arabicAppearance,"Unlock SaldoVault","فتح SaldoVault")).setAllowedAuthenticators(strong or device).build())
-        }else {
-            @Suppress("DEPRECATION") val intent=getSystemService(KeyguardManager::class.java).createConfirmDeviceCredentialIntent("SaldoVault",trDeviceMessage(arabicAppearance,"Unlock your private ledger","فتح السجل الخاص"))
-            if(intent!=null)credential.launch(intent)else lockError=trDeviceMessage(arabicAppearance,"Set a device PIN or biometric lock in Android settings first.","فعّل رمز قفل الهاتف أو البصمة في إعدادات أندرويد أولاً.")
+        try {
+            if(android.os.Build.VERSION.SDK_INT>=30) {
+                if(BiometricManager.from(this).canAuthenticate(strong or device)!=BiometricManager.BIOMETRIC_SUCCESS) {
+                    lockError=trDeviceMessage(arabicAppearance,"Set a device PIN or biometric lock in Android settings first.","فعّل رمز قفل الهاتف أو البصمة في إعدادات أندرويد أولاً.")
+                    return
+                }
+                val cipher=LocalUnlockProof.prepareModern()
+                val prompt=BiometricPrompt(this,ContextCompat.getMainExecutor(this),object:BiometricPrompt.AuthenticationCallback(){
+                    override fun onAuthenticationSucceeded(result:BiometricPrompt.AuthenticationResult) {
+                        if(LocalUnlockProof.complete(result.cryptoObject?.cipher)){locked=false;lockError=null}
+                        else lockError=trDeviceMessage(arabicAppearance,"Unlock not verified. Try again.","لم يتم التحقق من فتح القفل. حاول مجدداً.")
+                    }
+                    override fun onAuthenticationError(code:Int,message:CharSequence){lockError=message.toString()}
+                })
+                prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle(trDeviceMessage(arabicAppearance,"Unlock SaldoVault","فتح SaldoVault")).setAllowedAuthenticators(strong or device).build(),BiometricPrompt.CryptoObject(cipher))
+            } else {
+                LocalUnlockProof.prepareLegacy()
+                @Suppress("DEPRECATION") val intent=getSystemService(KeyguardManager::class.java).createConfirmDeviceCredentialIntent("SaldoVault",trDeviceMessage(arabicAppearance,"Unlock your private ledger","فتح السجل الخاص"))
+                if(intent!=null)credential.launch(intent)else lockError=trDeviceMessage(arabicAppearance,"Set a device PIN or biometric lock in Android settings first.","فعّل رمز قفل الهاتف أو البصمة في إعدادات أندرويد أولاً.")
+            }
+        } catch(_:Exception) {
+            lockError=trDeviceMessage(arabicAppearance,"Secure unlock is unavailable. Check your device lock and try again.","تعذّر فتح القفل الآمن. تحقق من قفل الهاتف وحاول مجدداً.")
         }
     }
     private fun rememberRequested(names:List<String>){val editor=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit();names.forEach {editor.putBoolean("requested:$it",true)};editor.apply()}

@@ -71,6 +71,18 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
             session.listFiles()?.filter { Regex("restored-restore-$uuid").matches(it.name) }?.forEach { remove(it,Regex("(?:0|[1-9][0-9]{0,3}|1[0-9]{4})\\.pcm\\.aes")) }
         }
     } } } }
+    // Canonical comparison is a path-boundary check, not a string-prefix check
+    // on the original archive-controlled name. No archive entry is extracted
+    // to a filesystem path directly.
+    private fun checkedChild(parent:File,name:String):File {
+        require(name.isNotBlank()&&File(name).name==name)
+        val base=parent.canonicalFile
+        val candidate=File(base,name)
+        require(!java.nio.file.Files.isSymbolicLink(candidate.toPath()))
+        val child=candidate.canonicalFile
+        require(child.path.startsWith(base.path+File.separator)&&child.parentFile==base)
+        return child
+    }
     private fun sha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
     suspend fun create(password:CharArray,includeAudio:Boolean):File {
         var owned:File?=null
@@ -170,8 +182,13 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 val timing=listOf("startSample","newSamples","overlapSamples").count { item.has(it) }
                 require(timing==0||timing==3&&item.getLong("startSample")==start&&item.getInt("newSamples")==fresh&&item.getInt("overlapSamples")==overlap) { "Invalid original-audio timeline" }
                 val (source,hash)=audio.getValue(name);require(hash==item.getString("sha256")&&sizes[name]==item.getInt("size"));require(item.getString("status") in setOf("done","queued"))
-                val folder=File(context.noBackupFilesDir,"voice/$session/restored-${root.name}").apply { check(mkdirs()||isDirectory) };if(folder !in staged)staged+=folder
-                val target=File(folder,"$seq.pcm.aes");check(source.renameTo(target))
+                require(runCatching { UUID.fromString(session).toString() == session }.getOrDefault(false)) { "Invalid audio session identifier" }
+                val voiceRoot=checkedChild(context.noBackupFilesDir,"voice").apply { check(mkdir()||isDirectory) }
+                val sessionFolder=checkedChild(voiceRoot,session).apply { check(mkdir()||isDirectory) }
+                val folder=checkedChild(sessionFolder,"restored-${root.name}")
+                if(folder !in staged) { check(folder.mkdir());staged+=folder }
+                val target=checkedChild(folder,"$seq.pcm.aes")
+                check(!target.exists()&&source.renameTo(target))
                 DocumentRow("chunk:$session:$seq","voicechunk",JSONObject().put("session",session).put("sequence",seq).put("path",target.absolutePath).put("status",item.getString("status")).put("transcript",item.optString("transcript")).put("startSample",start).put("newSamples",fresh).put("overlapSamples",overlap).toString())
             }
             beforeCommit()
