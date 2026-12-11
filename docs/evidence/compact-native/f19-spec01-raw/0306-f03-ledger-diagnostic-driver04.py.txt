@@ -1,0 +1,54 @@
+"""One enlarged calendar diagnostic using the reviewed native driver helpers."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+
+from pathlib import Path
+import hashlib, importlib.util, json
+
+root = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev = root / 'docs/evidence/compact-native'
+helper = Path('D:/_Personal_Apps/SaldoVault/artifacts/compact-f03-native03.py')
+assert helper.read_bytes() == (ev / 'f03-integration-driver03.py.txt').read_bytes()
+assert hashlib.sha256(helper.read_bytes()).hexdigest() == '47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6'
+spec = importlib.util.spec_from_file_location('compact_f03_native_helpers', helper)
+q = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(q)
+pins = json.loads((ev / 'f03-integration-pins04.json').read_bytes())
+q.bindings(pins)
+before = q.snapshot()
+assert before['system']['font_scale'] == {'exists': True, 'value': '1.0'}
+assert before['wm'] == {'size': 'Physical size: 540x1200', 'density': 'Physical density: 210', 'user-rotation': 'free', 'fixed-to-user-rotation': 'default'}
+assert before['secure']['enabled_accessibility_services']['value'] in (None, '', 'null')
+assert before['secure']['accessibility_enabled']['value'] in (None, '0')
+q.store('f03-ledger-diagnostic-before04.json', before)
+original, primary, cleanup = None, None, []
+try:
+    original = q.wallet('f03-diag-before04')
+    q.mutate('settings', 'put', 'system', 'font_scale', '2.0')
+    assert q.adb('shell', 'settings', 'get', 'system', 'font_scale').strip() == b'2.0'
+    q.run('f03-ledger-large04', ['LedgerViewsPhase#actualCombinedScopeSurvivesSettingsRecreationAndTabs'], 'files/qa-ledger-views')
+except BaseException as error:
+    primary = error
+finally:
+    def attempt(name, action):
+        try:
+            return action()
+        except BaseException as error:
+            cleanup.append({'action': name, 'failure': repr(error)})
+            return None
+    for name, row in before['system'].items():
+        attempt('restore ' + name, lambda n=name, r=row: q.mutate('settings', 'put', 'system', n, r['value']) if r['exists'] else q.mutate('settings', 'delete', 'system', n))
+    after_wallet = attempt('final wallet', lambda: q.wallet('f03-diag-after04'))
+    if original is not None and after_wallet != original:
+        cleanup.append({'action': 'full wallet', 'failure': 'Original raw rows differ; no replay attempted'})
+    attempt('final bindings', lambda: q.bindings(pins))
+    after = attempt('final OS', q.snapshot)
+    if after != before:
+        cleanup.append({'action': 'full OS', 'failure': 'Original OS differs'})
+    attempt('restoration receipt', lambda: q.store('f03-ledger-diagnostic-restored04.json', {'before': before, 'after': after, 'matchesOriginal': before == after, 'walletExactlyRestored': original is not None and after_wallet == original, 'primaryFailure': repr(primary) if primary else None, 'cleanupErrors': cleanup}))
+if primary is not None:
+    for error in cleanup:
+        primary.add_note(str(error))
+    raise primary
+assert not cleanup, cleanup

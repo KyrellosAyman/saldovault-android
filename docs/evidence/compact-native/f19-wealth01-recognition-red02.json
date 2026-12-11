@@ -1,0 +1,132 @@
+{
+  "scope": "Observed edge-expanded scalar RED against unchanged uncommitted null scaffold; no financial implementation/native acceptance",
+  "argv": [
+    "C:\\WINDOWS\\system32\\cmd.exe",
+    "/d",
+    "/c",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\gradlew.bat",
+    ":core:test",
+    "--tests",
+    "com.saldovault.core.ManualAssetsRecognitionTest",
+    "--rerun",
+    "--console=plain",
+    "--no-daemon",
+    "-Pkotlin.compiler.execution.strategy=in-process"
+  ],
+  "pid": 44696,
+  "started": "2026-10-30T00:54:27.942142+00:00",
+  "completed": "2026-10-30T00:54:45.099913+00:00",
+  "gradleReturncode": 1,
+  "tests": 11,
+  "failures": 9,
+  "errors": 0,
+  "cases": [
+    {
+      "name": "integerBoundariesKeepExactOppositeLegs",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Changed boundary value must create a journal: 0 to 9223372036854775807",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "rejectsNegativeNewValuesBeforeConstructingAJournal",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Negative new value must be rejected, got null",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "maximumUnchangedValueNeedsNoJournal",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "downwardEstimateRetainsBalancedSignedLegs",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: A lower estimate must create its exact negative difference",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "zeroRecognitionAndUnchangedEstimateNeedNoJournal",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "recognitionPostsTheWholeEnteredValueAgainstValuationEquity",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Nonzero initial recognition must create its journal",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "nullEvidenceAndNativeJournalMetadataArePreserved",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Positive recognition with optional evidence absent must succeed",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "estimateCanReduceTheHoldingToZero",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Reducing a positive carrying value to zero is not metadata-only",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "rejectsNegativeCurrentValuesBeforeConstructingAJournal",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Negative current value must be rejected, got null",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "estimatePostsOnlyTheExactDifference",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Changed estimate must create its difference journal",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "rejectsNegativeUnchangedValuesBeforeTheNoJournalReturn",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: An unchanged negative balance is still invalid, got null",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "sourcePinsUnchanged": {
+    "core/src/main/kotlin/com/saldovault/core/ManualAssets.kt": "6cc1e258eeb564f22bb43d2bc4edd7d5354f1e7a648cc9a05155636b54965729",
+    "core/src/test/kotlin/com/saldovault/core/ManualAssetsRecognitionTest.kt": "163210358cbc94ec1a754362e5048275bbc0f5f924d125c3eda5b1770ac6df60",
+    "core/src/main/kotlin/com/saldovault/core/Ledger.kt": "b7be950c7c34ea4efd3c070c7246bc29316473f5811651f798689ff818ea67c3"
+  },
+  "logSha256": "2bc730080f7575ad40a6ec264fcd7e4d474fbe5e847063d3f8da11ed87ab7e97",
+  "xmlSha256": "5ed16c7f0b05afc2e659819ce586943bf26bb0ac90cb8d2b510bcc401776d5bc"
+}

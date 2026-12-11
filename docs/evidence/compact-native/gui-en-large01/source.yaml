@@ -1,0 +1,80 @@
+appId: com.saldovault.app
+name: Cancel native backup, CSV and PDF surfaces without losing the route
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Settings
+- tapOn: Language
+- tapOn: ${LANGUAGE}
+- tapOn: ${APPEARANCE}
+- tapOn: ${THEME}
+- back
+- tapOn: ${MORE}
+- scrollUntilVisible:
+    element: ${BACKUP}
+    direction: DOWN
+- tapOn: ${BACKUP}
+- tapOn: ${SECRET}
+- inputText: Synthetic navigation 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: ${LOCAL_EXPORT}
+    direction: DOWN
+- tapOn: ${LOCAL_EXPORT}
+- assertVisible: Save
+- takeScreenshot: ${ARTIFACT_DIR}/archive-save-picker
+- back
+- assertVisible: ${LOCAL_EXPORT}
+- scrollUntilVisible:
+    element: ${LOCAL_RESTORE}
+    direction: DOWN
+- tapOn: ${LOCAL_RESTORE}
+- tapOn: ${CHOOSE_BACKUP}
+- assertVisible: Show roots
+- takeScreenshot: ${ARTIFACT_DIR}/archive-open-picker
+- back
+- assertVisible: ${LOCAL_RESTORE}
+- scrollUntilVisible:
+    element: ${IMPORT_EXPORT}
+    direction: DOWN
+- tapOn: ${IMPORT_EXPORT}
+- scrollUntilVisible:
+    element: ${CSV_EXPORT}
+    direction: DOWN
+- tapOn: ${CSV_EXPORT}
+- assertVisible: Save
+- takeScreenshot: ${ARTIFACT_DIR}/csv-save-picker
+- back
+- assertVisible: ${CSV_EXPORT}
+- scrollUntilVisible:
+    element: ${CSV_IMPORT}
+    direction: DOWN
+- tapOn: ${CSV_IMPORT}
+- assertVisible: Show roots
+- takeScreenshot: ${ARTIFACT_DIR}/csv-open-picker
+- back
+- assertVisible: ${CSV_IMPORT}
+- tapOn: ${STATISTICS}
+- scrollUntilVisible:
+    element: ${PDF}
+    direction: DOWN
+- tapOn: ${PDF}
+- assertVisible: Save as PDF
+- takeScreenshot: ${ARTIFACT_DIR}/print-preview
+- back
+- assertVisible: ${PDF}
+- tapOn: ${RECORDS}
+- assertVisible: SaldoVault
+- assertNotVisible: Synthetic navigation 2026
+- takeScreenshot: ${ARTIFACT_DIR}/records-return
+- stopApp: com.saldovault.app
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- assertVisible: SaldoVault
+- assertVisible: ${SEARCH}
+- assertNotVisible: Synthetic navigation 2026
+- takeScreenshot: ${ARTIFACT_DIR}/cold-records

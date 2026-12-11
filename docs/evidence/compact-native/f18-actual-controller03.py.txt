@@ -1,0 +1,402 @@
+"""Closed non-posting diagnostic and later actual retry profiles; root owns admission."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+
+from pathlib import Path
+import hashlib
+import json
+import math
+import re
+import subprocess
+import types
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+HELPER = Path('D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-actual02.py')
+HELPER_SHA = '8ee025cd87cac92438236ab7e6af9f84ad7f58c6406ad67d67b52553b9cfaf6d'
+ARCHIVE = EV / 'f18-actual-controller03.py.txt'
+PINFILE = EV / 'f18-integration-pins05.json'
+PREVIOUS_PINS = EV / 'f18-integration-pins04.json'
+PREVIOUS_PINS_SHA = '7152754003cdb72eccfc4409b50f3a4f851f392ed0b993ffbf22c21ca2b2ae24'
+PRODUCER_SHA = 'b921b81b164063b71f117c9e44da79d288c86fee8bbd11949acc43dad8c1c946'
+DIAGNOSTIC = 'F18ActualJourneyPhase02#englishLightUnpostedGoalSaveGeometryDiagnostic'
+DIAGNOSTIC_LABEL = 'f18-save-geom01'
+DIAGNOSTIC_META = 'f18-save-native01'
+PROFILE = None
+META = None
+PIN_SHA = None
+PINS = None
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+raw = HELPER.read_bytes();assert digest(raw) == HELPER_SHA
+a = types.ModuleType('f18_actual03_frozen_actual02');a.__file__ = str(HELPER)
+sys.modules[a.__name__] = a
+exec(compile(raw, str(HELPER), 'exec'), a.__dict__)
+b, q, f = a.b, a.q, a.f
+original_verify_records = a.verify_records
+
+
+def configure(profile):
+    global PROFILE, META
+    assert profile in ('diagnostic', 'actual'), 'Unknown closed profile'
+    PROFILE = profile
+    if profile == 'diagnostic':
+        a.GOALS = {DIAGNOSTIC_LABEL: DIAGNOSTIC};META = DIAGNOSTIC_META
+        # The frozen helper uses wallet[4]; only two distinct wallet labels are admitted.
+        a.WALLETS = ['f18-dw-before01'] * 4 + ['f18-dw-final01'];a.POST_WALLETS = {}
+    else:
+        a.GOALS = {'f18-goal-normal02': a.GOAL, 'f18-hist-normal02': a.HISTORY,
+                   'f18-goal-large02': a.GOAL, 'f18-hist-large02': a.HISTORY}
+        META = 'f18-actual-native02'
+        a.WALLETS = ['f18-aw-before02', 'f18-aw-goal-n02', 'f18-aw-hist-n02', 'f18-aw-goal-l02', 'f18-aw-final02', 'f18-aw-hist-l02']
+        a.POST_WALLETS = dict(zip(a.GOALS, [a.WALLETS[index] for index in [1, 2, 3, 5]]))
+    a.FONTS = {label: '2.0' if 'large' in label else '1.0' for label in a.GOALS}
+    a.ROOT, a.EV, a.META, a.PRODUCER_FAILED = ROOT, EV, META, False
+    a.validate_pins, a.require_prior_cleanup, a.verify_records, a.namespaces = validate_pins, require_prior_cleanup, verify_records, namespaces
+    a.configure()
+
+
+def namespaces():
+    return b.namespaces() | {META + '-profile-packet.json'}
+
+
+def validate_pins():
+    assert Path(__file__).read_bytes() == ARCHIVE.read_bytes(), 'Controller differs from immutable archive'
+    assert digest(PREVIOUS_PINS.read_bytes()) == PREVIOUS_PINS_SHA
+    assert digest(PINFILE.read_bytes()) == PIN_SHA, 'Immutable pinfile changed'
+    pins = json.loads(PINFILE.read_text(encoding='utf-8'))
+    files = {row['path']: row['sha256'] for row in pins['files']}
+    previous = {row['path'] for row in json.loads(PREVIOUS_PINS.read_text(encoding='utf-8'))['files']}
+    assert len(pins['files']) == len(files) == len(previous) == 300 and set(files) == previous, 'Incomplete or foreign frozen input population'
+    assert files[a.PRODUCER] == PRODUCER_SHA, 'Wrong diagnostic and readiness producer'
+    assert files[b.PRODUCTION_APK] == a.PRODUCTION_SHA and files[f.EDITORS] == f.GREEN_EDITORS_SHA and files[b.PRODUCER] == f.PRODUCER_SHA
+    for relative, sha in files.items():
+        path = (ROOT / relative).resolve()
+        assert path.is_relative_to(ROOT.resolve()) and path.is_file()
+        assert re.fullmatch('[0-9a-f]{64}', sha) and digest(path.read_bytes()) == sha, ('Frozen input changed', relative)
+    return pins
+
+
+def require_prior_cleanup():
+    pattern = re.compile(r'f18-(?:(?:goal|hist)-(?:normal|large)|save-geom)[0-9]+')
+    labels = {path.name for path in EV.iterdir() if path.is_dir() and pattern.fullmatch(path.name)}
+    labels |= {path.stem for path in EV.glob('*.log') if pattern.fullmatch(path.stem)}
+    for label in sorted(labels):
+        folder = EV / label
+        assert folder.is_dir(), 'Missing cleanup result; native work refused'
+        assert not list(folder.glob('settlement-refused-*.json')), 'Settlement refused; qualified recovery required'
+        assert (folder / 'manifest.json').is_file(), 'Missing cleanup manifest; native work refused'
+        manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'));data = {}
+        for name in ['before.json', 'guard.json', 'final-result.json']:
+            selected = [row for row in manifest if (ROOT / row['path']).resolve() == (folder / name).resolve()]
+            assert len(selected) == 1 and (folder / name).is_file(), 'Missing cleanup result; native work refused'
+            raw = (folder / name).read_bytes()
+            assert digest(raw) == selected[0]['sha256'] and len(raw) == selected[0]['bytes'], 'Cleanup evidence binding changed'
+            data[name] = json.loads(raw)
+        a.require_safe_cleanup(data)
+
+
+def verify_readiness(rows, selected):
+    allowed = ['More', 'Savings goals', 'New savings goal'] if selected == DIAGNOSTIC else {name for mode in a.MODES for name in a.tap_contract(selected, mode)}
+    pending, retained, observations = [], [], 0
+    for row in rows:
+        if 'tapReadinessFor' in row:
+            assert not {'name', 'nativeNamedBounds', 'routing'} & row.keys(), 'Readiness cannot masquerade as native activation'
+            assert row['case'] in (['en-light'] if selected == DIAGNOSTIC else a.MODES) and row['tapReadinessFor'] in allowed, 'Unknown readiness target'
+            assert 'readinessFailure' not in row and type(row['ready']) is bool, 'Readiness did not complete'
+            geometry_schema(row)
+            assert row['ready'] is (row['complete'] and row['touchContained'] and row['touchClearOfIme']), 'Readiness flags disagree'
+            assert type(row['elapsedMs']) is int and row['elapsedMs'] >= 0
+            if pending:
+                assert row['case'] == pending[-1]['case'] and row['tapReadinessFor'] == pending[-1]['tapReadinessFor'] and row['elapsedMs'] >= pending[-1]['elapsedMs'], 'Readiness sequence changed target or time'
+            pending.append(row);observations += 1
+        else:
+            if 'nativeNamedBounds' in row:
+                assert pending and pending[-1]['ready'] is True and pending[-1]['case'] == row['case'] and pending[-1]['tapReadinessFor'] == row['name'], 'Native activation lacks ready geometry observation'
+                geometry = {key: value for key, value in pending[-1].items() if key not in ['case', 'tapReadinessFor', 'ready', 'elapsedMs']}
+                activated = {key: value for key, value in row.items() if key not in ['case', 'name', 'nativeNamedBounds', 'routing']}
+                assert geometry == activated, 'Activation geometry differs from ready observation'
+                pending = []
+            retained.append(row)
+    assert not pending, 'Unconsumed readiness observation'
+    return retained, observations
+
+
+def observed_rectangle(value):
+    number = r'-?[0-9]+(?:\.[0-9]+)?(?:[Ee][+-]?[0-9]+)?'
+    match = re.fullmatch(rf'\[({number}),({number})\]\[({number}),({number})\]', value)
+    assert match, 'Malformed observed rectangle'
+    bounds = [float(item) for item in match.groups()]
+    assert all(math.isfinite(item) for item in bounds) and bounds[0] <= bounds[2] and bounds[1] <= bounds[3], 'Malformed observed rectangle'
+    return bounds
+
+
+def geometry_schema(row):
+    assert type(row['windowId']) is int and row['windowId'] >= 0, 'Malformed observed window'
+    assert all(type(row[key]) is bool for key in ['complete', 'touchContained', 'touchClearOfIme', 'activityFocused', 'dialog']), 'Malformed geometry flags'
+    assert all(isinstance(row[key], str) and row[key] for key in ['viewport', 'boundsInRoot', 'size'])
+    for key in ['nativeWindow', 'visual', 'touch']: observed_rectangle(row[key])
+    assert len(row['viewportEdges']) == 4 and all(type(value) in (int, float) and math.isfinite(value) for value in row['viewportEdges'])
+    assert isinstance(row['ime'], list)
+    for bounds in row['ime']: observed_rectangle(bounds)
+
+
+def verify_diagnostic(label, font, data, pngs, record, rows, readiness_count):
+    assert label == DIAGNOSTIC_LABEL and font == '1.0', 'Wrong diagnostic label or font'
+    a.native_pass(record, DIAGNOSTIC);a.require_safe_cleanup(data)
+    final = data['final-result.json']
+    assert final['passed'] is True and final['failureIncludingSuppressed'] is None, 'Native diagnostic failed'
+    original, preimage, result = data['before.json'], data['preimage.json'], data['observations.json']
+    assert preimage['evaluationLabel'] == label and preimage['journey'] == result['journey'] == 'en-light-unposted-save-geometry', 'Stale diagnostic result'
+    assert preimage['expectedFontScale'] == result['expectedFontScale'] == 1.0 and result['modes'] == 1, 'Wrong diagnostic mode or font'
+    assert preimage['rawWallet'] == original and preimage['originalGoalsAbsent'] is True and preimage['financialMutation'] is False and preimage['readerAcceptance'] is False
+    appearance = {row['id']: row for row in original['documents']}
+    assert preimage['appearance'] == [{'key': key, 'absent': 'setting:' + key not in appearance, 'row': appearance.get('setting:' + key)} for key in ['language', 'theme']]
+    assert data['en-light-guard-before-close.json'] == {'rawRowsUnchanged': True, 'after': original}
+    intent = data['en-light-non-posting-intent.json'];name = intent['name']
+    assert name.startswith('F18Diag-');a.uuid_value(name[8:])
+    assert intent == {'name': name, 'targetMinor': 5000, 'allocatedMinor': 1250, 'saveActivationAllowed': False, 'goalMetadataMutationAllowed': False}, 'Diagnostic posting authority changed'
+    assert set(data) == {'before.json', 'preimage.json', 'guard.json', 'final-result.json', 'observations.json', 'en-light-guard-before-close.json', 'en-light-non-posting-intent.json', 'en-light-save-geometry-diagnostic.json'}, 'Unexpected diagnostic original records'
+    assert pngs == {'en-light-save-diagnostic-before.png', 'en-light-save-diagnostic-after.png'}, 'Missing diagnostic original frames'
+    assert rows and all(row.get('case') == 'en-light' or row.get('case', '').startswith('en-light-') for row in rows), 'Foreign diagnostic mode'
+    assert [row['name'] for row in rows if 'nativeNamedBounds' in row] == ['More', 'Savings goals', 'New savings goal'], 'Diagnostic must never activate Save'
+    assert not any('fullTextPaint' in row or 'lifecycleScope' in row or 'historyDay' in row for row in rows), 'Diagnostic scope changed'
+    assert [(row['field'], row['value']) for row in rows if 'field' in row] == [('Name', name), ('Target · EGP', '50'), ('Allocated savings · EGP', '12.5')]
+    assert [row['editableValue'] for row in rows if 'editableValue' in row] == [name, '50', '12.5']
+    for row in rows:
+        if 'complete' in row and 'diagnosticFor' not in row:
+            assert row['complete'] is True and (row['activityFocused'] is True or row['dialog'] is True) and row['touchClearOfIme'] is True and row['ime'] == [], 'Unsafe diagnostic preparation geometry'
+            assert a.contains(row['viewportEdges'], a.rectangle(row['visual'])) and a.contains(a.rectangle(row['nativeWindow']), a.rectangle(row['visual']))
+        if 'nativeNamedBounds' in row:
+            bounds = a.rectangle(row['nativeNamedBounds'])
+            assert row['touchContained'] is True and bounds[2] - bounds[0] + .5 >= 63 and bounds[3] - bounds[1] + .5 >= 63
+            assert a.contains(row['viewportEdges'], bounds) and a.contains(a.rectangle(row['nativeWindow']), bounds)
+            assert row['routing'] == 'OS input tap at current semantic center inside independently named native target'
+        if 'editablePaintFontScale' in row: assert row['editablePaintFontScale'] == 1.0
+        if 'writeSettlement' in row:
+            assert row['joinedViewModelChildren'] is False and row['writeSettlement'] == 'Main queue idle callback observed model.busy false before ownership discovery, cleanup, restoration, guard or close'
+    assert [row['stage'] for row in rows if 'writeSettlement' in row] == ['non-posting-diagnostic-guard', 'appearance-restore'], 'Missing saved diagnostic settlement stage'
+    diagnostic = data['en-light-save-geometry-diagnostic.json'];samples = diagnostic['samples']
+    assert diagnostic['nonPosting'] is True and diagnostic['saveActivated'] is False
+    assert diagnostic['samplingBudgetMs'] == 3000 and diagnostic['maximumSequenceSamples'] == 12
+    assert diagnostic['screenshotTimingScope'] == 'Each existing stableNativeScreenshot has its own 10000ms deadline; frame acquisition and main callbacks are measured separately from the three-second sampling window'
+    assert 3 <= len(samples) <= 15 and [row for row in rows if 'diagnosticFor' in row] == samples, 'Diagnostic sample custody differs'
+    sequence_count = len(samples) - 3
+    assert [row['stage'] for row in samples] == ['before-first-stable-frame', 'after-first-stable-frame', *('sequence-' + str(index) for index in range(sequence_count)), 'after-last-stable-frame'], 'Diagnostic sample order changed'
+    mismatch, convergence, unsafe_seen, became_ready, last_end = False, False, False, False, 0
+    for sample in samples:
+        assert sample['diagnosticFor'] == 'Save before activation; no input dispatched'
+        assert sample['boundsContract'] == 'Accessibility nativeWindow and actual focused root screenBounds are independent observations; neither substitutes for the other in containment checks'
+        assert type(sample['elapsedMs']) is int and type(sample['observationDurationMs']) is int and sample['elapsedMs'] >= last_end and sample['observationDurationMs'] >= 0
+        last_end = sample['elapsedMs'] + sample['observationDurationMs']
+        geometry_schema(sample)
+        native = observed_rectangle(sample['nativeWindow']);observed_rectangle(sample['visual']);observed_rectangle(sample['touch'])
+        assert len(sample['viewportEdges']) == 4 and all(math.isfinite(value) for value in sample['viewportEdges'])
+        assert len(sample['focusedRootViews']) == 1
+        root = sample['focusedRootViews'][0];bounds = observed_rectangle(root['screenBounds'])
+        assert isinstance(root['class'], str) and type(root['width']) is int and type(root['height']) is int
+        assert [root['width'], root['height']] == [bounds[2] - bounds[0], bounds[3] - bounds[1]]
+        assert type(root['focused']) is bool and type(root['attached']) is bool and type(root['windowVisibility']) is int and (root['imeVisible'] is None or type(root['imeVisible']) is bool)
+        if native != bounds: mismatch = True
+        elif mismatch: convergence = True
+        ready = sample['complete'] and sample['touchContained'] and sample['touchClearOfIme']
+        if not ready: unsafe_seen = True
+        elif unsafe_seen: became_ready = True
+    first, sequence, last, total = [diagnostic[key] for key in ['firstStableFrameStartedMs', 'sequenceStartedMs', 'lastStableFrameStartedMs', 'totalElapsedMs']]
+    assert all(type(value) is int and value >= 0 for value in [first, sequence, last, total])
+    assert samples[0]['elapsedMs'] + samples[0]['observationDurationMs'] <= first <= samples[1]['elapsedMs']
+    assert samples[1]['elapsedMs'] + samples[1]['observationDurationMs'] <= sequence
+    assert all(sample['elapsedMs'] >= sequence for sample in samples[2:-1])
+    assert sequence <= last <= samples[-1]['elapsedMs'] and total >= last_end
+    if sequence_count: assert last >= samples[-2]['elapsedMs'] + samples[-2]['observationDurationMs']
+    return {'label': label, 'selected': DIAGNOSTIC, 'fontScale': 1.0, 'modes': 1, 'nativeMethodPassed': True,
+            'originalWalletRestored': True, 'saveActivated': False, 'saveAcceptanceQualified': False,
+            'originalFailureCauseEstablished': False, 'windowBoundsMismatchObserved': mismatch,
+            'windowBoundsConvergenceObserved': convergence, 'unsafeThenReadyGeometryObserved': became_ready,
+            'sampleCount': len(samples), 'sequenceSampleCount': sequence_count, 'totalElapsedMs': total,
+            'readinessObservationCount': readiness_count, 'unsafeDiagnosticSamplesRetained': True,
+            'ownedDocumentIds': [], 'readerAcceptance': False, 'processColdVerified': False}
+
+
+def verify_records(label, font, data, pngs, record):
+    from copy import deepcopy
+    selected = DIAGNOSTIC if label == DIAGNOSTIC_LABEL else a.GOALS[label]
+    retained, count = verify_readiness(data['observations.json']['observations'], selected)
+    if selected == DIAGNOSTIC:
+        return verify_diagnostic(label, font, data, pngs, record, retained, count)
+    derived = deepcopy(data);derived['observations.json']['observations'] = retained
+    result = original_verify_records(label, font, derived, pngs, record)
+    result['readinessObservationCount'] = count
+    result['readinessScope'] = 'Checked preparation observations excluded from the derived activation verifier; original exports unchanged'
+    return result
+
+
+def require_diagnostic_packet():
+    path = EV / (DIAGNOSTIC_META + '-profile-packet.json')
+    assert path.is_file(), 'Completed restored diagnostic required before actual retry'
+    packet = json.loads(path.read_text(encoding='utf-8'))
+    assert packet['profile'] == 'diagnostic' and packet['sourcePinsSha256'] == PIN_SHA and packet['controllerSha256'] == digest(Path(__file__).read_bytes()), 'Diagnostic belongs to different pins or controller'
+    assert packet['restorationVerified'] is True and packet['nativeMethodsPassed'] == 1, 'Diagnostic packet is not completed and restored'
+    restored = json.loads((EV / (DIAGNOSTIC_META + '-environment-restored.json')).read_text(encoding='utf-8'))
+    assert restored['restorationStatus'] == 'verified' and restored['matchesOriginal'] is True and restored['walletExactlyRestored'] is True, 'Diagnostic restoration is unverified'
+    assert packet['results'] == [a.verify_exports(DIAGNOSTIC_LABEL, '1.0')], 'Diagnostic packet differs from hashed originals'
+
+
+def main(profile, pin_sha):
+    global PIN_SHA, PINS
+    assert re.fullmatch('[0-9a-f]{64}', pin_sha)
+    PIN_SHA = pin_sha;configure(profile)
+    assert digest(b.REFERENCE.read_bytes()) == b.REFERENCE_SHA and digest(b.IDLE_ORIGINAL.read_bytes()) == b.IDLE_SHA and b.activity_state(b.IDLE_ORIGINAL.read_bytes())['inactive']
+    PINS = validate_pins();a.PINS = PINS;b.PINS = PINS
+    require_prior_cleanup()
+    if profile == 'actual': require_diagnostic_packet()
+    for name in namespaces(): assert not (EV / name).exists(), ('Refuse reused evidence namespace', name)
+    b.require_inactive(META + '-admission-idle');a.bindings(PINS);before = q.snapshot()
+    assert before['wm'] == {'size': 'Physical size: 540x1200', 'density': 'Physical density: 210', 'user-rotation': 'free', 'fixed-to-user-rotation': 'default'} and before['system']['font_scale'] == {'exists': True, 'value': '1.0'}
+    for key, values in [('enabled_accessibility_services', (None, '', 'null')), ('accessibility_enabled', (None, '0')), ('touch_exploration_enabled', (None, '0'))]: assert before['secure'][key]['value'] in values
+    b.require_inactive(META + '-remote-idle')
+    for label in a.GOALS: q.adb('shell', 'run-as', 'com.saldovault.app', 'test', '!', '-e', a.REMOTE + '/' + label)
+    for label in dict.fromkeys(a.WALLETS): q.adb('shell', 'run-as', 'com.saldovault.app', 'test', '!', '-e', 'files/qa-f02-' + label + '-wallet.json')
+    q.store(META + '-environment-before.json', before)
+    reference = json.loads(b.REFERENCE.read_text(encoding='utf-8'));original, primary, results, cleanup, seen = None, None, [], [], set()
+    try:
+        original = q.wallet(a.WALLETS[0]);assert original == reference
+        for index, label in enumerate(a.GOALS):
+            if index in (0, 2): b.change_font(label, a.FONTS[label], before, 'normal' if index == 0 else 'large')
+            a.run(label, [a.GOALS[label]], a.REMOTE);result = a.verify_exports(label, a.FONTS[label])
+            assert not seen.intersection(result['ownedDocumentIds']);seen.update(result['ownedDocumentIds']);results.append(result)
+            if profile == 'actual': assert q.wallet(a.POST_WALLETS[label]) == original
+    except BaseException as error: primary = error
+    finally:
+        restoration = b.restore(before, original, reference, primary);cleanup = restoration['cleanupErrors']
+        restoration['furtherJourneyCallsStopped'] = primary is not None
+        restoration['walletReadbackBlockedBySettlementOrCleanup'] = restoration['walletExactlyRestored'] is None
+        try: q.store(META + '-environment-restored.json', restoration)
+        except BaseException as error: cleanup.append({'action': 'restoration receipt', 'failure': repr(error)})
+    if primary is not None:
+        for error in cleanup: primary.add_note(str(error))
+        raise primary
+    assert not cleanup and len(results) == len(a.GOALS), cleanup
+    q.store(META + '-profile-packet.json', {'profile': profile, 'results': results, 'nativeMethodsPassed': len(results),
+        'restorationVerified': True, 'sourcePinsSha256': PIN_SHA, 'controllerSha256': digest(Path(__file__).read_bytes()),
+        'productionApkSha256': a.PRODUCTION_SHA, 'processColdVerified': False, 'actualReaderAcceptance': False,
+        'diagnosticDoesNotQualifySave': True, 'walletReadbackCount': 2 if profile == 'diagnostic' else 6})
+
+
+def selftest():
+    from contextlib import ExitStack, redirect_stdout
+    from copy import deepcopy
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+    import io
+    import uuid
+
+    def rejects(action, reason):
+        try: action()
+        except AssertionError as error: assert reason in str(error), (reason, repr(error))
+        else: raise AssertionError('Negative control admitted: ' + reason)
+
+    captured = {}
+    def capture(label, font, data, pngs, record):
+        if label not in captured: captured[label] = deepcopy((data, pngs, record))
+        return original_verify_records(label, font, data, pngs, record)
+    # Reuse the frozen fixture constructor; its inherited control counts are not reported again.
+    with patch.object(a, 'verify_records', side_effect=capture), redirect_stdout(io.StringIO()): a.selftest()
+    original = captured['f18-goal-normal01'][0]['before.json']
+    with patch.object(q, 'adb', side_effect=AssertionError('Selftest must never use ADB')) as adb:
+        configure('actual');actual_reserved = namespaces()
+        for label in a.GOALS:
+            old = label[:-2] + '01';data, pngs, record = deepcopy(captured[old]);data['preimage.json']['evaluationLabel'] = label
+            rows = []
+            for row in data['observations.json']['observations']:
+                if 'complete' in row:
+                    row.update(windowId=1, viewport='[0,0][540,1200]', touch=row['visual'], boundsInRoot='Rect.fromLTRB(10.0, 10.0, 100.0, 100.0)', size='90 x 90')
+                if 'nativeNamedBounds' in row:
+                    geometry = {key: value for key, value in row.items() if key not in ['name', 'nativeNamedBounds', 'routing']}
+                    rows.append(dict(geometry, complete=False, tapReadinessFor=row['name'], ready=False, elapsedMs=0))
+                    rows.append(dict(geometry, tapReadinessFor=row['name'], ready=True, elapsedMs=1))
+                rows.append(row)
+            data['observations.json']['observations'] = rows;unchanged = deepcopy(data)
+            accepted = verify_records(label, a.FONTS[label], data, pngs, record)
+            assert accepted['nativePassed'] is True and data == unchanged
+        actual_fixture = (label, deepcopy(data), pngs, record)
+        bad = deepcopy(data);readiness = next(row for row in bad['observations.json']['observations'] if 'tapReadinessFor' in row);readiness['nativeNamedBounds'] = '[0,0][100,100]'
+        rejects(lambda: verify_records(label, a.FONTS[label], bad, pngs, record), 'Readiness cannot masquerade')
+        bad = deepcopy(data);readiness = next(row for row in bad['observations.json']['observations'] if 'tapReadinessFor' in row and row['ready'] is True);readiness.update(ready=False, complete=False)
+        rejects(lambda: verify_records(label, a.FONTS[label], bad, pngs, record), 'Native activation lacks ready')
+        configure('diagnostic');assert not actual_reserved.intersection(namespaces())
+        data = deepcopy(captured['f18-goal-normal01'][0]);data = {key: value for key, value in data.items() if key in ['before.json', 'preimage.json', 'guard.json', 'final-result.json']}
+        data['preimage.json'].update(evaluationLabel=DIAGNOSTIC_LABEL, journey='en-light-unposted-save-geometry')
+        data['en-light-guard-before-close.json'] = {'rawRowsUnchanged': True, 'after': original}
+        name = 'F18Diag-' + str(uuid.uuid4());data['en-light-non-posting-intent.json'] = {'name': name, 'targetMinor': 5000, 'allocatedMinor': 1250, 'saveActivationAllowed': False, 'goalMetadataMutationAllowed': False}
+        box = {'case': 'en-light', 'windowId': 1, 'viewport': '[0,0][540,1200]', 'boundsInRoot': 'Rect.fromLTRB(10.0, 10.0, 100.0, 100.0)', 'size': '90 x 90', 'complete': True, 'activityFocused': True, 'dialog': True, 'touchClearOfIme': True, 'ime': [], 'viewportEdges': [0, 0, 540, 1200], 'visual': '[10,10][100,100]', 'touch': '[10,10][100,100]', 'nativeWindow': '[0,0][540,1200]', 'touchContained': True}
+        rows = []
+        for name_of_tap in ['More', 'Savings goals', 'New savings goal']:
+            rows.append(dict(box, tapReadinessFor=name_of_tap, ready=True, elapsedMs=1))
+            rows.append(dict(box, name=name_of_tap, nativeNamedBounds='[10,10][100,100]', routing='OS input tap at current semantic center inside independently named native target'))
+        for field, value in [('Name', name), ('Target · EGP', '50'), ('Allocated savings · EGP', '12.5')]:
+            rows.append({'case': 'en-light', 'field': field, 'value': value});rows.append(dict(box, editableValue=value, editablePaintFontScale=1.0))
+        root = {'class': 'com.android.internal.policy.DecorView', 'screenBounds': '[0,0][540,1200]', 'width': 540, 'height': 1200, 'focused': True, 'attached': True, 'windowVisibility': 0, 'imeVisible': False}
+        samples = []
+        for stage, elapsed, duration in [('before-first-stable-frame', 0, 1), ('after-first-stable-frame', 205, 1), ('sequence-0', 456, 3000), ('after-last-stable-frame', 3660, 1)]:
+            samples.append(dict(box, diagnosticFor='Save before activation; no input dispatched', stage=stage, elapsedMs=elapsed, observationDurationMs=duration, focusedRootViews=[root], boundsContract='Accessibility nativeWindow and actual focused root screenBounds are independent observations; neither substitutes for the other in containment checks'))
+        samples[0].update(nativeWindow='[0,0][80,80]', complete=False, touchContained=False)
+        rows.extend(samples)
+        rows.extend({'case': 'en-light', 'stage': stage, 'writeSettlement': 'Main queue idle callback observed model.busy false before ownership discovery, cleanup, restoration, guard or close', 'joinedViewModelChildren': False} for stage in ['non-posting-diagnostic-guard', 'appearance-restore'])
+        data['observations.json'] = {'journey': 'en-light-unposted-save-geometry', 'modes': 1, 'expectedFontScale': 1.0, 'observations': rows}
+        data['en-light-save-geometry-diagnostic.json'] = {'nonPosting': True, 'saveActivated': False, 'samplingBudgetMs': 3000, 'maximumSequenceSamples': 12, 'firstStableFrameStartedMs': 1, 'sequenceStartedMs': 206, 'lastStableFrameStartedMs': 3456, 'totalElapsedMs': 3661, 'screenshotTimingScope': 'Each existing stableNativeScreenshot has its own 10000ms deadline; frame acquisition and main callbacks are measured separately from the three-second sampling window', 'samples': samples}
+        data = {key: json.loads(json.dumps(value)) for key, value in data.items()}
+        pngs = {'en-light-save-diagnostic-before.png', 'en-light-save-diagnostic-after.png'}
+        record = dict(captured['f18-goal-normal01'][2], cases=[{'test': q.package + DIAGNOSTIC, 'status_code': 0, 'passed': True}])
+        untouched = deepcopy(data);accepted = verify_records(DIAGNOSTIC_LABEL, '1.0', data, pngs, record)
+        assert data == untouched and accepted['windowBoundsMismatchObserved'] and accepted['windowBoundsConvergenceObserved'] and accepted['saveAcceptanceQualified'] is False
+        aligned = deepcopy(data);aligned_samples = aligned['en-light-save-geometry-diagnostic.json']['samples'];aligned_samples[0].update(nativeWindow=box['nativeWindow'], complete=True, touchContained=True)
+        aligned['observations.json']['observations'] = [row for row in aligned['observations.json']['observations'] if 'diagnosticFor' not in row] + aligned_samples
+        accepted = verify_records(DIAGNOSTIC_LABEL, '1.0', aligned, pngs, record)
+        assert accepted['windowBoundsMismatchObserved'] is False and accepted['windowBoundsConvergenceObserved'] is False
+        for change, reason in [('save', 'Diagnostic posting authority changed'), ('order', 'Diagnostic sample order changed'), ('custody', 'Diagnostic sample custody differs'), ('cleanup', 'Original wallet restoration unverified'), ('mode', 'Wrong diagnostic mode or font')]:
+            bad = deepcopy(data)
+            if change == 'save': bad['en-light-non-posting-intent.json']['saveActivationAllowed'] = True
+            if change == 'order':
+                bad['en-light-save-geometry-diagnostic.json']['samples'][0]['stage'] = 'after-first-stable-frame'
+                next(row for row in bad['observations.json']['observations'] if row.get('stage') == 'before-first-stable-frame')['stage'] = 'after-first-stable-frame'
+            if change == 'custody': bad['observations.json']['observations'] = [row for row in bad['observations.json']['observations'] if row.get('stage') != 'before-first-stable-frame']
+            if change == 'cleanup': bad['final-result.json']['restorationVerified'] = False
+            if change == 'mode': bad['observations.json']['modes'] = 4
+            rejects(lambda: verify_records(DIAGNOSTIC_LABEL, '1.0', bad, pngs, record), reason)
+        with TemporaryDirectory() as temp, patch(__name__ + '.EV', Path(temp)), patch(__name__ + '.PIN_SHA', '1' * 64):
+            rejects(require_diagnostic_packet, 'Completed restored diagnostic required')
+            packet = {'profile': 'diagnostic', 'sourcePinsSha256': '1' * 64, 'controllerSha256': digest(Path(__file__).read_bytes()), 'restorationVerified': True, 'nativeMethodsPassed': 1, 'results': [accepted]}
+            packet_file = EV / (DIAGNOSTIC_META + '-profile-packet.json')
+            restore_file = EV / (DIAGNOSTIC_META + '-environment-restored.json')
+            packet_file.write_text(json.dumps(packet), encoding='utf-8')
+            restore_file.write_text(json.dumps({'restorationStatus': 'verified', 'matchesOriginal': True, 'walletExactlyRestored': True}), encoding='utf-8')
+            with patch.object(a, 'verify_exports', return_value=accepted): require_diagnostic_packet()
+            packet['sourcePinsSha256'] = '2' * 64;packet_file.write_text(json.dumps(packet), encoding='utf-8')
+            rejects(require_diagnostic_packet, 'Diagnostic belongs to different pins or controller')
+            (EV / 'f18-save-geom99.log').write_text('Incomplete diagnostic', encoding='utf-8')
+            rejects(require_prior_cleanup, 'Missing cleanup result')
+        adb.assert_not_called()
+    optimized = subprocess.run([sys.executable, '-O', '-B', __file__, '--self-test'], capture_output=True, timeout=20)
+    assert optimized.returncode != 0 and b'QA assertions require normal Python' in optimized.stderr and not optimized.stdout
+    print(json.dumps({'selftest': 'pass', 'adbInvocations': 0, 'actualRetryFixturePositives': 4, 'readinessSchemaNegatives': 2,
+        'diagnosticFixturePositives': 2, 'diagnosticSchemaNegatives': 5, 'missingDiagnosticPacketNegative': True,
+        'incompletePriorDiagnosticNegative': True, 'rawObservationsUnchanged': True,
+        'unsafeDiagnosticSamplesAcceptedAsObservations': True, 'noSaveAcceptanceOrCauseClaim': True,
+        'measuredOverheadMayExceedSamplingWindow': True, 'profilesHaveDisjointNamespaces': True,
+        'safeActivationAfterUnsafeReadinessPositive': True, 'samePinsDiagnosticPacketPositive': True,
+        'differentPinsDiagnosticPacketNegative': True, 'perFileDecodedDiagnosticFixture': True,
+        'optimizedRefusal': True, 'inheritedControlCountsNotRepublished': True}))
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--self-test']: selftest()
+    else:
+        assert len(sys.argv) == 3 and sys.argv[1] in ('diagnostic', 'actual'), 'Use diagnostic|actual PINFILE05_SHA256 or --self-test'
+        main(sys.argv[1], sys.argv[2])

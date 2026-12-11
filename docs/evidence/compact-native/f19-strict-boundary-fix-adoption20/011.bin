@@ -1,0 +1,40 @@
+--- a/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
++++ b/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
+@@ -84,11 +84,13 @@
+     }
+     fun entry(e:JournalEntry)=JSONObject().put("id",e.id).put("key",e.idempotencyKey).put("kind",e.kind.name).put("at",e.occurredAt.toEpochMilli()).put("note",e.note).put("fx",e.fxSnapshotId).put("evidence",e.evidenceId).put("reverses",e.reversesId)
+         .put("postings",JSONArray(e.postings.map { JSONObject().put("account",it.accountId).put("minor",it.signedMinor).put("currency",it.currency.name).put("category",it.categoryId) }))
+-    fun readEntry(j:JSONObject)=JournalEntry(j.getString("id"),j.getString("key"),EntryKind.valueOf(j.getString("kind")),Instant.ofEpochMilli(j.strictLong("at")),j.getString("note"),j.getJSONArray("postings").objects().map { Posting(it.getString("account"),it.strictLong("minor"),Currency.valueOf(it.getString("currency")),it.optional("category")) },j.optional("fx"),j.optional("evidence"),j.optional("reverses"))
++    fun readEntry(j:JSONObject)=JournalEntry(j.strictString("id"),j.strictString("key"),EntryKind.valueOf(j.strictString("kind")),Instant.ofEpochMilli(j.strictLong("at")),j.strictString("note"),j.getJSONArray("postings").objects().map { Posting(it.strictString("account"),it.strictLong("minor"),Currency.valueOf(it.strictString("currency")),it.strictOptionalString("category")) },j.strictOptionalString("fx"),j.strictOptionalString("evidence"),j.strictOptionalString("reverses"))
+     fun fx(f:FxSnapshot)=JSONObject().put("id",f.id).put("provider",f.provider).put("effective",f.effectiveAt.toEpochMilli()).put("fetched",f.fetchedAt.toEpochMilli()).put("next",f.nextUpdateAt?.toEpochMilli()).put("quotes",JSONObject(f.perUsd.mapKeys { it.key.name }.mapValues { it.value.toPlainString() }))
+-    fun readFx(j:JSONObject)=FxSnapshot(j.getString("id"),j.getString("provider"),Instant.ofEpochMilli(j.getLong("effective")),Instant.ofEpochMilli(j.getLong("fetched")),if(j.has("next")&&!j.isNull("next"))Instant.ofEpochMilli(j.getLong("next"))else null,Currency.entries.associateWith { j.getJSONObject("quotes").getString(it.name).toBigDecimal() })
++    fun readFx(j:JSONObject)=FxSnapshot(j.strictString("id"),j.strictString("provider"),Instant.ofEpochMilli(j.strictLong("effective")),Instant.ofEpochMilli(j.strictLong("fetched")),if(j.has("next")&&!j.isNull("next"))Instant.ofEpochMilli(j.strictLong("next"))else null,Currency.entries.associateWith { j.getJSONObject("quotes").strictString(it.name).toBigDecimal() })
+ }
+-private fun JSONObject.strictLong(key:String):Long=when(val value=get(key)) {
++internal fun JSONObject.strictString(key:String):String=get(key) as String
++internal fun JSONObject.strictOptionalString(key:String):String?=if(has(key)&&!isNull(key))strictString(key) else null
++internal fun JSONObject.strictLong(key:String):Long=when(val value=get(key)) {
+     is Int->value.toLong()
+     is Long->value
+     else->throw IllegalArgumentException("Expected an integer JSON number for $key")
+--- a/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
++++ b/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
+@@ -205,15 +205,15 @@
+         .put("documents",JSONArray(s.documents.filter { it.kind!="voicechunk"&&it.kind!="device"&& !it.id.startsWith("device:") }.map { row->val payload=if(row.kind=="voice")JSONObject(row.payload).put("status","restored").put("audioIncluded",false).toString()else row.payload;JSONObject().put("id",row.id).put("kind",row.kind).put("payload",payload).put("updatedAt",row.updatedAt) })).toString().toByteArray() }
+     suspend fun restoreJson(bytes:ByteArray,expectedFingerprint:String?=null)=db.withTransaction {
+         if(expectedFingerprint!=null)require(fingerprint()==expectedFingerprint) { "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." }
+-        val j=JSONObject(String(bytes,Charsets.UTF_8));require(j.getInt("schema")==1&&j.getString("package")=="com.saldovault.app")
+-        val accounts=j.getJSONArray("accounts").objects().map { AccountRow(it.getString("id"),it.getString("name"),Currency.valueOf(it.getString("currency")).name,AccountType.valueOf(it.getString("type")).name,it.getBoolean("archived")) }
++        val j=JSONObject(String(bytes,Charsets.UTF_8));require(j.strictLong("schema")==1L&&j.strictString("package")=="com.saldovault.app")
++        val accounts=j.getJSONArray("accounts").objects().map { AccountRow(it.strictString("id"),it.strictString("name"),Currency.valueOf(it.strictString("currency")).name,AccountType.valueOf(it.strictString("type")).name,it.get("archived") as Boolean) }
+         val entries=j.getJSONArray("entries").objects().map(JsonCodec::readEntry)
+         require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)
+         val map=accounts.map { it.domain() }.associateBy { it.id };entries.forEach { it.validate(map.mapValues { (_,a)->a.copy(archived=false) }) }
+         val balances=mutableMapOf<String,BigInteger>()
+         entries.forEach { e->e.postings.forEach { p->balances[p.accountId]=(balances[p.accountId]?:BigInteger.ZERO)+BigInteger.valueOf(p.signedMinor) } }
+         require(balances.values.all { it.bitLength()<=63 }) { "Balance exceeds supported integer range" }
+-        val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.getString("id"),it.getString("kind"),it.getString("payload"),it.getLong("updatedAt")) }
++        val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.strictString("id"),it.strictString("kind"),it.strictString("payload"),it.strictLong("updatedAt")) }
+         require(docs.map { it.id }.distinct().size==docs.size&&docs.none { it.kind=="device"||it.id.startsWith("device:") })
+         val restored=VaultState(accounts,entries,docs)
+         val fxIds=restored.fxSnapshots().map { it.id }.toSet()

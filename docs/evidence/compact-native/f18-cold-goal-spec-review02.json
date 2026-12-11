@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "createdUtc": "2026-10-29T12:51:40.5901750Z",
+  "reviewer": "Independent source SPEC review",
+  "verdict": "PASS_SOURCE_SPEC_ONLY",
+  "source": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase02.kt",
+    "sha256": "0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f",
+    "bytes": 25654,
+    "lines": 222,
+    "className": "F18ColdGoalPhase01",
+    "methods": [
+      "stage1SaveOwnedGoalAndHandoff",
+      "stage2ReopenExactGoalInDifferentPidAndRestoreOriginal"
+    ]
+  },
+  "preparation": {
+    "path": "docs\\evidence\\compact-native\\f18-cold-goal-preparation02.json",
+    "sha256": "5cd159417aec9dce79cc372109977300047f1ff0a8eccf45c988fa0d2b9b4b21"
+  },
+  "preservedPriorReview": {
+    "path": "docs\\evidence\\compact-native\\f18-cold-goal-spec-review01.json",
+    "sha256": "e6d590d8a5b45e0fdcbae30416a7ef982050c7324d3793f6af89ac065c17f546",
+    "verdict": "REQUEST_CHANGES_SOURCE_DISCLOSURE_ONLY",
+    "preserved": true
+  },
+  "scope": {
+    "sourceOnly": true,
+    "commentOnlySuccessorReview": true,
+    "adoptionAuthorized": false,
+    "executionAuthorized": false,
+    "appOrCoreWrites": false,
+    "sourceWrites": false,
+    "adb": false,
+    "builds": false,
+    "git": false,
+    "htmlEdits": false,
+    "secretsOrCredentialsExported": false,
+    "ownedOutput": "docs/evidence/compact-native/f18-cold-goal-spec-review02.json"
+  },
+  "findingClosure": {
+    "id": "F18-COLD-SPEC-01",
+    "status": "CLOSED_SOURCE_ONLY",
+    "sourceLines": "26-33",
+    "resolution": "The class KDoc explicitly states that existing VaultTestRunner writes the setup-completed preference outside wallet SQL, normal VaultApp startup seeds/recovers/reconciles/installs jobs, awaiting existing startup children does not await WorkManager workers, no candidate seed/jobs/settings APIs are called, SQL guards do not prove every app file/settings unchanged, and host separately compares OS state and setup-completed preference.",
+    "actualSourceReadback": "Fresh runner read confirms onStart commits AccessPlan completed preference; fresh VaultApp read confirms seed, staging/voice recovery, backup reconciliation and VaultJobs.install. The disclosure describes these existing behaviors without modifying them."
+  },
+  "findings": [],
+  "successorVerification": {
+    "exactForwardKDocReplacement": true,
+    "exactInverseKDocReplacement": true,
+    "reconstructedOriginalUtf8BytesEqual": true,
+    "outsideKDocBytesIdentical": true,
+    "classIdentityUnchanged": true,
+    "methodIdentitiesUnchanged": true,
+    "source01Sha256": "a19ee23460ff2229042afd13b34923bd8b5f64d367dd9293122e39db422b1203",
+    "source01AndReview01Preserved": true,
+    "unchangedCurrentReceiptInputs": 6,
+    "lineEndings": "Both candidates are UTF8 with LF; source01 has215 lines and source02 has222. No newline normalization was used for successful comparison.",
+    "refusedVerifierAttempt": "Initial read-only verifier constructed the expected KDoc with CRLF and correctly failed exact replacement before writing. Direct newline readback established both files use LF. Corrected verifier uses observed LF and passes exact forward/inverse byte reconstruction; candidate files were never changed."
+  },
+  "inheritedSourceReview": {
+    "basis": "Review01 actual source/API/schema/transaction review remains applicable because the full original bytes reconstruct exactly after reverting only the expanded KDoc. All current dependencies other than the explicitly historical UI journey input still match the original receipt hashes.",
+    "preservedContracts": [
+      "Exact7165-byte original raw SQL oracle09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d;34 accounts,2 journals,4 raw postings,14 documents and bank8750.",
+      "Stage1 exclusive durable full preimage/UUID absence/intent before single SavingsPlans.goal target5000 allocated1250; exact timestamped owned-row checkpoint before outer commit and full after-state/PID handoff afterward.",
+      "Successful Stage1 deliberately leaves exactly one owned goal and originalWalletRestored=false.",
+      "Separate Stage2 requires host-pinned exact handoff digest, distinct actual Process.myPid, exact immutable original/full reopened SQL/goal timestamp and unrelated-state proof before guarded owned UUID deletion.",
+      "Only deleteDocument(owned.id) under exact original-absence,payload,timestamp,unrelated-state and full original restoration checks; unknown/partial handoff never authorizes deletion.",
+      "Exclusive run/stage directories and file+directory fsync checkpoints; failures,missing results or consumed stage directories require evidence retention and separate admitted recovery.",
+      "No ordinary original-wallet reader between stages; invoke methods separately, never whole class.",
+      "Existing UI ActivityScenario relaunch remains same-process and separate from proposed real SQLCipher process-cold proof."
+    ],
+    "failureCustody": "All reviewed pre/post-commit,pre/post-handoff,reopened-checkpoint,cleanup,result-write and process-interruption boundaries remain exactly as review01. Primary failures and cleanup truth are independent. No new runtime behavior was introduced.",
+    "historicalJourneyInput": "Receipt01 journey1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429 is historical and preserved in docs/evidence/compact-native/f18-actual-journey-producer02.kt.txt; currentb921 is an intentional unrelated diagnostic successor. Receipt02 explicitly qualifies this history and makes no current cold dependency claim."
+  },
+  "qualifications": {
+    "compilationVerified": false,
+    "nativeExecutionVerified": false,
+    "directoryFsyncRuntimeVerified": false,
+    "actualCrashBranchesVerified": false,
+    "hostIdentityOrInactivityVerified": false,
+    "setupPreferenceOrOsEqualityVerified": false,
+    "finalWalletRestorationVerified": false,
+    "wholeColdAcceptance": false,
+    "uiAcceptance": false,
+    "releaseAcceptance": false,
+    "sourceControls": "Preparation28/16 structural controls remain source controls only; no compiler,native branch,durability,host custody or device acceptance is inferred."
+  },
+  "remaining": [
+    "Root explicit adoption/build admission and compilation against pinned inputs remain separate.",
+    "Actual bounded two-stage native process-cold run with verified host identity,inactivity,owned process restart,different actual PID and pinned Stage1 export remains entirely unqualified.",
+    "Actual file/directory durability and all failure paths remain unqualified.",
+    "Independent final full original raw wallet restoration and separate OS/setup-preference qualification remain required.",
+    "UI Save/edit/archive/history acceptance and all release gates remain separate."
+  ]
+}

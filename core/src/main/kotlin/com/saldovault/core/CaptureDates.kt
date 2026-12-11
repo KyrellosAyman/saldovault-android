@@ -5,6 +5,8 @@ import java.time.*
 data class CaptureDateHint(val date:LocalDate?,val issues:Set<String>)
 object CaptureDates {
     val datePattern=Regex("(?<!\\d)(?:\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}|\\d{1,2}/\\d{1,2}/\\d{4})(?!\\d)")
+    // Normalization produces space-separated tokens. Explicit boundaries work across JVM and Android.
+    private val tomorrow=Regex("(?:^| )(?:tomorrow|[وف]?(?:بكره|بكرة|غدا))(?= |$)")
     fun resolve(text:String,reference:Instant,zone:ZoneId=ZoneId.of("Africa/Cairo")):CaptureDateHint {
         var normalized=CategoryResolver.normalize(text);val today=reference.atZone(zone).toLocalDate();val dates=mutableSetOf<LocalDate>();val issues=mutableSetOf<String>()
         datePattern.findAll(Digits.normalize(text)).forEach { m->
@@ -15,7 +17,7 @@ object CaptureDates {
         if(beforeYesterday.containsMatchIn(normalized)){dates+=today.minusDays(2);normalized=normalized.replace(beforeYesterday,"")}
         if(Regex("\\b(?:yesterday)\\b|امبارح|امس|البارحة").containsMatchIn(normalized))dates+=today.minusDays(1)
         if(Regex("\\b(?:today)\\b|النهارده|النهاردة|اليوم").containsMatchIn(normalized))dates+=today
-        if(Regex("\\b(?:tomorrow)\\b|بكره|بكرة|غدا").containsMatchIn(normalized))dates+=today.plusDays(1)
+        if(tomorrow.containsMatchIn(normalized))dates+=today.plusDays(1)
         if(dates.size>1)issues+="multiple_payment_dates_require_review"
         if(dates.any { it>today })issues+="future_payment_date"
         if(Regex("\\b(?:last (?:week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|days? ago)\\b|الاسبوع اللي فات|الشهر اللي فات|من يومين|من تلات ايام").containsMatchIn(normalized))issues+="relative_payment_date_requires_review"

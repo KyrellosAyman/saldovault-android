@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,7 @@ import com.google.android.gms.common.api.ApiException
 import android.content.pm.PackageManager
 import com.saldovault.app.integration.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -38,6 +40,7 @@ class MainActivity:FragmentActivity() {
     private var onToken:((String)->Unit)?=null
     private var locked by mutableStateOf(true)
     private var opening by mutableStateOf(true)
+    private var openFailed by mutableStateOf(false)
     private val lockPreference=LockPreferenceState()
     private var lockError by mutableStateOf<String?>(null)
     private var error by mutableStateOf<String?>(null)
@@ -131,6 +134,7 @@ class MainActivity:FragmentActivity() {
     }
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
+        darkAppearance=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
         when(val saved=savedInstanceState?.getString("interruptedAction")) {
             EXPORT_INTERRUPTED,IMPORT_INTERRUPTED,FILE_IMPORT_INTERRUPTED->error=saved
             else->if(savedInstanceState?.getBoolean("exportInterrupted")==true)error=EXPORT_INTERRUPTED
@@ -141,8 +145,18 @@ class MainActivity:FragmentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent { MaterialTheme(colorScheme=vaultColorScheme(darkAppearance),typography=compactTypography(arabicAppearance)) {
             if(opening)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(24.dp));Text(trDeviceMessage(arabicAppearance,"Opening your ledger","جارٍ فتح السجل"))}}
+            else if(openFailed)Surface(Modifier.fillMaxSize()) {
+                Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp,Alignment.CenterVertically)) {
+                    Text(trDeviceMessage(arabicAppearance,"Wallet unavailable","المحفظة غير متاحة"),
+                        style=MaterialTheme.typography.headlineSmall,modifier=Modifier.testTag("wallet-unavailable").semantics { heading() })
+                    Text(trDeviceMessage(arabicAppearance,
+                        "Keep this installation and any encrypted backup. To recover, restore a verified backup on a separate device with its recovery secret.",
+                        "احتفظ بالتطبيق الحالي وأي نسخة مشفرة. للاستعادة، افتح نسخة متحققة على جهاز آخر باستخدام عبارة الاستعادة."))
+                    Button(onClick={openWallet(retry=true)}) { Text(trDeviceMessage(arabicAppearance,"Try again","حاول مجددًا")) }
+                }
+            }
             else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge,modifier=Modifier.semantics { heading() });Text(trDeviceMessage(arabicAppearance,"Your private ledger","سجلك المالي الخاص"));Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text(trDeviceMessage(arabicAppearance,"Unlock","فتح"))};lockError?.let { Text(it) }}}
-            else VaultUi(this)
+            else VaultUi(this,initialDark=darkAppearance)
             error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault",modifier=Modifier.semantics { heading() })},text={Text(when(message) {
                 EXPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Export interrupted. Export again.","توقّف التصدير. صدّر الملف من جديد.")
                 IMPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Import interrupted. Choose the backup again.","توقّف الاستيراد. اختر النسخة من جديد.")
@@ -156,15 +170,28 @@ class MainActivity:FragmentActivity() {
     override fun onResume(){super.onResume();permissionRevision++}
     override fun onStart() {
         super.onStart()
-        VaultJobs.refreshNow(this)
+        openWallet()
+    }
+    private fun openWallet(retry:Boolean=false) {
+        if(retry)opening=true
         val revision=lockPreference.revision
         lifecycleScope.launch {
-            val s=withContext(Dispatchers.IO){(application as VaultApp).repository.metadata(listOf("setting"))}
+            val s=try {
+                withContext(Dispatchers.IO) { (application as VaultApp).repository.metadata(listOf("setting")) }
+            } catch(e:CancellationException) {
+                throw e
+            } catch(_:Exception) {
+                openFailed=true
+                opening=false
+                return@launch
+            }
+            openFailed=false
+            VaultJobs.refreshNow(this@MainActivity)
             arabicAppearance=s.setting("language","en")=="ar"
-            darkAppearance=s.setting("theme","dark").let { it=="dark"||it=="system"&&(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES }
+            darkAppearance=com.saldovault.core.AppearanceMode.fromStored(s.setting("theme","system")).isDark((resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES)
             // A delayed settings read must not undo a preference just changed in the UI.
             if(lockPreference.applySnapshot(revision,s.setting("appLock","false")=="true"))locked=lockPreference.enabled
-            if(s.setting("privacyScreen","true")=="true")window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            // WalletScreen applies protection from current observed state; this async snapshot can be stale.
             opening=false
         }
     }

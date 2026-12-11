@@ -1,0 +1,2402 @@
+{
+  "preparationOnly": true,
+  "rows": [
+    {
+      "feature": "F15",
+      "destination": "Accounts → Rates; More → Currencies & rates; currency picker",
+      "implemented": true,
+      "states": [
+        "No snapshot: native EUR remains; partial EGP total and EUR missing label.",
+        "Complete50→55 snapshots: EUR1000 remains100000minor; EGP wealth5000000→5500000minor; historical income at50 remains5000000.",
+        "Fresh/stale date, currency options EGP/EUR/USD, Cancel/return and hidden amounts."
+      ],
+      "gaps": [
+        "Current shell/200%/reader missing-stale hierarchy needs qualification.",
+        "Rates shows raw effectiveAt, no checked time, and primary attribution even on fallback.",
+        "Refresh has no LocalBusy guard: source candidate for a held-job enabled-state regression, not a reproduced defect."
+      ],
+      "closure": [
+        "Live provider/rollover/reconnect/terms are separate FX-03/FX-05 claims, not prerequisites for deterministic layout."
+      ],
+      "name": "Multi-currency valuation and automatic FX",
+      "designTicket": "UX-F15",
+      "canonicalCriteria": [
+        "Keep native balances prominent and converted totals secondary with date and missing/stale status.",
+        "Put provider details behind Rates; show historical versus current valuation only where relevant.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F15.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F15.2",
+          "check": "Keep native balances prominent and converted totals secondary with date and missing/stale status. Put provider details behind Rates; show historical versus current valuation only where relevant. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F15.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 2600,
+        "anchor": "\"id\": \"UX-F15\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "LED-01",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "FX must preserve native amounts and balanced cross-currency postings.",
+      "reusableBackendContracts": "Exact FxSnapshot/Valuator/cache",
+      "minimumRequiredUiWork": [
+        "Current shell/200%/reader missing-stale hierarchy needs qualification.",
+        "Rates shows raw effectiveAt, no checked time, and primary attribution even on fallback."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 241,
+          "anchor": "fun AccountsPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 410,
+          "anchor": "fun RatesPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+          "line": 47,
+          "anchor": "class FxClient"
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+          "line": 206,
+          "anchor": "fun accountsBalancesAndDetailsPreserveNativeCurrencies(",
+          "test": "EntryEditorSurveyPhase#accountsBalancesAndDetailsPreserveNativeCurrencies",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/IntegrationFlowTest.kt",
+          "line": 39,
+          "anchor": "fun currencyDialogScreenshotsInBothThemesAndLanguages(",
+          "test": "IntegrationFlowTest#currencyDialogScreenshotsInBothThemesAndLanguages",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/FxOfflinePhase.kt",
+          "line": 49,
+          "anchor": "fun freshFallbackWithoutNextUpdateUsesItsDailyCache(",
+          "test": "FxOfflinePhase#freshFallbackWithoutNextUpdateUsesItsDailyCache",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Present missing/fresh/stale Accounts/Rates; hold a nonfinancial model job and inspect Refresh without fetching.",
+        "expected": "Native amount primary; converted total/date/status secondary; no duplicate refresh while busy; picker Cancel preserves raw wallet.",
+        "fixtureBoundary": "Editor survey requires survey-egp/survey-eur/3journals, not Compact2. Reuse arithmetic in memory plus actual read-only route.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F16",
+      "destination": "More → Recurring expenses; RecurringEditor; SettleEditor",
+      "implemented": true,
+      "states": [
+        "Upcoming/partial/overdue in due order; exact native remaining principal and shortfall.",
+        "10000minor obligation minus2500 allocation gives7500 remaining; interest/fees separate.",
+        "Invalid recurrence fields inline; Cancel posts no payment."
+      ],
+      "gaps": [
+        "Every/Period/weekday/date/time/lead are exposed together, with no simple preset/date preview or advanced disclosure.",
+        "Open FX-02 status does not block fixed EGP row/editor design."
+      ],
+      "closure": [
+        "Cross-currency settlement/matched-payment acceptance is separate."
+      ],
+      "name": "Recurring bills, loans and mortgages",
+      "designTicket": "UX-F16",
+      "canonicalCriteria": [
+        "Use due-date rows with distinct pending/partial/overdue labels and exact remaining amount.",
+        "Offer simple recurrence presets with a date preview; disclose advanced patterns and principal/interest/fees.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F16.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F16.2",
+          "check": "Use due-date rows with distinct pending/partial/overdue labels and exact remaining amount. Offer simple recurrence presets with a date preview; disclose advanced patterns and principal/interest/fees. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F16.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 2796,
+        "anchor": "\"id\": \"UX-F16\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "FX-02",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "LINK-03",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Payment matching needs exact transfer/fee handling and safe event linkage.",
+      "reusableBackendContracts": "PlanningService/Recurrence/Installment/settlement/link/reversal",
+      "minimumRequiredUiWork": [
+        "Every/Period/weekday/date/time/lead are exposed together, with no simple preset/date preview or advanced disclosure.",
+        "Open FX-02 status does not block fixed EGP row/editor design."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+          "line": 178,
+          "anchor": "fun BillsPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+          "line": 192,
+          "anchor": "fun RecurringEditor("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+          "line": 213,
+          "anchor": "fun SettleEditor("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+          "line": 15,
+          "anchor": "class PlanningService"
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+          "line": 963,
+          "anchor": "fun recurringInvalidInputsStayInlineAndCanBeCorrected(",
+          "test": "EntryEditorSurveyPhase#recurringInvalidInputsStayInlineAndCanBeCorrected",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+          "line": 1007,
+          "anchor": "fun recurringWeekdayOptionsAreLocalizedAndCanBeCancelled(",
+          "test": "EntryEditorSurveyPhase#recurringWeekdayOptionsAreLocalizedAndCanBeCancelled",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Present fixed due/partial/overdue rows; open blank recurrence and inspect preset/next-date preview, then Cancel.",
+        "expected": "Exact state/7500 remaining readable; missing preset/date-preview captured before product edits.",
+        "fixtureBoundary": "In-memory occurrence payloads and recurrence factory; real Bills sync can mutate recurrence metadata, so use owned rows/full guard. Do not Save settlement.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F17",
+      "destination": "More → Budgets → Budget history & graph",
+      "implemented": true,
+      "states": [
+        "100000EGPminor allowance, EUR2500minor spend at50 gives125000spent/25000overspend.",
+        "Period/carried allowance and missing-rate gaps explicit; loading settles to exact values."
+      ],
+      "gaps": [
+        "BudgetDetails has month/history/graph but no matching-entry drill or EntryCard list.",
+        "Plan overview leads with configuration and current/allowance ratio; remaining is not explicit.",
+        "Retain QA-04C7-B1 intermittent loading failure without declaring a current blocker from its status."
+      ],
+      "closure": [
+        "F14 integration affects category labels/revisions later; stable default-category fixtures are usable now."
+      ],
+      "name": "Budgets and historical rollover",
+      "designTicket": "UX-F17",
+      "canonicalCriteria": [
+        "Show spent, remaining or overspend and period before configuration controls.",
+        "Use readable allowance/spending plots with category accents and a direct matching-entry drill-down.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F17.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F17.2",
+          "check": "Show spent, remaining or overspend and period before configuration controls. Use readable allowance/spending plots with category accents and a direct matching-entry drill-down. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F17.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 2935,
+        "anchor": "\"id\": \"UX-F17\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "CAT-01",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "FX-04",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Budgets require stable categories and defined historical/missing-rate behavior.",
+      "reusableBackendContracts": "BudgetPlans/FinancialReports dated scope and rollover",
+      "minimumRequiredUiWork": [
+        "BudgetDetails has month/history/graph but no matching-entry drill or EntryCard list.",
+        "Plan overview leads with configuration and current/allowance ratio; remaining is not explicit."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+          "line": 233,
+          "anchor": "fun PlansPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/BudgetDetails.kt",
+          "line": 22,
+          "anchor": "fun BudgetDetails("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/BudgetPlans.kt",
+          "line": 8,
+          "anchor": "object BudgetPlans"
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/PersonalScreensTest.kt",
+          "line": 138,
+          "anchor": "fun budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend(",
+          "test": "PersonalScreensTest#budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt",
+          "line": 319,
+          "anchor": "fun budgetTargetRevisionPreservesPreviousMonthAndPortableValidation(",
+          "test": "PersonalFinanceIntegrationTest#budgetTargetRevisionPreservesPreviousMonthAndPortableValidation",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Reproduce1250EGP spend/250EGP overspend and attempt matching-entry drill.",
+        "expected": "Exact graph settles; period stays visible; missing drill recorded as implementation gap.",
+        "fixtureBoundary": "PersonalScreensTest creates money without full rollback. Use in-memory arithmetic or separate owned fixture, not Compact2.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F18",
+      "destination": "Savings goals; Statistics → Balance history",
+      "implemented": true,
+      "states": [
+        "Target10000minor/backed2500 shows7500 remaining/partial;10000 allocation completed.",
+        "Native daily closing includes opening/liability; missing foreign rates are gaps, not zero."
+      ],
+      "gaps": [
+        "Goals show allocated/target and bar but no explicit remaining/partial/completed label.",
+        "History already has currency/period/gap copy; current reader/large hierarchy remains."
+      ],
+      "closure": [],
+      "name": "Savings goals and account balance history",
+      "designTicket": "UX-F18",
+      "canonicalCriteria": [
+        "Display target, backed allocation and remaining amount with a plain partial/completed state.",
+        "Keep account history period/native currency visible and make missing-rate gaps explicit.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F18.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F18.2",
+          "check": "Display target, backed allocation and remaining amount with a plain partial/completed state. Keep account history period/native currency visible and make missing-rate gaps explicit. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F18.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 3074,
+        "anchor": "\"id\": \"UX-F18\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "LED-01",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "FX-04",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Goals/history must reconcile native ledger balances and historical valuation gaps.",
+      "reusableBackendContracts": "SavingsPlans backing and BalanceHistory gaps",
+      "minimumRequiredUiWork": [
+        "Goals show allocated/target and bar but no explicit remaining/partial/completed label.",
+        "History already has currency/period/gap copy; current reader/large hierarchy remains."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+          "line": 233,
+          "anchor": "fun PlansPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+          "line": 37,
+          "anchor": "suspend fun goal("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/BalanceHistorySection.kt",
+          "line": 17,
+          "anchor": "fun BalanceHistorySection("
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+          "line": 902,
+          "anchor": "fun goalAllocationLabelFitsWithoutClipping(",
+          "test": "EntryEditorSurveyPhase#goalAllocationLabelFitsWithoutClipping",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/PersonalScreensTest.kt",
+          "line": 40,
+          "anchor": "fun balanceHistoryHasNativeCurrencyChoiceAndDailyValues(",
+          "test": "PersonalScreensTest#balanceHistoryHasNativeCurrencyChoiceAndDailyValues",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/DirectionPresentationTest.kt",
+          "line": 187,
+          "anchor": "fun balanceHistoryLabelsKeepDatesAndPositiveNegativeValuesLegible(",
+          "test": "DirectionPresentationTest#balanceHistoryLabelsKeepDatesAndPositiveNegativeValuesLegible",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Present partial/completed goals and two-day positive/negative history with one missing foreign conversion.",
+        "expected": "Remaining/state baseline identifies missing goal labels; exact native history and nonzero gaps hold.",
+        "fixtureBoundary": "In-memory goal/history. Domain backing guards in SavingsPlans do not make a visual fixture persisted allocation acceptance.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F19",
+      "destination": "Requested manual valuations, reimbursements and reusable-plan destinations absent",
+      "implemented": false,
+      "states": [
+        "Three grouped More rows and separate short editors; explicit valuation/receivable labels; reversible native outcomes."
+      ],
+      "gaps": [
+        "No required More rows/routes or dedicated valuation/receivable/reusable-plan editor/service in bounded app/core source search.",
+        "Generic adjustments/refunds, SMS templates and CSV templates are not these requested journeys."
+      ],
+      "closure": [
+        "Real implementation gap, not an external blocker."
+      ],
+      "name": "Valuations, reimbursements and reusable plans",
+      "designTicket": "UX-F19",
+      "canonicalCriteria": [
+        "Place manual valuations, reimbursements and reusable plans in grouped More rows.",
+        "Use separate short editors and clear valuation/receivable labels; do not invent live market feeds.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F19.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F19.2",
+          "check": "Place manual valuations, reimbursements and reusable plans in grouped More rows. Use separate short editors and clear valuation/receivable labels; do not invent live market feeds. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F19.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 3215,
+        "anchor": "\"id\": \"UX-F19\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "LED-02",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "FX-02",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Valuations and receivables need reversible postings and exact currency treatment.",
+      "reusableBackendContracts": "Generic balanced adjustment/payment/refund/reversal only; no dedicated three journeys",
+      "minimumRequiredUiWork": [
+        "No required More rows/routes or dedicated valuation/receivable/reusable-plan editor/service in bounded app/core source search.",
+        "Generic adjustments/refunds, SMS templates and CSV templates are not these requested journeys."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+          "line": 53,
+          "anchor": "fun MorePage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 153,
+          "anchor": "\"audit\"->AuditPage"
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+          "line": 16,
+          "anchor": "suspend fun VaultRepository.correctPayment("
+        }
+      ],
+      "existingTestsAndFixtures": [],
+      "nextCheck": {
+        "action": "Capture current More and assert the three requested destinations before implementing one journey.",
+        "expected": "Concrete missing-destination baseline with no invented live market feed.",
+        "fixtureBoundary": "Generic exact ledger operations are building blocks only; first check needs no money. Later implementation needs exact reversal/source guards.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F20",
+      "destination": "Statistics/Reports; Backup CSV preview; Android print/PDF",
+      "implemented": true,
+      "states": [
+        "Aligned totals/collapsed filters with visible date/account/category/tag and historical-rate warning.",
+        "CSV valid/error counts and explicit reviewed action/Cancel; no post during preview.",
+        "Actual PDF has selected scope/currency/totals and shaped bilingual text."
+      ],
+      "gaps": [
+        "Current-shell qualification remains; inspect technical CSV prose before simplifying.",
+        "Import preview and posting-ledger export are different formats/journeys."
+      ],
+      "closure": [
+        "Physical printer/live cloud not required for Android print-to-PDF."
+      ],
+      "name": "Statistics, CSV and bilingual PDF reports",
+      "designTicket": "UX-F20",
+      "canonicalCriteria": [
+        "Lead with aligned totals and a readable graph; collapse optional filters while keeping selected scope visible.",
+        "Make CSV preview and PDF export show scope, counts and a clear next action without technical prose.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F20.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F20.2",
+          "check": "Lead with aligned totals and a readable graph; collapse optional filters while keeping selected scope visible. Make CSV preview and PDF export show scope, counts and a clear next action without technical prose. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F20.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 3370,
+        "anchor": "\"id\": \"UX-F20\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "FX-04",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "HIST-01",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "BUD-01",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Combined reports require agreed historical rates, closing balances and budget scope.",
+      "reusableBackendContracts": "FinancialReports/CSV atomic preview-commit/Android shaped print",
+      "minimumRequiredUiWork": [
+        "Current-shell qualification remains; inspect technical CSV prose before simplifying.",
+        "Import preview and posting-ledger export are different formats/journeys."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+          "line": 29,
+          "anchor": "fun ReportsPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/ImportPage.kt",
+          "line": 18,
+          "anchor": "fun ImportControls("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/ReportPrinter.kt",
+          "line": 18,
+          "anchor": "fun MainActivity.printReport("
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+          "line": 159,
+          "anchor": "fun statisticsSummaryAndFiltersPreserveMoney(",
+          "test": "EntryEditorSurveyPhase#statisticsSummaryAndFiltersPreserveMoney",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/NavigationStatePhase.kt",
+          "line": 122,
+          "anchor": "fun statisticsFiltersSurviveSettingsAndEveryTab(",
+          "test": "NavigationStatePhase#statisticsFiltersSurviveSettingsAndEveryTab",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/ArabicReportPrintPhase.kt",
+          "line": 75,
+          "anchor": "fun arabicReportSavesThroughActualPrintAndDownloadsProvider(",
+          "test": "ArabicReportPrintPhase#arabicReportSavesThroughActualPrintAndDownloadsProvider",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/CsvImportPhase.kt",
+          "line": 48,
+          "anchor": "fun reviewedImportsAreExactAndRequireSeparatePaymentConsent(",
+          "test": "CsvImportPhase#reviewedImportsAreExactAndRequireSeparatePaymentConsent",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Keep fixed scope while collapsing filters; Cancel mixed CSV preview; save one Arabic PDF and inspect actual bytes/text/pages separately.",
+        "expected": "Scope/counts explicit; full wallet unchanged on preview Cancel; PDF independently matches selected scope/totals.",
+        "fixtureBoundary": "Arabic print fixture requires f02-*4accounts/8journals. Do not run unchanged on Compact2; use in-memory projection/current read-only report first.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F13",
+      "destination": "Quick entry/More → Review inbox → source/correction/match/confirm/undo",
+      "implemented": true,
+      "states": [
+        "Original and normalized excerpt distinct; missing amount/account/intent disables confirmation.",
+        "Duplicate explains limits and explicit link/separate choice; undo retains original evidence/history."
+      ],
+      "gaps": [
+        "No-match Review exposes all type/account/amount/date/category fields, rather than targeted missing/conflicting correction.",
+        "No selected-count/batch-review control is present; establish exact selected-count scope before implementing."
+      ],
+      "closure": [],
+      "name": "Local extraction, Review and learning",
+      "designTicket": "UX-F13",
+      "canonicalCriteria": [
+        "Prioritize amount, currency, account and intent; reveal only missing or conflicting fields for correction.",
+        "Keep source evidence, duplicate warning, selected count and confirmation/undo clear with minimal typing.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F13.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F13.2",
+          "check": "Prioritize amount, currency, account and intent; reveal only missing or conflicting fields for correction. Keep source evidence, duplicate warning, selected count and confirmation/undo clear with minimal typing. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F13.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 3547,
+        "anchor": "\"id\": \"UX-F13\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "LED-03",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "LINK-01",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "CAT-03",
+          "statusAtSnapshot": "queued",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Review/learning needs stable save identity, source replay and category vocabulary.",
+      "reusableBackendContracts": "CaptureService source identity/match/link/confirm/learning/undo",
+      "minimumRequiredUiWork": [
+        "No-match Review exposes all type/account/amount/date/category fields, rather than targeted missing/conflicting correction.",
+        "No selected-count/batch-review control is present; establish exact selected-count scope before implementing."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+          "line": 98,
+          "anchor": "fun ReviewPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+          "line": 26,
+          "anchor": "suspend fun ingest("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+          "line": 63,
+          "anchor": "suspend fun confirm("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/EntryDetails.kt",
+          "line": 22,
+          "anchor": "fun EntryDetails("
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/ReviewedCaptureJourneyPhase.kt",
+          "line": 211,
+          "anchor": "fun missingFieldsAndCancel(",
+          "test": "ReviewedCaptureJourneyPhase#missingFieldsAndCancel",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EvidenceJourneyTest.kt",
+          "line": 183,
+          "anchor": "fun multiEventOriginalKeepsTheSpecificReviewedExcerpt(",
+          "test": "EvidenceJourneyTest#multiEventOriginalKeepsTheSpecificReviewedExcerpt",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EvidenceJourneyTest.kt",
+          "line": 201,
+          "anchor": "fun missingOriginalCanBeRetriedWithoutPostingAndInvalidDateStaysInReview(",
+          "test": "EvidenceJourneyTest#missingOriginalCanBeRetriedWithoutPostingAndInvalidDateStaysInReview",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EvidenceAccessibilityPhase.kt",
+          "line": 80,
+          "anchor": "fun readerKeyboardReachesMatchDecisionAndReturnsFromUnlink(",
+          "test": "EvidenceAccessibilityPhase#readerKeyboardReachesMatchDecisionAndReturnsFromUnlink",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Present missing-account, amount/intent conflict and missing-original states; correct/retry/Ignore without Confirm.",
+        "expected": "Relevant fields easy to find; raw source exact; no journal until explicit independently complete confirmation.",
+        "fixtureBoundary": "Never replay completed UX03 money for screenshots. Pending source/candidate fixtures need UUID-owned preimages/exact cleanup.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F09",
+      "destination": "Read-only bank messages sender/template mapping and Review originals",
+      "implemented": true,
+      "states": [
+        "Denied access/manual guidance; exact enabled sender/mapped card/account.",
+        "Uncertain original beside fields; import leaves inbox unchanged and avoids duplicate journal."
+      ],
+      "gaps": [
+        "No dedicated pending/failed/ignored message-state list; Ignore deletes candidate and retains source, so ignored-state presentation needs a baseline.",
+        "Real installer restriction is separate from sanitized receipt design."
+      ],
+      "closure": [
+        "Restricted SMS grants/receiver behavior on supported physical installer path remain separate external acceptance."
+      ],
+      "name": "Read-only financial SMS",
+      "designTicket": "UX-F09",
+      "canonicalCriteria": [
+        "Explain read-only access and sender/card mapping only where needed.",
+        "Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F09.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F09.2",
+          "check": "Explain read-only access and sender/card mapping only where needed. Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F09.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 3756,
+        "anchor": "\"id\": \"UX-F09\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "PERM-03",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "NLU-03",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "LINK-01",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "SMS posting needs permission recovery, safe confirmation and replay protection.",
+      "reusableBackendContracts": "Sender/instrument mapping/read-only inbox/trusted SMS/dedup",
+      "minimumRequiredUiWork": [
+        "No dedicated pending/failed/ignored message-state list; Ignore deletes candidate and retains source, so ignored-state presentation needs a baseline.",
+        "Real installer restriction is separate from sanitized receipt design."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+          "line": 19,
+          "anchor": "fun RulesPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+          "line": 26,
+          "anchor": "suspend fun ingest("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+          "line": 98,
+          "anchor": "fun ReviewPage("
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt",
+          "line": 24,
+          "anchor": "fun deniedHistoryDoesNotReadOrPost(",
+          "test": "SmsDeviceFlowTest#deniedHistoryDoesNotReadOrPost",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt",
+          "line": 43,
+          "anchor": "fun verifyDuplicateAndReadOnlyProviderImport(",
+          "test": "SmsDeviceFlowTest#verifyDuplicateAndReadOnlyProviderImport",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EvidenceJourneyTest.kt",
+          "line": 144,
+          "anchor": "fun suggestionsExplainTheirLimitsBeforeAnyDecision(",
+          "test": "EvidenceJourneyTest#suggestionsExplainTheirLimitsBeforeAnyDecision",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Present sanitized enabled-sender/ambiguous-card receipt, inspect correction and original, then Ignore under source guard.",
+        "expected": "Read-only/ambiguity clear; no auto-money/inbox write; message states verified or recorded missing.",
+        "fixtureBoundary": "prepareReceiverFixture creates a bank and trusted auto-save; do not run on Compact2. Start in memory or owned sanitized metadata with READ_SMS denied.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F11",
+      "destination": "Voice diary bundled recognition/failure/resume guidance",
+      "implemented": true,
+      "states": [
+        "Included/experimental, named Start/Stop, no download/install selectors.",
+        "Interrupted/no-space/no-speech localized with explicit saved-audio Resume."
+      ],
+      "gaps": [
+        "Current failure/retry/reader journeys need qualification.",
+        "Optional technical diagnostics need not be added just to hide them; current absence is not a defect."
+      ],
+      "closure": [
+        "ARM64/low-memory/16KB/GPU/CPU runtime require corresponding devices, not UI fixtures."
+      ],
+      "name": "Bundled compact offline speech",
+      "designTicket": "UX-F11",
+      "canonicalCriteria": [
+        "Replace model jargon with concise availability and recording guidance; no download controls for bundled assets.",
+        "Show a useful failure/retry state; disclose CPU/GPU diagnostics only in an optional detail view.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F11.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F11.2",
+          "check": "Replace model jargon with concise availability and recording guidance; no download controls for bundled assets. Show a useful failure/retry state; disclose CPU/GPU diagnostics only in an optional detail view. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F11.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 3912,
+        "anchor": "\"id\": \"UX-F11\""
+      },
+      "declaredDependencies": [],
+      "dependencyContract": "Bundled model inspection and native readiness have no cloud or finance dependency.",
+      "reusableBackendContracts": "BundledSpeech/DiaryRecognizer and failure/resume",
+      "minimumRequiredUiWork": [
+        "Current failure/retry/reader journeys need qualification.",
+        "Optional technical diagnostics need not be added just to hide them; current absence is not a defect."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+          "line": 147,
+          "anchor": "fun VoicePage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/VoiceErrors.kt",
+          "line": 18,
+          "anchor": "internal fun voiceFailureMessage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/speech/BundledSpeech.kt",
+          "line": 7,
+          "anchor": "BundledSpeech"
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt",
+          "line": 127,
+          "anchor": "fun voiceShowsBundledExperimentalSpeechWithoutDownloadSelectors(",
+          "test": "CompactDesignTest#voiceShowsBundledExperimentalSpeechWithoutDownloadSelectors",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/BundledSpeechPhase.kt",
+          "line": 69,
+          "anchor": "fun apkAssetTranscribesOfflineWithoutInstalledRecognitionFile(",
+          "test": "BundledSpeechPhase#apkAssetTranscribesOfflineWithoutInstalledRecognitionFile",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/HybridSpeechPhase.kt",
+          "line": 51,
+          "anchor": "fun assetAndFileNativeReopensPreserveEnglishAndCancellation(",
+          "test": "HybridSpeechPhase#assetAndFileNativeReopensPreserveEnglishAndCancellation",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Present ready/interrupted/storage-full/no-speech; read guidance/Resume without service activation.",
+        "expected": "Useful local guidance, no cloud/download jargon, exact original transcript retained.",
+        "fixtureBoundary": "Use in-memory VoiceAmountPrivacyPhase pattern. Real model test separately needs its pinned asset/clip.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F12",
+      "destination": "Voice transcript/edit/whole-session playback and Review; segment replay absent",
+      "implemented": true,
+      "states": [
+        "Unresolved financial fields/correction retain raw recognition/audio.",
+        "Relevant original segment replay and truthful processing state; no invented accuracy percentage."
+      ],
+      "gaps": [
+        "DiaryAudio.play takes session and loops every chunk; no range playback or candidate-to-audio-range control.",
+        "Chunk statuses exist, but no processed/backlog progress in VoiceSessions."
+      ],
+      "closure": [
+        "Human Egyptian Arabic/code-switch corpus and realistic long physical recording/thermal tests are separate broad accuracy gates."
+      ],
+      "name": "Bilingual speech accuracy and speed",
+      "designTicket": "UX-F12",
+      "canonicalCriteria": [
+        "Highlight unresolved financial fields and let users replay the relevant original segment.",
+        "Show processing progress honestly and make corrections quick; never show an invented accuracy percentage.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F12.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F12.2",
+          "check": "Highlight unresolved financial fields and let users replay the relevant original segment. Show processing progress honestly and make corrections quick; never show an invented accuracy percentage. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F12.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 4112,
+        "anchor": "\"id\": \"UX-F12\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "MODEL-01",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Paired recognition results need a pinned APK with real native model execution.",
+      "reusableBackendContracts": "Encrypted chunk sample metadata/original transcript revisions/scorer",
+      "minimumRequiredUiWork": [
+        "DiaryAudio.play takes session and loops every chunk; no range playback or candidate-to-audio-range control.",
+        "Chunk statuses exist, but no processed/backlog progress in VoiceSessions."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+          "line": 15,
+          "anchor": "fun VoiceSessions("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+          "line": 30,
+          "anchor": "suspend fun play("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+          "line": 167,
+          "anchor": "private suspend fun process("
+        },
+        {
+          "path": "scripts/score_speech_comparison.py",
+          "line": 1,
+          "anchor": "\"\"\"Score public fixture transcripts; this does not measure financial-field accuracy.\"\"\""
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt",
+          "line": 137,
+          "anchor": "fun nonSpeechResultHasLocalizedGuidanceAndRetainsRawEvidenceInFourModes(",
+          "test": "CompactDesignTest#nonSpeechResultHasLocalizedGuidanceAndRetainsRawEvidenceInFourModes",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt",
+          "line": 330,
+          "anchor": "fun unpostedDiaryEditReplacesDraftsButKeepsOriginalAndRevision(",
+          "test": "PersonalFinanceIntegrationTest#unpostedDiaryEditReplacesDraftsButKeepsOriginalAndRevision",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EvidenceJourneyTest.kt",
+          "line": 183,
+          "anchor": "fun multiEventOriginalKeepsTheSpecificReviewedExcerpt(",
+          "test": "EvidenceJourneyTest#multiEventOriginalKeepsTheSpecificReviewedExcerpt",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Present two-chunk transcript with unresolved field and attempt to select/replay only its relevant segment.",
+        "expected": "Retained missing segment-control baseline; whole-session playback cannot be promoted to segment acceptance.",
+        "fixtureBoundary": "Public prerecorded encrypted chunks/in-memory states; no live audio needed for first UI baseline.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F10",
+      "destination": "Voice Start/Stop/Pause-processing; saved resume/edit/playback",
+      "implemented": true,
+      "states": [
+        "Idle/recording/processing/interrupted; Stop while recording, Pause processing after capture, Resume saved.",
+        "Visible elapsed time/live transcript/draft count/backlog are separate."
+      ],
+      "gaps": [
+        "No distinct recording pause/resume, elapsed timer, live-draft count or backlog counter is rendered.",
+        "start/resume/stop service and queued/done metadata are building blocks, not complete UI."
+      ],
+      "closure": [
+        "Physical5/30/60/120-minute/background/thermal/audio quality remains separate."
+      ],
+      "name": "Long voice capture and recovery",
+      "designTicket": "UX-F10",
+      "canonicalCriteria": [
+        "Keep record/pause/stop, elapsed time and actual capture state visible; move technical details behind disclosure.",
+        "Separate live transcript, draft count and processing backlog; provide clear review/playback/recovery actions.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F10.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F10.2",
+          "check": "Keep record/pause/stop, elapsed time and actual capture state visible; move technical details behind disclosure. Separate live transcript, draft count and processing backlog; provide clear review/playback/recovery actions. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F10.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 4293,
+        "anchor": "\"id\": \"UX-F10\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "PERM-03",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "MODEL-01",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "NLU-03",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "End-to-end diary needs safe microphone lifecycle, real inference and review-only confirmation.",
+      "reusableBackendContracts": "Service start-resume-stop/queued-done chunks/interruption recovery",
+      "minimumRequiredUiWork": [
+        "No distinct recording pause/resume, elapsed timer, live-draft count or backlog counter is rendered.",
+        "start/resume/stop service and queued/done metadata are building blocks, not complete UI."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+          "line": 147,
+          "anchor": "fun VoicePage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+          "line": 15,
+          "anchor": "fun VoiceSessions("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+          "line": 55,
+          "anchor": "override fun onStartCommand("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+          "line": 167,
+          "anchor": "private suspend fun process("
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/LiveCapturePhase.kt",
+          "line": 33,
+          "anchor": "fun englishRecordingStopsAndReleasesService(",
+          "test": "LiveCapturePhase#englishRecordingStopsAndReleasesService",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/HybridDiaryServicePhase.kt",
+          "line": 28,
+          "anchor": "fun pausedEncryptedBacklogResumesWithoutPostingMoney(",
+          "test": "HybridDiaryServicePhase#pausedEncryptedBacklogResumesWithoutPostingMoney",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/SpeechRestartPhase.kt",
+          "line": 86,
+          "anchor": "fun verifyRestartAndResumeSavedQueues(",
+          "test": "SpeechRestartPhase#verifyRestartAndResumeSavedQueues",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/VoiceAmountPrivacyPhase.kt",
+          "line": 235,
+          "anchor": "fun englishProcessing(",
+          "test": "VoiceAmountPrivacyPhase#englishProcessing",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Use in-memory recording/processing/interrupted fixture to assert elapsed/draft/backlog and named controls.",
+        "expected": "Missing controls get concrete native baseline; no microphone/service/financial action required.",
+        "fixtureBoundary": "SpeechRestart preparation is intentionally interrupted and requires its exact readback; never replace/replay prior queues.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F21",
+      "destination": "Backup & restore local encrypted export/replace confirmation/DocumentsUI",
+      "implemented": true,
+      "states": [
+        "Secret validation before picker; clear replacement impact/Cancel; invalid input never replaces wallet.",
+        "Reviewed contents/date/size; valid fresh-key recovery retains original audio/image/transcript."
+      ],
+      "gaps": [
+        "Local restore has replacement warning/Choose backup, but no contents/date/size preview before replacement.",
+        "Existing authenticated restore/rollback guards can be reused by their source pins."
+      ],
+      "closure": [
+        "Fresh-key emulator fixture is an internal scheduling need, not external account blocker."
+      ],
+      "name": "Encrypted portable backup and recovery",
+      "designTicket": "UX-F21",
+      "canonicalCriteria": [
+        "Use one backup format with clear contents, date and size; separate secret setup from file selection.",
+        "Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F21.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F21.2",
+          "check": "Use one backup format with clear contents, date and size; separate secret setup from file selection. Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F21.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 4507,
+        "anchor": "\"id\": \"UX-F21\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "LED-04",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "SEC-02",
+          "statusAtSnapshot": "finding",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Recovery must preserve concurrent writes and refuse replacing keys over an existing wallet.",
+      "reusableBackendContracts": "Authenticated framed backup/atomic restore/portable originals",
+      "minimumRequiredUiWork": [
+        "Local restore has replacement warning/Choose backup, but no contents/date/size preview before replacement.",
+        "Existing authenticated restore/rollback guards can be reused by their source pins."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+          "line": 31,
+          "anchor": "fun BackupPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+          "line": 26,
+          "anchor": "class PortableBackup("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+          "line": 224,
+          "anchor": "fun importArchive("
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+          "line": 116,
+          "anchor": "fun wrongSecretHasSafeFailureAndPreservesLedgerOriginalsAndSecretWiping(",
+          "test": "PortableFeaturesTest#wrongSecretHasSafeFailureAndPreservesLedgerOriginalsAndSecretWiping",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+          "line": 95,
+          "anchor": "fun damagedArchiveLeavesLedgerAndAudioUntouched(",
+          "test": "PortableFeaturesTest#damagedArchiveLeavesLedgerAndAudioUntouched",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/SecondDeviceRecoveryPhase.kt",
+          "line": 23,
+          "anchor": "fun exportSyntheticArchiveForCleanReleaseInstallation(",
+          "test": "SecondDeviceRecoveryPhase#exportSyntheticArchiveForCleanReleaseInstallation",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Cancel actual local picker and present wrong-secret/corrupt-copy errors in isolated fixture; inspect absent metadata preview.",
+        "expected": "Accessible retry/Cancel and whole wallet/original audio intact; no format change.",
+        "fixtureBoundary": "Use isolated DB/files and BackupFixturePreimage. Fresh recovery is another owned emulator, not reset of preserved wallet.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F23",
+      "destination": "Backup pending Resume/Start new/Cancel and process/picker interruption",
+      "implemented": true,
+      "states": [
+        "Unfinished date/audio; Resume old snapshot; damaged cannot Resume.",
+        "Running/Stopping/Cancelled/Interrupted differ from verified success; truthful Cancel until exit."
+      ],
+      "gaps": [
+        "Current reader/large/short-viewport changed-shell acceptance remains.",
+        "Progress is generic Backing up/Stopping; inspect sufficiency without inventing percentage."
+      ],
+      "closure": [],
+      "name": "Durable backup jobs and safe staging cleanup",
+      "designTicket": "UX-F23",
+      "canonicalCriteria": [
+        "Show resumable progress with clear Resume/Cancel and truthful completion state.",
+        "Distinguish cancelled/interrupted/failed from a verified copy; keep internal checkpoint paths hidden.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F23.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F23.2",
+          "check": "Show resumable progress with clear Resume/Cancel and truthful completion state. Distinguish cancelled/interrupted/failed from a verified copy; keep internal checkpoint paths hidden. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F23.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 5062,
+        "anchor": "\"id\": \"UX-F23\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "BKP-01",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "BKP-04",
+          "statusAtSnapshot": "queued",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Staging cleanup/resume requires defined export ownership and atomic restore boundaries.",
+      "reusableBackendContracts": "Encrypted checkpoint/account-generation guards/staging ownership",
+      "minimumRequiredUiWork": [
+        "Current reader/large/short-viewport changed-shell acceptance remains.",
+        "Progress is generic Backing up/Stopping; inspect sufficiency without inventing percentage."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+          "line": 85,
+          "anchor": "pending?.let { copy->SurfaceCard"
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+          "line": 41,
+          "anchor": "fun cancelBackup("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+          "line": 19,
+          "anchor": "data class PendingDriveBackup internal constructor("
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+          "line": 232,
+          "anchor": "fun pendingCopyReviewAndRestartCancellationInFourModes(",
+          "test": "BackupControlsTest#pendingCopyReviewAndRestartCancellationInFourModes",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+          "line": 279,
+          "anchor": "fun activeManualBackupCanBeCancelledAfterNavigationAndRecreation(",
+          "test": "BackupControlsTest#activeManualBackupCanBeCancelledAfterNavigationAndRecreation",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/DriveUploadRecoveryTest.kt",
+          "line": 164,
+          "anchor": "fun retryAfterInterruptionKeepsTheExactEncryptedSnapshot(",
+          "test": "DriveUploadRecoveryTest#retryAfterInterruptionKeepsTheExactEncryptedSnapshot",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/ExportResultTest.kt",
+          "line": 121,
+          "anchor": "fun recreatedArchiveExportShowsPersistentLocalizedInterruption(",
+          "test": "ExportResultTest#recreatedArchiveExportShowsPersistentLocalizedInterruption",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Inject pending descriptor, test empty-secret error/Start-new→Cancel and held-job cancel across navigation/recreation.",
+        "expected": "Descriptor survives Cancel; no false verified completion/internal checkpoint path/ledger change.",
+        "fixtureBoundary": "model.reviewBackup/fake transport/owned encrypted payload. Keep old process-death receipts and authentic preimages; no live Drive required.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F24",
+      "destination": "Settings Privacy/app lock; Voice/Backup retention; explicit key-loss screen absent",
+      "implemented": true,
+      "states": [
+        "Lock/screen privacy/masking current state/consequence; originals/transcripts retention distinction.",
+        "Missing/invalid key safe refusal plus calm recovery, no default reset."
+      ],
+      "gaps": [
+        "DeviceSecrets refuses replacement; MainActivity only opening/locked/VaultUi/generic errors, with no explicit key-loss recovery destination.",
+        "Retention is on separate Voice/Backup surfaces; inspect grouping before asserting absent."
+      ],
+      "closure": [
+        "Physical keystore/biometric invalidation and lock remain separate hardware gates."
+      ],
+      "name": "Privacy, encryption and local protection",
+      "designTicket": "UX-F24",
+      "canonicalCriteria": [
+        "Group lock, screen privacy and evidence retention with concise consequences and current state.",
+        "Provide a calm key-loss/recovery screen that never offers a destructive reset as the default.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F24.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F24.2",
+          "check": "Group lock, screen privacy and evidence retention with concise consequences and current state. Provide a calm key-loss/recovery screen that never offers a destructive reset as the default. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F24.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 5269,
+        "anchor": "\"id\": \"UX-F24\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "LED-04",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Key-loss and durability faults require guarded concurrent-write fixtures.",
+      "reusableBackendContracts": "DeviceSecrets recovery-refusal/SQLCipher/lock-secure/retention",
+      "minimumRequiredUiWork": [
+        "DeviceSecrets refuses replacement; MainActivity only opening/locked/VaultUi/generic errors, with no explicit key-loss recovery destination.",
+        "Retention is on separate Voice/Backup surfaces; inspect grouping before asserting absent."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 417,
+          "anchor": "fun SettingsPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+          "line": 126,
+          "anchor": "override fun onCreate("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+          "line": 151,
+          "anchor": "override fun onStart("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+          "line": 26,
+          "anchor": "fun databaseKey("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+          "line": 22,
+          "anchor": "HelpDetails(tr(\"Audio storage\""
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/DatabaseReopenTest.kt",
+          "line": 89,
+          "anchor": "fun missingKeyRefusesReplacementOverRealEncryptedDatabase(",
+          "test": "DatabaseReopenTest#missingKeyRefusesReplacementOverRealEncryptedDatabase",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/DeviceSecretRecoveryTest.kt",
+          "line": 67,
+          "anchor": "fun corruptBackupRefusalPreservesBothExistingCiphertexts(",
+          "test": "DeviceSecretRecoveryTest#corruptBackupRefusalPreservesBothExistingCiphertexts",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+          "line": 182,
+          "anchor": "fun compactPrivacyControlsUseActualTalkBackKeyboardInFourModes(",
+          "test": "TalkBackKeyboardPhase#compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Pin missing-key safe refusal in isolated real encrypted DB, then assert user recovery state without active-wallet key changes.",
+        "expected": "Ciphertexts unchanged; missing screen is exposed rather than promoting storage test to visual pass.",
+        "fixtureBoundary": "Never invalidate current/owner keys; reuse isolated ContextWrapper/database tests.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F25",
+      "destination": "Backup cadence/options/startup/status and finance notifications",
+      "implemented": true,
+      "states": [
+        "Simple daily/weekly/monthly and timezone/next run with Android delay caveat.",
+        "Denied notification retains in-app status; actionable nonrepeating failures."
+      ],
+      "gaps": [
+        "No next-expected-run timestamp rendered despite computed scheduler.",
+        "Advanced cadence fields are together inside options; notification privacy pass is not whole schedule design."
+      ],
+      "closure": [
+        "Live unattended OAuth lifetime/background timing/power loss are separate."
+      ],
+      "name": "Background schedules, failures and notifications",
+      "designTicket": "UX-F25",
+      "canonicalCriteria": [
+        "Use simple cadence choices with next expected run and an optional custom schedule editor.",
+        "Keep useful in-app status when notifications are denied and show actionable failures without repeat banners.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F25.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F25.2",
+          "check": "Use simple cadence choices with next expected run and an optional custom schedule editor. Keep useful in-app status when notifications are denied and show actionable failures without repeat banners. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F25.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 5581,
+        "anchor": "\"id\": \"UX-F25\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "REC-02",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "QA-09C",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Schedules need stable occurrence identity and backup epoch/account guards.",
+      "reusableBackendContracts": "BackupCadence/WorkManager generation/reconciliation/due notices",
+      "minimumRequiredUiWork": [
+        "No next-expected-run timestamp rendered despite computed scheduler.",
+        "Advanced cadence fields are together inside options; notification privacy pass is not whole schedule design."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+          "line": 114,
+          "anchor": "HelpDetails(tr(\"Automatic backup & options\""
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+          "line": 209,
+          "anchor": "suspend fun following("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt",
+          "line": 48,
+          "anchor": "class DueWorker"
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+          "line": 124,
+          "anchor": "fun interruptedScheduleGuidanceIsVisibleInFourModes(",
+          "test": "BackupControlsTest#interruptedScheduleGuidanceIsVisibleInFourModes",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/BackupStartupPhase.kt",
+          "line": 63,
+          "anchor": "fun verifyAutomaticStartupAndRestoreOwnedSettings(",
+          "test": "BackupStartupPhase#verifyAutomaticStartupAndRestoreOwnedSettings",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/BackupScheduleTest.kt",
+          "line": 84,
+          "anchor": "fun startupStopsGenerationWithOnlyOldActiveWork(",
+          "test": "BackupScheduleTest#startupStopsGenerationWithOnlyOldActiveWork",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/AmountPrivacyNotificationPhase.kt",
+          "line": 86,
+          "anchor": "fun actualDueNotificationsNeverExposePrivateAmounts(",
+          "test": "AmountPrivacyNotificationPhase#actualDueNotificationsNeverExposePrivateAmounts",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Present enabled weekly schedule/interrupted-secret status; compare next run to BackupCadence and dismiss/reopen guidance.",
+        "expected": "Current cadence/next run explicit, denied alert not silent, no repeating stale banner.",
+        "fixtureBoundary": "Owned settings/model and isolated WorkManager. Real scheduling fixture must restore generation, queued work and sealed secret, not only journals.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F22",
+      "destination": "Backup Google Drive connect/Back up now/Find copies/restore",
+      "implemented": true,
+      "states": [
+        "Disconnected/cancelled/connected/empty/offline/quota/account-switch distinct.",
+        "Account identity/latest verified copy/copy date+size/restore impact visible."
+      ],
+      "gaps": [
+        "No selected account identity on BackupPage.",
+        "Copies show name only; DriveCopy/list request omit size, requiring projection/UI implementation.",
+        "No native all-copy/quota presentation fixture; existing fake transport/missing-connection fixtures reusable."
+      ],
+      "closure": [
+        "Real client registration/Play-services release certificate/account consent/user Drive quota/revoke/recovery require owner-controlled setup; docs/OAUTH_SETUP.md:13-15."
+      ],
+      "name": "Native Google Drive connection and copies",
+      "designTicket": "UX-F22",
+      "canonicalCriteria": [
+        "Show account, connection state, latest verified backup and one Back up now action.",
+        "List copies by date/size and identify restore; explain account switch, empty/offline/full states briefly.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F22.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F22.2",
+          "check": "Show account, connection state, latest verified backup and one Back up now action. List copies by date/size and identify restore; explain account switch, empty/offline/full states briefly. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F22.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 5754,
+        "anchor": "\"id\": \"UX-F22\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "BKP-03",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "QA-09A",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "QA-09C",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "SEC-03",
+          "statusAtSnapshot": "queued",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Live Drive needs portable recovery, resumable upload, account guards and privacy review.",
+      "reusableBackendContracts": "Drive account-epoch-privacy guards/fake transports/verified copies",
+      "minimumRequiredUiWork": [
+        "No selected account identity on BackupPage.",
+        "Copies show name only; DriveCopy/list request omit size, requiring projection/UI implementation."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+          "line": 31,
+          "anchor": "fun BackupPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+          "line": 68,
+          "anchor": "data class DriveCopy("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+          "line": 70,
+          "anchor": "class DriveBackup("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+          "line": 202,
+          "anchor": "fun drive("
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+          "line": 348,
+          "anchor": "fun missingConnectionKeepsCloudActionsOnNativePageInFourModes(",
+          "test": "BackupControlsTest#missingConnectionKeepsCloudActionsOnNativePageInFourModes",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/DriveUploadRecoveryTest.kt",
+          "line": 278,
+          "anchor": "fun authenticatedTokenForAnotherAccountCannotStartUpload(",
+          "test": "DriveUploadRecoveryTest#authenticatedTokenForAnotherAccountCannotStartUpload",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+          "line": 165,
+          "anchor": "fun staleReviewedAccountCannotDownloadOrReplaceLocalRecords(",
+          "test": "PortableFeaturesTest#staleReviewedAccountCannotDownloadOrReplaceLocalRecords",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Check disconnected actions/cancel, then fake account/copy metadata presentation for account/date/size baseline.",
+        "expected": "No OAuth call for guarded disconnected action; useful retry; missing account/copy assertions remain explicit.",
+        "fixtureBoundary": "Fake transport is not live Google. Do not authorize/upload real wallet for design preparation.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F26",
+      "destination": "QA contact sheet/evidence and actual journeys; intentionally no in-app QA screen",
+      "implemented": true,
+      "states": [
+        "Changed/completed route-state sheet with exact producer/reviewed-original identities.",
+        "Missing/error/hidden/retry/reader/large/hardware cells explicit."
+      ],
+      "gaps": [
+        "Whole integrated acceptance incomplete; this sheet prepares rather than accepts.",
+        "One API36x86 emulator cannot establish ARM/low-memory/16KB/physical audio/live Google."
+      ],
+      "closure": [
+        "Final matrix needs integrated tickets plus physical hardware/audio/live account gates."
+      ],
+      "name": "Compatibility, performance and complete QA",
+      "designTicket": "UX-F26",
+      "canonicalCriteria": [
+        "Use a route/state screenshot contact sheet and actual journeys, not a new diagnostics screen for users.",
+        "Record observable visual defects and exact before/after results; keep performance/debug data in QA evidence.",
+        "Use actual native APK originals and real journeys to cover all feature surfaces, including completed features; record missing states and unresolved findings without creating a new in-app QA screen."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F26.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F26.2",
+          "check": "Use a route/state screenshot contact sheet and actual journeys, not a new diagnostics screen for users. Record observable visual defects and exact before/after results; keep performance/debug data in QA evidence. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F26.3",
+          "check": "Verify the route/state matrix links to original screenshots and interaction evidence with exact build identities; clearly distinguish covered, missing and blocked cases."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 5926,
+        "anchor": "\"id\": \"UX-F26\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "UX-01",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "L10N-01",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "A11Y-01",
+          "statusAtSnapshot": "queued",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "REP-01",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "NLU-03",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "VOICE-03",
+          "statusAtSnapshot": "queued",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "BKP-04",
+          "statusAtSnapshot": "queued",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "QA-05D",
+          "statusAtSnapshot": "blocked",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "MODEL-03",
+          "statusAtSnapshot": "blocked",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Full candidate QA combines UI, money, capture, recovery, live Drive and hardware inputs.",
+      "reusableBackendContracts": "Existing native survey/originals/stress/QA receipts",
+      "minimumRequiredUiWork": [
+        "Whole integrated acceptance incomplete; this sheet prepares rather than accepts.",
+        "One API36x86 emulator cannot establish ARM/low-memory/16KB/physical audio/live Google."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "docs/COMPACT_NATIVE_NAVIGATION.md",
+          "line": 1,
+          "anchor": "# "
+        },
+        {
+          "path": "docs/RELEASE_GATES.md",
+          "line": 1,
+          "anchor": "# "
+        },
+        {
+          "path": "docs/DEVICE_ACCEPTANCE.md",
+          "line": 1,
+          "anchor": "# "
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/NativeScreenSurveyPhase.kt",
+          "line": 64,
+          "anchor": "fun nativePagesAndCurrencyDialogInBothLanguagesAndThemes(",
+          "test": "NativeScreenSurveyPhase#nativePagesAndCurrencyDialogInBothLanguagesAndThemes",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/LedgerStressPhase.kt",
+          "line": 183,
+          "anchor": "fun hundredThousandOriginalsKeepExactReportsAndMeasureCommits(",
+          "test": "LedgerStressPhase#hundredThousandOriginalsKeepExactReportsAndMeasureCommits",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Bind originals/tests to current frozen source/APKs; choose the first uncovered deterministic route/state, not a blanket rerun.",
+        "expected": "Auditable gap matrix, no new diagnostics UI or synthetic blanket pass.",
+        "fixtureBoundary": "Reuse exact PNG/receipt epochs and hashes; no image edits or money replay for report repair.",
+        "financialWritesRequired": false
+      }
+    },
+    {
+      "feature": "F27",
+      "destination": "Actual TEST release page/downloads and native About version; no new in-app release/QA screen",
+      "implemented": true,
+      "states": [
+        "Actual TEST/final/version/size/SHA256/limits and keyboard links.",
+        "Actual download/signer/update/recovery guidance bound to qualified candidate."
+      ],
+      "gaps": [
+        "TEST24 is historical; no newly qualified integrated11 delivery artifact is established here.",
+        "Design acceptance is page/download inspection, not a new native route."
+      ],
+      "closure": [
+        "Final delivery depends on QA/performance and external hardware/live-account gates; clear TEST copy/metadata preparation can proceed."
+      ],
+      "name": "Versioning, signing and delivery",
+      "designTicket": "UX-F27",
+      "canonicalCriteria": [
+        "Give the user a concise TEST/final label, version, size, checksum and plain-language known limits.",
+        "Provide understandable update/recovery instructions and verify the actual download; no marketing claims of perfection.",
+        "Inspect the actual release page and downloaded artifact metadata; verify readable TEST/final labels, working links, correct version/size/SHA256 and plain-language update/recovery guidance. Native app acceptance remains in REL-NEXT/REL-FINAL."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F27.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F27.2",
+          "check": "Give the user a concise TEST/final label, version, size, checksum and plain-language known limits. Provide understandable update/recovery instructions and verify the actual download; no marketing claims of perfection. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F27.3",
+          "check": "Open the actual delivery page, verify labels and keyboard-accessible download links, then compare downloaded bytes and metadata with the qualified APK. Record TEST limitations explicitly."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 6191,
+        "anchor": "\"id\": \"UX-F27\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "QA-MATRIX-01",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "QA-MATRIX-02",
+          "statusAtSnapshot": "blocked",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "PERF-01",
+          "statusAtSnapshot": "finding",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "Final delivery needs current integrated regression, compatibility and performance evidence.",
+      "reusableBackendContracts": "Owner signer/APK metadata and historical publication-download guards",
+      "minimumRequiredUiWork": [
+        "TEST24 is historical; no newly qualified integrated11 delivery artifact is established here.",
+        "Design acceptance is page/download inspection, not a new native route."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "features_progress.html",
+          "line": 57,
+          "anchor": "\"release\":"
+        },
+        {
+          "path": "scripts/check_apk.py",
+          "line": 1,
+          "anchor": "#!/usr/bin/env python3"
+        },
+        {
+          "path": "scripts/sign_release.py",
+          "line": 1,
+          "anchor": "#!/usr/bin/env python3"
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 435,
+          "anchor": "Caption(\"SaldoVault ${BuildConfig.VERSION_NAME}"
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/SecondDeviceRecoveryPhase.kt",
+          "line": 23,
+          "anchor": "fun exportSyntheticArchiveForCleanReleaseInstallation(",
+          "test": "SecondDeviceRecoveryPhase#exportSyntheticArchiveForCleanReleaseInstallation",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Inspect next qualified TEST page/download metadata and compare native About; do not publish during preparation.",
+        "expected": "Real downloads/labels match qualified artifacts with clear limits and recovery; no final-release claim.",
+        "fixtureBoundary": "Qualification/build/signing are ordered internal prerequisites; preserve owner signer/custody and historical signed24 receipts.",
+        "financialWritesRequired": false
+      }
+    }
+  ],
+  "createdUtc": "2026-10-28T02:11:17.065695+00:00",
+  "scope": "Read-only18-feature preparation; only gap-sheet artifacts authored. Not design acceptance.",
+  "canonicalOrder": [
+    "F15",
+    "F16",
+    "F17",
+    "F18",
+    "F19",
+    "F20",
+    "F13",
+    "F09",
+    "F11",
+    "F12",
+    "F10",
+    "F21",
+    "F23",
+    "F24",
+    "F25",
+    "F22",
+    "F26",
+    "F27"
+  ],
+  "excludedOwnerTickets": [
+    "UX-F02",
+    "UX-F03",
+    "UX-F14"
+  ],
+  "ownershipReconciliation": "Parent confirms separate active F14 categories-vocabulary owner; old local F14 queue is stale. Integrate qualified owner work. None of these deterministic next checks requires F14 design closure.",
+  "sourceBinding": {
+    "head": "a6adf67847b1461a31bf8c940af4a10e23f6b0fd",
+    "registerUpdatedAt": "2026-10-28T02:18:01.811819+00:00",
+    "build11": "Parent identifies frozen integrated11 inputs. No APK/output/installed hashes verified here. Pins identify working-tree source only.",
+    "registerReferenceRecheck": "Register changed during parent UX-04 work. Rechecked unchanged criteria for all18 selected tickets and refreshed canonical line references; no ticket status changed by this preparation."
+  },
+  "commonAcceptance": [
+    "EN/AR x dark/light x normal/200%, relevant empty/loading/denied/offline/error/cancel/retry/success.",
+    "Actual TalkBack/keyboard name-role-state-order-return, complete visible/touch bounds and real IME/window ownership.",
+    "Protected black frames are not visual acceptance; use secure flags/native-tree receipts for hidden states.",
+    "Authentic durable raw preimages including timestamps/absence; exact full-wallet/source guard. Never replay completed money for reporting.",
+    "Legacy mutating tests are fixture patterns, not safe commands against preserved Compact2."
+  ],
+  "absenceSearch": {
+    "roots": [
+      "app/src/main/java",
+      "core/src/main/kotlin"
+    ],
+    "terms": [
+      "valuation",
+      "reimburse",
+      "receivable",
+      "template",
+      "segment",
+      "elapsed",
+      "progress",
+      "queued",
+      "startSample"
+    ],
+    "meaning": "Bounded no-ignore Kotlin search plus complete More routes/component bodies; no assertion about other branches."
+  },
+  "sourcePins": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/AmountPrivacyNotificationPhase.kt",
+      "sha256": "68a4bb5d87f81bb3ffa6533fd2896fbf93e2d0ea251991df79b93632dbadec36"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/ArabicReportPrintPhase.kt",
+      "sha256": "e6db7c15e6b07aac344ce7aadf83fb4f29b2d37aebc4780ae12bf2205ebf195c"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "sha256": "bb6d065a6e06309872b80c8a09972849621a7f8969f9000761bd183e4f07028a"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupScheduleTest.kt",
+      "sha256": "f903e1bc646602f80920317a03b05ae1efc067a8af52bdf5ca74a820a085896b"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupStartupPhase.kt",
+      "sha256": "5884308313903cef1d0ea7632f9d7a23b2fb82a224ce75762a8c08ca59a9fbeb"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BundledSpeechPhase.kt",
+      "sha256": "04e12646d568758a62162ed5ee65f18c4487a40b3c06be1623d78d097d28e1e4"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt",
+      "sha256": "6f7165bd00a536d50c8bf518cbf133cc4b78b754c2b00554393cde05d7987b0e"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CsvImportPhase.kt",
+      "sha256": "3f5734c4af6f1afddf9fdce29b058df623823c0ba699cde649d20ae225925774"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/DatabaseReopenTest.kt",
+      "sha256": "0c176df0aff4156430e5a49afbe2219d849786e0e0bb1c98b74ecde9990e32ab"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/DeviceSecretRecoveryTest.kt",
+      "sha256": "94c3f26197568525428ae106d22327629170814ad889d99449631c2f06cb1f7e"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/DirectionPresentationTest.kt",
+      "sha256": "8981edd6fe69a61f86dac0f32ce52bd525c9f9c2d25b4892e05b037b888e6812"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/DriveUploadRecoveryTest.kt",
+      "sha256": "2fb909dbe724f772c104c5756e38fe2e1eed2a8a8a00c7a9e03546134ac61a8c"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+      "sha256": "c477c9ce05624864f3e050241f1d22a8eacfbe642d8e8ea12893769d312fca5f"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/EvidenceAccessibilityPhase.kt",
+      "sha256": "08dea9b31015a43bf359bc70b72a0c1f6a7b030b3d19524905135d28dcd53dbf"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/EvidenceJourneyTest.kt",
+      "sha256": "9414783dc18e84e4aa8207314faec38a923f15af932305de933347539351d387"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/ExportResultTest.kt",
+      "sha256": "3a84e7ce94c0e23fb00620101f7ff5b3b3d7b9c70aff0458d6c35c954921cd64"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/FxOfflinePhase.kt",
+      "sha256": "de5faaa54e2ce8ab4497ce3390a62af372903a947a2181d6fc6dbc19eeadf456"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/HybridDiaryServicePhase.kt",
+      "sha256": "f175a7ff204f8dd2ab1d40c03323a1219f840211b3af0d554fd82301c167da2d"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/HybridSpeechPhase.kt",
+      "sha256": "cd3108b9be8a2f306080f3e5719dd07244b0b5dd80918d103d7f4c504907ab1d"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/IntegrationFlowTest.kt",
+      "sha256": "8fbe44c3c2d9f6ab52b4f3c3376c96a32f253538db19aa8375c12d160c355873"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LedgerStressPhase.kt",
+      "sha256": "3bf59ba56ac11679d9d353a5c4e3245002f49f1d2bb4b70a06f62fa991eb69a1"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LiveCapturePhase.kt",
+      "sha256": "e712c4675945f400144ebd8af8b77bdd1333f964020ac91ec7d8775a966b678c"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/NativeScreenSurveyPhase.kt",
+      "sha256": "e312d551dce317b2a2f55cae7df4158ae6412d5a49b06e10e37719bb860065c5"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/NavigationStatePhase.kt",
+      "sha256": "88232f8b5654be1cff1eaa8c605aef7982a76fac3282571ae1300d48d45d1824"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt",
+      "sha256": "a485c51ea0fbc2d35d6f4c2c2bb4b3a1d6afbf2f91126e785027ba0b04b0d1e6"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersonalScreensTest.kt",
+      "sha256": "f8ff092de6f781e4c90ab23fa6f8b50967ef762f4689f278050cd9d260463762"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "sha256": "5d9639d551dd5668f026561f24e02c31e2f866dc620bcb98ac55b61b67050aa8"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/ReviewedCaptureJourneyPhase.kt",
+      "sha256": "161c1b070194366e11c7d828ab02d4ff35fd70eb7a6229995c401e3e447b20a5"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SecondDeviceRecoveryPhase.kt",
+      "sha256": "30d1c53c481b8ecfe11d63b360f10dcc8126815c1fab332c754318e5b3b9e61a"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt",
+      "sha256": "bc9441c9e15eadd69418ebcd5799e2b550425e882f278169cc29c402eeada225"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SpeechRestartPhase.kt",
+      "sha256": "fdd6024e68c6b66d7ac7abbe23bafdccce3576179abea472e25cdfb4a82df3a1"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "2f1864f7903e0d437dfb195a91aceb41b3c976d59302170e5a1bb16691ca4289"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/VoiceAmountPrivacyPhase.kt",
+      "sha256": "0e5904a04df05c917598d3cd31a1f1390d78c65f74aff1ecdf6d9beec1a07689"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/BalanceHistorySection.kt",
+      "sha256": "76b8d3d7a8ab0fedaa505ea6087e77ceda51862b50607ad5a421cea6a75bab3c"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/BudgetDetails.kt",
+      "sha256": "400221b2233d2e098d7968dcc9b750879562d17f1b28d4253ec271d46ffa8eb5"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "sha256": "d87742a79edb36826794f3067f44e44b1f26cbc601d92cffe990210c848441d9"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "sha256": "b98fe99ed27d3552dacdbdfe89cb225f68f87339ce8e2a7feed6b75cdb177d83"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/EntryDetails.kt",
+      "sha256": "a5dfab8728684b9fc9854b82218a7e0163f51288d9a5d55cf873f492f3329aab"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/ImportPage.kt",
+      "sha256": "b52f0a103b710079250938f6347a688323933e3ea199a5395f602fdae542d247"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "sha256": "501e2bb1602d11e5db26ad00634ed96ea8833201a1fc70695eb3564bfd2e3cea"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "sha256": "f6b5d987661478c1b029e1ff1c5051275bf69fa233ef591dce0051450f8d354e"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/ReportPrinter.kt",
+      "sha256": "c102988d87ba181783257b0cec4e947454ac495ba7ed43599f94397486faf7a0"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+      "sha256": "58c6b4b93199601b9620d4f91386d5cc644bec5880e65f113c5047412ff326ac"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "ff10d34040be42231dca80f68b7208351134c87588b4a91a2f5163198863660f"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+      "sha256": "80d91f4f332cc7c8b1b68711f63f8b93f441d0b0bf725d9e5be572eee7eecbd1"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceErrors.kt",
+      "sha256": "0f441ccc867992ebd6672c28d93dca4a3004310138dff2b7d82f2a7d0e666bbb"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "sha256": "4e40ead9cf3ecdef07177a230288760b805183e55cc633f09bdf99b86bbe2a00"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+      "sha256": "49e5162dcbc3331b21325adea9c82967d1a4747d987cf1c43fe3a1d411712d0f"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+      "sha256": "9940bcaecbaaa74b2e9cd20a2a744d01bb0ded22a87544d65f2b99f79c5e6af0"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/BudgetPlans.kt",
+      "sha256": "e3f4823f3e21ec16c6c3390c8945c2ee0fd57c96c58d06d8161cbf63499fb83f"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "sha256": "137bc0b45348c7e1bc8c718ba394ce4123c700883443cd9a7c9e915335957462"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "sha256": "c419d28ed430f4fcc3b6471d1a59799bff8c7e890918d431012d73381018a0ce"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+      "sha256": "f32bbc0888b8492272ecb8e966d79e347810908bb45bc634d37fa8ae96d7e773"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+      "sha256": "fe52f6994859bd6f058771bcb8df67fe48c54d7f56ffbbc78e4d1c5d677b6fbd"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "sha256": "766e72c0a94ee3bc12c9579390b1cbf51a17662ea7bf19b15a5a7be19bdb280f"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "sha256": "bcb378e08ffa523f94c0aea80d0d4985e7bcf13bdcccddf59c3a13ffc8fd52d1"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+      "sha256": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt",
+      "sha256": "7feeda0c66cd45b974faa7640e08b4b458e5c22cfbee3df5138a1bdf83c95a8c"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/BundledSpeech.kt",
+      "sha256": "2c4f704722dc46a7a2e47b2c1282d26aa5403ff36dfd7c7c40cd9ddc8b005184"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+      "sha256": "7af52daf84dc2388aa748ee96084ac67419995c58d496a9f59c4c0b6c30533b4"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "sha256": "e46af3b8d321b58537029da57099298bca26c2adfa67b746f0d144d2d13564ef"
+    },
+    {
+      "path": "docs/COMPACT_NATIVE_NAVIGATION.md",
+      "sha256": "bbc635cf690caa6e1bb66b1d0d2cad4c419add7f030d1e44fe7dca65581ac986"
+    },
+    {
+      "path": "docs/DEVICE_ACCEPTANCE.md",
+      "sha256": "bf533d71e1053f9d94b2c015499ea10de044c60842174b101d24733d8b9d297e"
+    },
+    {
+      "path": "docs/OAUTH_SETUP.md",
+      "sha256": "76ede7a8578526c120275d9f76a583fcc63661c7f5add13df4ebc2c06cf1f91c"
+    },
+    {
+      "path": "docs/RELEASE_GATES.md",
+      "sha256": "4382fc3f0890210f44e01b8300c4fe02b73c7535f535bef86a70d367aa84b43d"
+    },
+    {
+      "path": "docs/evidence/compact-native/design-reuse-gap-matrix02.json",
+      "sha256": "bd16bb160f33800fdb5d7039de12b09073a208a3f7152ee99ece1b5213140208"
+    },
+    {
+      "path": "docs/evidence/compact-native/design-reuse-inventory01.json",
+      "sha256": "9a2bdeaff95bb5d3e691473a9af9df376964038d44c3c5e9432f5ff511ec78b7"
+    },
+    {
+      "path": "features_progress.html",
+      "sha256": "75d22b6b05d53f6d480ce082703475729f7cae5ded72e9403b8b8fc9ef962d01"
+    },
+    {
+      "path": "scripts/check_apk.py",
+      "sha256": "a92df9b4e690bd367fa2a5e7c28e1c96bff75b4d992a45690378e5b85dd53a37"
+    },
+    {
+      "path": "scripts/score_speech_comparison.py",
+      "sha256": "bc362548018d79767a721597db31004fa51e1693737c0c2ad821d200448442d4"
+    },
+    {
+      "path": "scripts/sign_release.py",
+      "sha256": "9575e2c3b7e853aace0f468e00a20203bb5c4f126d2ed1feb6283341618a9a5a"
+    }
+  ],
+  "limits": [
+    "No runtime/build/device/network/provider/OAuth/acoustic/release test or screenshot inspection performed.",
+    "Missing code is authorized actionable work, never an external blocker by itself. Queued/review status alone never creates a prerequisite blocker.",
+    "Owner-controlled native OAuth consent/setup, supported physical SMS installer, actual ARM/low-memory/16KB/biometric/audio and human/long-session evidence remain separate full-claim gates. Availability was not probed; none blocks the deterministic next checks.",
+    "Historical evidence retains exact producer/fixture scope."
+  ],
+  "newlyAcceptedDesignTickets": []
+}

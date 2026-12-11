@@ -1,0 +1,108 @@
+{
+  "at": "2026-10-27T20:30:53.836959+00:00",
+  "scope": "UX-02 bounded API36 x86_64 debug emulator; English/Arabic app modes, dark/light,100%/200% text. Settings origins, route filters, recreation/rotation, available local archive/CSV/photo/print surfaces and cold launch.",
+  "productSha256": "d74cd3c657dc26c31891e2834f21adc42a6ec20f88fb2a00b8cecc6e1694bef2",
+  "qualifiedNativeCases": 15,
+  "qualified": [
+    {
+      "path": "docs/evidence/compact-native/navigation-normal.json",
+      "qualifiedCases": 3,
+      "methods": [
+        "com.saldovault.app.NavigationStatePhase#statisticsFiltersSurviveSettingsAndEveryTab",
+        "com.saldovault.app.NavigationStatePhase#actualCsvPickerCancellationPreservesBackupDraft",
+        "com.saldovault.app.NavigationStatePhase#selectedCalendarDaySurvivesTabReturnAndRecreation"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/navigation-large-external.json",
+      "qualifiedCases": 4,
+      "methods": [
+        "com.saldovault.app.NavigationStatePhase#statisticsFiltersSurviveSettingsAndEveryTab",
+        "com.saldovault.app.NavigationStatePhase#actualCsvPickerCancellationPreservesBackupDraft",
+        "com.saldovault.app.NavigationStatePhase#selectedCalendarDaySurvivesTabReturnAndRecreation",
+        "com.saldovault.app.EntryEditorSurveyPhase#categoryPhotoPickerCancellationPreservesDraft"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/navigation-geometry-keyboard-large.json",
+      "qualifiedCases": 2,
+      "methods": [
+        "com.saldovault.app.LedgerActionLayoutTest#navigationLabelsRemainReadableInFourModes",
+        "com.saldovault.app.ExternalActivityStateTest#keyboardKeepsNavigationAndRestoreActionReachableInAllFourModes"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/navigation-rotation-return.json",
+      "qualifiedCases": 1,
+      "methods": [
+        "com.saldovault.app.NavigationStatePhase#rotationKeepsSettingsOriginAndSelectedScopes"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/navigation-rotation-large.json",
+      "qualifiedCases": 1,
+      "methods": [
+        "com.saldovault.app.NavigationStatePhase#rotationKeepsSettingsOriginAndSelectedScopes"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/navigation-month-visible-large.json",
+      "qualifiedCases": 1,
+      "methods": [
+        "com.saldovault.app.NavigationStatePhase#recordsScopeSurvivesSettingsRecreationAndTabReturn"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/navigation-month-visible-normal.json",
+      "qualifiedCases": 1,
+      "methods": [
+        "com.saldovault.app.NavigationStatePhase#recordsScopeSurvivesSettingsRecreationAndTabReturn"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/navigation-photo-normal.json",
+      "qualifiedCases": 1,
+      "methods": [
+        "com.saldovault.app.EntryEditorSurveyPhase#categoryPhotoPickerCancellationPreservesDraft"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/navigation-rotation-normal.json",
+      "qualifiedCases": 1,
+      "methods": [
+        "com.saldovault.app.LedgerActionLayoutTest#navigationLabelsRemainReadableInFourModes"
+      ],
+      "batchRemainsFailed": "Separate initial rotation case failed; do not report the batch as passing."
+    }
+  ],
+  "gui": [
+    {
+      "path": "docs/evidence/compact-native/gui-en-large02/result.xml",
+      "seconds": 198
+    },
+    {
+      "path": "docs/evidence/compact-native/gui-ar-large03/result.xml",
+      "seconds": 161
+    }
+  ],
+  "preservation": "Exact full-wallet fingerprint and exact appearance-row restoration in native cases and separate ordered GUI guards; no financial writes by these journeys.",
+  "review": "navigation-visual-source-review.json",
+  "postflight": {
+    "path": "docs/evidence/compact-native/navigation-post-photo-events.txt",
+    "sha256": "e87500b9f3085d60ac71290dcf36699fd47b064579c2b00024d51e197c625684",
+    "anrOrWatchdogEventTags": 0,
+    "crashBufferSameSixBluetoothStartupFailures": true,
+    "fontScaleRestored": "1.0"
+  },
+  "retainedFailures": [
+    "Old-product Settings route loss and invalid-calendar semantics control.",
+    "Initial rotation races, strict offscreen-month control and weaker month expectations.",
+    "Initial printer-selection and Windows batch Unicode controller failures."
+  ],
+  "limits": [
+    "App-language matrix on English Android system locale. Native Arabic system surfaces belong to L10N-03.",
+    "Actual TalkBack shared audit and menu-chevron fix remain in UX-01/UX-F03 scope.",
+    "Historical IME timeout and earlier system/emulator failures are not explained by these scoped passes.",
+    "Live Google authorization, physical/ARM/signed update/recovery and final release remain independent gates."
+  ]
+}

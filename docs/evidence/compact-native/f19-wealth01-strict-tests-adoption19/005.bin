@@ -1,0 +1,13 @@
+--- a/RestoreJsonStrictTypesTest.kt
++++ b/RestoreJsonStrictTypesTest.kt
+@@ -84,8 +84,8 @@
+         val rawBefore=rawRows()
+         val fingerprint=repo.fingerprint()
+         val failure=runCatching { repo.restoreJson(raw.toByteArray(Charsets.UTF_8)) }.exceptionOrNull()
+-        assertEquals("Rejected restore changed rows or timestamps",before,repo.snapshot())
+-        assertEquals("Rejected restore changed raw rows or posting identities",rawBefore,rawRows())
++        assertTrue("Rejected restore changed rows or timestamps",before==repo.snapshot())
++        assertTrue("Rejected restore changed raw rows or posting identities",rawBefore==rawRows())
+         assertEquals("Rejected restore changed the complete isolated wallet",fingerprint,repo.fingerprint())
+         assertTrue("Malformed raw JSON was accepted",failure is Exception)
+     }

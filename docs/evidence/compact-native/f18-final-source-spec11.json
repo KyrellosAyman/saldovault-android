@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "at": "2026-10-29T17:38:51.5046293+00:00",
+  "review": "Independent final F18 source specification review",
+  "reviewerRole": "source specification reviewer",
+  "worktree": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation",
+  "headFromSourcePins11": "35cc89201f2f2ea240b8d4b077428115acb504bd",
+  "headIndependentlyQueried": false,
+  "verdict": "PASS_SCOPED_SOURCE_SPECIFICATION_ONLY",
+  "findings": [],
+  "scope": "Read-only source contract review against the F18 implementation plan and goals/history design. Only this external receipt is written.",
+  "sourceInputs": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "sha256": "be11eab5bdec7b57cc5ca3a28c97d02e6841f1e1aa46493b9f92c992cbe9ba21",
+      "bytes": 45277,
+      "matchesSourcePins11": true
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "a3d054ef32b4d84af949d2943ef1b2661d0c9754341458ee72c72889f4af2f4d",
+      "bytes": 58199,
+      "matchesSourcePins11": true
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+      "sha256": "73bf80f067593000b4f02786a17226622826f7e6f5121ef8ba9ef86390644528",
+      "bytes": 39755,
+      "matchesSourcePins11": true
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F18ActualJourneyPhase02.kt",
+      "sha256": "b921b81b164063b71f117c9e44da79d288c86fee8bbd11949acc43dad8c1c946",
+      "bytes": 45351,
+      "matchesSourcePins11": true
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F18ColdGoalPhase01.kt",
+      "sha256": "393b4a3fef028bb0d61a4e56a67e0a4d97a08063739bf96d0fea94538cdb1a69",
+      "bytes": 26643,
+      "matchesSourcePins11": true
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F18ReaderPhase01.kt",
+      "sha256": "d70eb6ebfa76d6d2126a3f7d0a3d6a69254bb7be8d96dfd9211aa510c0d30a71",
+      "bytes": 49998,
+      "matchesSourcePins11": true
+    }
+  ],
+  "evidenceInputs": [
+    {
+      "path": "docs/superpowers/plans/2026-10-29-ux-f18-goals-history.md",
+      "sha256": "5708bbd4e6c207ffb6685b55e9ab80ac447321d6c7e140d6d8333c70405e59fc"
+    },
+    {
+      "path": "docs/UX01_GOALS_HISTORY_DESIGN.md",
+      "sha256": "49836f5ba573fdb9778e6c1c618c7c0fddc3c1c0bbc190e89bbf0c117fd2c98b"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-source-pins11.json",
+      "sha256": "cece6f125f09dcdb3a9cb41ab4c0afb1e7dbe99d62498c9b9bb4831210f9ac54"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-integration-pins11.json",
+      "sha256": "7b5dd5f3ba252df586fe0bd2065df18167a24b0de5800a5fd8d2121ea4b42bba"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-editor-reader-build11.json",
+      "sha256": "3a0109c84f66dfae47f92b612a767a17e4c8b6b49e21f860b6ee261f376b2b99"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-reader-spec-review05.json",
+      "sha256": "e38599985a581852ee3bbf383bdaa71baff212e987c1f1f8c73ac57756fe27bf"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-editor-identity-spec-review01.json",
+      "sha256": "de95054368e10eb3286625c1c078be956716782ae6acb0cabb29ae3aff1da5de"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-reservation-fix-spec-review01.json",
+      "sha256": "ea8702f3f1c6c9c27d1c56cc08f24ff45baa9d06fa278855113ad3f1d5af8c64"
+    }
+  ],
+  "reviewedReach": [
+    "Editors.kt PlansPage goal branch, PlanEditor, SavingsPlans goal/archive callers and import validation invariants; shared budget branch inspected for preservation.",
+    "Ui.kt root inset/configuration reads, mounted route/editor structure and existing amount privacy gates.",
+    "F18GoalsPhase copied labels/status, accountless and aggregate reservations, whole-text geometry and original raw-wallet guard.",
+    "F18ActualJourneyPhase02 actual Save/edit/cancel/archive/restore ownership, revisions, settlement, cleanup and Activity relaunch disclosure.",
+    "F18ColdGoalPhase01 exact metadata handoff, different-PID readback, process checkpoint and exact-owned transactional cleanup.",
+    "F18ReaderPhase01 native service admission, hardware request identities, reader events/order, strict mounted Edit return, recreated More return and narrow direct-child Button role proxy."
+  ],
+  "checks": [
+    {
+      "contract": "Goal amount and funding presentation",
+      "result": "Explicit Target, Allocated existing savings and Remaining to allocate use existing money formatting. Checked subtraction is bounded by admitted target/allocation invariants. Active unbacked/accountless goals show Review funding, backed goals Partial/Completed, archived goals retain amounts and archive label."
+    },
+    {
+      "contract": "Aggregate account reservations",
+      "result": "BigInteger comparison sums only active goals linked to the same account, preserves integer minor-unit storage and existing allocation policy, and avoids aggregate Long overflow. The copied two-Long.MAX_VALUE-goal test requires Review funding and forbids Partial/Completed."
+    },
+    {
+      "contract": "Root inset/configuration stability",
+      "result": "Configuration, IME and density reads are in the stable root call position before Scaffold; shortIme retains its editor/route predicates. Existing privacy routing remains present. This source inspection does not prove native identity restoration."
+    },
+    {
+      "contract": "Reader oracle",
+      "result": "Mounted Edit return still requires current node equality with the saved opener. Recreated More return requires an actual fresh focus event, exact logical label, enabled/clickable role, active/focused application window, full usable bounds, one return activation and no post-return focus input. Button proxy is a single direct native Button child with no independent action/focus/edit semantics and contained bounds."
+    },
+    {
+      "contract": "Evidence and mutation custody",
+      "result": "Copied presentation is labelled separately from actual metadata actions, process-cold service persistence and reader traversal. Actual/cold/reader source retains durable preimages and owned-row/revision checks with transactional cleanup. Financial rows are observed rather than manufactured. Failure and cleanup evidence remain distinct."
+    }
+  ],
+  "buildReceiptObservation": {
+    "path": "docs/evidence/compact-native/f18-editor-reader-build11.json",
+    "receiptExitCode": 0,
+    "tasks": [
+      ":app:assembleDebug",
+      ":app:assembleDebugAndroidTest",
+      ":app:lintDebug"
+    ],
+    "warningCount": 21,
+    "reviewerRanBuild": false,
+    "reviewerRevalidatedBuildLogOrArtifacts": false
+  },
+  "limits": [
+    "No active reader05 output or device state was read. Native reader acceptance is pending under the root owner.",
+    "No fresh build, test, native execution, acoustic output, human study, physical/ARM/minified runtime, release or whole UX-F18/GOAL-01/HIST-01/HIST-02 acceptance is claimed.",
+    "Historical evidence was read selectively for contract context; no complete raw evidence/pixel re-audit was performed.",
+    "Incoming F17 onEntry caller integration is outside this frozen source/build scope and requires its own integration check.",
+    "The six current source hashes match source-pins11; the complete 300-source inventory and installed artifacts were not independently rehashed in this review."
+  ],
+  "actions": {
+    "productSourceEdits": 0,
+    "deviceActions": 0,
+    "builds": 0,
+    "testsExecuted": 0,
+    "gitActions": 0,
+    "otherChatsContacted": 0,
+    "receiptOnly": true
+  },
+  "receiptVerification": "Exclusive creation, UTF-8 without BOM, local Flush(true), exact byte readback, JSON parse, six unique matching source pins and empty findings checked."
+}

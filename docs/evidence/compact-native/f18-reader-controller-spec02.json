@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "atUtc": "2026-10-29T15:43:16.172018+00:00",
+  "review": "Independent frozen host SPEC02 review",
+  "verdict": "pass_frozen_host_source_spec",
+  "scopedSourceSpecApproved": true,
+  "executionApproved": false,
+  "nativeExecuted": false,
+  "controller": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-reader02.py",
+    "sha256": "53820d7d6266f70fe35543687e5384e5af536f2023fb9cd103b83eda3319968b",
+    "archiveSha256": "53820d7d6266f70fe35543687e5384e5af536f2023fb9cd103b83eda3319968b",
+    "archiveBytesMatch": true
+  },
+  "preparation": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader-host-preparation02.json",
+    "sha256": "d18ec5d2a4f9c66335cdf1116670c3e15f9ace323347a047d01ebc7d24ffb4d3"
+  },
+  "predecessor": {
+    "sha256": "46c57445899334046ba6401daef0518097b3bcd9c175ac605f76ebaeaf3ce589",
+    "archiveUnchanged": true,
+    "failedDirectory": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader01-5be79d98-4dac-450e-af06-441e8ca4ff17",
+    "failedFilesUnchanged": 48,
+    "environmentReceiptSha256": "1544af95d293582c4be741c41bcc976c9257a2a55c79628d2999737adf7f9ff8",
+    "exactOSAndWalletRecoveryReceiptVerified": true,
+    "nativeRecoveryIndependentlyReexecuted": false
+  },
+  "checks": {
+    "pathParser": {
+      "acceptedLocations": 2,
+      "acceptedTransportForms": 6,
+      "rejectedLocations": 19
+    },
+    "rehash": {
+      "targetFiles": 302,
+      "sourceFiles": 300,
+      "manifestSha256": "e571fbb4e626d7f7e55b65432f77ecff2babe6901bdc166bdfbb8d6d536d17be",
+      "sourcePinsSha256": "91a3274dc2583a326207d80935fa0feac4c3481648452472c4ba49ecf615d35c",
+      "producerSha256": "1a5fcd990339690e2d39e69cd86189147dc9d1c8b4a78073aa0e08ca2eef0f30"
+    },
+    "discovery": {
+      "positiveOfficialLocations": 2,
+      "negativePathVersionHash": 3,
+      "serviceVersion": 60149353,
+      "apkSha256": "ddffe1fbc2cbee916ad43dd8d9ed4c15416725ee4c3715f46dede59d2d8e5922"
+    },
+    "restartAdmissions": {
+      "prefixes": [
+        "01",
+        "02"
+      ],
+      "valid": 2,
+      "missingReceiptRejected": 2,
+      "unsafeReceiptRejected": 6
+    },
+    "producerSchemaControls": {
+      "positiveMatrixCells": 4,
+      "negativeControls": 32,
+      "scope": "Synthetic schemas only, no reader acceptance"
+    },
+    "realCommands": 0
+  },
+  "sourceReview": {
+    "onlyExpectedFunctionsChanged": [
+      "configure",
+      "discover",
+      "main",
+      "prior_admission",
+      "selftest"
+    ],
+    "newFunctions": [
+      "talkback_apk_path",
+      "path_selftest"
+    ],
+    "allOtherFunctionsAndAssignmentsUnchanged": true,
+    "mainAndConfigureOnlyIdentityRetarget": true,
+    "fontAndDisplayProfileUnchanged": true,
+    "nativeBudgetSeconds": 600,
+    "nativeKillAdded": false,
+    "restorationBeforeEveryClose": "Pinned producer restores owned metadata and verifies full original raw state before normal close; finally requires settlement, exact restoration and guard before close. Source unchanged.",
+    "readerAcceptance": "Requires actual official reader navigation, active/current native focus, ordered matching events and complete hardware trace. Source controls grant no acceptance.",
+    "failureHandling": "Prior primary and suppressed native failures, uncertain key delivery, late logs and unsafe restoration remain refusing; no DOWN replay or native kill.",
+    "subprocessAndAdbMocks": "All subprocess execution patched to raise before import, all imported adb functions fenced; discovery uses finite lookup mocks only.",
+    "storeRoots": "Every imported store function global inspected and fenced under TemporaryDirectory.",
+    "fullEvidenceSetCheck": "Intentionally omitted because another reviewer may write a separate receipt."
+  },
+  "findings": [],
+  "limits": [
+    "Source/spec approval only; independent QUALITY review still required before root-owned serial retry.",
+    "No ADB, native input, build, app source, Git, HTML, acoustic output, phone, human or release acceptance.",
+    "Inherited full selftest/actual summarizer not run because this review permits pure controls only."
+  ]
+}

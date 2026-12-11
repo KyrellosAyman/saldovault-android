@@ -1,0 +1,13 @@
+appId: com.saldovault.app
+name: Cold reopen the first manual entry with optional permissions denied
+---
+- stopApp: com.saldovault.app
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- assertVisible: SaldoVault
+- assertNotVisible: Make entry effortless|إدخال أسهل
+- assertVisible: Compact bank
+- assertVisible: '.*-12\.5 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/cold-records

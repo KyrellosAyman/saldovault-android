@@ -1,0 +1,78 @@
+"""Freeze private final candidates and truthful carried/fresh verification evidence for Root review."""
+import sys
+sys.dont_write_bytecode=True
+from pathlib import Path
+import ast
+import hashlib
+import json
+
+HOME=Path(__file__).parent
+
+
+def digest(raw):return hashlib.sha256(raw).hexdigest()
+
+
+def row(path):
+    raw=path.read_bytes();return dict(path=str(path),bytes=len(raw),sha256=digest(raw))
+
+
+def put(name,data):
+    raw=(json.dumps(data,indent=2)+'\n').encode()
+    with (HOME/name).open('xb') as stream:stream.write(raw)
+    assert (HOME/name).read_bytes()==raw
+
+
+old=json.loads((HOME/'checker-run06.stdout.log').read_bytes())
+fresh=json.loads((HOME/'checker-run07.stdout.log').read_bytes())
+for item in (old,fresh):assert digest(Path(item['report']).read_bytes())==item['sha256'] and item['status']=='pass'
+prior=json.loads(Path(old['report']).read_bytes());focus=json.loads(Path(fresh['report']).read_bytes())
+assert len(prior['checks'])==61 and len(focus['checks'])==4
+for name in ('checker-run06.exit.json','checker-run07.exit.json'):assert json.loads((HOME/name).read_bytes())['returncode']==0
+readback=json.loads((HOME/'final-readback07.json').read_bytes());assert readback['status']=='pass'
+profiles={}
+for kind,name in [('installer','install-profile17-04.json'),('json','profile17-04.json')]:
+    profiles[kind]=row(HOME/name)
+    assert profiles[kind]['sha256']=='13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87'
+p=json.loads((HOME/'install-profile17-04.json').read_bytes())
+assert p['pairs']['old'][1]['sha256']==p['pairs']['new'][1]['sha256']=='aaa47f041a1d703655e7653d44d0c84482e790b85fbd83738ca34013f98a1aaf'
+assert p['pairs']['new'][0]['sha256']=='16832c75fe59e1e501a0730b56c897e3a0cd982331a1dfb2ffbfd8704e603995'
+snapshots=json.loads((HOME/'preimage-manifest01.json').read_bytes())
+for item in snapshots:
+    assert row(Path(item['path']))['sha256']==item['sha256']
+    assert Path(item['source']).read_bytes()==Path(item['path']).read_bytes()
+positive=[item for item in prior['checks'] if item['case']=='pass']
+assert [(x['productionInstalls'],x['nativeInvocations'],x['exclusiveOutputs']) for x in positive[:3]]==[(1,3,115),(1,3,115),(0,3,104)]
+assert all(x['testInstalls']==0 for x in prior['checks']+focus['checks'])
+for case in ('uuid-db','wealth-db'):
+    item=next(item for item in focus['checks'] if item['case']==case)
+    assert 'AssertionError' in item['caught'] and item['productionInstalls']==0
+report=dict(status='READY_FOR_SPEC_AND_QUALITY',scope='Private BUILD17 qualification only; Root alone performs SDK dispatch after fresh SPEC then QUALITY',
+    sourceChangesInRoot=0,SDKCalls=0,ADBCalls=0,GitCommands=0,buildCommands=0,nativeExecuted=False,RootSDKAuthorized=False,
+    candidates=dict(installer=row(HOME/'install-controller17-04.py'),json=row(HOME/'json-controller17-05.py')),
+    profiles=profiles,checkers=dict(base=row(HOME/'selfcheck17-05.py'),focusedUUID=row(HOME/'selfcheck17-06.py')),
+    verification=dict(baseActualMainReport=row(Path(old['report'])),baseScenarios=61,focusedActualMainReport=row(Path(fresh['report'])),focusedScenarios=4,
+        finalActualReadback=row(HOME/'final-readback07.json'),finalParserChecks=21,
+        originalPreimages=31,allPreimagesStillExact=True,finalHelpersAndHistoricalOSPinned=True,
+        actualSourceFiles=326,pairedBindings=328,oneChangedSource='app/src/main/java/com/saldovault/app/data/VaultDatabase.kt',
+        approvedSourceSha256='f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77',
+        appJvmFresh=73,coreJvmReused=224,coreInputsRetained=60,lintSeverities={'Warning':44,'Hint':2}),
+    productionTransition=dict(old=p['pairs']['old'],new=p['pairs']['new'],productionInstallsIfOld=1,productionInstallsIfAlreadyNew=0,testInstalls=0,
+        originalFullWalletCalls=3,oldPairSuccessExclusiveOutputs=115,alreadyNewSuccessExclusiveOutputs=104,
+        fullPairAdmissionStillRequired=True,partialInstallFailurePreservesExactPrimary=True,pendingOrUnknownClientStopsAllLaterSDK=True,
+        noKillUninstallResetFinancialReplayOrAutomaticRollback=True,finalClientRefreshAfterLastWallet=True),
+    JSON=dict(all12MustPass=True,strictComplete24StatusRecords=True,exactMethodOrderFromActualRED12=True,
+        originalWalletCalls=2,allPassSuccessExclusiveOutputs=87,SDKClientsInVirtualPositive=525,
+        rejectsUUIDAndBudgetJsonStrictWealthDbPrefixes=True,lateCauseSuppressedErrorOrDuplicateTerminalRefused=True),
+    fixtureQualification='Adapted synthetic GREEN12 using native RED12 identities/order/start grammar and actual wallet GREEN pass/summary fields. No org.json simulation and no native acceptance claim.',
+    operationalReuse=dict(fullOld38And60Matrices='Preserved exact earlier accepted evidence; not rerun or relabelled fresh',
+        finalOperationalDiff=row(HOME/'final-readback07.json'),JSON05OnlyDelta=row(HOME/'uuid-adaptation05.json')),
+    dispatch=readback['profiles'],
+    reportLabelClarification='Base checker05 initial field records requested default argument old for JSON; actual selected_initial is always new for JSON (source fixture lines prove it). Focused checker06 records selected_initial=new. No native replay or report rewriting occurred.',
+    retainedRefusals=['profile03-refusal.json','checker-run05.exit.json','checker-run05.stderr.log','readback05-expectation-refusal.json'],
+    remaining=['Fresh independent SPEC bound to installer04/JSON05/profile04/checker05+06/final readback07 and this report',
+        'Fresh independent QUALITY bound to the same final versions after SPEC approval',
+        'Root guarded actual single-production APK install and actual JSON12 all-GREEN qualification'])
+put('qualification-report07.json',report)
+inventory=[row(path) for path in sorted(HOME.rglob('*')) if path.is_file()]
+put('qualification-artifact-manifest07.json',dict(scope='Private qualification artifact inventory, includes retained predecessors/refusals',files=inventory))
+print(json.dumps(dict(status=report['status'],report=row(HOME/'qualification-report07.json'),manifest=row(HOME/'qualification-artifact-manifest07.json'))))

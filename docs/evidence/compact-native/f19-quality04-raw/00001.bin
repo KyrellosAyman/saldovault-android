@@ -1,0 +1,79 @@
+--- D:\_Personal_Apps\SaldoVault\artifacts\f19-baseline-controller04\predecessor03\producer-closure\00-compact-f19-baseline03.py
++++ D:\_Personal_Apps\SaldoVault\artifacts\compact-f19-baseline04.py
+@@ -51,7 +51,7 @@
+     global RUN_UUID
+     c.configure(run_id)
+     RUN_UUID = str(uuid.UUID(run_id))
+-    c.EV = c.BASE_EV / ('f19-baseline03-' + RUN_UUID)
++    c.EV = c.BASE_EV / ('f19-baseline04-' + RUN_UUID)
+     c.JOBS = {label: method for label, method in c.JOBS.items() if label.endswith(('-w0', '-w8'))}
+     assert len(c.JOBS) == 2 and set(c.JOBS.values()) == {c.WALLET}
+     c.FONTS = {}
+@@ -115,6 +115,18 @@
+     return [left, top, right, bottom]
+ 
+ 
++def app_path(node, parents):
++    path = []
++    while node.tag == 'node':
++        path.append(node)
++        assert node in parents, 'Detached native app path'
++        node = parents[node]
++    assert node.tag == 'hierarchy' and len(node) == 1 and path and path[-1] is node[0], 'Native path is outside calibrated single app root'
++    return {'owned': all(n.get('package') == PACKAGE for n in path),
++            'enabled': all(n.get('enabled') == 'true' for n in path),
++            'visible': all(n.get('visible-to-user', 'true') == 'true' for n in path)}
++
++
+ def more_target(raw):
+     tree = ET.fromstring(raw)
+     assert tree.tag == 'hierarchy' and tree.attrib.get('rotation') == '0'
+@@ -127,6 +139,7 @@
+         if node.get('clickable') == 'true': targets.add(node)
+     assert len(leaves) == len(targets) == 1, 'More target missing or ambiguous'
+     node = targets.pop()
++    assert all(app_path(node, parents).values()), 'More target ancestor path is foreign, hidden or disabled'
+     assert all(n.get('package') == PACKAGE and n.get('enabled') == 'true' for n in node.iter('node')), 'Wrong target package or disabled subtree'
+     assert all(n.get('visible-to-user', 'true') == 'true' for n in node.iter('node')), 'Hidden More target'
+     labels = [n.get('text') for n in node.iter('node') if n.get('text')]
+@@ -166,6 +179,7 @@
+         if node.get('selected') == 'true': selected.add(node)
+     assert len(selected) == 1, 'More is not the unique selected native navigation item'
+     selected = selected.pop();navigation = parents[selected]
++    assert all(app_path(selected, parents).values()), 'Selected More ancestor path is foreign, hidden or disabled'
+     assert [n.get('text') for n in selected.iter('node') if n.get('text')] == ['More']
+     assert [n.get('text') for n in navigation.iter('node') if n.get('text')] == ['Records', 'Statistics', 'Accounts', 'More'], 'Wrong native navigation'
+     assert [n for n in navigation if n.get('selected') == 'true'] == [selected], 'Ambiguous selected native navigation'
+@@ -183,9 +197,12 @@
+         assert 0 <= l <= r <= 540 and 0 <= t <= b <= 1200, 'More label outside calibrated display'
+         intersects = l < r and t < b and max(l, left) < min(r, right) and max(t, top) < min(b, bottom)
+         visible_flag = node.get('visible-to-user', 'true') == 'true'
+-        visible = intersects and visible_flag
+-        complete = visible and left <= l < r <= right and top <= t < b <= bottom
++        path_state = app_path(node, parents)
++        assert path_state['owned'] and path_state['enabled'], 'More label ancestor path is foreign or disabled'
++        visible = intersects and path_state['visible']
++        complete = left <= l < r <= right and top <= t < b <= bottom
+         bounds.append({'label': node.get('text'), 'bounds': [l, t, r, b], 'reportedVisibleToUser': visible_flag, 'nativeVisible': visible,
++                       'effectiveVisibleToUser': path_state['visible'], 'ancestorPathEnabled': path_state['enabled'],
+                        'intersectsViewport': intersects, 'fullyContainedNativeBounds': complete})
+         if visible: observed.append(node.get('text'))
+     assert len(observed) >= 5 and observed == expected[:len(observed)], 'Missing visible initial More prefix'
+@@ -222,7 +239,7 @@
+     c.require_clients_completed();c.identity()
+     before = c.q.adb('shell', 'dumpsys', 'window');c.raw_store(stage + '-window-before.txt', before)
+     state = window(before, uid)
+-    remote = '/data/local/tmp/f19-baseline03-' + RUN_UUID + '-' + stage + '.xml'
++    remote = '/data/local/tmp/f19-baseline04-' + RUN_UUID + '-' + stage + '.xml'
+     c.q.adb('shell', 'test', '!', '-e', remote)
+     c.raw_store(stage + '-dump.txt', mutation(stage + '-dump', ('uiautomator', 'dump', remote)))
+     raw = c.q.adb('exec-out', 'cat', remote);c.raw_store(stage + '.xml', raw)
+@@ -276,7 +293,7 @@
+ 
+ 
+ def mutation(label, command):
+-    dumps = {stage + '-dump': '/data/local/tmp/f19-baseline03-' + RUN_UUID + '-' + stage + '.xml' for stage in STAGES}
++    dumps = {stage + '-dump': '/data/local/tmp/f19-baseline04-' + RUN_UUID + '-' + stage + '.xml' for stage in STAGES}
+     assert (label == 'launch' and command == ('am', 'start', '-W', '-n', COMPONENT)) or (label == 'tap' and len(command) == 4 and command[:2] == ('input', 'tap')) or (label in dumps and command == ('uiautomator', 'dump', dumps[label]))
+     c.require_clients_completed();c.identity()
+     c.inactive(label + '-command-idle')

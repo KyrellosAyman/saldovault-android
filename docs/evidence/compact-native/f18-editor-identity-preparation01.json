@@ -1,0 +1,194 @@
+{
+  "at": "2026-10-29T16:51:36.417323+00:00",
+  "status": "EXTERNAL_CANDIDATE_PREPARED_NOT_ADOPTED_NOT_NATIVE_QUALIFIED",
+  "source": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Ui.kt",
+    "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+    "bytes": 58049
+  },
+  "source_pins": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-source-pins10.json",
+    "sha256": "2b7bc3668c1378fa05720d9b564a02cdcc53e673353e380dc84f26bb661d80bf",
+    "bytes": 51596
+  },
+  "candidate": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\UiF18EditorIdentity01.kt",
+    "sha256": "a3d054ef32b4d84af949d2943ef1b2661d0c9754341458ee72c72889f4af2f4d",
+    "bytes": 58199
+  },
+  "mirror": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-editor-identity-candidate01.kt.txt",
+    "sha256": "a3d054ef32b4d84af949d2943ef1b2661d0c9754341458ee72c72889f4af2f4d",
+    "bytes": 58199
+  },
+  "preparer": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\prepare_f18_editor_identity01.py",
+    "sha256": "e6731508f250fcaeb3a8560f6182553202d95659c3bd64f501ff5116e7bae2e4",
+    "bytes": 10630
+  },
+  "reuse": {
+    "revision": "839fdf2051cc4ae9490b6ba6ebb219d148be97f0",
+    "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+    "reference_file_sha256": "3b2af445718425a88b6dc3f27bc2a866a1eb9c3194935c73ced1804dfa9c75ee",
+    "exact_hunk_reused": true
+  },
+  "hunk": {
+    "original_line": 151,
+    "removed": "            val shortIme=editor==null&&(LocalConfiguration.current.screenHeightDp<480||route==\"categories\"&&LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)&&WindowInsets.ime.getBottom(LocalDensity.current)>0\r\n",
+    "added": "            // Keep the inset read in a stable call position when an editor opens or closes.\r\n            val configuration=LocalConfiguration.current;val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)\r\n            val shortIme=editor==null&&(configuration.screenHeightDp<480||route==\"categories\"&&configuration.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)&&imeBottom>0\r\n",
+    "old_sha256": "65d9999c99a2a035c384cccb9a42f25e8e0a914577e267a17183948a1e2fa7d3",
+    "new_sha256": "17f5bc73ab6662d19809c91706ae4dfc3d69cd637b48e26c90855fa1531b0f7a",
+    "prefix_sha256": "61431adb52b787085429547daaa2f454d10373fb0f2e49db838548a07c900f4f",
+    "suffix_sha256": "b6ad94bf69271b817f6946a68208f43a3ebd3d6db27ce946dff640085b329032"
+  },
+  "byte_inverse": {
+    "passed": true,
+    "restored_sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+    "outside_hunk_identical": true,
+    "line_ending": "CRLF"
+  },
+  "minimal_ast_hunk": {
+    "method": "Exact one-hunk byte proof plus Python AST of normalized pure Kotlin predicate; no full Kotlin parser/compiler executed",
+    "declaration_change": "One shortIme val becomes configuration val, imeBottom val, and same pure shortIme val",
+    "pure_predicate_ast_equal": true,
+    "ast": "Expression(body=BoolOp(op=And(), values=[Compare(left=Name(id='editor', ctx=Load()), ops=[Eq()], comparators=[Constant(value=None)]), BoolOp(op=Or(), values=[Compare(left=Name(id='height', ctx=Load()), ops=[Lt()], comparators=[Constant(value=480)]), BoolOp(op=And(), values=[Compare(left=Name(id='route', ctx=Load()), ops=[Eq()], comparators=[Constant(value='categories')]), Compare(left=Name(id='orientation', ctx=Load()), ops=[Eq()], comparators=[Constant(value=2)])])]), Compare(left=Name(id='ime', ctx=Load()), ops=[Gt()], comparators=[Constant(value=0)])]))",
+    "scaffold_and_every_other_branch_unchanged": true
+  },
+  "checks": {
+    "predicate_equivalence_cases": 540,
+    "true_cases": 42,
+    "false_cases": 498,
+    "predicate_negative_controls": {
+      "removed_editor_guard": {
+        "editor": "goals",
+        "height": 0,
+        "route": "goals",
+        "orientation": 0,
+        "ime": 1
+      },
+      "height_inclusive": {
+        "editor": null,
+        "height": 480,
+        "route": "goals",
+        "orientation": 0,
+        "ime": 1
+      },
+      "categories_guard_removed": {
+        "editor": null,
+        "height": 480,
+        "route": "goals",
+        "orientation": 2,
+        "ime": 1
+      },
+      "landscape_guard_removed": {
+        "editor": null,
+        "height": 480,
+        "route": "categories",
+        "orientation": 0,
+        "ime": 1
+      },
+      "ime_zero_allowed": {
+        "editor": null,
+        "height": 0,
+        "route": "goals",
+        "orientation": 0,
+        "ime": 0
+      },
+      "ime_guard_removed": {
+        "editor": null,
+        "height": 0,
+        "route": "goals",
+        "orientation": 0,
+        "ime": -1
+      }
+    },
+    "scope_negative_controls_refused": 4
+  },
+  "caller_trace": [
+    "MainActivity.setContent -> VaultUi when opened/unlocked",
+    "VaultUi MaterialTheme -> unconditional Scaffold -> pages.SaveableStateProvider(route)",
+    "route goals -> PlansPage -> Edit plan onEdit -> selectedId=id; editor=route",
+    "PlanEditor is a sibling overlay after Scaffold; close callback sets editor=null",
+    "shortIme only controls top/bottom bar visibility and vertical padding; configuration/inset reads now remain before Scaffold in a stable source call position"
+  ],
+  "reach": {
+    "changed_external_production_file": "Ui.kt only",
+    "callers_changed": [],
+    "tests_fixtures_config_exports_dependencies_changed": [],
+    "privacy_ledger_language_history_other_ui_branches_changed": false
+  },
+  "historical_evidence": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\budgets-historical-rollover\\docs\\evidence\\f17-budgets\\back-minimal21-summary.json",
+      "sha256": "24a6bd88641763a301f5baa06ed64978372d8e1118c47a405d284fab1c3527b8",
+      "bytes": 417,
+      "passed": 1,
+      "scope": "Historical F17 only; does not qualify F18 identity"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\budgets-historical-rollover\\docs\\evidence\\f17-budgets\\budget-normal-24-summary.json",
+      "sha256": "b9041e6f9c2b13ab7a5afe7ea02bc8ad28751389bd8f5155131caa854a978a12",
+      "bytes": 939,
+      "passed": 4,
+      "scope": "Historical F17 only; does not qualify F18 identity"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\budgets-historical-rollover\\docs\\evidence\\f17-budgets\\budget-large-24-summary.json",
+      "sha256": "26518b6740011b9930915c9eed79e126c0c238d751f094b38f2e32e5b915e3d6",
+      "bytes": 938,
+      "passed": 4,
+      "scope": "Historical F17 only; does not qualify F18 identity"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\budgets-historical-rollover\\docs\\evidence\\f17-budgets\\ui-minimal21.kt.txt",
+      "sha256": "c3f32eb2bba349f1ad01798cae57bd169174ce40dcb384479154c1ae94fdbb55",
+      "bytes": 51891
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\budgets-historical-rollover\\docs\\evidence\\f17-budgets\\budget-acceptance24-identity.json",
+      "sha256": "f864ddc9c491e87a6b37e3692af4b2c266f309596867d51aa72e5663cca6c618",
+      "bytes": 894
+    }
+  ],
+  "native_failure_evidence": {
+    "events": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767\\f18-r-goals-n-016c3d\\events.json",
+      "sha256": "4b8bab115229dd202d531730f7598747c7bf0aabc2b083eda954e545ef2e6600",
+      "bytes": 646151
+    },
+    "final_result": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767\\f18-r-goals-n-016c3d\\final-result.json",
+      "sha256": "7a85e3510e6b35dfb9312f714a1538621bbdd486acdb699a85d06ffd58d9005d",
+      "bytes": 3538
+    },
+    "original_and_returned_focused_openers": [
+      {
+        "sequence": 72,
+        "windowId": 1418,
+        "bounds": "37 558 139 621",
+        "native_identity": "android.view.accessibility.AccessibilityNodeInfo@a679"
+      },
+      {
+        "sequence": 92,
+        "windowId": 1418,
+        "bounds": "37 558 139 621",
+        "native_identity": "android.view.accessibility.AccessibilityNodeInfo@c3c7"
+      }
+    ]
+  },
+  "hypothesis": "Editor-dependent Compose reads before Scaffold correlate with owner replacement in prior F17 evidence; reuse the qualified stable-read pattern as the minimal F18 candidate. Exact compiler/runtime mechanism and native identity preservation remain unproven until a fresh strict F18 reader run passes.",
+  "actions": {
+    "appsource_edits": 0,
+    "adb_device_native_actions": 0,
+    "builds": 0,
+    "git_mutations": 0,
+    "html_actions": 0,
+    "reader_oracle_changes": 0
+  },
+  "pending": [
+    "Independent SPEC review",
+    "Independent QUALITY review",
+    "Coordinator-controlled adoption/build",
+    "Fresh strict mounted-native-node identity qualification"
+  ]
+}

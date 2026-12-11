@@ -1,0 +1,51 @@
+00:14:32.889 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\docs\evidence\compact-native\manual-en-cold01\debug\.maestro\tests\2026-10-28_001432
+00:14:32.891 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+00:14:32.891 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.3.0
+00:14:32.893 [ INFO] MAESTRO.logSystemInfo: CI: Undefined
+00:14:32.893 [ INFO] MAESTRO.logSystemInfo: OS Name: Windows 11
+00:14:32.894 [ INFO] MAESTRO.logSystemInfo: OS Version: 10.0
+00:14:32.894 [ INFO] MAESTRO.logSystemInfo: Architecture: amd64
+00:14:32.895 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+00:14:32.898 [ INFO] MAESTRO.logSystemInfo: Xcode Version: null
+00:14:32.908 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+00:14:32.915 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+00:14:32.916 [ INFO] MAESTRO.logSystemInfo: ---------------------
+00:14:33.829 [DEBUG] io.micrometer.common.util.internal.logging.InternalLoggerFactory.newDefaultFactory: Using SLF4J as the default logging framework
+00:14:34.498 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device emulator-18710 using port 7001 with execution plan ExecutionPlan(flowsToRun=[D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\.maestro\compact-first-cold.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=false), ios=IOSConfiguration(disableAnimations=false, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+00:14:40.255 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow Cold reopen the first manual entry with optional permissions denied
+00:14:40.266 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+00:14:40.911 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=ANDROID, widthPixels=540, heightPixels=1200, widthGrid=540, heightGrid=1200)
+00:14:41.004 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Define variables RUNNING
+00:14:41.008 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Define variables COMPLETED
+00:14:41.008 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Apply configuration RUNNING
+00:14:41.008 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Apply configuration COMPLETED
+00:14:41.008 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Stop com.saldovault.app RUNNING
+00:14:41.009 [ INFO] maestro.Maestro.stopApp: Stopping app com.saldovault.app
+00:14:41.047 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Stop com.saldovault.app COMPLETED
+00:14:41.048 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Launch app "com.saldovault.app" RUNNING
+00:14:43.461 [ INFO] maestro.Maestro.launchApp: Launching app com.saldovault.app
+00:14:43.461 [ INFO] maestro.Maestro.launchApp: Stopping com.saldovault.app app during launch
+00:14:43.541 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Launch app "com.saldovault.app" COMPLETED
+00:14:43.541 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Assert that "SaldoVault" is visible RUNNING
+00:14:47.362 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Assert that "SaldoVault" is visible COMPLETED
+00:14:47.362 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Assert that "Make entry effortless|????? ????" is not visible RUNNING
+00:14:48.504 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Assert that "Make entry effortless|????? ????" is not visible COMPLETED
+00:14:48.504 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Assert that "Compact bank" is visible RUNNING
+00:14:48.738 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Assert that "Compact bank" is visible COMPLETED
+00:14:48.738 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Assert that ".*-12\.5 EGP.*" is visible RUNNING
+00:14:49.000 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Assert that ".*-12\.5 EGP.*" is visible COMPLETED
+00:14:49.000 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Take screenshot ${ARTIFACT_DIR}/cold-records RUNNING
+00:14:50.368 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+00:14:50.370 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+00:14:50.677 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Take screenshot ${ARTIFACT_DIR}/cold-records COMPLETED
+00:14:51.231 [ INFO] maestro.cli.report.TestDebugReporter.deleteOldFiles: Performing purge of logs older than 14 days from D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\docs\evidence\compact-native\manual-en-cold01\debug\.maestro\tests
+00:14:51.305 [ERROR] maestro.cli.session.MaestroSessionManager.newSession$lambda$0: Failed to record heartbeat
+java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at maestro.cli.session.MaestroSessionManager.newSession$lambda$0(MaestroSessionManager.kt:95)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)

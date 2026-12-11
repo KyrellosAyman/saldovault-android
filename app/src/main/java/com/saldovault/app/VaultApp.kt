@@ -18,7 +18,14 @@ class VaultApp:Application() {
         // Capture before activities; delayed recovery must preserve newly created exports.
         val cache=runCatching { cacheDir.listFiles()?.mapNotNull { file->runCatching { file to android.system.Os.lstat(file.path) }.getOrNull() }?.toMap().orEmpty() }.getOrDefault(emptyMap())
         scope.launch {
-        repository.seed()
+        try {
+            repository.seed()
+        } catch(e:CancellationException) {
+            throw e
+        } catch(_:Exception) {
+            android.util.Log.w("SaldoVault","Wallet initialization unavailable")
+            return@launch
+        }
         runCatching { PortableBackup(this@VaultApp,repository).recoverStaging(cache) }.onFailure {
             if(it is CancellationException)throw it
             android.util.Log.w("SaldoVault","Backup staging recovery deferred")

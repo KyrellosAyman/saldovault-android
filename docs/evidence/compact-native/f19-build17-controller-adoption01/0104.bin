@@ -1,0 +1,87 @@
+{
+  "version": "wealth01-build17-spec02",
+  "decision": "APPROVE_EXACT_INSTALLER04_JSON05_COHORT_FOR_ROOT_GUARDED_DISPATCH_AFTER_QUALITY",
+  "predecessor": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-spec01\\spec01.json",
+    "sha256": "ab2c3925120edfa3a06ee1fb3fa3647c7f967c74339ab6f3b2d22f22caf31337",
+    "preserved": true
+  },
+  "installer": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\install-controller17-04.py",
+    "sha256": "f56ff25d718c943694eb6eed024d63a31ba022b723054d0ee0462fc63effa45f",
+    "decision": "SPEC01_APPROVAL_UNCHANGED"
+  },
+  "json": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\json-controller17-05.py",
+    "sha256": "61b305e10cd05827cf881e5d8f5d992f85b61bb6c63fb642d64794fd21ec8ad2",
+    "profile": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\profile17-04.json",
+    "profileSha256": "13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87"
+  },
+  "resolvedFinding": "SPEC17-01",
+  "correction": "Only exact existing installer UUID-bearing database-name assertion was added. Whole module AST equals rejected04 after removing that assertion.",
+  "freshIndependentControls": [
+    {
+      "kind": "json",
+      "case": "uuid-db",
+      "initial": "new",
+      "newline": "LF",
+      "operation": null,
+      "state": null,
+      "errorType": "OSError",
+      "caught": "AssertionError('UUID test DB remains')",
+      "primaryNotes": [
+        "Final read-only verification failed: AssertionError()"
+      ],
+      "exclusiveOutputs": 62,
+      "nativeInvocations": 2,
+      "productionInstalls": 0,
+      "testInstalls": 0,
+      "sdkClients": 392,
+      "hostEvidencePrefix": "wealth01-json17",
+      "realSDK": false
+    },
+    {
+      "kind": "json",
+      "case": "pass",
+      "initial": "new",
+      "newline": "CRLF",
+      "operation": null,
+      "state": null,
+      "errorType": "OSError",
+      "caught": "None",
+      "primaryNotes": [],
+      "exclusiveOutputs": 87,
+      "nativeInvocations": 3,
+      "productionInstalls": 0,
+      "testInstalls": 0,
+      "sdkClients": 525,
+      "hostEvidencePrefix": "wealth01-json17",
+      "realSDK": false
+    }
+  ],
+  "strictGreenControls": {
+    "synthetic12Accepted": true,
+    "malformedAndREDRefused": 5
+  },
+  "actualMetadataValidation": true,
+  "sourceCount": 326,
+  "pairedBindings": 328,
+  "workerFocusedReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\selfcheck17-06-b51422c7-8305-48cd-aa17-229826f3593f.json",
+    "sha256": "9f4a48562917f8c36b13181025919b1bfaf3422ad1c751b76575a2eaed512255",
+    "scenarios": 4
+  },
+  "carriedEvidence": "SPEC01 actual profile and installer controls; unchanged04 full61 controls and21 parser controls remain pinned in predecessor. No claim that all61 reran for05.",
+  "nativeExecuted": false,
+  "SDKCalls": 0,
+  "RootSourceEdits": 0,
+  "dispatchNamespaces": {
+    "installer": "wealth01-install17-<fresh-full-uuid>",
+    "json": "wealth01-json17-<fresh-full-uuid>"
+  },
+  "scopeLimits": [
+    "Separate quality acceptance is required before Root guarded dispatch.",
+    "Synthetic GREEN12 is parser/orchestration evidence only. Fresh native Android JSON12 GREEN and wallet/DB/OS custody must still pass.",
+    "Persistent restore/callers/UI whole-feature, hardware and release remain pending."
+  ]
+}

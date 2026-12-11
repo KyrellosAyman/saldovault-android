@@ -1,0 +1,185 @@
+{
+  "reviewedAtUtc": "2026-10-29T07:23:47.866300+00:00",
+  "scope": "Offline independent review and isolated AST self-checks of corrected GUI07. No module import/live execution, device, source, build, Git or process-control action.",
+  "result": "No remaining blocking finding in the reviewed correction scope. Offline checks passed; live invocation and current installed acceptance remain unverified.",
+  "findings": [],
+  "controller": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/compact-f03-gui07.py",
+    "sha256": "48eff0e7705bceef25c4f23910baf24068566e2005cc4f4707153d4ab60940f1",
+    "archive": "f03-gui-driver07.py.txt",
+    "archiveExactByteCopy": true,
+    "supersedesRejectedController": "f03-gui-driver06.py.txt; retained untouched"
+  },
+  "fixVerification": {
+    "GUI06-R1": "Target lookup now filters enabled owned ancestors and deduplicates them before requiring uniqueness; selected=True uses selected ancestors rather than requiring clickable. Actual retained Accounts duplicate heading and nonclickable selected navigation pass.",
+    "GUI06-R2": "Final cleanup checks idle before wallet instrumentation. A refusing idle mock results in no wallet call, a written unverified receipt and failure/no acceptance. No process-kill abstraction added; lingering CLI recovery remains root-owned.",
+    "GUI06-R3": "Both wallet files must exist before reads; comparison IO errors are recorded. The primary exception object is retained; receipt-write failure adds a note and rethrows the original. Without a primary, a receipt-write failure remains a failure."
+  },
+  "pureChecks": {
+    "executionMethod": "Only target/bounds function ASTs and copied outer exception/finally AST bodies were compiled and executed with in-memory fake paths, idle/native functions and stores. Full module top-level was never run.",
+    "syntax": "ast.parse passed for exact frozen bytes",
+    "targetCases": [
+      {
+        "case": "retained Records clickable entry",
+        "observed": "accepted"
+      },
+      {
+        "case": "retained Accounts selected nonclickable navigation",
+        "observed": "accepted"
+      },
+      {
+        "case": "retained Accounts Rates action",
+        "observed": "accepted"
+      },
+      {
+        "case": "heading only",
+        "observed": "refused"
+      },
+      {
+        "case": "foreign clickable only",
+        "observed": "refused"
+      },
+      {
+        "case": "disabled clickable only",
+        "observed": "refused"
+      },
+      {
+        "case": "distinct owned clickable candidates",
+        "observed": "refused"
+      },
+      {
+        "case": "same owned ancestor duplicate leaves",
+        "observed": "accepted once"
+      },
+      {
+        "case": "foreign sibling excluded",
+        "observed": "owned target accepted"
+      },
+      {
+        "case": "unselected node in selected mode",
+        "observed": "refused"
+      },
+      {
+        "case": "foreign selected only",
+        "observed": "refused"
+      },
+      {
+        "case": "selected undersized target",
+        "observed": "refused"
+      }
+    ],
+    "targetCaseCount": 12,
+    "finallyCases": [
+      {
+        "case": "success",
+        "primaryRetained": null,
+        "receiptWritten": true,
+        "walletCalled": true,
+        "accepted": true
+      },
+      {
+        "case": "missing before evidence",
+        "primaryRetained": true,
+        "receiptWritten": true,
+        "walletEquality": false,
+        "accepted": false
+      },
+      {
+        "case": "nonidle with primary",
+        "primaryRetained": true,
+        "receiptWritten": true,
+        "walletCalled": false,
+        "walletEquality": false,
+        "accepted": false
+      },
+      {
+        "case": "nonidle without primary",
+        "receiptWritten": true,
+        "walletCalled": false,
+        "walletEquality": false,
+        "escapingException": "AssertionError",
+        "accepted": false
+      },
+      {
+        "case": "wallet capture failure",
+        "primaryRetained": true,
+        "receiptWritten": true,
+        "walletEquality": false,
+        "cleanupErrorRecorded": true,
+        "accepted": false
+      },
+      {
+        "case": "comparison IO failure",
+        "primaryRetained": true,
+        "receiptWritten": true,
+        "walletEquality": false,
+        "cleanupErrorRecorded": true,
+        "accepted": false
+      },
+      {
+        "case": "receipt IO failure with primary",
+        "primaryRetained": true,
+        "receiptWritten": false,
+        "exceptionNote": "Secondary postflight write failure: OSError('receipt denied')",
+        "accepted": false
+      },
+      {
+        "case": "receipt IO failure without primary",
+        "receiptWritten": false,
+        "escapingException": "OSError('receipt denied')",
+        "accepted": false
+      },
+      {
+        "case": "snapshot failure",
+        "primaryRetained": true,
+        "receiptWritten": true,
+        "cleanupErrorRecorded": true,
+        "accepted": false
+      }
+    ],
+    "finallyCaseCount": 9,
+    "bounds": "1 native rectangle accepted;4 malformed/out-of-viewport/undersized rectangles refused",
+    "optimizedPrefix": "Only exact first3 AST statements executed under python -O -B; SystemExit refusal occurred before helper import/device access",
+    "producerStability": "48eff0e7705bceef25c4f23910baf24068566e2005cc4f4707153d4ab60940f1 rechecked after pure checks and before archive"
+  },
+  "bindings": {
+    "helperSha256": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6",
+    "helperHashMatched": true,
+    "flowSha256": "ff469938183d54040ab56beac73f92c68f7763d1d8f496b70240e79a4671fb28",
+    "flowHashMatched": true,
+    "adbServerPort": 5071,
+    "adbSerial": "127.0.0.1:18711",
+    "maestroHost": "127.0.0.1",
+    "maestroPort": 18711,
+    "sharedMaestroGrpcPort": 7001,
+    "requiredNewSourcePinFile": "f03-integration-pins07.json",
+    "newSourcePinFileExistsAtReview": false,
+    "current06LocalCheck": {
+      "pinFile": "f03-integration-pins06.json",
+      "sha256": "36eb49e559763e8fafc655f572f63baa8bb9adc2d0c1b707eeee7b3dd0e9f9fc",
+      "files": 292,
+      "unique": 292,
+      "mismatches": [
+        "scripts/run_talkback_qa.py"
+      ]
+    },
+    "productApkLocalSha256": "1cc37c36500f74c1262ce13fbc1f2da0063055aff7428e874aad4fee46ef2b07",
+    "testApkLocalSha256": "bfad9a07f3352dc9ba18c99a45d5ff38f31b8b6fa3204b0f4c1dd38de215560d",
+    "apkBytesMatchCurrent06Pins": true,
+    "installedBytesQueried": false,
+    "requiredAgreement": "f03-maestro-window07.json",
+    "agreementExistsAtReview": false,
+    "flowSafety": "Unchanged four taps:Accounts,Rates,Main currency,Close; system Back1; no launchApp/reset/grant/Refresh/financial write/currency option activation."
+  },
+  "historicalNativeInputs": {
+    "f15-gui13/start.xml": "8a0373d4492c8d9f635572dd2e10e20a3b7caf8f1fa7ca07c4e9f02190fdbf5b",
+    "f15-gui13/accounts.xml": "a0f29d0d40d78729ecc6ca45c7a5177780ebf2c90ef45bba6588a038d14f1acd"
+  },
+  "qualifications": [
+    "New pins07 and explicit peer acknowledgement/window07 are absent at review. They must be established and checked by root before any live invocation; the controller intentionally fails before device access when agreement is absent.",
+    "Selected-route verification is proven offline. Initial entry still requires an unselected clickable Accounts target; an already-selected Accounts start safely refuses. No current native starting route was queried.",
+    "Bounded Maestro batch invocation can leave a child alive on timeout. Final cleanup now refuses wallet instrumentation unless host idle is confirmed. No automatic process recovery or peer release is claimed.",
+    "When receipt storage itself fails, primary traceback/exception note is preserved but no receipt can be claimed. The IO failure remains evidence of an incomplete run.",
+    "No fresh current APK GUI, Rates/dialog native geometry, original pixels, accessibility, live provider refresh, currency selection, financial mutation or whole21-design acceptance was tested."
+  ]
+}

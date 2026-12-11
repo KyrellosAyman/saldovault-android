@@ -1,0 +1,134 @@
+{
+  "createdUtc": "2026-10-27T23:17:28.779511+00:00",
+  "scope": "Independent source review before actual compact TalkBack execution, plus completed light-theme typed-draft evidence review. Only this review JSON authored. No emulator, build, financial replay or code changes.",
+  "controllerDecision": "No P1/P2 blocker found for running the compact TalkBack fixture on the explicitly owned synthetic AVD. This is source/self-check acceptance, not an executed TalkBack pass.",
+  "findings": [],
+  "nativeFixture": {
+    "method": "TalkBackKeyboardPhase.compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+    "guards": "Emulator/debug, canonical UUID runId, fontScale1.0, already-enabled official TalkBack with DONT_SUPPRESS, four optional permissions denied, exact2journal fixture and8750 balance, no source/candidate.",
+    "authenticPreimages": "Original fingerprint and exact nullable language/theme document rows (including payload, kind, id, updatedAt) are captured before metadata mutation. Preimage file is written/closed before entering the language/theme loop. It survives ordinary process failure; no power-loss fsync durability is claimed.",
+    "changes": "Only language/theme metadata is deliberately changed. Compact method does not call seed, ingest, post, reverse or restoreJson. Save is traversed without activation, Cancel is activated.",
+    "restoration": "Finally upserts authentic prior rows or deletes settings originally absent, inside a transaction. It then closes ActivityScenario, writes before/after full-wallet guard and asserts exact equality. Listener/event export/service flags cleanup is nested so later cleanup still runs after earlier failure.",
+    "readerOracles": "Actual host-key acknowledgements are bound to runId, sequence, key and control modifier. Ctrl+Alt+Left starts traversal; Alt+Right must produce a new package-owned accessibility-focus event. Traversal requires visible, enabled, clickable exact named Quick entry, title and editable field. Named field input focus is checked. Save click action and nonblank class are checked. Cancel must remove named capture field/title and return accessibility focus to the exact named Quick-entry action; remaining Records search is permitted.",
+    "roleScope": "Native class and roleDescription are recorded. Assertion checks nonblank class plus ACTION_CLICK rather than a strict android.widget.Button role. Do not claim a strict role audit until actual captured node metadata is reviewed.",
+    "notificationPrompt": "Existing Android Accessibility Suite notification prompt refusal runs immediately after Activity launch."
+  },
+  "hostController": {
+    "target": "--phase compact defaults emulator-18710 / SaldoVault_CompactEntry_API36. CompactEntry is reserved for compact phase; supplied device must be an exact/dev/input/eventN and its sysfs name qwerty2.",
+    "ownership": "ADB helper verifies exact ro.boot.qemu.avd_name before each call; root/debug guards precede input. Only selected QA package is force-stopped, and only owned Popen instrumentation/trace processes are terminated. No broad process or emulator kill.",
+    "realInput": "Linux EV_KEY codes map Android Left/Right/Enter to105/106/28; Alt56 and optional Ctrl29 down/up with SYN_REPORT. Modifier validity, fresh sequence and run UUID are enforced; release attempts preserve original errors. Kernel getevent trace is retained.",
+    "failureCompletion": "After host error, key releases run and the process gets45seconds for native30second acknowledgement timeout and finally restoration. Force-stop is only fallback after deadline and yields unverified_forced_stop; acceptance explicitly rejects it.",
+    "guardAcceptance": "Only exact run-scoped preimage+native guard with boolean walletUnchanged=true and matching lowercase64hex before/after/preimage fingerprint can verify restoration. Missing guard, altered fingerprint, wrong run and forced fallback cannot pass. All four results,1test runner completion and kernel key evidence are required.",
+    "freshMockSelfCheck": {
+      "command": "python -B scripts/run_talkback_qa.py --self-test --phase compact",
+      "exitCode": 0,
+      "output": "Keyboard request checks passed",
+      "scope": "Fresh local mocked checks only; real device branch is after the self-test return and was not entered."
+    }
+  },
+  "lightQualification": {
+    "decision": "Four light typed-draft geometry cases accepted; no new clipping/target issue seen in8 originals. These are Cancel checks, not light-theme financial posting or reader execution.",
+    "cases": [
+      "native-typed-light-ar01",
+      "native-typed-light-large-ar01",
+      "native-typed-light-large-en01",
+      "native-typed-light-en01"
+    ],
+    "fontScale": [
+      1,
+      2,
+      2,
+      1
+    ],
+    "independentGeometry": "Each native1/1 receipt passes; final two equal samples verify Save and Cancel full touch targets >=48dp (63px), on screen, visual rectangles inside focused package-owned application and full touch rectangle above nativeIME. Each before/after full-wallet fingerprint is equal.",
+    "manifest": "All12 hashes in native-light-matrix-files01 verified.",
+    "paletteScope": "Theme is not a JSON field in this producer. Light attribution comes from all8 actual native Porcelain originals plus GUI YAML selecting أبيض لؤلؤي and successful16s capture-light-mode01 XML; English Settings switch XML succeeds14s.",
+    "producerScope": "native-light-pins01 binds installed testAPK7418679198325f5f99018ddcf6d6bc0d525db5f138796ae36091d8a7b66314b0 to manual-current-ar-install checkpoint producer. Current host testAPK has advanced for reader compilation; no current APK equality claimed. Product remains existing capture candidate.",
+    "readerStatus": "Actual compact TalkBack reader execution remains unverified at review time."
+  },
+  "sourceHashes": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "e3be1db95a9df68e29e1f65d224ef296cd29d75de5623000d5b62b35d143cd61"
+    },
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "sha256": "8d791ff3ea27fa79e0b4a681474fee8876da4d7de06bc184ff12ba3b7e99b471"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/FullTypedCaptureJourneyPhase.kt",
+      "sha256": "ea40e4cfc2ffe324325b11db031aaca5ac4b0b29507403f701ff6e9be79dee93"
+    },
+    {
+      "path": ".maestro/compact-capture-light-ar.yaml",
+      "sha256": "263fe36fa28744d1fd127c03900d8cea9540d2c1f797768ea4f89dfa8d997308"
+    },
+    {
+      "path": ".maestro/compact-entry-to-english.yaml",
+      "sha256": "6387dfc022b505291482b947e318c1fe85eb0608d048e8a46ef3f1cbcffe0441"
+    }
+  ],
+  "actuallyInspectedOriginals": [
+    {
+      "path": "docs/evidence/compact-native/native-typed-light-ar01/records-start.png",
+      "sha256": "fdac8a76584e30696b2620b12d7ec0e3bb60931b78a2afb5e653e111f2ab80c0"
+    },
+    {
+      "path": "docs/evidence/compact-native/native-typed-light-ar01/ready-input.png",
+      "sha256": "4c591a16b1ab25a6b969769c0acae0035b056f3b9914b52dabd0bfce3c51c5df"
+    },
+    {
+      "path": "docs/evidence/compact-native/native-typed-light-large-ar01/records-start.png",
+      "sha256": "6ae214fba30c5dc1ec5bd4b2e78aeaa652798e513960ecf599585d85c4c8adf1"
+    },
+    {
+      "path": "docs/evidence/compact-native/native-typed-light-large-ar01/ready-input.png",
+      "sha256": "3ddd7b294a75fa7b4a2f936acefd2022b08f845fbcb5dff401d97f2ced7de856"
+    },
+    {
+      "path": "docs/evidence/compact-native/native-typed-light-large-en01/records-start.png",
+      "sha256": "7fa1c6dd0a2688614e81f3b50d86098ab66cb3e33f855ccd416fbf14cb0550dd"
+    },
+    {
+      "path": "docs/evidence/compact-native/native-typed-light-large-en01/ready-input.png",
+      "sha256": "f5aafd7c3757b8621e849cc9beaf849bcfec4f24d9dfe57babfa84486b03b9b2"
+    },
+    {
+      "path": "docs/evidence/compact-native/native-typed-light-en01/records-start.png",
+      "sha256": "c339ef6f7a76a9a1e47dbd2a0625b3469180b7584707c35f50c9a136f256d01b"
+    },
+    {
+      "path": "docs/evidence/compact-native/native-typed-light-en01/ready-input.png",
+      "sha256": "caa2187780a529f8962406a6b9305e9c22748ccfd03e3346e833a3eccef36440"
+    }
+  ],
+  "evidenceHashes": [
+    {
+      "path": "docs/evidence/compact-native/native-light-matrix01.json",
+      "sha256": "0353d22a297c101dcb20933b5904f22c13aaf401c04a487d0cd87014d4e3bdf7"
+    },
+    {
+      "path": "docs/evidence/compact-native/native-light-matrix-files01.json",
+      "sha256": "197414bcd317d9022029e22cc185196da5ba64db2acb75ffe560d7217317ece8"
+    },
+    {
+      "path": "docs/evidence/compact-native/native-light-pins01.json",
+      "sha256": "e5e45358debd658c660ee114d88de8127575e2bcb2ae7ad26ebb7cf748e6654e"
+    },
+    {
+      "path": "docs/evidence/compact-native/capture-light-mode01/result.xml",
+      "sha256": "b2ae94558acc2af03327e2e91c132ecf00a7c8777b7dcd87119eaffd97ee05c6"
+    },
+    {
+      "path": "docs/evidence/compact-native/light-switch-en01/result.xml",
+      "sha256": "66743d94057ee3d5effd3745fa9aea783025fb9518be064c6c3dd31f034e4541"
+    }
+  ],
+  "limits": [
+    "Actual reader1/1 execution, all four mode results, screenshots, event trace, returned focus and native full-wallet restoration must still be verified.",
+    "Normal-font reader fixture only; no200% TalkBack claim.",
+    "No light financial posting, physical phone or human usability claim.",
+    "Native preimage file is ordinary closed app-private output, not an fsynced off-device power-loss archive.",
+    "Whole-F01/release gates remain separate."
+  ]
+}

@@ -1,0 +1,331 @@
+"""Private exact production17/test17 -> production17/test18 APK transition; installer only."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import types
+import uuid
+import xml.etree.ElementTree as ET
+
+HOME = Path(__file__).parent
+ART = Path('D:/_Personal_Apps/SaldoVault/artifacts')
+LIBRARY = ART / 'compact-f19-client-library05.py'
+LIBRARY_SHA = 'aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7'
+assert hashlib.sha256(LIBRARY.read_bytes()).hexdigest() == LIBRARY_SHA
+c = types.ModuleType('wealth01_install_frozen_custody05')
+c.__file__ = str(LIBRARY)
+exec(compile(LIBRARY.read_bytes(), str(LIBRARY), 'exec'), c.__dict__)
+PROFILE = HOME / 'profile18-sealed01.json'
+PROFILE_SHA = 'd202d854c7326235e9e32c0688c36f20638c03fad1bebc84923c35b870cc5e08'
+BASELINE_PROFILE_SHA = '13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87'
+PACKAGE = 'com.saldovault.app'
+WALLET_SOURCE = 'app/src/androidTest/java/com/saldovault/app/LocalizationWalletPhase.kt'
+RUNNER_SOURCE = 'app/src/androidTest/java/com/saldovault/app/VaultTestRunner.kt'
+SOURCE_NAME = 'f19-wealth01-json-source-pins17.json'
+ENV_NAME = 'f17-install12-a8d436bb-9c95-477b-a6dc-c3347cbc2319/environment-before.json'
+EXPECTED = None
+PROFILE_DATA = None
+DATABASE_BEFORE = None
+LABELS = []
+CALLS = []
+
+
+def checked(path, row):
+    assert path.is_file() and not path.is_symlink(), str(path)
+    raw = path.read_bytes()
+    assert len(raw) == row['bytes'] and c.digest(raw) == row['sha256'], str(path)
+    return raw
+
+
+def profile18_data():
+    assert PROFILE_SHA is not None, 'BUILD18 actual build/profile remains unsealed'
+    raw = PROFILE.read_bytes();assert c.digest(raw) == PROFILE_SHA
+    p = json.loads(raw)
+    assert p['version'] == 'wealth01-build18-v1'
+    baseline_raw = (HOME / 'preimages/profile17-04.json').read_bytes()
+    assert c.digest(baseline_raw) == BASELINE_PROFILE_SHA
+    baseline = json.loads(baseline_raw)
+    assert p['metadata'][:len(baseline['metadata'])] == baseline['metadata']
+    for row in p['metadata']: checked(c.checked_file(row['path']), row)
+    assert p['preimages'] == baseline['preimages'] and p['walletProducers'] == baseline['walletProducers'] and p['reference'] == baseline['reference']
+    for row in p['preimages']:
+        checked(HOME / 'preimages' / row['archive'], row);checked(Path(row['source']), row)
+    def load(name): return json.loads((c.BASE_EV / name).read_bytes())
+    source_name = 'f19-wealth01-strict-source-pins18.json'
+    source = load(source_name)
+    before = c.file_map(load('f19-wealth01-json-source-pins17.json'), 326)
+    sources = c.file_map(source, 328)
+    test_hashes = {'JsonCodecStrictTypesTest.kt': '141c460e0ead147a501a4065f6438ca7d194202c1eee7f5bfd82e9241482514a',
+        'RestoreJsonStrictTypesTest.kt': 'badb5b6fa8dcd237e6270b777c7d8cbd63f7ad7e4f0181cf64e7d2bc57cfcdfd',
+        'JsonCodecReferencesAndFxTest.kt': 'd4ccdfd82d6c7f70b506024bc273809cfdb22fca3161e007462c3be3bb93a1b6'}
+    delta = {'app/src/androidTest/java/com/saldovault/app/' + name: value for name, value in test_hashes.items()}
+    assert sources == {**before, **delta}
+    assert source['sourceDeltaFrom17'] == sorted(delta)
+    assert source['baseSourcePinsSha256'] == '37ead32e0d0e6c140c934a6caca61f288f5c5a728084ee1d56a4e80f421ea98c'
+    for row in source['files']: checked(c.checked_file(row['path']), row)
+    adoption = load('f19-wealth01-strict-tests-adoption18.json')
+    assert adoption['specAccepted'] is True and adoption['qualityAccepted'] is True
+    assert adoption['freezeSha256'] == 'b6cae361fbed288ecad06c6eabc29dd22f959ac63d23a1d9e7b35c42d1f3d6c5'
+    assert source['adoptionSha256'] == c.digest((c.BASE_EV / 'f19-wealth01-strict-tests-adoption18.json').read_bytes())
+    assert {row['path']: row['sha256'] for row in adoption['files']} == delta
+    build = load('f19-wealth01-strict-build18.json')
+    validation = load('f19-wealth01-strict-build-validation18.json')
+    assert build['returncode'] == 0 and build['sourceFiles'] == validation['sourceFiles'] == 328
+    assert build['sourceChanged'] == [] and validation['allSourceInputsMatch'] is True
+    assert build['nativeExecuted'] is validation['nativeExecuted'] is False
+    assert build['sourcePins'] == validation['sourcePins'] == source_name
+    assert build['sourcePinsSha256'] == validation['sourcePinsSha256'] == c.digest((c.BASE_EV / source_name).read_bytes())
+    assert build['sourceDeltaFrom17'] == validation['sourceDeltaFrom17'] == sorted(delta)
+    assert build['argv'][4:] == [':app:assembleDebugAndroidTest', ':app:lintDebug', '--console=plain', '--no-daemon', '-Pkotlin.compiler.execution.strategy=in-process']
+    log = checked(c.BASE_EV / 'f19-wealth01-strict-build18.log', build['log'])
+    assert b'BUILD SUCCESSFUL' in log
+    assert validation['jvmPriorReused'] == {'app': {'tests': 73, 'acceptedBuild': 'BUILD17', 'freshExecutedIn18': False, 'allInputsUnchanged': True},
+        'core': {'tests': 224, 'acceptedBuild': 'BUILD15', 'freshExecutedIn18': False, 'allInputsUnchanged': True}}
+    assert all(type(value) is int and value >= 0 for value in validation['lintSeverities'].values())
+    assert not validation['lintSeverities'].get('Error', 0) and not validation['lintSeverities'].get('Fatal', 0)
+    for row in validation['lintReports']: assert c.digest(c.checked_file(row['path']).read_bytes()) == row['sha256']
+    apks = {row['source']: row for row in validation['apks']}
+    assert len(validation['apks']) == len(apks) == 3
+    assert set(apks) == {c.APP_APK, c.TEST_APK, 'app/build/outputs/apk/debug/app-arm64-v8a-debug.apk'}
+    assert load('f19-wealth01-strict-apk-preservation18.json')['files'] == validation['apks']
+    previous_apks = {row['source']: row for row in load('f19-wealth01-json-build-validation17.json')['apks']}
+    for row in apks.values():
+        preserved = checked(Path(row['preserved']), row)
+        assert c.checked_file(row['source']).read_bytes() == preserved
+        if row['source'] != c.TEST_APK: assert row == previous_apks[row['source']], 'Production APK must remain unchanged17'
+    assert p['pairs']['old'] == baseline['pairs']['new']
+    assert p['pairs']['old'][0] == p['pairs']['new'][0], 'Production reinstall forbidden'
+    assert p['pairs']['old'][1]['sha256'] != p['pairs']['new'][1]['sha256'], 'New18 test APK must differ'
+    for index, relative in enumerate((c.APP_APK, c.TEST_APK)):
+        row, expected = apks[relative], p['pairs']['new'][index]
+        assert (row['sha256'], row['bytes'], Path(row['preserved'])) == (expected['sha256'], expected['bytes'], Path(expected['path']))
+        checked(Path(expected['path']), expected);checked(Path(p['pairs']['old'][index]['path']), p['pairs']['old'][index])
+    for row in p['walletProducers']:
+        recovered = checked(HOME / 'preimages' / row['archive'], row)
+        assert c.checked_file(row['path']).read_bytes() == recovered
+        assert before[row['path']] == sources[row['path']] == row['sha256']
+    wallet = c.checked_file(WALLET_SOURCE).read_text(encoding='utf-8')
+    assert '@Before' not in wallet and '@After' not in wallet
+    selected = wallet.split('@Test fun captureCurrentWalletReadOnly()', 1)[1].split('\n    @Test ', 1)[0]
+    assert 'repo.fingerprint()' in selected and 'financialRows()' in selected and 'file.writeText(json.toString(2))' in selected
+    assert not re.search(r'repo\.(?:seed|setting|post|create|reverse)|deleteDatabase|withTransaction', selected)
+    runner = c.checked_file(RUNNER_SOURCE).read_text(encoding='utf-8')
+    assert 'getSharedPreferences(AccessPlan.preferences,0).edit().putInt("completed",AccessPlan.version).commit()' in runner
+    reference = checked(c.checked_file(p['reference']['path']), p['reference'])
+    assert len(reference) == 7165 and json.loads(reference)
+    return p
+
+
+def safe_adb(*args):
+    """Read-only helper clients share the same custody as install/native clients."""
+    c.require_clients_completed()
+    assert args[0] in ('shell', 'exec-out')
+    process = subprocess.Popen(c.q.prefix + list(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    c.TIMED_OUT.append(process)
+    stdout, stderr = process.communicate(timeout=40)
+    assert process.returncode == 0 and stderr == b'', (args, process.returncode, stderr)
+    return stdout
+
+
+def uid_matches(package, uid):
+    assert re.fullmatch(rb'10236\r?\n?', uid), 'Owned run-as UID differs'
+    text = package.decode('utf-8').replace('\r\n', '\n')
+    assert len(re.findall(r'(?m)^  Package \[com\.saldovault\.app\] \([0-9a-f]+\):\s*$', text)) == 1
+    assert re.findall(r'(?m)^    appId=(\d+)\s*$', text) == ['10236']
+    assert re.search(r'(?m)^    (?:flags|pkgFlags)=\[[^\n\]]*\bDEBUGGABLE\b', text)
+    assert len(re.findall(r'(?m)^    User 0: [^\n]*\binstalled=true\b[^\n]*$', text)) == 1
+
+
+def installed():
+    result = []
+    for package in (PACKAGE, PACKAGE + '.test'):
+        path = c.q.adb('shell', 'pm', 'path', package).decode().strip()
+        assert re.fullmatch(r'package:/data/app/[A-Za-z0-9_+/=~.\-]+/base.apk', path)
+        line = c.q.adb('shell', 'sha256sum', path[8:]).decode().strip()
+        match = re.fullmatch(r'([0-9a-f]{64})\s+' + re.escape(path[8:]), line);assert match
+        count = c.q.adb('shell', 'wc', '-c', path[8:]).decode().strip()
+        size = re.fullmatch(r'([1-9][0-9]*)\s+' + re.escape(path[8:]), count);assert size
+        result.append((match[1], int(size[1])))
+    return result
+
+
+def pair(kind): return [(row['sha256'], row['bytes']) for row in PROFILE_DATA['pairs'][kind]]
+
+
+def admit(name, initial=False):
+    global EXPECTED
+    c.require_clients_completed();c.inactive(name + '-idle')
+    assert profile18_data() == PROFILE_DATA
+    c.identity()
+    package = c.q.adb('shell', 'dumpsys', 'package', PACKAGE)
+    uid = c.q.adb('shell', 'run-as', PACKAGE, 'id', '-u')
+    c.raw_store(name + '-package.txt', package);c.raw_store(name + '-uid.txt', uid);uid_matches(package, uid)
+    actual = installed()
+    if initial:
+        assert actual in (pair('old'), pair('new')), 'Initial mixed or foreign APK pair refused'
+        EXPECTED = actual
+    assert actual == EXPECTED, 'Actual installed APK pair differs from owned transition'
+    observed = c.q.snapshot()
+    original = json.loads((c.BASE_EV / ENV_NAME).read_bytes())
+    assert observed == original, 'Exact original OS/permission/network profile changed'
+    c.store(name + '-admission.json', {'installed': actual, 'environment': observed})
+    c.require_clients_completed()
+    return observed
+
+
+def configure(run_id):
+    global LABELS
+    assert str(uuid.UUID(run_id)) == run_id
+    c.EV = c.BASE_EV / ('wealth01-install18-' + run_id)
+    # shortcut: producer labels are limited to 24 chars; remote absence and full UUID host namespace fence collisions.
+    token = 'i' + uuid.UUID(run_id).hex[:20]
+    LABELS = [token + '-b', token + '-a', token + '-f']
+    c.JOBS = {label: c.WALLET for label in LABELS}
+    c.RESERVED = {'controller.py.txt', 'profile18.json', 'environment-before.json', 'environment-final.json', 'packet.json', 'output-readback.json'}
+    names = ['initial', 'remote', 'db-before', 'db-after', 'final-refresh']
+    names += [label + suffix for label in LABELS for suffix in ('-absent', '-before', '-after', '-read')]
+    names += [stage for kind in ('test',) for stage in ('install-' + kind, 'installed-' + kind)]
+    for name in names:
+        c.RESERVED |= {name + suffix for suffix in ('-idle.txt', '-idle.json', '-package.txt', '-uid.txt', '-admission.json')}
+    for label in LABELS: c.RESERVED |= {label + suffix for suffix in ('.log', '-wallet.json', '.json')}
+    for name in ('install-test',): c.RESERVED.add(name + '.log')
+    for name in ('db-before', 'db-after'): c.RESERVED |= {name + '.txt', name + '.json'}
+    for module in c.MODULES:
+        for key in ('ROOT', 'root'):
+            if hasattr(module, key): setattr(module, key, c.ROOT)
+        for key in ('EV', 'ev'):
+            if hasattr(module, key): setattr(module, key, c.EV)
+        if hasattr(module, 'store'): module.store = c.store
+    c.q.adb = safe_adb
+
+
+def invoke(name, command, budget):
+    assert name + '.log' in c.RESERVED
+    with (c.EV / (name + '.log')).open('xb') as stream:
+        c.require_clients_completed()
+        process = subprocess.Popen(command, stdout=stream, stderr=subprocess.STDOUT)
+        c.TIMED_OUT.append(process)
+        try: code = process.wait(timeout=budget)
+        except BaseException as primary:
+            try: process.wait(timeout=60)
+            except BaseException as secondary: primary.add_note('Natural completion grace failed: ' + repr(secondary))
+            raise
+    c.require_clients_completed()
+    assert code == 0, ('Owned client failed; retain installed state', name, code)
+    return (c.EV / (name + '.log')).read_bytes()
+
+
+def clean_wallet_native(raw):
+    result = c.clean_native(raw, [c.WALLET])
+    class_name, method = (c.q.package + c.WALLET).split('#')
+    fields = ('INSTRUMENTATION_STATUS: class=' + class_name + '\n'
+        'INSTRUMENTATION_STATUS: current=1\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\n'
+        'INSTRUMENTATION_STATUS: numtests=1\nINSTRUMENTATION_STATUS: stream=')
+    expected = (fields + '\n' + class_name + ':\nINSTRUMENTATION_STATUS: test=' + method + '\n'
+        'INSTRUMENTATION_STATUS_CODE: 1\n' + fields + '.\nINSTRUMENTATION_STATUS: test=' + method + '\n'
+        'INSTRUMENTATION_STATUS_CODE: 0\nINSTRUMENTATION_RESULT: stream=\n\nTime: ')
+    pattern = re.escape(expected) + r'\d+(?:\.\d+)?' + re.escape('\n\nOK (1 test)\n\n\nINSTRUMENTATION_CODE: -1\n')
+    assert re.fullmatch(pattern, raw.decode('utf-8').replace('\r\n', '\n')), 'Incomplete or extra wallet SDK protocol'
+    return result
+
+
+def wallet(label):
+    admit(label + '-absent')
+    remote = 'files/qa-f02-' + label + '-wallet.json'
+    c.q.adb('shell', 'run-as', PACKAGE, 'test', '!', '-e', remote)
+    admit(label + '-before')
+    raw = invoke(label, c.q.prefix + ['shell', 'am', 'instrument', '-w', '-r', '-e', 'evaluationLabel', label,
+        '-e', 'class', c.q.package + c.WALLET, PACKAGE + '.test/' + PACKAGE + '.VaultTestRunner'], 120)
+    admit(label + '-after')
+    c.store(label + '.json', clean_wallet_native(raw))
+    admit(label + '-read')
+    raw = c.q.adb('exec-out', 'run-as', PACKAGE, 'cat', remote)
+    c.raw_store(label + '-wallet.json', raw)
+    reference = checked(c.checked_file(PROFILE_DATA['reference']['path']), PROFILE_DATA['reference'])
+    assert raw == reference and json.loads(raw) == json.loads(reference), 'Exact raw/parsed wallet differs; never replay'
+    return raw
+
+
+def databases(name):
+    admit(name)
+    raw = c.q.adb('exec-out', 'run-as', PACKAGE, 'find', 'databases', '-maxdepth', '1', '-type', 'f')
+    c.raw_store(name + '.txt', raw)
+    files = raw.decode('utf-8').splitlines()
+    assert len(files) == len(set(files)) and all(re.fullmatch(r'databases/[A-Za-z0-9_.-]+', path) for path in files)
+    assert 'databases/saldovault.db' in files, 'Positive main database witness missing'
+    assert not any(re.search(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', path, re.I) for path in files), 'UUID test DB remains'
+    assert not any(Path(path).name.startswith(('budget-', 'json-', 'strict-', 'wealth-')) for path in files), 'Unexpected test DB prefix'
+    c.store(name + '.json', sorted(files));return sorted(files)
+
+
+def install(index, kind):
+    global EXPECTED
+    admit('install-' + kind)
+    assert index == 1 and kind == 'test' and EXPECTED == pair('old'), 'Only the changed test APK may be installed'
+    raw = invoke('install-' + kind, c.q.prefix + ['install', '-r', PROFILE_DATA['pairs']['new'][index]['path']], 180)
+    assert raw.replace(b'\r\n', b'\n') in (b'Performing Streamed Install\nSuccess\n', b'Success\n'), 'No complete successful install protocol'
+    EXPECTED = [*EXPECTED];EXPECTED[index] = pair('new')[index]
+    admit('installed-' + kind)
+
+
+def main(args):
+    global PROFILE_DATA, EXPECTED, DATABASE_BEFORE
+    EXPECTED = None;DATABASE_BEFORE = None
+    configure(args.run_uuid)
+    assert not c.EV.exists(), 'Exclusive full UUID namespace required'
+    PROFILE_DATA = profile18_data()
+    c.EV.mkdir()
+    c.raw_store('controller.py.txt', Path(__file__).read_bytes());c.raw_store('profile18.json', PROFILE.read_bytes())
+    primary = None;original = None;errors = [];final_wallet = None;clients = None;final_environment = None
+    try:
+        initial = admit('initial', initial=True);c.store('environment-before.json', initial)
+        admit('remote')
+        for label in LABELS:
+            c.q.adb('shell', 'run-as', PACKAGE, 'test', '!', '-e', 'files/qa-f02-' + label + '-wallet.json')
+        DATABASE_BEFORE = databases('db-before')
+        original = wallet(LABELS[0])
+        if EXPECTED == pair('old'):
+            install(1, 'test')
+        assert EXPECTED == pair('new')
+        assert wallet(LABELS[1]) == original
+    except BaseException as error: primary = error
+    try:
+        c.require_clients_completed()
+        final_wallet = wallet(LABELS[2])
+        assert original is not None and final_wallet == original
+        assert DATABASE_BEFORE is not None and databases('db-after') == DATABASE_BEFORE
+        final_environment = admit('final-refresh')
+        clients = c.require_clients_completed()
+    except BaseException as secondary:
+        errors.append(repr(secondary))
+        if primary is None: primary = secondary
+        else: primary.add_note('Final read-only verification failed: ' + repr(secondary))
+    try:
+        c.store('environment-final.json', {'primary': repr(primary) if primary else None, 'notes': getattr(primary, '__notes__', []),
+            'verificationErrors': errors, 'expectedInstalledAtStop': EXPECTED, 'ownedHostClients': clients,
+            'environment': final_environment, 'verified': primary is None and not errors,
+            'nativeOrClientKilled': False, 'fontOrOSWrites': False, 'financialReplay': False, 'automaticRollback': False})
+    except BaseException as secondary:
+        if primary is None: raise
+        primary.add_note('Failure receipt unavailable: ' + repr(secondary))
+    if primary is not None: raise primary
+    assert EXPECTED == pair('new') and final_wallet == original and clients is not None
+    c.store('packet.json', {'scope': 'Exact BUILD18 test-only installed pair; no native33 dispatch or release claim',
+        'sourceFiles': 328, 'fullRawAndParsedWalletUnchanged': True, 'databaseSetUnchanged': True,
+        'historicalOriginalEnvironmentExact': True, 'installedPair': EXPECTED, 'hostClientsNaturallyComplete': clients,
+        'runnerQualification': 'Existing VaultTestRunner.onStart writes completed AccessPlan preference; wallet capture exports read-only financial data',
+        'financialReplay': False, 'automaticRollback': False})
+    c.store('output-readback.json', [{'path': path.name, 'bytes': path.stat().st_size, 'sha256': c.digest(path.read_bytes())} for path in sorted(c.EV.iterdir())])
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--run-uuid', required=True)
+    main(parser.parse_args())

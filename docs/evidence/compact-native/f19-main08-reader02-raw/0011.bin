@@ -1,0 +1,11 @@
+def guard_boot_identity():
+    # Only identity reads may retry; never replay the following operation.
+    for retry in range(2):
+        try:
+            identity = subprocess.run([str(ADB), "-s", SERIAL, "shell", "getprop", "ro.boot.qemu.avd_name"],
+                                      capture_output=True, check=True, timeout=15, env=ADB_ENV).stdout
+            break
+        except subprocess.TimeoutExpired:
+            if retry:
+                raise
+    verify_boot_identity(identity)

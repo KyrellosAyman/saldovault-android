@@ -1,0 +1,118 @@
+{
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T11:39:20.0752893+00:00",
+  "phase": "independent_actual_journey_candidate02_source_spec_review",
+  "verdict": "source_spec_approved_for_bounded_candidate_scope",
+  "blockingSourceSpecFindings": [],
+  "candidate": "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase02.kt",
+  "candidateSha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+  "scope": "Independent specification review of immutable external candidate02 only. Source review approves the bounded metadata/history preparation for later root adoption; it does not complete Task3 or qualify the Android protocol, pixels, reader, or process-cold behavior.",
+  "sourcePins": {
+    "AGENTS.md": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836",
+    "docs/superpowers/plans/2026-10-29-ux-f18-goals-history.md": "ede2fe9c2db50c791ff898b5f7a7c76b8515b3b61e5b06b5a28ff23a4543c78c",
+    "docs/evidence/compact-native/f18-actual-journey-preparation02.json": "eabb8452ece241d6c357bdaad625d0864a281295c932103e16761b87a878887f",
+    "app/src/main/java/com/saldovault/app/VaultModel.kt": "80d91f4f332cc7c8b1b68711f63f8b93f441d0b0bf725d9e5be572eee7eecbd1",
+    "app/src/main/java/com/saldovault/app/Editors.kt": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "app/src/main/java/com/saldovault/app/Ui.kt": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+    "app/src/main/java/com/saldovault/app/ReportsPage.kt": "a524064efa024e90bd5dfc483ebc313c4de2931799bfc48dd70848ab60398421",
+    "app/src/main/java/com/saldovault/app/BalanceHistorySection.kt": "76b8d3d7a8ab0fedaa505ea6087e77ceda51862b50607ad5a421cea6a75bab3c",
+    "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+    "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+    "app/src/main/java/com/saldovault/app/VaultApp.kt": "bf45a3f5966ba98d13078c58ede0c03f970cfd74bc544cb9683be7a0d0acdda5",
+    "app/src/androidTest/java/com/saldovault/app/VaultExecutionTest.kt": "8fdf5a57ef8bb91f42b6ef960c8913cfe07565429b82235ff7799a9ac8908511",
+    "app/src/androidTest/java/com/saldovault/app/NativeScreenshots.kt": "a5222ef559f6044aee940d079fe201c956dc187fb3312c02542380b031ee4846",
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ActualJourneyPhase02.kt": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+    "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase01.kt": "0308755657e29d2d90de1406a499a9e390fa3f81f18e9ca14c9c8816ba211a93",
+    "D:/_Personal_Apps/SaldoVault/toolchains/compose-ui-test-android-1.9.4-sources.jar": "2f769997bfaffc2bffc23082aeb17808137a954e9bf87f6441ba8e71c6b4dae5"
+  },
+  "criteriaReview": [
+    {
+      "criterion": "Original fixture and durable preimage",
+      "result": "source_conforms",
+      "evidence": "Candidate76-90,267-275 admit pinned09d,34 accounts/2 journals/4 raw postings/14 docs, exact8750 bank, no goals/FX/voice and denied optional permissions. before/preimage retain full raw rows and original language/theme absence or exact DocumentRow with timestamp, through exclusive JSON creation, UTF-8 readback, file fsync and parent fsync before appearance mutation."
+    },
+    {
+      "criterion": "UI-generated ownership and journey",
+      "result": "source_conforms",
+      "evidence": "Candidate320-337 uses actual MainActivity routes. PlanEditor Editors279-299 creates its own rememberSaveable UUID and calls SavingsPlans.goal through model.execute. Exact F18QA-UUID name intent precedes opening editor; first target5000/allocation1250, Cancel target60 exact raw equality, valid allocation5000, archive/restore two exact UUID planRevision rows and strict payload/absence validation match SavingsPlans34-48. No financial posting or broad delete."
+    },
+    {
+      "criterion": "Actual pending-write settlement semantics",
+      "result": "source_conforms_native_qualification_pending",
+      "evidence": "Candidate112-135 posts on Main then awaits an IdleHandler with one absolute15s deadline. VaultModel31-33 increments active and sets busy before withContext(IO), awaits IO and onSuccess/onFailure, and decrements active/busy in finally on its Main viewModelScope. Thus these exact goal/archive callbacks remain busy until their owned IO and callbacks have completed; queued immediate work precedes the later main-idle observation. No join of stateIn perpetual children. The Python model controls in preparation02 are not Android proof."
+    },
+    {
+      "criterion": "Sticky refusal and recovery truth",
+      "result": "source_conforms_with_explicit_external_recovery_boundary",
+      "evidence": "Candidate113,130-133 permanently refuse subsequent settle calls on this producer instance. Owned discovery223-224 and appearance restoration108-110 must settle before DB access/mutation. Finally288-296 first settles, skips cleanup on refusal, and guards/closes only inside !settlementRefused. Refusal is durably recorded with no restoration claim and next-producer denial. An IdleHandler that executes after await expires cannot clear the sticky field or restart cleanup. External settled-state recovery is still required and is not implemented or claimed by this candidate."
+    },
+    {
+      "criterion": "Normal cleanup and failure preservation",
+      "result": "source_conforms",
+      "evidence": "Candidate256-264 rediscovers only the exact durable unique name, validates IDs/payloads, checks unrelated raw rows, and transactionally removes exact owned goal/revision IDs. Appearance rows are restored from exact original rows/absence before raw guards and final close. Candidate284 preserves primary before screenshot diagnostics;286-302 aggregates cleanup errors and writes final-result with failureIncludingSuppressed, activityClosed, settlementRefused and restorationVerified. Cleanup failure cannot turn the original failed invocation into a pass. Synchronous close/evidence IO remain covered only by the required external invocation bound."
+    },
+    {
+      "criterion": "Lifecycle claim",
+      "result": "source_conforms_to_declared_same_process_scope_task3_cold_pending",
+      "evidence": "Candidate332 explicitly calls the close/relaunch same-process and states true process-cold requires a separate coordinated read-only producer. It does not falsely call this cold. The owned goal intentionally remains for this persistence readback and is removed at mode teardown. This is not satisfaction of the plan true process-cold obligation."
+    },
+    {
+      "criterion": "History values and missing-rate gaps",
+      "result": "source_conforms",
+      "evidence": "Candidate339-356 opens actual Stats/Report/Balance history, captures before controls, selects original bank, binds2026-10-28 one-day period, asserts EGP state and selected native-choice semantics, first/last/day8750 minor, then EUR explicit missing gap/Rates missing with no first/last/zero. This matches ReportsPage and BalanceHistorySection; no FX or persisted balance fabricated."
+    },
+    {
+      "criterion": "Actual choice selector semantics",
+      "result": "source_conforms",
+      "evidence": "Ui241-260 uses Row.selectable with Role.RadioButton and Selected. Pinned Compose1.9.4 Filters.kt77-85 defines isSelectable as presence of SemanticsProperties.Selected and isSelected as true. Candidate346 correctly asserts Compose selection, does not substitute native isChecked or require an already-selected native click action. PlansPage241 uses ToggleableState separately and candidate335 checks Off/On."
+    },
+    {
+      "criterion": "Four-mode native paint/touch preparation",
+      "result": "source_conforms_native_acceptance_pending",
+      "evidence": "Candidate55 admits only font1.0/2.0;279 loops EN/AR and dark/light for each method. Context/Activity/paint font checks, unmerged String layout reconstruction with calibrated width guard, full glyph/line/ellipsis checks and native viewport bounds remain. OS tap requires fresh focused named native clickable target,48dp, full bounds and no IME. Programmatic text/scroll/inset hide are explicitly labelled preparation, with route checks and native IME absence. Original screenshots and measured protocol must still be reviewed after root execution."
+    }
+  ],
+  "freshStaticVerification": {
+    "checks": {
+      "twoMethods": true,
+      "exactInitialFingerprint": true,
+      "noViewModelChildrenJoin": true,
+      "stickyRefusal": true,
+      "boundedSettlement": true,
+      "mainIdleBusyObservation": true,
+      "ownershipDiscoverySettles": true,
+      "finallySettlementFirst": true,
+      "cleanupOnlyAfterSettlement": true,
+      "refusesGuardAndClose": true,
+      "fullFailureResult": true,
+      "explicitSameProcessLimit": true,
+      "separateComposeSelection": true,
+      "noNativeCheckedSubstitution": true,
+      "noBroadClearOrFinancialWrite": true
+    },
+    "method": "Direct numbered Kotlin/caller review, SHA256 pin readback and source-boundary predicates; actual pinned Compose source archive read. No Python behavior mirror accepted as native proof.",
+    "passed": true
+  },
+  "reviewerActions": {
+    "onlyNewReceiptWritten": true,
+    "sourceEdits": 0,
+    "builds": 0,
+    "adbOrDeviceActions": 0,
+    "gitActions": 0,
+    "htmlEdits": 0,
+    "productTestsExecuted": 0,
+    "qualityReviewPerformed": false
+  },
+  "notQualified": [
+    "Kotlin compilation or lint",
+    "Actual Android idle/busy delayed-IO and sticky-refusal controls",
+    "Root controller exclusive ownership, outer timeout and recovery implementation",
+    "Native wallet, settings and OS restoration",
+    "Actual goal/history journeys at either font",
+    "Original screenshot/pixel and renderer calibration acceptance",
+    "True process-cold readback",
+    "TalkBack/hardware-key/acoustic acceptance",
+    "Task3 domain regression execution and release acceptance"
+  ],
+  "remaining": "Root owns adoption after its active source hold/green run, subsequent quality review, exact-candidate build and bounded native protocol qualifications. Preserve failed native outcomes and require independent settled-state exact wallet/OS/source/artifact readback before admitting another producer."
+}

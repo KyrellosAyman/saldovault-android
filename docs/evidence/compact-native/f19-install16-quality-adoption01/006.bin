@@ -1,0 +1,101 @@
+"""Independent installer quality replay; audit every write before fixture setup."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+from unittest.mock import patch
+import hashlib
+import importlib.util
+import json
+import os
+import runpy
+import subprocess
+import tempfile
+import io
+import collections
+import types
+import uuid
+
+HOME = Path(__file__).resolve().parent
+CANDIDATE = HOME.parent / 'wealth01-install16-controller01'
+SPEC = HOME.parent / 'wealth01-native16-spec01'
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def deny(*args, **kwargs): raise AssertionError('Real external execution denied by quality review')
+
+seal_path = CANDIDATE / 'candidate-seal01.json'
+assert sha(seal_path) == '83b50a52155b6121b536a3a0ca2691d4818fd75bed02a20f6058eef08bc414cb'
+seal = json.loads(seal_path.read_bytes())
+watched = [Path(row['path']) for row in seal['files']]
+for row in seal['dependencyClosure']:
+    watched += [Path(row['source']), CANDIDATE / 'preimages' / row['archive']]
+watched += [seal_path, CANDIDATE / 'report01.json', CANDIDATE / 'selfcheck-fdd150a0-77b8-48d2-bb9e-b24ef33368c5.json',
+            SPEC / 'installer-spec01.json', SPEC / 'selfcheck-1f1a0790-6f7d-495e-b37b-37c1cd2db31f.json']
+before = {str(path): {'bytes': path.stat().st_size, 'sha256': sha(path)} for path in watched}
+for row in seal['files']:
+    assert before[row['path']] == {'bytes': row['bytes'], 'sha256': row['sha256']}
+for row in seal['dependencyClosure']:
+    for path in (Path(row['source']), CANDIDATE / 'preimages' / row['archive']):
+        assert before[str(path)] == {'bytes': row['bytes'], 'sha256': row['sha256']}
+assert sha(SPEC / 'installer-spec01.json') == 'd5c70e96ade1933b3264e6a53f7d415e42fbe67c3933f726ab7d964b37a7d16b'
+
+owned_temps = []
+writes = []
+violations = []
+def owned(path):
+    resolved = Path(path).resolve()
+    return resolved.is_relative_to(HOME) or any(resolved.is_relative_to(root) for root in owned_temps)
+def audit(event, args):
+    if event == 'tempfile.mkdtemp':
+        path = Path(args[0]).resolve()
+        assert path.parent == Path(tempfile.gettempdir()).resolve() and path.name.startswith('saldo-install16-')
+        owned_temps.append(path)
+    elif event == 'open':
+        path, mode, flags = args
+        if isinstance(path, int): return
+        is_write = flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND)
+        if not is_write: return
+        if not owned(path):
+            violations.append({'event': event, 'path': str(path), 'mode': mode, 'flags': flags})
+            raise AssertionError('Write escaped owned quality/temp namespace: ' + str(path))
+        writes.append({'path': str(Path(path).resolve()), 'mode': mode, 'flags': flags})
+    elif event in ('os.mkdir', 'os.remove', 'os.rmdir', 'os.rename', 'os.link', 'os.symlink'):
+        paths = args[:2] if event in ('os.rename', 'os.link', 'os.symlink') else args[:1]
+        for path in paths:
+            if isinstance(path, (str, bytes, os.PathLike)) and not owned(path):
+                violations.append({'event': event, 'path': str(path)})
+                raise AssertionError('Mutation escaped owned quality/temp namespace: ' + str(path))
+    elif event in ('subprocess.Popen', 'os.system', 'os.posix_spawn', 'os.spawn'):
+        violations.append({'event': event})
+        raise AssertionError('Real external execution audit refusal')
+
+# Resolve temp configuration before installing the hook; no temp probe belongs to the checker.
+tempfile.gettempdir()
+sys.addaudithook(audit)
+with patch.object(subprocess, 'Popen', deny), patch.object(subprocess, 'run', deny), patch.object(subprocess, 'check_output', deny), patch.object(os, 'system', deny):
+    spec = importlib.util.spec_from_file_location('quality_actual_profile16', CANDIDATE / 'controller.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    profile = module.profile16()
+    assert len(profile['metadata']) == 15
+    for name in ('controller.py', 'selfcheck.py', 'install-profile16.json'):
+        with (HOME / name).open('xb') as stream: stream.write((CANDIDATE / name).read_bytes())
+    namespace = runpy.run_path(str(HOME / 'selfcheck.py'), run_name='__quality_replay__')
+assert not violations
+assert len(owned_temps) == 38
+assert all(not path.exists() for path in owned_temps)
+after = {str(path): {'bytes': path.stat().st_size, 'sha256': sha(path)} for path in watched}
+assert before == after
+receipts = list(HOME.glob('selfcheck-*.json'));assert len(receipts) == 1
+receipt = json.loads(receipts[0].read_bytes())
+assert receipt['status'] == 'passed' and len(receipt['checks']) == 38
+assert receipt['controllerSha256'] == '4fd3836468a7fca930f8276c957270378bb1c0412fddb0f0a33dcb6aef0b324d'
+nonexclusive = [row for row in writes if not row['flags'] & os.O_EXCL]
+assert nonexclusive, 'Audit must observe fixture write_bytes/write_text paths too'
+result = {'status': 'passed', 'actualMainScenarios': 38, 'strictWalletProtocolNegatives': 6,
+          'writeAuditBeforeFixtureSetup': True, 'allWriteModesObserved': True,
+          'writeOpenCount': len(writes), 'nonexclusiveWriteOpenCount': len(nonexclusive),
+          'tempNamespaces': len(owned_temps), 'allTempNamespacesRemoved': True,
+          'outsideWriteAttempts': violations, 'publishedInputsUnchanged': True,
+          'inputClosure': before, 'receipt': {'path': str(receipts[0]), 'bytes': receipts[0].stat().st_size, 'sha256': sha(receipts[0])},
+          'externalSDKExecuted': False}
+with (HOME / 'verification01.json').open('xb') as stream: stream.write((json.dumps(result, indent=2) + '\n').encode())
+print(json.dumps({key: result[key] for key in ('status', 'actualMainScenarios', 'writeOpenCount', 'nonexclusiveWriteOpenCount', 'outsideWriteAttempts')}))

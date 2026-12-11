@@ -1,0 +1,100 @@
+"""Resolve only the archived reader conflict into an external review candidate."""
+import ast
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native/f19-main08-merge-preimages01'
+OUT = Path('D:/_Personal_Apps/SaldoVault/artifacts/f19-main08-run-talkback-candidate01.py')
+AUDIT = Path(__file__).parent
+manifest_bytes = (EV / 'manifest.json').read_bytes()
+assert hashlib.sha256(manifest_bytes).hexdigest() == 'bae975c7f77f0a28b534915f76ae6dc0f1ca3882dd21c0a98c9b8b0ddc57286d'
+manifest = json.loads(manifest_bytes)
+for row in manifest['files']:
+    data = (EV / row['archive']).read_bytes()
+    assert len(data) == row['bytes'] and hashlib.sha256(data).hexdigest() == row['sha256']
+sources = {name: (EV / f'03-{name}.bin').read_text(encoding='utf-8') for name in ('base', 'ours', 'theirs', 'working-conflict')}
+working = sources['working-conflict'].splitlines(keepends=True)
+result, conflicts = [], []
+index = 0
+while index < len(working):
+    if not working[index].startswith('<<<<<<<'):
+        result.append(working[index]); index += 1; continue
+    start = index; index += 1; ours = []
+    while not working[index].startswith('======='):
+        ours.append(working[index]); index += 1
+    index += 1; theirs = []
+    while not working[index].startswith('>>>>>>>'):
+        theirs.append(working[index]); index += 1
+    index += 1
+    conflicts.append((start + 1, ''.join(ours), ''.join(theirs)))
+    number = len(conflicts)
+    if number == 4:
+        # Keep root checks, plus incoming completion checks. Its predecessor hash is updated below.
+        result.extend(ours + theirs)
+    elif number == 8:
+        result.append('            if args.phase == "recurring":\n')
+        result.append('                recurring_pending = attempt(cleanup_errors, "finish recurring instrumentation", lambda: finish_recurring_instrumentation(process, cleanup_errors)) is not False\n')
+        result.append('            else:\n')
+        result.append('                completion = finish_instrumentation(process, cleanup_errors)\n')
+    elif number == 9:
+        result.append(''.join(ours).split('            def retain_focus_images():')[0])
+        result.extend(theirs)
+    elif number == 10:
+        result.extend(ours + theirs)
+    elif number == 11:
+        result.extend(ours + theirs)
+    else:
+        result.extend(ours)
+assert len(conflicts) == 11
+candidate = ''.join(result)
+
+def replace(old, new):
+    global candidate
+    assert candidate.count(old) == 1, (old[:120], candidate.count(old))
+    candidate = candidate.replace(old, new)
+
+replace('import subprocess\nimport struct\n', 'import subprocess\n')
+replace('"SaldoVault_UX01_Audit_API36"])', '"SaldoVault_UX01_Audit_API36", "SaldoVault_Recurring_API36"])')
+replace('("emulator-18710" if args.phase in COMPACT_PHASES else "emulator-18586"', '("emulator-18710" if args.phase in COMPACT_PHASES else "emulator-18820" if args.phase == "recurring" else "emulator-18586"')
+replace('("SaldoVault_CompactEntry_API36" if args.phase in COMPACT_PHASES else "SaldoVault_Accounts_API36"', '("SaldoVault_CompactEntry_API36" if args.phase in COMPACT_PHASES else "SaldoVault_Recurring_API36" if args.phase == "recurring" else "SaldoVault_Accounts_API36"')
+replace('"settings", "credit", "accounts", "first-launch", "languages", "categories", *COMPACT_PHASES', '"settings", "credit", "accounts", "first-launch", "languages", "categories", "recurring", *COMPACT_PHASES')
+replace('assert len(METHODS) == 17 and len(set(METHODS.values())) == 17', 'assert len(METHODS) == 18 and len(set(METHODS.values())) == 18')
+root_tree = ast.parse(sources['ours'])
+legacy = next(node for node in root_tree.body if isinstance(node, ast.FunctionDef) and node.name == 'finish_instrumentation')
+legacy_hash = hashlib.sha256(ast.get_source_segment(sources['ours'], legacy).encode()).hexdigest()
+replace('ac69bbc407b4de4c74963b8b951ede9e10ee36889dce540bf334a22600537a1d', legacy_hash)
+replace('else 3600 if args.phase == "accessibility" else', 'else 3600 if args.phase in ("accessibility", "recurring") else')
+replace('    completion = {"forcedStopFallback": False, "restorationStatus": "awaiting_native_guard"}\n', '    completion = {"forcedStopFallback": False, "restorationStatus": "awaiting_native_guard"}\n    recurring_pending = False\n')
+replace('("languages", "categories", "fx", "budgets") or args.phase.startswith', '("languages", "categories", "fx", "budgets", "recurring") or args.phase.startswith')
+replace('PACKAGE + ".TalkBackKeyboardPhase#" + METHODS[args.phase]', 'PACKAGE + (".RecurringTalkBackPhase#" if args.phase == "recurring" else ".TalkBackKeyboardPhase#") + METHODS[args.phase]')
+replace('patch(__name__ + ".subprocess.Popen", side_effect=[native_process, key_trace])', 'patch(__name__ + ".subprocess.Popen", side_effect=[key_trace, native_process])')
+replace('print("Keyboard request and Statistics reader checks passed")', 'print("Keyboard request, recurring and Statistics reader checks passed")')
+replace('                    **completion\n', '                    **completion,\n')
+replace('def finish_recurring_instrumentation(process, errors):\n    if process.poll() is not None:\n        return False\n    try:\n        process.wait(timeout=60)\n', 'def finish_recurring_instrumentation(process, errors):\n    returncode = process.poll()\n    if returncode is not None:\n        if type(returncode) is not int:\n            raise RuntimeError("Recurring host completion is unknown; outer recovery required")\n        return False\n    try:\n        returncode = process.wait(timeout=60)\n')
+replace('        return True\n    return False\n\n\ndef main():', '        return True\n    if type(returncode) is not int:\n        raise RuntimeError("Recurring host completion is unknown; outer recovery required")\n    return False\n\n\ndef main():')
+replace('                    def failed_request(*arguments, **options):\n', '                    def failed_request(*arguments, **options):\n                        if arguments == ("shell", "settings", "get", "system", "font_scale"):\n                            return b"1.0\\n"\n')
+replace('                def pending_request(*arguments, **options):\n                    nonlocal native_started\n', '                def pending_request(*arguments, **options):\n                    nonlocal native_started\n                    if arguments == ("shell", "settings", "get", "system", "font_scale"):\n                        return b"1.0\\n"\n')
+
+# Root parsing stays phase-specific; recurring records the real system scale too.
+replace('    if args.phase in COMPACT_PHASES or compact_statistics:\n        reader_font = float', '    if args.phase in COMPACT_PHASES or compact_statistics or args.phase == "recurring":\n        reader_font = float')
+replace('    if args.phase in COMPACT_PHASES or compact_statistics:\n        (args.output_dir / "font.json")', '    if args.phase in COMPACT_PHASES or compact_statistics or args.phase == "recurring":\n        (args.output_dir / "font.json")')
+replace('    if args.phase == "recurring":\n        checks =', '    if args.phase == "recurring":\n        assert not recurring_pending, "Recurring native phase still pending; outer recovery required"\n        assert all(type(row.get("fontScale")) in (int, float) and row["fontScale"] == reader_font for row in result)\n        checks =')
+
+# Validate every discovered raw focus image before storing it under a PNG name.
+replace('                if raw is not None:\n                    attempt(cleanup_errors,"write focus image",lambda:(args.output_dir/name).write_bytes(raw))',
+'''                if raw is not None:
+                    try:
+                        validate_png(raw)
+                    except ValueError as error:
+                        cleanup_errors.append(f"focus image {name}: {error}")
+                        attempt(cleanup_errors, "retain invalid focus image", lambda: (args.output_dir / f"{name}.invalid.bin").write_bytes(raw))
+                    else:
+                        attempt(cleanup_errors,"write focus image",lambda:(args.output_dir/name).write_bytes(raw))''')
+assert not any(line.startswith(('<<<<<<<', '=======', '>>>>>>>')) for line in candidate.splitlines())
+compile(candidate, 'scripts/run_talkback_qa.py', 'exec')
+with OUT.open('x', encoding='utf-8', newline='\n') as destination:
+    destination.write(candidate)
+(AUDIT / 'conflict-decisions.json').write_text(json.dumps([{'number': n, 'line': c[0], 'ours': c[1], 'theirs': c[2]} for n,c in enumerate(conflicts,1)], indent=2)+'\n', encoding='utf-8')
+print('External candidate created; not published or adopted')

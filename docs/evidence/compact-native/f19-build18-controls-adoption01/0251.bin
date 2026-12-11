@@ -1,0 +1,52 @@
+"""Evaluate the frozen source/profile contract using read-only standard-library I/O."""
+import ast
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+import types
+
+assert not sys.flags.optimize
+sys.dont_write_bytecode = True
+HOME = Path(__file__).parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+BASE_EV = ROOT / 'docs/evidence/compact-native'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+
+def checked_file(relative):
+    path = ROOT / relative
+    assert path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(ROOT.resolve())
+    return path
+
+def file_map(data, count):
+    result = {row['path']: row['sha256'] for row in data['files']}
+    assert len(result) == len(data['files']) == count
+    assert all(isinstance(key, str) and key and not Path(key).is_absolute() and '..' not in Path(key).parts and '\\' not in key and re.fullmatch('[0-9a-f]{64}', value) for key, value in result.items())
+    return result
+
+c = types.SimpleNamespace(digest=sha, checked_file=checked_file, file_map=file_map, BASE_EV=BASE_EV,
+    APP_APK='app/build/outputs/apk/debug/app-x86_64-debug.apk', TEST_APK='app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')
+sources = [Path(value) for value in sys.argv[1:]]
+assert len(sources) == 2
+checks = []; profiles = []; functions = []
+for source in sources:
+    raw = source.read_bytes(); tree = ast.parse(raw)
+    scope = dict(Path=Path, json=json, re=re, c=c, __file__=str(source))
+    constants = {'HOME', 'PROFILE', 'PROFILE_SHA', 'BASELINE_PROFILE_SHA', 'WALLET_SOURCE', 'RUNNER_SOURCE'}
+    nodes = [node for node in tree.body if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id in constants for target in node.targets)]
+    nodes += [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in {'checked', 'profile18_data'}]
+    exec(compile(ast.Module(nodes, type_ignores=[]), str(source), 'exec'), scope)
+    assert isinstance(scope['PROFILE_SHA'], str) and re.fullmatch('[0-9a-f]{64}', scope['PROFILE_SHA'])
+    data = scope['profile18_data'](); profiles.append(data)
+    functions.append(ast.dump(next(n for n in nodes if isinstance(n, ast.FunctionDef) and n.name == 'profile18_data'), include_attributes=False))
+    checks.append(dict(path=str(source), bytes=len(raw), sha256=sha(raw), profileSha256=scope['PROFILE_SHA'], actualProfileContractPassed=True))
+assert profiles[0] == profiles[1] and functions[0] == functions[1]
+assert profiles[0]['pairs']['old'][0]['sha256'] == profiles[0]['pairs']['new'][0]['sha256'] == '16832c75fe59e1e501a0730b56c897e3a0cd982331a1dfb2ffbfd8704e603995'
+assert profiles[0]['pairs']['old'][1]['sha256'] == 'aaa47f041a1d703655e7653d44d0c84482e790b85fbd83738ca34013f98a1aaf'
+metadata = [dict(path=row['path'], bytes=row['bytes'], sha256=row['sha256']) for row in profiles[0]['metadata']]
+report = dict(status='pass', scope='Final immutable source/profile contract using actual BUILD18 receipts; no SDK/native execution',
+    inputs=checks, profileFunctionsAstEqual=True, metadata=metadata, pairs=profiles[0]['pairs'], realSDKCalls=0, realNativeExecuted=False)
+destination = HOME / 'frozen-review01.json'
+with destination.open('xb') as stream: stream.write((json.dumps(report, indent=2) + '\n').encode())
+print(json.dumps(dict(report=str(destination), sha256=sha(destination.read_bytes()), inputs=checks)))

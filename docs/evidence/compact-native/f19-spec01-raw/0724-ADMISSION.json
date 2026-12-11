@@ -1,0 +1,320 @@
+{
+  "record_type": "read_only_combined_native_admission_plan",
+  "date": "2026-10-29",
+  "status": "audit_complete_runtime_not_executed",
+  "worktree": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation",
+  "root_head": "7044bf585cc469cf00ce246a20c7bd8feb80030a",
+  "incoming_main": "839fdf2051cc4ae9490b6ba6ebb219d148be97f0",
+  "candidate_receipt": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/f17-merge-source01/receipt.json",
+    "sha256": "206e4766cf84e22fc78fd489103084217b6c5480bcb87c524423ea0251742b3c",
+    "hash_verified": true,
+    "source_adoption_and_review": "Coordinator responsibility; no built APK binding in this audit."
+  },
+  "execution_boundary": {
+    "device_calls": 0,
+    "builds": 0,
+    "test_executions": 0,
+    "source_edits": 0,
+    "git_mutations": 0,
+    "controller_implementation": "none",
+    "output": "Only this exclusive JSON record.",
+    "root_avd": "CompactEntryAPI36, private5071/emulator18711 untouched",
+    "foreign_owner_avd": "Not accessed or borrowed",
+    "runtime_pass": false
+  },
+  "protected_reference": {
+    "path": "docs/evidence/compact-native/f03-read-wallet-post10-wallet.json",
+    "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "hash_verified": true,
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "accounts": 34,
+    "journals": 2,
+    "postings": 4,
+    "documents": 14,
+    "bank_id": "fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb",
+    "bank_minor": 8750,
+    "currency": "EGP",
+    "observed_on_device_this_audit": false,
+    "guard": "Full raw account/entry/posting rows including original IDs and exact document payloads/timestamps, plus fingerprint. Fingerprint alone omits PostingRow identity."
+  },
+  "recommendation": {
+    "decision": "Conditional admission of isolated BudgetPersistence5 + direct matchingEntries/core regressions + existing F18 copied-goal/history native matrices after a fresh coordinator-owned build and exact source dependency comparisons. No new budget UI producer is necessary for this merge.",
+    "reason": "Incoming BudgetDetails is pure copied-state UI and byte-preserved; its actual Ui callback/inset dependencies must match incoming accepted source. Root goal aggregate/status/semantics stay exact. New FinancialReports selector/total semantics have direct core and isolated encrypted repository coverage. Existing F18 copied methods exercise the merged PlansPage goal caller and root history presentation without financial writes.",
+    "source_admission_requirements": [
+      "Independently compare BudgetDetails.kt, its native/helper dependencies, actual Ui budget onEntry callback/inset hunk and intended incoming Editors budget branch against incoming source.",
+      "Independently compare root goal BigInteger aggregate, accountless status, amounts/status/warnings/semantics and stableNativeScreenshot/StableUi dependencies against root source.",
+      "Adopt F18GoalsPhase only with the necessary explicit onEntry failure callback; preserve all selected method bodies and raw-wallet guards.",
+      "Fresh combined app/test APK build and applicable project checks; exact complete source population, local APK and installed hashes bound. Do not reuse old build manifests as combined proof.",
+      "Retain incoming F17 and root F18 native/reader acceptance at their original builds/fixtures. Do not relabel owner50-account/42-entry journeys as root acceptance."
+    ],
+    "mandatory_jvm": [
+      {
+        "class": "com.saldovault.core.ReportsTest",
+        "tests": [
+          "matchingEntriesShareTheExactScopeWithoutRoundingAwaySourceRecords",
+          "budgetScopesSplitPurchaseByAccountCategoryAndMonth",
+          "refundsAndReversalsReduceTheSameBudget",
+          "missingHistoricalFxRemainsIncomplete",
+          "updatedWealthRateDoesNotRewriteHistoricalBudget",
+          "goalReservationsDoNotInventAvailableSavings",
+          "negativeGoalAllocationRejected"
+        ],
+        "effects": "Host test fixtures only",
+        "coverage": "Exact selector/total equivalence, scopes, refunds/reversals, FX gaps/original quote, aggregate rounding and goal capacity."
+      },
+      {
+        "class": "com.saldovault.core.BudgetCalendarTest",
+        "tests": [
+          "datedTargetsCarryOnlyUnusedAndNeverCarryDebt",
+          "resetRecoversAfterUnknownConversionButCarryRemainsIncomplete",
+          "refundsAreNetSpendingAndLaterRuleCannotRewriteJanuary",
+          "checkedArithmeticRejectsOverflow"
+        ],
+        "effects": "Host test fixtures only"
+      }
+    ],
+    "minimal_native_matrix": [
+      {
+        "selection": "com.saldovault.app.BudgetPersistenceTest",
+        "existing_unchanged": true,
+        "font_scales": [
+          "current admitted font; no duplicate UI scale run"
+        ],
+        "tests": [
+          "scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+          "allAccountCategoryAndMonthScopesReconcileExactExpensePostings",
+          "missingRateStopsCarryUntilResetAndNeverBecomesACompleteZero",
+          "negativeAndZeroSpendingRetainExactAllowanceAndArchiveHistory",
+          "nextPeriodTargetSurvivesEncryptedReopenAndCannotChangeScope"
+        ],
+        "root_wallet_writes": "none by test body; normal app/runner startup separately guarded",
+        "effects": "Separate budget-UUID.db encrypted test DB and SQLite sidecars in app-private database directory; @After close/delete."
+      },
+      {
+        "selection": "com.saldovault.app.F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "existing_method_unchanged": true,
+        "font_scales": [
+          "1.0",
+          "2.0"
+        ],
+        "purpose": "Copied goal amounts/status, underfunding, archived/extreme/empty and accountless cases",
+        "root_wallet_writes": "none; copied state only"
+      },
+      {
+        "selection": "com.saldovault.app.F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "existing_method_unchanged": true,
+        "font_scales": [
+          "1.0",
+          "2.0"
+        ],
+        "purpose": "Exact root aggregate overflow seam; two copied Long.MAX_VALUE goals must show funding review, forbid Completed/Partial",
+        "root_wallet_writes": "none; copied state only"
+      },
+      {
+        "selection": "com.saldovault.app.F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "existing_method_unchanged": true,
+        "font_scales": [
+          "1.0",
+          "2.0"
+        ],
+        "purpose": "Positive/negative Long.MAX_VALUE native EGP whole-text history presentation",
+        "root_wallet_writes": "none; hypothetical copied entries never posted",
+        "limit": "BalanceHistorySection, not matchingEntries. Core and isolated persistence cover changed selector path."
+      }
+    ],
+    "native_invocations": "Seven selected invocations: BudgetPersistenceTest once and three copied methods twice; independent full wallet guards are additional.",
+    "copied_arguments": "Unique evaluationLabel [a-z0-9-]{1,24} per invocation and explicit qaExpectedFontScale exactly1.0/2.0. Each method exercises en/ar and dark/light.",
+    "not_needed": [
+      "Replay owner BudgetUiPhase or foreign budget-reader fixture",
+      "New root account/category/opening/dinner/refund/FX posts",
+      "F18 actual goal lifecycle/process-cold handoff solely for this budget merge",
+      "New general test abstraction/dependency or unrelated full historical matrix"
+    ]
+  },
+  "budget_persistence_audit": {
+    "source": "app/src/androidTest/java/com/saldovault/app/BudgetPersistenceTest.kt",
+    "read": "Entire105-line class",
+    "setup": "Target context; UUID filename; Room builder and test-only fixed32-byte key; new VaultRepository(db), seed, two owned EUR accounts/openings, fx:budget. No VaultApp.repository used for test operations.",
+    "methods": "All posts/plans/archive/FX use separate repo. Reopen test closes/reopens same separate filename/key and checks history/fingerprint/revision.",
+    "teardown": "@After: if db initialized close(), then context.deleteDatabase(name). JUnit still executes @After for setup failure.",
+    "gaps": [
+      "If close throws, deletion is skipped; deleteDatabase boolean ignored. Passing class alone does not prove DB/sidecar absence.",
+      "No embedded original-wallet/environment guard.",
+      "Target application and test-runner startup remain app-wide side effects."
+    ],
+    "needed_adaptation": "No body changes. Coordinator inventories exact newly created owned DB/sidecar names, verifies absence afterward without deleting arbitrary budget-* files, and independently verifies original full raw wallet/OS."
+  },
+  "budget_ui_audit": {
+    "source": "app/src/androidTest/java/com/saldovault/app/BudgetUiPhase.kt",
+    "admission": "Unsafe unchanged on protected root fixture",
+    "setup_effects": [
+      "Offline/debug emulator and startup-child join, then in-memory snapshot/fingerprint only.",
+      "Collision checks accounts startsWith f17-, documents contains f17-, entry keys startsWith f17-.",
+      "Writes f17-food category and its EGP/EUR/USD expense accounts; f17-euro EUR ASSET100000minor, instrument and random-ID opening journal opening:f17-euro.",
+      "Writes fx:f17-rate and f17-dinner2500EUR against f17-food:EUR; f17-budget EGP100000, rewrites start/rule to prior month.",
+      "Writes appLock/privacyScreen/currency/language/theme settings; launches real MainActivity."
+    ],
+    "test_identities_and_extra_effects": [
+      {
+        "name": "overviewGraphAndMatchingEntriesInFourModes",
+        "effects": "Eight f17-scroll-* EUR expense/refund journals; source/daily/month drill-down."
+      },
+      {
+        "name": "missingRateAndRefundNeverPresentAPartialRemainingAsComplete",
+        "effects": "Deletes/reinstates FX doc."
+      },
+      {
+        "name": "zeroNegativeRefundsAndArchivedHistoryStayExactInFourModes",
+        "effects": "Posts f17-refund/f17-negative-refund and archives budget/revision."
+      },
+      {
+        "name": "unavailableHistoryCanRetryCancelAndRecoverWithoutChangingMoney",
+        "effects": "Temporarily malformed Long.MAX_VALUE target/rule."
+      },
+      {
+        "name": "osCreateDatedTargetArchiveRestoreAndCancelInFourModes",
+        "effects": "Real UI random-ID budgets/dated rule edits/archive/restore revisions; adds createdPlans after Save and snapshot discovery."
+      }
+    ],
+    "teardown": "NonCancellable transaction deletes listed entry keys/postings, documents containing f17- or settings/known createdPlans/revisions, accounts starting f17-, restores original five settings. Then fingerprint check/evidence write, then scenario.close.",
+    "gaps_and_adverse_cleanup": [
+      "No durable complete raw preimage before mutation; process death loses before/createdPlans; finally is not a recovery journal.",
+      "Broad string/key deletion lacks exact owned row kind/payload/timestamp/posting validation. Unexpected matching rows may be deleted rather than refused.",
+      "No main-idle/model-not-busy barrier before Save ownership discovery or cleanup; Save may land after cleanup or before createdPlans recording, leaving untracked random UUID budgets/revisions.",
+      "Domain fingerprint omits raw posting-row IDs.",
+      "Assertion/evidence-write failure before scenario.close skips closure. Cleanup-transaction failure rolls restoration back; no independent cleanup attempt sequence.",
+      "Failure after fingerprint assignment but before folder initialization makes evidence output unsafe. UI automation flags set in setup are not restored.",
+      "Evidence writeText lacks exclusive/fsync durable preimage guarantees; no exact root baseline admission.",
+      "Even a presentation-only selected method runs financial setup. Foreign owner acceptance does not qualify these effects on root."
+    ],
+    "future_reuse_requirements": "Only if explicitly selected: exact ownership plus durable full raw preimage before writes, settled Save discovery, exact guarded restoration, adverse recovery and independent raw verification. Prefer existing isolated DB/copies."
+  },
+  "candidate_budget_reader_audit": {
+    "source": "D:/_Personal_Apps/SaldoVault/artifacts/f17-merge-source01/TalkBackKeyboardPhase.kt",
+    "selection": "com.saldovault.app.TalkBackKeyboardPhase#budgetsSummarySourceAndBackUseActualTalkBackKeyboardInFourModes",
+    "lines": "1586-1722",
+    "admission": "Incompatible unchanged root fixture; do not create foreign financial fixture for replay.",
+    "foreign_preconditions": "Latest budget-dinner:* source, EUR asset -2500 and food:EUR+2500, exact saved EUR1/EGP50 quote, sole nonopening source on that account; hardcoded1250EGP summary/daily.",
+    "writes": "Owned000-f17-reader:<runId> budget and four settings; temporary invalid rule. No financial post inside method, but requires foreign preexisting money.",
+    "cleanup": "Deletes budget/four settings in transaction and restores saved settings; fingerprint guard after transaction; scenario closure independently attempted with primary/suppressed failures preserved.",
+    "gaps": "Preimage only fingerprint/source/settings; writeText overwrite/no fsync; no exact owned revision or unowned/raw checks before deletion; setup uses ACTION_CLICK/scroll preparation; process death/timeout needs external custody.",
+    "historical_scope": "Accepted owner F17 build and50-account/42-entry fixture only."
+  },
+  "optional_unchanged_existing_native_probes": [
+    {
+      "selection": "com.saldovault.app.CompactStatisticsPhase#originalWalletStatisticsScopeSurvivesRecreationAndTabsInFourModes",
+      "reason": "Optional actual MainActivity Reports.total confirmation",
+      "coverage": "Original0income/1250expense/-1250netEGP, bank/day scope, recreation/tab return directly executes changed total/matchingEntries.",
+      "effects": "Only language/theme metadata, durable raw/preimage, exact original appearance rows/absence/timestamps restore; no financial posts.",
+      "safeguards": "API36/debug/offline/denied capture/no spoken service; original34/2/14/8750/four postings/fingerprint; refuses expense outside current month before mutation; native geometry OS taps.",
+      "limits": "Date replacement Compose preparation, not OS keyboard claim. No explicit model-busy barrier, but no goal/financial Save. Synchronous close and host inactivity/raw readbacks still required."
+    },
+    {
+      "selection": "com.saldovault.app.F18ActualJourneyPhase02#actualOriginalBankHistoryNativeCurrencyAndMissingRatesInFourModes",
+      "coverage": "Original EGP8750history and EUR gap on explicit original2026-10-28expense day; BalanceHistory, not matchingEntries.",
+      "effects": "Owned language/theme only; durable raw/preimage, main-idle/model-not-busy settlement, exact appearance restore/raw guard.",
+      "limits": "Fresh host build/pin/namespace/timeout/OS recovery needed."
+    },
+    {
+      "selection": "com.saldovault.app.F18ActualJourneyPhase02#actualGoalMetadataSaveCancelEditActivityRelaunchArchiveRestoreInFourModes",
+      "coverage": "Optional actual goal metadata journey, unnecessary for merge minimum",
+      "effects": "Owned goal/planRevision/appearance metadata only, no financial posts.",
+      "safeguards": "Durable original raw and unique-name intent, exact UUID/payload/revision ownership; Save discovery settlement; cleanup refuses unexpected state.",
+      "limits": "Activity relaunch same process, not true process-cold. Settlement refusal requires external recovery."
+    },
+    {
+      "selection": "com.saldovault.app.F18ReaderPhase01#actualGoalsAndEditorUseReaderInFourModes",
+      "effects": "Owned goal and appearance metadata; exact allowed versions and unrelated raw rows guarded.",
+      "safeguards": "Embedded exact original raw fixture, component identity, durable intents, main-idle settlement, strict owned restore before closure.",
+      "limits": "Actual focus/kernel/official-service and OS restoration need separate host qualification; not needed solely for merge."
+    },
+    {
+      "selection": "com.saldovault.app.F18ReaderPhase01#actualBankHistoryUsesReaderInFourModes",
+      "effects": "Appearance metadata only; same raw/settlement/ownership safeguards.",
+      "limits": "BalanceHistory reader scope, not matchingEntries."
+    },
+    {
+      "selection": "com.saldovault.app.F18ColdGoalPhase01#stage1SaveOwnedGoalAndHandoff + #stage2ReopenExactGoalInDifferentPidAndRestoreOriginal",
+      "effects": "Intentionally retains owned goal between two native processes.",
+      "limits": "Only under existing two-stage custody protocol, not ordinary read-only invocation; unnecessary for minimum."
+    }
+  ],
+  "host_admission": {
+    "bounded_controller_review": [
+      "compact-f18-goal-green02.py old build08/302-row/source/APK pins and namespaces",
+      "compact-f18-actual02.py and compact-f18-actual03.py old closed selections/manifests/profiles",
+      "compact-statistics-native14.py exact reference/full inactivity parser and old reserved labels",
+      "f17-budgets/run_native_final.py foreign B:/root, ADB5094/emulator18840/owner AVD; trailing OS resets lack finally"
+    ],
+    "needed_adaptations": [
+      "Create fresh coordinator-owned admission manifest/controller instance only after scope chosen, bound to complete new source/app/test/installed hashes. Do not edit frozen historical controllers or widen their filename allowlists.",
+      "Fresh host AND app-private labels/files; preflight absence. New host folder does not make a device filename fresh.",
+      "Positive root AVD/private-server identity and supported native inactivity before every producer/readback/OS mutation; never borrow owner emulator.",
+      "Exact OS/settings presence preimage, setup-completed preference, permissions, font/display/IME/accessibility state. Copied tests require no spoken service. Only selected reader phase enables official TalkBack.",
+      "Qualified full raw original readback before/after selected phases and final restoration; compare posting IDs/document timestamps plus fingerprint.",
+      "Bound native invocation/synchronous ActivityScenario.close. ADB timeout/termination does not prove native completion or finally. Preserve raw failures/diagnostics; refuse next producer/OS mutation until ownership and supported inactivity established.",
+      "Restore only exact owned rows/settings with original absence/timestamps. Unexpected state means retain evidence and stop, never blanket-delete/clear app/reset AVD/rewrite oracle."
+    ],
+    "startup_nonwallet_limits": "VaultTestRunner writes setup-completed SharedPreferences. VaultApp startup seed/recoverStaging/voice reconciliation/BackupSchedule/VaultJobs run; joining startup children does not join WorkManager workers. Guard relevant nonwallet state separately. Evidence directories persist. No claim all app-private files byte-identical."
+  },
+  "contingent_minimum_budget_ui_adapter": {
+    "required": false,
+    "trigger": "Dependency source mismatch or coordinator explicitly wants new native callback evidence beyond exact preservation.",
+    "proposed_identity_not_implemented": "com.saldovault.app.F18GoalsPhase#copiedOriginalBankBudgetMatchingCallbackPreservesWallet",
+    "shape": "Reuse existing ComponentActivity renderer/full raw guard; append ONE in-memory budgets DocumentRow to original wallet.copy, bank/food/EGP/current month RESET target1000minor. Render PlansPage budgets with add/edit throw and onEntry recording ID. Open history/matching, require only original1250minor expense and original source amount/account; activate source and assert exact original expense ID callback; close/full raw guard. No repository/settings/financial/FX writes, general abstraction or foreign fixture.",
+    "independent_expectations": "Original expense1250minor =>12.5EGP spending,10EGP allowance,2.5EGP overspend. Derive ID/day from pinned original; refuse original expense outside selected month.",
+    "limit": "Copied PlansPage->BudgetDetails->callback only; no actual Ui navigation/persistence/keyboard/reader acceptance. Actual Ui callback source comparison required.",
+    "larger_alternative": "If full real MainActivity route explicitly selected: one durable predeclared owned budget on existing root bank/food with full original raw preimage/exact versions/settled cleanup. No category/account/FX/financial writes. Unnecessary for recommended minimum."
+  },
+  "verification_claims": {
+    "reference_and_receipt_sha256": "Matched observed local readbacks",
+    "runtime_pass": false,
+    "new_build_or_install": "Not asserted",
+    "native_or_jvm_results": "None",
+    "audit_only": true,
+    "scope": "Coordinator must confirm comparisons/build/pins, run selected scope and verify fresh original raw/OS restoration before claiming combined acceptance."
+  },
+  "audit_source_readback": [
+    {
+      "sha256": "dd5f6fe3b429f3d529fd811419e0964d220acf6822109790829ac3ad32106823",
+      "path": "app/src/androidTest/java/com/saldovault/app/BudgetPersistenceTest.kt"
+    },
+    {
+      "sha256": "ba1244f3fa2b76701cd7a23dadc506561be031d5d7b8460031c46da07a1de08d",
+      "path": "app/src/androidTest/java/com/saldovault/app/BudgetUiPhase.kt"
+    },
+    {
+      "sha256": "73bf80f067593000b4f02786a17226622826f7e6f5121ef8ba9ef86390644528",
+      "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt"
+    },
+    {
+      "sha256": "b921b81b164063b71f117c9e44da79d288c86fee8bbd11949acc43dad8c1c946",
+      "path": "app/src/androidTest/java/com/saldovault/app/F18ActualJourneyPhase02.kt"
+    },
+    {
+      "sha256": "d70eb6ebfa76d6d2126a3f7d0a3d6a69254bb7be8d96dfd9211aa510c0d30a71",
+      "path": "app/src/androidTest/java/com/saldovault/app/F18ReaderPhase01.kt"
+    },
+    {
+      "sha256": "599277566eaa048d43dd7b203390c8e3b042a1240f9b916b05d04c3d87e09cbe",
+      "path": "app/src/androidTest/java/com/saldovault/app/CompactStatisticsPhase.kt"
+    },
+    {
+      "sha256": "be92fcbdda8a59bf7bdbfe548ae1d105132e41c5df9fdebc770a3d485032da36",
+      "path": "app/src/main/java/com/saldovault/app/BudgetDetails.kt"
+    },
+    {
+      "sha256": "ed868ba87eceac257139e175947f3335748f997741bb9ed0779860d6104feac3",
+      "path": "core/src/main/kotlin/com/saldovault/core/Reports.kt"
+    },
+    {
+      "sha256": "043ffeb7b6eb45e4d39381c32677d5aedc11aa4da69ea4899f192952d4c1b109",
+      "path": "core/src/test/kotlin/com/saldovault/core/ReportsTest.kt"
+    },
+    {
+      "sha256": "5507c3093a64c616ea62fa5a8ee4c164749327ecb89b1e2ba7d2df9ad70a78eb",
+      "path": "core/src/test/kotlin/com/saldovault/core/BudgetCalendarTest.kt"
+    }
+  ]
+}

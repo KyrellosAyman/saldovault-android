@@ -1,0 +1,44 @@
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from unittest.mock import patch
+import hashlib
+import importlib.util
+import json
+import subprocess
+
+HOME=Path(__file__).parent
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def load(path):
+    spec=importlib.util.spec_from_file_location(path.stem.replace('-','_'),path)
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+def main():
+    def deny(*a,**k):raise AssertionError('Real SDK/native call forbidden')
+    with patch.object(subprocess,'Popen',side_effect=deny),patch.object(subprocess,'run',side_effect=deny):
+        old_path=HOME.parent/'wealth01-build18-controls01/json-controller18-sealed01.py'
+        assert sha(old_path.read_bytes())=='c06cbe4dffa2ac8e6f89c1d0244a0e597c7e23f4874a3c35b49b6cac98d08b95'
+        old=load(old_path);new=load(HOME/'json-controller19-candidate01.py')
+        raw=(HOME/'fixtures/actual18-restore-truncated.log').read_bytes()
+        assert sha(raw)=='b970f36945249c4005a6c1c068b97e770a8a8fe5160f552c06eff2d1b2579d7a'
+        bounded=(HOME/'fixtures/adapted-synthetic-restore11-bounded.log').read_bytes()
+        combined=bounded.split(b'INSTRUMENTATION_RESULT: stream=')[0]+b'INSTRUMENTATION_RESULT: stream='+raw.split(b'INSTRUMENTATION_RESULT: stream=')[1]
+        refused=[]
+        for controller,data,label in [(old,raw,'actual18-truncated-original'),(new,combined,'bounded19-status-original18-truncated-summary')]:
+            try:controller.strict_red(data,'RestoreJsonStrictTypesTest')
+            except AssertionError as error:
+                assert str(error)=='Incomplete or extra final runner protocol',repr(error)
+                refused.append(dict(case=label,reason=str(error)))
+            else:raise AssertionError('Truncated terminal protocol accepted')
+        for newline in ('LF','CRLF'):
+            data=bounded if newline=='LF' else bounded.replace(b'\n',b'\r\n')
+            assert new.strict_red(data,'RestoreJsonStrictTypesTest')['completed']==11
+    report=dict(status='pass',rootWrites=0,sdkCalls=0,nativeExecuted=False,terminalRefusals=refused,
+        boundedFixturePositiveLineEndings=['LF','CRLF'],syntheticFixture=True,original18RawRetainedSha256=sha(raw))
+    destination=HOME/'terminal-refusal-verification19-04.json'
+    with destination.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',report=str(destination),sha256=sha(destination.read_bytes()))))
+
+if __name__=='__main__':main()

@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-29T07:21:33.819252+00:00",
+  "scope": "Final host-only missing-file correction; no native/key replay or APK change",
+  "controllerSha256": "677170564b6745ddf5bcec5e04e9b35c03888a0ebd4be0049aa6d43769afe081",
+  "selfTest": "Keyboard request checks passed",
+  "optimizedRefusal": "Run without -O: QA assertions are required",
+  "liveMissingProbe": {
+    "execOutExit": 0,
+    "execOutStdout": "cat: files/qa-f03-absent-probe08-1436e20d-ea25-4c1d-b5ea-da9b98373231.png: No such file or directory\n",
+    "shellLsExit": 1,
+    "shellLsDiagnostic": "ls: files/qa-f03-absent-probe08-1436e20d-ea25-4c1d-b5ea-da9b98373231.png: No such file or directory\r\n",
+    "qualifiedResultEmpty": true
+  },
+  "presentPngExact": true,
+  "presentPngSha256": "5318312cf2de34096b6c702bc9bce3ac6870e051bee1d816b00271f17bc01dd0",
+  "mockedBoundaries": [
+    "missing exit1 exactrequestedpath returns empty",
+    "successful ls filename preserves exactdiagnostic bytes",
+    "successful ls empty preserves exactdiagnostic bytes",
+    "permission errors propagate",
+    "nonmatching literal No such file preserved"
+  ],
+  "supersededCandidate": "f03-reader-host-validation07.json and exact f03-reader-controller-candidate07.py.txt",
+  "priorReconstructionRefusal": "Initial LF inverse archive failed exact hash before writing; exact CRLF reconstruction matches504fe49e",
+  "noDeviceMutation": true
+}

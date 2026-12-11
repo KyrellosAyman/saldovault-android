@@ -1,0 +1,69 @@
+{
+  "at": "2026-10-29T11:40:42.875579+00:00",
+  "scope": "Fresh focused core JVM capacity and native/history arithmetic regressions; no device calls or app/test APK mutation",
+  "executedTask": ":core:test",
+  "gradleDuration": "12s",
+  "counts": {
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cases": [
+    {
+      "className": "com.saldovault.core.PersonalFinanceTest",
+      "name": "historyPreservesMinimumLongAndRejectsOverflowWithoutNewerAndroidApi"
+    },
+    {
+      "className": "com.saldovault.core.PersonalFinanceTest",
+      "name": "archivedCategoriesStayIdentifiableButAreNotSuggested"
+    },
+    {
+      "className": "com.saldovault.core.PersonalFinanceTest",
+      "name": "tagsPreserveArabicAndEmojiAndNormalizeDuplicates"
+    },
+    {
+      "className": "com.saldovault.core.PersonalFinanceTest",
+      "name": "balanceHistoryIncludesNativeOpeningAndLiabilitiesWithoutInventingRates"
+    },
+    {
+      "className": "com.saldovault.core.PersonalFinanceTest",
+      "name": "cardDatesClampMonthEndAndPutDueAfterStatement"
+    },
+    {
+      "className": "com.saldovault.core.ReportsTest",
+      "name": "missingHistoricalFxRemainsIncomplete"
+    },
+    {
+      "className": "com.saldovault.core.ReportsTest",
+      "name": "budgetScopesSplitPurchaseByAccountCategoryAndMonth"
+    },
+    {
+      "className": "com.saldovault.core.ReportsTest",
+      "name": "goalReservationsDoNotInventAvailableSavings"
+    },
+    {
+      "className": "com.saldovault.core.ReportsTest",
+      "name": "updatedWealthRateDoesNotRewriteHistoricalBudget"
+    },
+    {
+      "className": "com.saldovault.core.ReportsTest",
+      "name": "negativeGoalAllocationRejected"
+    },
+    {
+      "className": "com.saldovault.core.ReportsTest",
+      "name": "refundsAndReversalsReduceTheSameBudget"
+    }
+  ],
+  "xml": [
+    {
+      "path": "docs/evidence/compact-native/f18-domain-jvm04/TEST-com.saldovault.core.PersonalFinanceTest.xml",
+      "sha256": "1df7be0c3ed69d98fc7ce7942f9fa6edcf10931cbbc01a10e34a97af24f43b71"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-domain-jvm04/TEST-com.saldovault.core.ReportsTest.xml",
+      "sha256": "bbc3fa7d72c53391b98a8145b93cdcaccc439e58cb11784487bece2044edcb7a"
+    }
+  ],
+  "all299PhysicalSourceAndArtifactPinsUnchanged": true
+}

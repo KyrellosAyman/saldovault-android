@@ -1,11 +1,26 @@
 package com.saldovault.app
 
 import com.saldovault.core.*
+import com.saldovault.app.data.AccountRow
+import com.saldovault.app.data.VaultState
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.Instant
 
 class RecordTextTest {
+    @Test fun auditSummaryKeepsNativeSignsCurrenciesAndArchivedAccountNames() {
+        val state=VaultState(accounts=listOf(AccountRow("cash","Cash القاهرة","EGP","ASSET",true),AccountRow("card","Card","USD","LIABILITY"),AccountRow("equity:EGP","Equity","EGP","EQUITY"),AccountRow("clearing","Clearing","USD","CLEARING")))
+        val row=JournalEntry("transfer","key",EntryKind.TRANSFER,Instant.EPOCH,"Original",listOf(Posting("cash",-1234,Currency.EGP),Posting("equity:EGP",1234,Currency.EGP),Posting("card",100,Currency.USD),Posting("clearing",-100,Currency.USD)))
+        val original=row.copy()
+        for(ar in listOf(false,true))assertEquals("\u2066-12.34 EGP\u2069 · Cash القاهرة\n\u2066+1 USD\u2069 · Card",auditPostingSummary(state,row,ar))
+        assertEquals(original,row)
+    }
+    @Test fun auditSummaryRetainsInternalOnlyPostingContext() {
+        val state=VaultState(accounts=listOf(AccountRow("fee","Fee","EGP","EXPENSE"),AccountRow("equity:EGP","Equity","EGP","EQUITY")))
+        val row=JournalEntry("adjustment","key",EntryKind.ADJUSTMENT,Instant.EPOCH,"Original",listOf(Posting("fee",-250,Currency.EGP),Posting("equity:EGP",250,Currency.EGP)))
+        assertEquals("\u2066-2.5 EGP\u2069 · Fee\n\u2066+2.5 EGP\u2069 · Opening equity",auditPostingSummary(state,row,false))
+        assertEquals("\u2066-2.5 EGP\u2069 · Fee\n\u2066+2.5 EGP\u2069 · الأرصدة الافتتاحية",auditPostingSummary(state,row,true))
+    }
     private fun entry(kind:EntryKind,note:String)=JournalEntry("record",if(kind==EntryKind.REVERSAL)"reverse:original"else"key",kind,Instant.EPOCH,note,emptyList(),reversesId=if(kind==EntryKind.REVERSAL)"original"else null)
     @Test fun onlyTypedGeneratedLabelsAreTranslated() {
         val opening=entry(EntryKind.OPENING,"Opening balance")

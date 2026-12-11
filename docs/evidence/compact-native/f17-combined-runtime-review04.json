@@ -1,0 +1,653 @@
+{
+  "recordType": "independent_closed_combined_BUILD12_runtime_failure_review04",
+  "status": "failed_controller_namespace_no_selected_matrix_acceptance",
+  "reviewedAtUTC": "2026-10-29T19:33:19.209104+00:00",
+  "runUUID": "1115da31-b4a7-4c40-ba3a-9dc93a5578b6",
+  "reviewerScope": "Read-only local analysis of closed originals and Root-provided recovery/postdiagnostics; no reviewer SDK, device, Git, build, install, source or original evidence mutation.",
+  "matrixAccepted": false,
+  "findings": [
+    {
+      "id": "RUNTIME04-P1-DUPLICATE-AFTER-IDLE",
+      "priority": 1,
+      "status": "open_for_controller04",
+      "title": "Exclusive idle filename reused after every completed native call",
+      "source": "docs/evidence/compact-native/f17-combined-controller04.py.txt",
+      "locations": [
+        179,
+        217,
+        310,
+        336,
+        340
+      ],
+      "trigger": "run(label) writes inactive(label + -after-idle), then admit(label + -after) calls inactive(name + -idle), producing the same -after-idle.txt and .json paths. Exclusive raw_store refuses the first duplicate .txt.",
+      "observed": "Both initial w0 and restoration w8 wallet methods complete cleanly; the host raises FileExistsError before wallet() reaches its raw JSON pull. main original/database_before remain None and no selected native method runs.",
+      "verification": "Actual extracted run/admit/inactive/store/raw_store and wallet bodies reproduce both collisions with exclusive TempDir writes, real retained native bytes and complete inactivity input. Only native/q/binding boundaries are stubbed; no original module prelude/main or external process executes.",
+      "requiredBeforeNewNativeAttempt": "Fresh controller namespace correction plus actual exclusive-writer full invocation/admission/restoration smoke, then independent reviews of the exact corrected bytes."
+    }
+  ],
+  "native": {
+    "completedCalls": [
+      {
+        "label": "f17c04-1115da31b4a7-w0",
+        "logSha256": "9bb075d0993ee663c691a0f38bcc1b608cbbb5b4877af9f02e8e2d6d6fa382a3",
+        "native": {
+          "expected": 1,
+          "completed_cases": 1,
+          "all_passed": true,
+          "cases": [
+            "com.saldovault.app.LocalizationWalletPhase#captureCurrentWalletReadOnly"
+          ],
+          "runner_completed": true,
+          "release_authorized": false
+        },
+        "duration": {
+          "returncode": 0,
+          "elapsedSeconds": 3.1560000000026776,
+          "budgetSeconds": 120
+        }
+      },
+      {
+        "label": "f17c04-1115da31b4a7-w8",
+        "logSha256": "1ab1e7673986ee8d3d02aac9986b3682903963e1e80b7935252ab21c688e7e09",
+        "native": {
+          "expected": 1,
+          "completed_cases": 1,
+          "all_passed": true,
+          "cases": [
+            "com.saldovault.app.LocalizationWalletPhase#captureCurrentWalletReadOnly"
+          ],
+          "runner_completed": true,
+          "release_authorized": false
+        },
+        "duration": {
+          "returncode": 0,
+          "elapsedSeconds": 3.4690000000118744,
+          "budgetSeconds": 120
+        }
+      }
+    ],
+    "completeIdleDumpsVerified": 11,
+    "selectedBudgetPersistenceMethodsExecuted": 0,
+    "copiedGoalCases": 0,
+    "copiedHistoryCells": 0,
+    "paintRecords": 0,
+    "glyphs": 0,
+    "originalPngs": 0,
+    "packetPresent": false,
+    "scope": "Two read-only wallet methods only; no04 combined-minimum, pixel, goal/history or isolated budget acceptance."
+  },
+  "originalRestoration": {
+    "receipt": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6\\environment-restored.json",
+      "bytes": 4985,
+      "sha256": "761fc4a5158476a4358e27f1179af8cd3d9c8cc74345690b4e5d0f64abfa9dc1"
+    },
+    "status": "failed_or_unverified",
+    "primaryFailure": "FileExistsError(17, 'File exists')",
+    "cleanupErrors": [
+      {
+        "action": "final independent full raw wallet",
+        "failure": "FileExistsError(17, 'File exists')"
+      },
+      {
+        "action": "original wallet",
+        "failure": "Unverified or changed; no replay attempted"
+      },
+      {
+        "action": "isolated budget database file-set",
+        "failure": "Before/after differs or unavailable"
+      }
+    ],
+    "walletExactlyRestored": false,
+    "databaseFileSetExactlyRestored": false,
+    "exactRetainedBeforeAfterOS": true,
+    "hostClientsCompleted": true,
+    "timedOutHostClients": [],
+    "fontRestorationAttempted": true,
+    "sameValueFont1WriteAttempted": true,
+    "selectedFont2Variation": false,
+    "meaning": "Original failure is retained. Independent recovery below does not rewrite or promote the failed original receipt."
+  },
+  "independentRecoveryReadback": {
+    "rootReceipt": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-combined-root-recovery04.json",
+      "bytes": 2674,
+      "sha256": "d9754ef13d93e7218c470f99be486004c4193bf9ef8e1698299ec4a3f848d002"
+    },
+    "wallets": [
+      {
+        "label": "f17c04-1115da31b4a7-w0",
+        "wallet": {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\f17c04-1115da31b4a7-w0-wallet.json",
+          "bytes": 7165,
+          "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+        },
+        "summary": {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\f17c04-1115da31b4a7-w0-summary.json",
+          "bytes": 547,
+          "sha256": "c1afd2f7daf8af992a2bb34f79b268c530c04adcc29636ba2baa77f23ae8b5c7"
+        },
+        "byteExactOriginal": true
+      },
+      {
+        "label": "f17c04-1115da31b4a7-w8",
+        "wallet": {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\f17c04-1115da31b4a7-w8-wallet.json",
+          "bytes": 7165,
+          "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+        },
+        "summary": {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\f17c04-1115da31b4a7-w8-summary.json",
+          "bytes": 547,
+          "sha256": "80531310ede04ef49e682d134f3a93c036ec1b0800300020b093e67c778a5d81"
+        },
+        "byteExactOriginal": true
+      }
+    ],
+    "all305CurrentLocalBindingsRehashedExact": true,
+    "sourceBindings": 303,
+    "totalBindings": 305,
+    "installedEvidence": [
+      {
+        "artifact": "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+        "retainedInstalledSha256": "6617977b92d45309decc8c0aa2839bcb9091f1f15964a53f9fe2d5d42e7e98ee",
+        "rawPackagePathAndShaAgree": true,
+        "reviewerDeviceObservation": false
+      },
+      {
+        "artifact": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+        "retainedInstalledSha256": "90d2d8498319a9dfc01f4bd45f9ed66533c28484d0af396948c9848faea3cf6b",
+        "rawPackagePathAndShaAgree": true,
+        "reviewerDeviceObservation": false
+      }
+    ],
+    "freshRetainedRootNativeInactive": true,
+    "originalHistoricalOSExact": true,
+    "currentDatabaseFiles": [
+      "databases/saldovault.db",
+      "databases/saldovault.db-shm",
+      "databases/saldovault.db-wal"
+    ],
+    "knownMainDatabasePositivelyWitnessed": true,
+    "noBudgetDatabaseOrSidecarsCurrentlyListed": true,
+    "beforeDatabaseSnapshotUnavailable": true,
+    "databaseFileSetEqualityClaim": false,
+    "rootReportedNewNativeInvocations": 0,
+    "financialReplay": false,
+    "reviewerDeviceCalls": 0
+  },
+  "postdiagnostics": {
+    "beforeObservation": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-before02\\observation.json",
+      "bytes": 842,
+      "sha256": "f3d3b06754fc21f296e277aaace70c9c3969c50d744d34df9e908ff74551d84b"
+    },
+    "afterObservation": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-after02\\observation.json",
+      "bytes": 841,
+      "sha256": "acff1b2c1d304aeaa4a5d67aa296adb3d914e8a2a061be3003a8967d92f73688"
+    },
+    "appUid": 10236,
+    "uidFilteredCrashBytesBefore": 0,
+    "uidFilteredCrashBytesAfter": 0,
+    "packageExitRowsBefore": 16,
+    "packageExitRowsAfter": 16,
+    "historicalRowsRetained": 13,
+    "newRetainedRows": [
+      {
+        "timestamp": "2026-10-29 22:20:34.916",
+        "pid": 27544,
+        "realUid": 10236,
+        "packageUid": 10236,
+        "definingUid": 10236,
+        "user": 0,
+        "process": "com.saldovault.app",
+        "reason": 10,
+        "reasonLabel": "USER REQUESTED",
+        "subreason": 21,
+        "subreasonLabel": "FORCE STOP",
+        "status": 0
+      },
+      {
+        "timestamp": "2026-10-29 22:20:24.150",
+        "pid": 27184,
+        "realUid": 10236,
+        "packageUid": 10236,
+        "definingUid": 10236,
+        "user": 0,
+        "process": "com.saldovault.app",
+        "reason": 10,
+        "reasonLabel": "USER REQUESTED",
+        "subreason": 21,
+        "subreasonLabel": "FORCE STOP",
+        "status": 0
+      },
+      {
+        "timestamp": "2026-10-29 22:20:23.212",
+        "pid": 26729,
+        "realUid": 10236,
+        "packageUid": 10236,
+        "definingUid": 10236,
+        "user": 0,
+        "process": "com.saldovault.app",
+        "reason": 10,
+        "reasonLabel": "USER REQUESTED",
+        "subreason": 21,
+        "subreasonLabel": "FORCE STOP",
+        "status": 0
+      }
+    ],
+    "allRetainedReasons": "10 USER REQUESTED / subreason21 FORCE STOP / status0",
+    "scope": "No crash entries in these retained UID-filtered buffer reads; the16-record exit ring gained three instrumentation lifecycle exits and evicted three old entries. This is bounded retained evidence, not universal crash-absence proof.",
+    "logClearingReported": false,
+    "beforeAndAfterFullActivityInactive": true,
+    "beforeAfterHistoricalOriginalOSExact": true
+  },
+  "evidence": {
+    "failureChecks": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-runtime-review04-derived-54ad5f9a-f068-4490-b875-0cfd3ff0a874\\failure-checks.json",
+      "bytes": 19541,
+      "sha256": "b59af7707437d8b272f09323e6ddca349d82e268fdab43939581799fc5655980"
+    },
+    "original41FilesUnchangedSinceFirstClosedReview": true,
+    "closedOriginalFiles": [
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/admission-idle.json",
+        "bytes": 206,
+        "sha256": "8afe086743d90dbf3caa1ee1adc8b681aea47f6454d3344410aa2aa8d34d3ae3"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/admission-idle.txt",
+        "bytes": 940926,
+        "sha256": "1407640c91dbd1706995c1f81f87547bc93751928daa268b7efbcba66d3857ef"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/budget-db-final-admission.json",
+        "bytes": 1960,
+        "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/budget-db-final-idle.json",
+        "bytes": 206,
+        "sha256": "4f20287f67bff092cd1e13c6ddbabce981fafc34864fb3273f1ac18507521026"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/budget-db-final-idle.txt",
+        "bytes": 939655,
+        "sha256": "63dc348ef0b59a06be3625caadf346738aaf46a7aaa34c2917d026af49d1191d"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/budget-db-final.json",
+        "bytes": 153,
+        "sha256": "0258ade56a9ac183049f4b744e686ff69bacc1bf9dc5c58e68c62f7871bd443d"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/budget-db-final.txt",
+        "bytes": 80,
+        "sha256": "a0a115361da1a6fd5c6fe811ab787d745decc619e58ae46ebc4f4e2b44222e86"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/controller.py.txt",
+        "bytes": 27887,
+        "sha256": "171db2bfc30bf07fdc32a27c54781109b6c08f447ec3c263774b063b9eac4dac"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/environment-before.json",
+        "bytes": 1960,
+        "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/environment-restored.json",
+        "bytes": 4985,
+        "sha256": "761fc4a5158476a4358e27f1179af8cd3d9c8cc74345690b4e5d0f64abfa9dc1"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w0-after-idle.json",
+        "bytes": 206,
+        "sha256": "a6eeac88c33f98e932a698832d62009e5241b3e17cfaa0a845902c0fee77f076"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w0-after-idle.txt",
+        "bytes": 939649,
+        "sha256": "c3929fd2e06ffdcd81fdaff5c53849d44473f1d1f38f7bc21439eed5356b607f"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w0-before-admission.json",
+        "bytes": 1960,
+        "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w0-before-idle.json",
+        "bytes": 206,
+        "sha256": "9d334e762b041cbac998ac1e85ef78a5f99b584cf7f57f1e522842f490afea5a"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w0-before-idle.txt",
+        "bytes": 940921,
+        "sha256": "2dadebb646855c3acaf737ab58916393cffabf98e1ab170b2ebf42664404b17c"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w0-duration.json",
+        "bytes": 86,
+        "sha256": "31208953cb09291ead26d74be95725db93a377d78be28e5d0dfe190bb5bd410c"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w0.json",
+        "bytes": 221,
+        "sha256": "8eeac2d4c896b670649375e0a63795066216a935ff0336ae3376dac6356df9e9"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w0.log",
+        "bytes": 771,
+        "sha256": "9bb075d0993ee663c691a0f38bcc1b608cbbb5b4877af9f02e8e2d6d6fa382a3"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w8-after-idle.json",
+        "bytes": 206,
+        "sha256": "e67e0dfdc8181c7c6514da8d8b826b9396115d39a14b5f5176e01e01dbd99fa5"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w8-after-idle.txt",
+        "bytes": 939659,
+        "sha256": "ef8b94d523c7679f073b06c2dd0733aa1abec2fdb2c584cb8517e4f370be353e"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w8-before-admission.json",
+        "bytes": 1960,
+        "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w8-before-idle.json",
+        "bytes": 206,
+        "sha256": "82c75a090276b179b3fb41def19a5c4a22d7546c19a6c37b84e4e16573d70e7d"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w8-before-idle.txt",
+        "bytes": 939683,
+        "sha256": "e4ff7983bac4ee5e1d7672605126270c747d6c1b9889228884947c9f8a2d7f77"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w8-duration.json",
+        "bytes": 86,
+        "sha256": "7706f19907b6c0aed569df24c218d5e18b1d4b3e83b4f2c09e9906c392671101"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w8.json",
+        "bytes": 221,
+        "sha256": "8eeac2d4c896b670649375e0a63795066216a935ff0336ae3376dac6356df9e9"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/f17c04-1115da31b4a7-w8.log",
+        "bytes": 771,
+        "sha256": "1ab1e7673986ee8d3d02aac9986b3682903963e1e80b7935252ab21c688e7e09"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/final-bindings-admission.json",
+        "bytes": 1960,
+        "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/final-bindings-idle.json",
+        "bytes": 206,
+        "sha256": "d399c600b1abc575a7d6388cdc17f9b7bdbc5cb002925e78868192067f9b88c7"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/final-bindings-idle.txt",
+        "bytes": 939667,
+        "sha256": "8ea6bd8a73a1bb806b51b00eda7940d34c4706562fe0e542a5855e55cfa40f92"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/final-idle.json",
+        "bytes": 206,
+        "sha256": "f562df313ec030100dd5cf281382d81ea014bb692f53c1449dcd8406a739a9bc"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/final-idle.txt",
+        "bytes": 939663,
+        "sha256": "afe978cacfaf5687a62207057f927e0c25a64cb9fd5db65335c3e96474d0a88a"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/final-os-admission.json",
+        "bytes": 1960,
+        "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/final-os-idle.json",
+        "bytes": 206,
+        "sha256": "6e122dfe43526014ba5837e7879a96494dd17a440607001d9e0018ae41864956"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/final-os-idle.txt",
+        "bytes": 939664,
+        "sha256": "7418037c8e31e28460edd26041c02f8ab1b0c21be77d2f7d4d9d8a82b8a48569"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/remote-preflight-admission.json",
+        "bytes": 1960,
+        "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/remote-preflight-idle.json",
+        "bytes": 206,
+        "sha256": "0b9cd1893f9ef948bb12bd16212b8fc3d459f9c73ed8ec5e0b38f5e277187856"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/remote-preflight-idle.txt",
+        "bytes": 940923,
+        "sha256": "c6c4002bebc7c2aabfa1e358cd59d3f8bec2e0d380e2b3db00e111e56e8853ac"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/restore-admission.json",
+        "bytes": 1960,
+        "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/restore-idle.json",
+        "bytes": 206,
+        "sha256": "8809e70a1c84b79705bd6e427c902fdcf653e2d2a8e7a371c6c914b34aafe89c"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/restore-idle.txt",
+        "bytes": 939669,
+        "sha256": "0562dca0e54be99560a09d38ed41453b53fe22783e9f820a5028dd7e41ece959"
+      },
+      {
+        "path": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/run-profile.json",
+        "bytes": 2979,
+        "sha256": "b59e763ceeb37b2af51987ec69c599316ab94a8eb269bc9f02473f6d74e4c866"
+      }
+    ],
+    "recoveryFiles": [
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\admission-activity.txt",
+        "bytes": 939538,
+        "sha256": "a1f2a0a4058db4a65a5745fd90dd1c533b4fa2f5f1a62868cf09c8bc0d11d715"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\app-installed-path.txt",
+        "bytes": 99,
+        "sha256": "57b541fe43c513e55bf778b33380dd9136079a037e8c5e45faec8f771d966faf"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\app-installed-sha256.txt",
+        "bytes": 157,
+        "sha256": "2ae8072490383d39719991230e22dacf6aeb8aaac04050cee861081e6e3e5ac6"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\current-database-files.txt",
+        "bytes": 80,
+        "sha256": "a0a115361da1a6fd5c6fe811ab787d745decc619e58ae46ebc4f4e2b44222e86"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\f17c04-1115da31b4a7-w0-summary.json",
+        "bytes": 547,
+        "sha256": "c1afd2f7daf8af992a2bb34f79b268c530c04adcc29636ba2baa77f23ae8b5c7"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\f17c04-1115da31b4a7-w0-wallet.json",
+        "bytes": 7165,
+        "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\f17c04-1115da31b4a7-w8-summary.json",
+        "bytes": 547,
+        "sha256": "80531310ede04ef49e682d134f3a93c036ec1b0800300020b093e67c778a5d81"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\f17c04-1115da31b4a7-w8-wallet.json",
+        "bytes": 7165,
+        "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\final-activity.txt",
+        "bytes": 939562,
+        "sha256": "bacc329f49b4a63c3090dda7e1133a2825a2b2148b6bebff4d6afa4f50282111"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\test-installed-path.txt",
+        "bytes": 104,
+        "sha256": "d32a4d57dca08f7a454de8149fe6dbd69adfde5b215ffd864259655188b92c0b"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-recovery04\\test-installed-sha256.txt",
+        "bytes": 162,
+        "sha256": "47c14de5b109faf2e0a9e034a4043b58fea73cb1b771c5c8524fdbb9b2ed28c0"
+      }
+    ],
+    "diagnosticFiles": [
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-before02\\activity.txt",
+        "bytes": 939678,
+        "sha256": "b184db8316817af315d9fd3bff8d4d92c8d29e44cf6ff852401a1af0b5e4620b"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-before02\\app-crash.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-before02\\app-exit-info.txt",
+        "bytes": 6112,
+        "sha256": "a04ab38234d6ecc9217fe10306fb592ce364a2091abe6540192e2adbb287ccf2"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-before02\\app-uid.txt",
+        "bytes": 7,
+        "sha256": "7d26141d1875afb523c5152786e4d35a2b73ebd9c8d4e6d4b964ecc14b0c4654"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-before02\\device-epoch.txt",
+        "bytes": 12,
+        "sha256": "c234850578362734cdd8e49d6c34552906968bba2d5e9b0d330a9da98fe963f6"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-before02\\logcat-help.txt",
+        "bytes": 6110,
+        "sha256": "16073b898c31b84e00b02cf5783e0b5c476ada8314b7de0b4d34294a76d3d448"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-before02\\observation.json",
+        "bytes": 842,
+        "sha256": "f3d3b06754fc21f296e277aaace70c9c3969c50d744d34df9e908ff74551d84b"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-before02\\original-os.json",
+        "bytes": 1960,
+        "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-before02\\package.txt",
+        "bytes": 11730,
+        "sha256": "67cff0dba6191d9e08b5a0943ea12a6f3dba4ee861765404f12123fc862ebb8f"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-after02\\activity.txt",
+        "bytes": 939538,
+        "sha256": "08a162d44ace36fb389b25daa7b49bd001e5e40bd208a45decc60064c73b7cbb"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-after02\\app-crash.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-after02\\app-exit-info.txt",
+        "bytes": 6112,
+        "sha256": "19b69add87dc653cf3998dfe8927417c289df9dc094457285c0fc8917c2db4fe"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-after02\\app-uid.txt",
+        "bytes": 7,
+        "sha256": "7d26141d1875afb523c5152786e4d35a2b73ebd9c8d4e6d4b964ecc14b0c4654"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-after02\\device-epoch.txt",
+        "bytes": 12,
+        "sha256": "85e2d1e8c5c578102efb90113c34f158c840d883c78430c828945ff2a9e11060"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-after02\\logcat-help.txt",
+        "bytes": 6110,
+        "sha256": "16073b898c31b84e00b02cf5783e0b5c476ada8314b7de0b4d34294a76d3d448"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-after02\\observation.json",
+        "bytes": 841,
+        "sha256": "acff1b2c1d304aeaa4a5d67aa296adb3d914e8a2a061be3003a8967d92f73688"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-after02\\original-os.json",
+        "bytes": 1960,
+        "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-after02\\package.txt",
+        "bytes": 12038,
+        "sha256": "188e04fb5807f713f397cedfebc1ef1a4d38a5fc23993e9b3b40853ef104c9eb"
+      }
+    ],
+    "profileBindings": [
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-combined-controller04.py.txt",
+        "bytes": 27887,
+        "sha256": "171db2bfc30bf07fdc32a27c54781109b6c08f447ec3c263774b063b9eac4dac"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-combined-controller-spec04.json",
+        "bytes": 18985,
+        "sha256": "7976c7bbdb1ced607c28964ee7f34856ff5fde74c67dc010fedcccc2e27d46fa"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-combined-controller-quality04.json",
+        "bytes": 14628,
+        "sha256": "e5e863a7ef4c3db4636a71d65d73e403898297ca818f0aa9db03df6f4258c78f"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-integration-source-pins12.json",
+        "bytes": 53229,
+        "sha256": "0f0025558b7a19667d5d429e287468b366d30336b0a6870093a39abf855276de"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-integration-pins12.json",
+        "bytes": 52634,
+        "sha256": "9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-integration-build12.json",
+        "bytes": 12444,
+        "sha256": "ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-integration-install12.json",
+        "bytes": 907,
+        "sha256": "c1fded9e0d8cd85d7644127edbcac8e89d71db19ade8ba0f26d4953752c2de2e"
+      }
+    ]
+  },
+  "limits": [
+    "No04 selected feature acceptance and no actual04 pixels exist to inspect. Historical accepted feature evidence is not relabelled as04.",
+    "No combined budget UI, actual screen reader, pointer, acoustic, physical device, human study or release acceptance.",
+    "Installed-state and no-new-native recovery claims rely on Root-retained raw observations; reviewer freshly hashes local inputs and verifies their retained semantics without contacting the device.",
+    "Current database enumeration proves known main plus sidecars and no budget-prefixed files; absent before snapshot prevents equality certification."
+  ]
+}

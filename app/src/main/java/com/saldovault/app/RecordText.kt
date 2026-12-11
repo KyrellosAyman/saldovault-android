@@ -46,3 +46,9 @@ internal fun accountDisplayName(state:VaultState,id:String,arabic:Boolean):Strin
         else->row.name
     }
 }
+
+internal fun auditPostingSummary(state:VaultState,entry:JournalEntry,arabic:Boolean):String {
+    val accounts=state.userAccounts().map { it.id }.toSet()
+    val postings=entry.postings.filter { it.accountId in accounts }.ifEmpty { entry.postings }
+    return postings.joinToString("\n") { money(it.signedMinor,it.currency,signed=true)+" · "+accountDisplayName(state,it.accountId,arabic) }
+}

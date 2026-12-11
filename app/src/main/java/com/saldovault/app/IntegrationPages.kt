@@ -274,5 +274,5 @@ import kotlinx.coroutines.withContext
     Caption(tr("Included in the app. Check the transcript and every draft before saving.","مدمج في التطبيق. راجع النص وكل مسودة قبل الحفظ."))
     Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start").putExtra("arabic",ar))else activity.requestMicrophone()},enabled=!active&&!LocalBusy.current,colors=readableButtonColors()){Text(tr("Start recording","بدء التسجيل"))}
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=active,onClick={activity.startService(Intent(activity,DiaryService::class.java).setAction("stop").putExtra("arabic",ar))}){Text(if(processing&&!recording)tr("Pause processing","إيقاف التفريغ مؤقتاً")else tr("Stop recording","إيقاف التسجيل"))}
-    VoiceSessions(s,model,activity,true)
+    if(LocalAmountsHidden.current)AmountPrivacyNotice({model.setting("hideAmounts","false")})else VoiceSessions(s,model,activity,true)
 }

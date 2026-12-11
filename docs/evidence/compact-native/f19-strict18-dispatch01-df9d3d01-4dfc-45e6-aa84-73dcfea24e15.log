@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\artifacts\wealth01-build18-controls01\json-controller18-sealed01.py", line 368, in <module>
+    main(parser.parse_args())
+  File "D:\_Personal_Apps\SaldoVault\artifacts\wealth01-build18-controls01\json-controller18-sealed01.py", line 356, in main
+    if primary is not None: raise primary
+                            ^^^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\artifacts\wealth01-build18-controls01\json-controller18-sealed01.py", line 333, in main
+    result = {c.JOBS[label]: dispatch(label) for label in list(c.JOBS)[1:-1]}
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\artifacts\wealth01-build18-controls01\json-controller18-sealed01.py", line 333, in <dictcomp>
+    result = {c.JOBS[label]: dispatch(label) for label in list(c.JOBS)[1:-1]}
+                             ^^^^^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\artifacts\wealth01-build18-controls01\json-controller18-sealed01.py", line 288, in dispatch
+    result = strict_red(raw, selected) if selected in METHODS else clean_wallet_native(raw)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\artifacts\wealth01-build18-controls01\json-controller18-sealed01.py", line 263, in strict_red
+    assert summary, 'Incomplete or extra final runner protocol'
+AssertionError: Incomplete or extra final runner protocol

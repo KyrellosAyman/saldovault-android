@@ -1,0 +1,16 @@
+def finish_instrumentation(process, errors):
+    if process is None:
+        return {"forcedStopFallback": False, "restorationStatus": "not_started"}
+    result = {"forcedStopFallback": False, "restorationStatus": "awaiting_native_guard"}
+    if process.poll() is None:
+        try:
+            # Native key-ack timeout is45s; retain the incoming60s natural-finally budget.
+            process.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            result.update(forcedStopFallback=True, restorationStatus="unverified_forced_stop")
+            errors.append("Native rollback deadline expired; forced stop cannot prove restoration")
+            attempt(errors, "stop selected QA app after restoration deadline",
+                    lambda: adb("shell", "am", "force-stop", PACKAGE))
+            attempt(errors, "terminate owned adb", process.terminate)
+    attempt(errors, "wait owned adb", lambda: process.wait(timeout=10))
+    return result

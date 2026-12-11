@@ -1,0 +1,509 @@
+{
+  "recordType": "independent_SPEC03_combined_BUILD12_controller_review",
+  "status": "changes_required",
+  "reviewer": "fresh independent SPEC03 review",
+  "reviewedController": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native03.py",
+    "sha256": "417ace90ad7751c9ce38ce33c05e510a711dc6c0bbbf52cc79f6d59d6aac7be1",
+    "bytes": 27786
+  },
+  "candidateReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\receipt.json",
+    "sha256": "4ce0e5f69b5d5e8e79bececc0d90f091fdce0289cd92af929a68b4d13679bd36",
+    "bytes": 8835
+  },
+  "quality02Input": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller-quality02.json",
+    "sha256": "b6f3be66018863a441496f2a3a9e7af09e5dffbc8cf149d0116cc0d648937e7d",
+    "bytes": 52019
+  },
+  "nativeDispatchApproved": false,
+  "quality03Performed": false,
+  "findings": [
+    {
+      "id": "SPEC03-P1-DB-WITNESS",
+      "priority": 1,
+      "title": "Require the known main database before certifying budget database cleanup",
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/compact-f17-combined-native03.py",
+      "function": "budget_files",
+      "lines": {
+        "start": 267,
+        "end": 275
+      },
+      "problem": "The parsed file list permits empty output, a foreign-only list, and a main-sidecar-only list. The uniqueness/path and no-budget-prefix predicates pass, so these inputs produce noBudgetDbOrSidecars:true without witnessing the known opened main database.",
+      "sourceAuthority": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultDatabase.kt",
+        "sha256": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+        "line": 68
+      },
+      "trigger": "q.adb returns b'' to exec-out run-as find databases -maxdepth 1 -type f, after the actual admit() succeeds against a stubbed full matching OS profile and inactive/bindings checks.",
+      "observedDirect": "Actual budget_files returns [] and writes files:[], noBudgetDbOrSidecars:true. Foreign-only and saldovault.db-wal-only responses are also accepted.",
+      "observedFullMain": {
+        "actualBudgetFilesAndAdmitAndRestoreAndMain": true,
+        "nativeResultsStubbed": true,
+        "selectedCallsStubbed": 7,
+        "walletCallsStubbed": 9,
+        "databaseFileSetExactlyRestored": true,
+        "restorationStatus": "verified",
+        "passingPacketWrittenInTempDir": true,
+        "allThreeDbReceipts": [
+          {
+            "files": [],
+            "noBudgetDbOrSidecars": true
+          },
+          {
+            "files": [],
+            "noBudgetDbOrSidecars": true
+          },
+          {
+            "files": [],
+            "noBudgetDbOrSidecars": true
+          }
+        ]
+      },
+      "consequence": "When all three database listings are empty, actual main/budget_files/admit/restore can certify databaseFileSetExactlyRestored:true, restorationStatus:verified and a passing packet while none of the listings contains the expected main database. Native and wallet results were deliberately stubbed; this is a reporting/admission reproduction, not an actual device pass or evidence that an actual ADB invocation returns empty.",
+      "requiredChange": "In a fresh successor, require exact 'databases/saldovault.db' membership before any noBudgetDbOrSidecars or database-file-set certification. Preserve duplicate/path/budget-prefix checks and full admission guards. Keep03 unchanged.",
+      "requiredControls": [
+        "Reject empty listing",
+        "Reject foreign-only listing",
+        "Reject main-sidecar-only listing",
+        "Accept actual known main database listing",
+        "Continue rejecting isolated budget database and sidecars",
+        "Exercise full actual main with missing witness before selected native dispatch, and post-test/final probe refusals without passing cleanup/packet"
+      ],
+      "scope": "Private database cleanup truth boundary only. No financial replay, application/build/source change or broadened native selection."
+    }
+  ],
+  "verification": {
+    "packagedControlsFreshInvocation": {
+      "status": "pass",
+      "controllerSha256": "417ace90ad7751c9ce38ce33c05e510a711dc6c0bbbf52cc79f6d59d6aac7be1",
+      "offlineOnly": true,
+      "deviceCalls": 0,
+      "externalProcessCalls": 0,
+      "worktreeMutations": 0,
+      "allImportedModuleEvidenceRootsAndStoreGlobalsFenced": true,
+      "realEvidenceDirectorySnapshotUsed": false,
+      "actualHistoricalProducerExportFixtures": 6,
+      "producerCopiedGoalCases": 80,
+      "producerCopiedHistoryCells": 16,
+      "producerPaintRecords": 1032,
+      "producerGlyphs": 21028,
+      "nativeProtocolPositivesLfCrLf": 10,
+      "exactSourceInputs": 303,
+      "exactAllBindings": 305,
+      "timeoutPreservesPrimaryRawClientNativeAndNaturalRollbackGrace": true,
+      "activeAndUnknownRecoveryDoNotMutate": true,
+      "negativeControls": [
+        "missing-source",
+        "duplicate-source",
+        "wrong-source-path",
+        "changed-source",
+        "changed-apk",
+        "pending-jvm",
+        "wrong-tasks",
+        "wrong-source-association",
+        "lint-error",
+        "foreign-build-log",
+        "wrong-package-source",
+        "incomplete-native-state",
+        "wrong-budget-class",
+        "budget-missing-cleanup",
+        "png-hash-g1.0",
+        "png-decode-g1.0",
+        "glyph-g1.0",
+        "wallet-posting-id-g1.0",
+        "png-hash-a1.0",
+        "png-decode-a1.0",
+        "glyph-a1.0",
+        "wallet-posting-id-a1.0",
+        "png-hash-h1.0",
+        "png-decode-h1.0",
+        "glyph-h1.0",
+        "wallet-posting-id-h1.0",
+        "png-hash-g2.0",
+        "png-decode-g2.0",
+        "glyph-g2.0",
+        "wallet-posting-id-g2.0",
+        "png-hash-a2.0",
+        "png-decode-a2.0",
+        "glyph-a2.0",
+        "wallet-posting-id-a2.0",
+        "png-hash-h2.0",
+        "png-decode-h2.0",
+        "glyph-h2.0",
+        "wallet-posting-id-h2.0",
+        "late-suppressed-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "late-cause-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "late-native-exception-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "runner-pending-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "wrong-method-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "duplicate-result-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "late-suppressed-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "late-cause-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "late-native-exception-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "runner-pending-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "wrong-method-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "duplicate-result-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "late-suppressed-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "late-cause-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "late-native-exception-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "runner-pending-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "wrong-method-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "duplicate-result-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "late-suppressed-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "late-cause-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "late-native-exception-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "runner-pending-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "wrong-method-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "duplicate-result-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "late-suppressed-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "late-cause-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "late-native-exception-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "runner-pending-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "wrong-method-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "duplicate-result-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "unreserved-store",
+        "runner-late-cleanup",
+        "export-retains-raw-before-parse",
+        "changed-os-before-font"
+      ],
+      "hostClientCustodyControls": {
+        "status": "pass",
+        "controls": [
+          "600+60pending-inactive-target-fences-restoration",
+          "pending-common-admission",
+          "pending-before-dispatch",
+          "pending-before-font",
+          "poll-error-before-dispatch",
+          "poll-error-before-font",
+          "poll-error-fences-restoration",
+          "pending-after-admission-before-Popen",
+          "inherited-helper-pending-client",
+          "completed0-still-requires-fresh-inactive",
+          "completed0-inactive-restores-keeps-primary",
+          "completed3-still-requires-fresh-inactive",
+          "completed3-inactive-restores-keeps-primary",
+          "full-main-timeout-primary-preserved-None",
+          "full-main-timeout-primary-preserved-0",
+          "full-main-timeout-primary-preserved-3"
+        ],
+        "actualRun600Plus60AndRestore": true,
+        "fullMainPendingCompleted0Completed3": true,
+        "noKillOrTerminate": true,
+        "pendingOrUnknownHostFencesEvenInactiveTarget": true
+      },
+      "graceWaitPrimaryControls": {
+        "status": "pass",
+        "controls": [
+          "run-OSError-poll-None",
+          "main-OSError-poll-None",
+          "run-OSError-poll-unknown",
+          "main-OSError-poll-unknown",
+          "run-OSError-poll-0",
+          "main-OSError-poll-0",
+          "run-OSError-poll-3",
+          "main-OSError-poll-3",
+          "run-KeyboardInterrupt-poll-None",
+          "main-KeyboardInterrupt-poll-None",
+          "run-KeyboardInterrupt-poll-unknown",
+          "main-KeyboardInterrupt-poll-unknown",
+          "run-KeyboardInterrupt-poll-0",
+          "main-KeyboardInterrupt-poll-0",
+          "run-KeyboardInterrupt-poll-3",
+          "main-KeyboardInterrupt-poll-3"
+        ],
+        "red": [],
+        "sameOriginalTimeoutObjectRequired": true,
+        "unexpectedExceptionAndBaseExceptionCovered": true,
+        "actualRunAndFullMain": true,
+        "noKillTerminateOrPassingPacket": true,
+        "rawStdoutRetained": true
+      },
+      "actualBuild12PureProfile": {
+        "pinsSha256": "9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837",
+        "buildReceiptSha256": "ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559",
+        "sourcePinsSha256": "0f0025558b7a19667d5d429e287468b366d30336b0a6870093a39abf855276de",
+        "allLocalBindingsMatched": 305,
+        "installedDeviceClaim": false,
+        "deviceCalls": 0
+      },
+      "sourceAndNativeRuntimeQualification": "Actual root BUILD12 profile verified offline; no native/device execution. Root owns fresh SPEC then QUALITY and native dispatch.",
+      "freshIndependentInvocation": true,
+      "inverseDeltaExactly02": true,
+      "modifiedFunctions": [
+        "run",
+        "configure"
+      ],
+      "selfControlsSha256": "3254737c0d92e122d4e9e39398d2b44edf7bb3aeda8e9b7512c8f372001a10f4"
+    },
+    "independentBudgetBoundaryControls": {
+      "mainDbSource": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultDatabase.kt",
+        "sha256": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+        "line": 68
+      },
+      "actualBudgetFilesControls": [
+        {
+          "name": "empty",
+          "rawHex": "",
+          "accepted": true,
+          "inputDistinct": true,
+          "files": [],
+          "receipt": {
+            "files": [],
+            "noBudgetDbOrSidecars": true
+          }
+        },
+        {
+          "name": "foreign-only",
+          "rawHex": "6461746162617365732f666f726569676e2e64620a",
+          "accepted": true,
+          "inputDistinct": true,
+          "files": [
+            "databases/foreign.db"
+          ],
+          "receipt": {
+            "files": [
+              "databases/foreign.db"
+            ],
+            "noBudgetDbOrSidecars": true
+          }
+        },
+        {
+          "name": "main-sidecar-only",
+          "rawHex": "6461746162617365732f73616c646f7661756c742e64622d77616c0a",
+          "accepted": true,
+          "inputDistinct": true,
+          "files": [
+            "databases/saldovault.db-wal"
+          ],
+          "receipt": {
+            "files": [
+              "databases/saldovault.db-wal"
+            ],
+            "noBudgetDbOrSidecars": true
+          }
+        },
+        {
+          "name": "known-main",
+          "rawHex": "6461746162617365732f73616c646f7661756c742e64620a",
+          "accepted": true,
+          "inputDistinct": true,
+          "files": [
+            "databases/saldovault.db"
+          ],
+          "receipt": {
+            "files": [
+              "databases/saldovault.db"
+            ],
+            "noBudgetDbOrSidecars": true
+          }
+        },
+        {
+          "name": "budget-sidecar",
+          "rawHex": "6461746162617365732f73616c646f7661756c742e64620a6461746162617365732f6275646765742d746573742e64622d77616c0a",
+          "accepted": false,
+          "inputDistinct": true
+        },
+        {
+          "name": "diagnostic",
+          "rawHex": "66696e643a206461746162617365733a205065726d697373696f6e2064656e6965640a",
+          "accepted": false,
+          "inputDistinct": true
+        },
+        {
+          "name": "duplicate",
+          "rawHex": "6461746162617365732f73616c646f7661756c742e64620a6461746162617365732f73616c646f7661756c742e64620a",
+          "accepted": false,
+          "inputDistinct": true
+        }
+      ],
+      "fullMainEmptyListingReproduction": {
+        "actualBudgetFilesAndAdmitAndRestoreAndMain": true,
+        "nativeResultsStubbed": true,
+        "selectedCallsStubbed": 7,
+        "walletCallsStubbed": 9,
+        "databaseFileSetExactlyRestored": true,
+        "restorationStatus": "verified",
+        "passingPacketWrittenInTempDir": true,
+        "allThreeDbReceipts": [
+          {
+            "files": [],
+            "noBudgetDbOrSidecars": true
+          },
+          {
+            "files": [],
+            "noBudgetDbOrSidecars": true
+          },
+          {
+            "files": [],
+            "noBudgetDbOrSidecars": true
+          }
+        ]
+      },
+      "externalProcessOrDeviceCalls": 0,
+      "allModuleRootsAndStoresTempFenced": true
+    },
+    "bindingsAndLogAbiChecks": {
+      "fileBindings": [
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native03.py",
+          "sha256": "417ace90ad7751c9ce38ce33c05e510a711dc6c0bbbf52cc79f6d59d6aac7be1",
+          "bytes": 27786
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\receipt.json",
+          "sha256": "4ce0e5f69b5d5e8e79bececc0d90f091fdce0289cd92af929a68b4d13679bd36",
+          "bytes": 8835
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller-quality02.json",
+          "sha256": "b6f3be66018863a441496f2a3a9e7af09e5dffbc8cf149d0116cc0d648937e7d",
+          "bytes": 52019
+        }
+      ],
+      "receiptBoundFiles": [
+        {
+          "version": "01",
+          "receiptSha256": "f47805218b6409b4bdc29549d37bef0dfefeff9a4e7792118d63104cd01d6820",
+          "allExactHashAndSizeMatch": true,
+          "count": 9
+        },
+        {
+          "version": "02",
+          "receiptSha256": "ab0b9f935d9c17f2ab8a877b20f560b03d3c724261030d10c9f23d3d827f22b8",
+          "allExactHashAndSizeMatch": true,
+          "count": 14
+        },
+        {
+          "version": "03",
+          "receiptSha256": "4ce0e5f69b5d5e8e79bececc0d90f091fdce0289cd92af929a68b4d13679bd36",
+          "allExactHashAndSizeMatch": true,
+          "count": 15
+        }
+      ],
+      "optimizedRefusal": {
+        "returncode": 1,
+        "stdoutHex": "",
+        "stderrHex": "514120617373657274696f6e732072657175697265206e6f726d616c20507974686f6e0d0a",
+        "beforeImportsOrDeviceActions": true
+      },
+      "frozenHelpers": [
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-goal-green02.py",
+          "sha256": "d7473bb74df5cdfdba3ff6be3d02177986f89ab2edd0275f61fbbe248a157538",
+          "expected": "d7473bb74df5cdfdba3ff6be3d02177986f89ab2edd0275f61fbbe248a157538"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-history03.py",
+          "sha256": "cf9ea6d1fac3acfc775d6efba427a7531d4fd5d3e94a88921c14909394325565",
+          "expected": "cf9ea6d1fac3acfc775d6efba427a7531d4fd5d3e94a88921c14909394325565"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-history02.py",
+          "sha256": "b2cda424b7f106e232f1df07f9fa88a98392e9500f1af7228c9f18067bb79b45",
+          "expected": "b2cda424b7f106e232f1df07f9fa88a98392e9500f1af7228c9f18067bb79b45"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup04.py",
+          "sha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+          "expected": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline02.py",
+          "sha256": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+          "expected": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-statistics-native13.py",
+          "sha256": "27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2",
+          "expected": "27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f03-native03.py",
+          "sha256": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6",
+          "expected": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6"
+        }
+      ],
+      "historicalNativeLogABIs": [
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-green-normal02.log",
+          "sha256": "b1087c357352d1f2905edc44e134dc7eaee89c0410c0a44acfd739be1677d912",
+          "bytes": 793,
+          "completed": 1
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-res-green-normal02.log",
+          "sha256": "f983c68b12b24d51616fddbcb2cfba53c2718017afb9872943def1f8aa6dbffa",
+          "bytes": 798,
+          "completed": 1
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-hist-ext-normal02.log",
+          "sha256": "d0595cbc39bbd71b54fb8ca65e87fa9ae0be4eb67853838d1c7a602d43a44d76",
+          "bytes": 790,
+          "completed": 1
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-gr-wallet-before02.log",
+          "sha256": "d1bd262e48d1698c0815e808b316032a7c620d944e89d2b48981d4f9506f187e",
+          "bytes": 771,
+          "completed": 1
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f17-budgets\\persistence66.log",
+          "sha256": "4ef36d87053bc9caf2677b0870bd6fc6dd2cb20faf52b22dda2c59785c877eff",
+          "bytes": 3590,
+          "completed": 5
+        }
+      ]
+    },
+    "originalNegativeControls": 72,
+    "priorCustodyControls": 16,
+    "newGraceControls": 16,
+    "sameOriginal600SecondTimeoutObjectInActualRunAndFullMain": true,
+    "graceErrors": [
+      "OSError",
+      "KeyboardInterrupt"
+    ],
+    "hostPollStates": [
+      "pending None",
+      "unknown exception",
+      "completed 0",
+      "completed 3"
+    ],
+    "budgetsSeconds": [
+      600,
+      60
+    ],
+    "noTimeoutExportOrPassingPacket": true,
+    "noKillOrTerminate": true,
+    "exactInverse03To02Text": true,
+    "onlyChangedFunctionAsts": [
+      "run",
+      "configure"
+    ],
+    "everyOtherFunctionAndNonFunctionAstPreservedByExactInverse": true,
+    "genuineNegativeMutations": "Packaged controls explicitly compare changed source/APK bytes, mutated JSON/log/native PNG/glyph/posting fixtures to their positives before invoking actual validators. Independent listing cases use seven distinct byte inputs with exact raw hex retained.",
+    "localBUILD12ProfileValidated": true,
+    "sourceBindings": 303,
+    "totalBindings": 305,
+    "allImportedEvidenceRootAndStoreGlobalsTempDirFenced": true,
+    "realEvidenceDirectorySnapshotUsed": false,
+    "externalProcessCallsDuringImportedControls": 0,
+    "deviceCalls": 0,
+    "sdkCalls": 0,
+    "applicationOrFinancialReplay": false,
+    "worktreeMutations": 0,
+    "gitMutations": 0
+  },
+  "decision": "SPEC03 changes required. Preserve candidate03 and all predecessor evidence. Do not start QUALITY03 or selected native dispatch for03. Prepare only the minimal known-main-database witness successor and fresh direct/full-main controls, then obtain fresh independent reviews.",
+  "limits": [
+    "No real ADB, SDK, device, target process, current installed APK, OS or wallet was observed or changed. Host Python only; all imported controller process/device APIs were stubbed to raise.",
+    "BUILD12's305 local source/APK bindings and retained log/export originals were verified offline. Build/JVM/lint/install receipts are historical inputs and were not rerun.",
+    "No combined budget UI, foreign fixture budget reader, actual reader, pointer, physical device or release acceptance is implied.",
+    "The empty-listing finding demonstrates unsafe acceptance of specific byte inputs; it does not assert that a particular SDK/ADB transport produces them."
+  ],
+  "reviewedAtUTC": "2026-10-29T19:01:04.404096+00:00"
+}

@@ -1,0 +1,9 @@
+def finish_recurring_instrumentation(process, errors):
+    if process.poll() is not None:
+        return False
+    try:
+        process.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        errors.append("Recurring native phase pending after bounded wait; retain durable checkpoint and offline state for outer AM/exact-wallet recovery; no stop requested")
+        return True
+    return False

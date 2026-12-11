@@ -1,0 +1,9 @@
+from pathlib import Path
+home = Path(__file__).parent
+raw = (home/'review_controls.py').read_bytes()
+old = b"assert len(raw) == row['bytes'] and sha(raw) == row['sha256'], row"
+new = b"assert ('bytes' not in row or len(raw) == row['bytes']) and sha(raw) == row['sha256'], row"
+assert raw.count(old) == 1
+with (home/'review_controls02.py').open('xb') as stream: stream.write(raw.replace(old,new))
+with (home/'attempt01-failure.txt').open('xb') as stream:
+    stream.write(b'Four actual-main cases passed: positive LF111, header LF65, positive CRLF111, header CRLF65. Final audit raised KeyError bytes because BUILD12 profile rows contain hashes without byte lengths. Version02 accepts optional size but always requires exact SHA256. Original script retained. A PowerShell inline-quoted preparation attempt then refused at parse time before execution; this saved Python preparation avoids shell nesting. No candidate/source/evidence mutation.\n')

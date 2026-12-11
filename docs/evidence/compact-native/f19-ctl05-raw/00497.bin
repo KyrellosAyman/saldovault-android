@@ -1,0 +1,125 @@
+"""Pure initial More viewport and current UID protocols, with SDK/process denial."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+from contextlib import ExitStack, redirect_stdout
+from unittest.mock import patch
+from copy import deepcopy
+import importlib.util
+import io
+import json
+import runpy
+import subprocess
+import xml.etree.ElementTree as ET
+
+HOME = Path(__file__).parent
+SOURCE = HOME.parent / 'compact-f19-baseline04.py'
+CALLS = [];CHECKS = []
+
+
+def deny(*args, **kwargs):
+    CALLS.append(repr(args));raise AssertionError('No SDK/process action allowed')
+
+
+def refuse(name, before, changed, action):
+    assert changed != before, 'Negative did not mutate intended bytes'
+    try: action()
+    except AssertionError as error: CHECKS.append({'name': name, 'failure': repr(error), 'intendedBytesChanged': True})
+    else: raise AssertionError('Oracle admitted mutation: ' + name)
+
+
+with ExitStack() as stack:
+    for name in ('Popen', 'run', 'call', 'check_call', 'check_output', 'getoutput', 'getstatusoutput'): stack.enter_context(patch.object(subprocess, name, side_effect=deny))
+    spec = importlib.util.spec_from_file_location('f19_extra_target04', SOURCE);m = importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+    helper_spec = importlib.util.spec_from_file_location('f19_fixture_builder04', HOME / 'self_controls.py');helper = importlib.util.module_from_spec(helper_spec);helper_spec.loader.exec_module(helper)
+    start = (m.c.BASE_EV / 'f03-gui07/start.xml').read_bytes()
+    native_root = ET.fromstring(start)
+    assert len(native_root) == 1 and {n.get('package') for n in native_root.iter('node')} == {m.PACKAGE}, 'Retained active-app hierarchy calibration differs'
+    positive = helper.synthetic_more(m, start);page = m.baseline(positive)
+    assert len(page['observedNativeLabels']) == 8 and page['unobservedSourceRows'] and page['sourceF19DestinationsAbsent'] == m.ABSENT
+    prefix_tree = ET.fromstring(positive);prefix_body = next(n for n in prefix_tree.iter('node') if n.get('class') == 'android.widget.ScrollView')
+    for node in list(prefix_body)[5:]: prefix_body.remove(node)
+    assert len(m.baseline(ET.tostring(prefix_tree))['observedNativeLabels']) == 5
+    partial_tree = ET.fromstring(positive);partial_body = next(n for n in partial_tree.iter('node') if n.get('class') == 'android.widget.ScrollView')
+    expected = [label for group, rows in m.GROUPS for label in [group, *rows]]
+    for label, box in [(expected[8], '[21,930][519,970]'), (expected[9], '[21,1030][519,1080]')]:
+        ET.SubElement(partial_body, 'node', {'text': label, 'package': m.PACKAGE, 'enabled': 'true', 'bounds': box})
+    partial = m.baseline(ET.tostring(partial_tree));assert len(partial['observedNativeLabels']) == 10
+    assert not partial['nativeLabelBounds'][-1]['fullyContainedNativeBounds'] and partial['unobservedSourceRows']
+    ancestry = []
+    for role, source in [('input-target', start), ('required-prefix', positive), ('selected-navigation', positive)]:
+        original = ET.fromstring(source);parents = {child: parent for parent in original.iter() for child in parent}
+        leaf = next(n for n in original.iter('node') if n.get('text') == ('Capture' if role == 'required-prefix' else 'More') and (role != 'selected-navigation' or n.get('bounds') == '[405,1125][540,1144]'))
+        chain = [];node = leaf
+        while node.tag == 'node': chain.append(node);node = parents[node]
+        for index in range(len(chain)):
+            for attribute, value in [('package', 'evil.app'), ('visible-to-user', 'false'), ('enabled', 'false')]:
+                tree = ET.fromstring(source);p = {child: parent for parent in tree.iter() for child in parent}
+                changed_leaf = next(n for n in tree.iter('node') if n.get('text') == ('Capture' if role == 'required-prefix' else 'More') and (role != 'selected-navigation' or n.get('bounds') == '[405,1125][540,1144]'))
+                node = changed_leaf
+                for _ in range(index): node = p[node]
+                node.set(attribute, value);mutated = ET.tostring(tree)
+                name = role + ':path-' + str(index) + ':' + attribute
+                refuse(name, source, mutated, lambda raw=mutated: m.more_target(raw) if role == 'input-target' else m.baseline(raw))
+                CHECKS[-1].update(syntheticContractMutation=True, actualNativeReproduction=False)
+                ancestry.append({'role': role, 'pathIndex': index, 'attribute': attribute})
+    unrelated_disabled = []
+    for role, source in [('input-target', start), ('required-prefix', positive)]:
+        tree = ET.fromstring(source);parents = {child: parent for parent in tree.iter() for child in parent}
+        node = next(n for n in tree.iter('node') if n.get('content-desc') == 'Add entry')
+        while node.get('clickable') != 'true': node = parents[node]
+        node.set('enabled', 'false');mutated = ET.tostring(tree);assert mutated != source
+        result = m.more_target(mutated) if role == 'input-target' else m.baseline(mutated)
+        assert result;unrelated_disabled.append({'role': role, 'syntheticContractMutation': True, 'acceptedUnrelatedDisabledControl': True})
+    for name in ['missing-required-prefix', 'duplicate-row', 'row-order', 'foreign-content', 'foreign-root-node', 'unknown-content', 'wrong-selected', 'unselected-more', 'duplicate-more', 'malformed-bounds', 'clipped-required-prefix', 'hidden-required-prefix', 'hidden-more', *m.ABSENT]:
+        tree = ET.fromstring(positive);body = next(n for n in tree.iter('node') if n.get('class') == 'android.widget.ScrollView')
+        parents = {child: parent for parent in tree.iter() for child in parent}
+        leaf = next(n for n in tree.iter('node') if n.get('text') == 'More' and n.get('bounds') == '[405,1125][540,1144]')
+        selected = leaf
+        while selected.get('selected') != 'true': selected = parents[selected]
+        if name == 'missing-required-prefix': body.remove(body[1])
+        elif name == 'duplicate-row': body.append(deepcopy(body[-1]))
+        elif name == 'row-order': first = body[0];body.remove(first);body.insert(1, first)
+        elif name == 'foreign-content': body[-1].set('package', 'evil.app')
+        elif name == 'foreign-root-node': tree[0].set('package', 'evil.app')
+        elif name == 'unknown-content': body[-1].set('text', 'Unknown native destination')
+        elif name in ('wrong-selected', 'unselected-more'):
+            selected.set('selected', 'false')
+            if name == 'wrong-selected': parents[selected][0].set('selected', 'true')
+        elif name == 'duplicate-more': tree.append(deepcopy(selected))
+        elif name == 'malformed-bounds': body[0].set('bounds', 'garbage')
+        elif name == 'clipped-required-prefix': body[0].set('bounds', '[21,90][519,130]')
+        elif name == 'hidden-required-prefix': body[0].set('visible-to-user', 'false')
+        elif name == 'hidden-more': selected.set('visible-to-user', 'false')
+        else: ET.SubElement(body, 'node', {'text': name, 'package': m.PACKAGE, 'enabled': 'true', 'bounds': '[21,930][519,970]'})
+        mutated = ET.tostring(tree);refuse(name, positive, mutated, lambda value=mutated: m.baseline(value))
+    fixtures = [];uid_positive = []
+    for phase, sha in [('before02', '4f475407fa8203de9445384b4d6a702f90d0e0cb74a62ebdbe8637151fa9d15e'), ('after02', 'c20695c19c399af1d19e3a59ce2e639bae91fc873194df378e3182204283b3ab')]:
+        package_path = m.c.BASE_EV / ('f17-runtime12-retry05-' + phase) / 'package.txt';package = package_path.read_bytes();assert m.c.digest(package) == sha
+        uid_path = package_path.with_name('app-uid.txt');uid = uid_path.read_bytes();assert m.c.digest(uid) == '7d26141d1875afb523c5152786e4d35a2b73ebd9c8d4e6d4b964ecc14b0c4654'
+        fixtures += [{'path': str(path), 'bytes': path.stat().st_size, 'sha256': m.c.digest(path.read_bytes())} for path in (package_path, uid_path)]
+        for newline in ('LF', 'CRLF'):
+            p = package.replace(b'\r\n', b'\n');u = uid.replace(b'\r\n', b'\n')
+            if newline == 'CRLF': p = p.replace(b'\n', b'\r\n');u = u.replace(b'\n', b'\r\n')
+            assert m.application_uid(p, u) == 10236;uid_positive.append({'fixture': phase, 'newline': newline, 'uid': 10236})
+    for name, raw in [('malformed-uid', b'uid=10236\n'), ('duplicate-uid', b'10236\n10236\n'), ('uid-leading-space', b' 10236\n'), ('uid-trailing-space', b'10236 \n'),
+                      ('shell-uid', b'2000\n'), ('root-uid', b'0\n'), ('system-uid', b'1000\n'), ('foreign-user-uid', b'110236\n'), ('low-domain', b'9999\n'), ('high-domain', b'20000\n'), ('uid-mismatch', b'10237\n')]:
+        refuse(name, uid, raw, lambda value=raw: m.application_uid(package, value))
+    for name, old, new in [('duplicate-appId', b'    appId=10236', b'    appId=10236\n    appId=10236'), ('appId-mismatch', b'appId=10236', b'appId=10237'),
+                           ('wrong-package', b'Package [com.saldovault.app]', b'Package [evil.app]'), ('not-debuggable', b'DEBUGGABLE', b'RELEASE_ONLY'),
+                           ('foreign-user-domain', b'    User 0:', b'    User 10:')]:
+        changed = package.replace(old, new);refuse(name, package, changed, lambda value=changed: m.application_uid(value, uid))
+    with patch.object(sys, 'argv', [str(SOURCE), '--help']), redirect_stdout(io.StringIO()) as output:
+        try: runpy.run_path(str(SOURCE), run_name='__main__')
+        except SystemExit as error: assert error.code == 0
+        else: raise AssertionError('Help did not exit')
+    assert '--run-uuid' in output.getvalue() and not CALLS
+    result = {'status': 'pass', 'controllerSha256': m.c.digest(SOURCE.read_bytes()), 'negativeChecks': CHECKS, 'uidPositiveProtocols': uid_positive,
+        'initialViewportPositivePrefixes': [5, 8, 10], 'partialObservationRetained': partial['nativeLabelBounds'][-1], 'currentPackageFixturePins': fixtures,
+        'syntheticAncestorRefusals': ancestry, 'unrelatedDisabledBoundaries': unrelated_disabled,
+        'activeAppTreeCalibration': {'path': str(m.c.BASE_EV / 'f03-gui07/start.xml'), 'sha256': m.c.digest(start), 'rootCount': 1, 'packages': [m.PACKAGE],
+                                     'scope': 'Only the active-app hierarchy is constrained; actual full window dumps may retain system auxiliary windows.'},
+        'importAndHelpExternalCalls': len(CALLS), 'helpExitCode': 0, 'syntheticMoreFixture': True, 'nativeAcceptance': False}
+    with (HOME / 'extra-controls04.json').open('xb') as stream: stream.write((json.dumps(result, indent=2) + '\n').encode('utf-8'))
+    print(json.dumps({'status': 'pass', 'negativeChecks': len(CHECKS), 'uidPositiveProtocols': len(uid_positive), 'externalCalls': 0, 'help': 'pass'}))

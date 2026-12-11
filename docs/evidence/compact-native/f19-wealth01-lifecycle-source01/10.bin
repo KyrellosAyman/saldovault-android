@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "review": "WEALTH-01 Task2 lifecycle SPEC source review01",
+  "reviewer": "wealth01_lifecycle_spec01",
+  "status": "SPEC_SOURCE_APPROVED_EXECUTION_PENDING",
+  "verdict": "No concrete blocking Task2 specification defect found in the exact source candidate.",
+  "reviewMode": "Fresh source-only review; no Gradle, Kotlin/compiler, SDK, device, app database, or test execution.",
+  "root": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation",
+  "rootHead": "648dd245f61e8a193f1f59361e717020137444e4",
+  "candidate": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-lifecycle-green01/ManualAssets.kt",
+  "candidateSha256": "b33647a259c580c278786b2b4d254916aa7ee0ef5cac970d843c00815b34eba3",
+  "findings": [],
+  "countBlockingFindings": 0,
+  "reviewedScope": [
+    "Approved design, Task2 implementation plan, external candidate scope/manifest, all26 lifecycle test bodies, all11 scalar recognition tests, JournalOperationsTest managed funding regressions.",
+    "Header normalization, typed request normalization, canonical UUID and whole-millisecond dates, descriptive positive decimal units, optional known basis, evidence identifier shape.",
+    "Contiguous sorted event replay, CREATE-only initial recognition, active effective-date ordering, lifecycle disposal/reopening, latest eligible active ESTIMATE/DISPOSE undo, exact retained reversal time/reason/evidence.",
+    "Exact CREATE/ESTIMATE shared scalar builder; dedicated whole-holding TRANSFER cash/carrying/equity economics; known-basis gain and unknown basis; no INCOME/EXPENSE economic postings.",
+    "Metadata-only zero CREATE, unchanged ESTIMATE, zero/zero DISPOSE and corresponding VOID; positive/zero and zero/positive disposal.",
+    "Exact normalized operation retry before expected-revision and fresh active funding/receipt checks; changed payload refusal; later archive retry and historical archived cash.",
+    "Fresh exact complete candidate receipt consent with explicit reason; retained original receipt facts validated individually despite later receipts or reversal; current RecordMatcher exact sign/amount/currency and24hour scope.",
+    "Whole-state unique headers, event IDs, planned journal IDs and operation keys; exact account/equity ownership; missing/extra/forged/orphan rows; exact journal metadata, legs, key, evidence and reversal linkage.",
+    "Per-holding prepare accepting other legitimate managed holdings and shared equity; complete-state validator remains the all-header ownership boundary.",
+    "Exact individual account range checks using Ledger.balance; MAXholding plus ordinary bank8750 allowed when individual balances fit; cash1 plus proceedsMAX rejected; no aggregate Valuator admission check or invented overdraft rule.",
+    "Input list isolation inspection, no in-place mutation, no new dependencies, no app/JSON/Room framework, no generated IDs or clocks, no generic refactor."
+  ],
+  "sourceObservations": [
+    {
+      "lines": "38-46, 143-153",
+      "observation": "Accepted valuationEntry extraction is nonempty and byte-exact against Root scaffold; CREATE and ESTIMATE use the same builder."
+    },
+    {
+      "lines": "49-63, 214-242",
+      "observation": "Normalization rejects invalid canonical identities, negative money, incomplete unit pairs, unsupported precision/scale, future-effective relative to recorded time, and non-millisecond/unrepresentable Instants."
+    },
+    {
+      "lines": "66-92",
+      "observation": "Existing local history/account/journal integrity is checked, then an exact normalized full request retry returns the original event/journal with current derived state; only new requests reach stale-revision, active funding and current candidate checks."
+    },
+    {
+      "lines": "101-125",
+      "observation": "Global validation sees all headers/events; rejects duplicate/colliding document event/header IDs, duplicate event IDs/journal plans/operation keys, unowned managed purposes, valuation accounts and reserved or reversal-linked journals."
+    },
+    {
+      "lines": "128-175",
+      "observation": "Replay's active stack excludes VOID; latest target is removed, previous state/effective date restored and undo target recomputed. Initial CREATE, nonlatest and already-voided targets cannot be undone."
+    },
+    {
+      "lines": "154-171",
+      "observation": "Dispose keeps carrying/proceeds/basis/gain separate and emits only nonzero balanced cash/managed/equity legs. VOID creates exact opposite postings at original effective time."
+    },
+    {
+      "lines": "177-211",
+      "observation": "Historical account copies clear archive only for validation, preserving input rows; fresh candidate validation retains archived-account REVERSAL exemption. Historical receipts compare complete retained canonical originals and match each alone, so later reversal cannot suppress original fact validation."
+    },
+    {
+      "lines": "81-83, 201-205",
+      "observation": "Fresh consent completeness uses current full candidate set. Historical validation intentionally cannot reconstruct journal insertion time; later unrelated receipts do not invalidate earlier valid consent."
+    },
+    {
+      "lines": "209-211",
+      "observation": "Touched-account exact ranges and holding carrying equality are checked. Shared equity is included; combined wealth is not used as an admission guard."
+    },
+    {
+      "lines": "228, 237",
+      "observation": "Incoming consent entries and posting lists are copied through map/sorted canonical values; event histories and accounts/entries are read or concatenated. No retained caller-mutable list alias found in prepared output by source inspection."
+    }
+  ],
+  "testAssessment": {
+    "lifecycleTests": 26,
+    "scalarRecognitionTests": 11,
+    "executionByReviewer": false,
+    "currentCandidateGreen": false,
+    "selectedRootRed": "1 AssertionError, 0errors against unsupported public preparation scaffold; separately retained.",
+    "fullRootScaffoldRed": {
+      "tests": 26,
+      "failures": 25,
+      "errors": 0,
+      "placeholderUnsupportedOperationExceptions": 21,
+      "plainAssertionErrors": 3,
+      "junitComparisonFailures": 1,
+      "passingFundingPredicateControls": 1
+    },
+    "classification": "Do not claim25 independently reached behavioral REDs. Most branches were blocked by preparation placeholder.",
+    "all26BodiesReviewed": true,
+    "sourceCoverage": "Numerical oracles and relevant invalid/valid lifecycle cases inspected; this is not evidence of executed candidate behavior.",
+    "additionalMandatoryTask2SourceFixOrRegression": "None identified by this SPEC review. Actual focused/full-core GREEN remains Root's next evidence gate."
+  },
+  "integrationObligations": [
+    "Task3 app commands compare incoming normalized header with stored immutable header on retry; one-header core prepare cannot recover prior header payload.",
+    "Task3 strict JSON/version/integer decoding and evidence document existence.",
+    "Task3 inside ledgerTransaction, recompute fresh receipt candidates, write header/event/accounts before optional journal, validate prospective posting and final owning state including metadata-only and exact retries.",
+    "Task3 whole-state validate must receive every owning header/event/account/journal and reject managed funding references at their owning boundaries; do not use single-header prepare as global validation.",
+    "Task3 restore validates complete state before destructive clears and proves rollback/encrypted reopen/roundtrip.",
+    "Task3/4 account rename/archive, generic post/reverse/reconcile and app capture/import/payment/goal/recurring/instrument funding boundaries.",
+    "Task4 UI handles valid aggregate wealth overflow while exact core Valuator/conversion exceptions remain intact.",
+    "Future WEALTH02 owners compose explicit domain validation; unknown managed purposes remain rejected now, with no bypass Boolean."
+  ],
+  "limitations": [
+    "Source approval is bounded to this exact candidate and approved pure-core scope, not WEALTH01 completion, app integration, release readiness or database atomicity.",
+    "No compiler/test/device execution. Candidate GREEN does not exist in this receipt.",
+    "No claim that historical consent can reconstruct which ordinary journals existed at original disposal insertion; ordinary journals lack insertion timestamps.",
+    "Existing exact24hour matcher limits remain.",
+    "No need found for a new dependency, service, abstraction, schema, generic event framework or review-driven refactor."
+  ],
+  "inputs": [
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-lifecycle-green01/ManualAssets.kt",
+      "sha256": "b33647a259c580c278786b2b4d254916aa7ee0ef5cac970d843c00815b34eba3",
+      "bytes": 16707,
+      "expectedPinVerified": true
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-lifecycle-green01/manifest01.json",
+      "sha256": "96fdbf0e7d0f355c3409116e10056886cbc6dd1d307de34126ac03767e83b1c1",
+      "bytes": 5845,
+      "expectedPinVerified": true
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-lifecycle-green01/scope01.md",
+      "sha256": "4bf495592518ec7440cff55314b7054a2b2ae3f2c99e8b1bb2b31a799b50acf8",
+      "bytes": 5398,
+      "expectedPinVerified": true
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/core/src/main/kotlin/com/saldovault/core/ManualAssets.kt",
+      "sha256": "9cdb3e526fac75efb9026af5ed0253eff788ebd0fafac40704df606d6f9eb714",
+      "bytes": 3386,
+      "expectedPinVerified": true
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "sha256": "b7be950c7c34ea4efd3c070c7246bc29316473f5811651f798689ff818ea67c3",
+      "bytes": 7261,
+      "expectedPinVerified": true
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/core/src/test/kotlin/com/saldovault/core/ManualAssetsTest.kt",
+      "sha256": "c10e03abb5fce15877382a718de2783342dd051836303114c41fd85e54a50ba3",
+      "bytes": 26038,
+      "expectedPinVerified": true
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/core/src/test/kotlin/com/saldovault/core/ManualAssetsRecognitionTest.kt",
+      "sha256": "163210358cbc94ec1a754362e5048275bbc0f5f924d125c3eda5b1770ac6df60",
+      "bytes": 5475,
+      "expectedPinVerified": true
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/docs/superpowers/specs/2026-10-29-wealth01-manual-valuations-design.md",
+      "sha256": "05ad154a01dc0c6e452a5e2402e22bac15abe1565bb20e300a8090d9df59f0c8",
+      "bytes": 12029,
+      "expectedPinVerified": true
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/docs/superpowers/plans/2026-10-29-wealth01-manual-valuations.md",
+      "sha256": "76ff88b45c1a929359a8c02591c2c5e2da37f90f04dfa9e21f57ad5b18599e04",
+      "bytes": 15024,
+      "expectedPinVerified": true
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/core/src/main/kotlin/com/saldovault/core/RecordMatcher.kt",
+      "sha256": "ec5475e90d51dcf492f12aea5843ce8f43b2d8b541701d96000f4984c7dc2933",
+      "bytes": 1102,
+      "expectedPinVerified": false
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/core/src/main/kotlin/com/saldovault/core/Money.kt",
+      "sha256": "0354638a865125b44bdf06aec35617fa510e5c41f5f7c2599e8d1a8b1fdddce0",
+      "bytes": 4393,
+      "expectedPinVerified": false
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/core/src/main/kotlin/com/saldovault/core/Reports.kt",
+      "sha256": "ed868ba87eceac257139e175947f3335748f997741bb9ed0779860d6104feac3",
+      "bytes": 2295,
+      "expectedPinVerified": false
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/core/src/test/kotlin/com/saldovault/core/JournalOperationsTest.kt",
+      "sha256": "67c3c2b3650ec0b24aec300bcbef533282fe2b2203ff4a90dd99c3352f648056",
+      "bytes": 6906,
+      "expectedPinVerified": false
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/docs/evidence/compact-native/f19-wealth01-lifecycle-red02-classification01.json",
+      "sha256": "c452183d27bc6db29b247017bf747dc59cd50e197212e6a4d1c4e31913d27cb5",
+      "bytes": 1178,
+      "expectedPinVerified": true
+    }
+  ],
+  "atUtc": "2026-10-30T01:23:54.4095362+00:00"
+}

@@ -1,0 +1,68 @@
+{
+  "ticket": "UX-F18",
+  "reviewKind": "independent specification source re-review, font correction only",
+  "createdUtc": "2026-10-29T10:30:02Z",
+  "preparationOnly": true,
+  "newAcceptance": false,
+  "verdict": "font_correction_approved_at_source_level",
+  "scope": "Re-review only of the frozen source02 font correction and preservation of the previously reviewed baseline/red contract. This reviewer writes only this new receipt; no source, build, device, controller, Git, HTML or prior receipt change.",
+  "supersedes": {
+    "receipt": "docs/evidence/compact-native/f18-goals-spec-review01.json",
+    "finding": "F18-SPEC-01",
+    "meaning": "The P2 font binding finding is closed for the exact source02 SHA below. Source01 and its finding remain preserved. Other source-only limits are unchanged."
+  },
+  "inputs": {
+    "source02": {
+      "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+      "sha256": "aa7609c209bd38c2fe9de81bc7ba1583e6c0f538b67eb0de376712b761bb7093"
+    },
+    "producerReceipt02": {
+      "path": "docs/evidence/compact-native/f18-goals-producer02.json",
+      "sha256": "6464e503b567b6a15349c537a0103860bc2f4f986bcb407371e8391734782d37"
+    },
+    "preservedSource01": {
+      "path": "docs/evidence/compact-native/f18-goals-producer01.kt.txt",
+      "sha256": "770167ae6d9cf6a13acdb427fbb2b2f0928ee2f1f09c0b856c52c22d9d712736"
+    }
+  },
+  "findings": [],
+  "correctionChecks": [
+    {
+      "contract": "Expected font is explicit and immutable",
+      "result": "source_verified",
+      "lines": [64, 65, 108, 109],
+      "evidence": "One private val expectedFontScale requires qaExpectedFontScale and admits exactly the strings 1.0 or 2.0 before one Float conversion. It is not inferred from observed context configuration. The original allowed-scale gate remains, followed by equality with that immutable expectation."
+    },
+    {
+      "contract": "Each case, render and actual text layout is bound",
+      "result": "source_verified",
+      "lines": [139, 150, 161, 163, 207, 212, 214, 231, 241, 278],
+      "evidence": "Context equality is required in environment, before each case, before render and in each paint. Activity configuration is checked after launch, in every fixture record, before setContent, per paint and before Activity close. Every TextLayoutResult.layoutInput.density.fontScale must equal the same expected value before paint reconstruction or acceptance. Preimage, case and paint records retain the expected and corresponding actual fonts."
+    },
+    {
+      "contract": "Existing safety and red contract are retained",
+      "result": "source_verified",
+      "evidence": "Read-only unified diff is limited to expected-font admission, checks and records. An independent assert-based comparison confirmed exact source-text equality for rawWallet, syncDirectory, write, frame, denied, imeVisible, geometry, reveal, showArchived and contract. The no-write copied-state scope, raw preimage/guard, screenshot ownership, native placement/geometry, multiline paint predicates and exclusive namespaces are unchanged. The four-mode loop still starts partial-en-dark, and unchanged contract still checks the missing exact Target label before contract paint checks. Valid font admission is therefore required before reaching the intended red; no runtime red is claimed."
+    }
+  ],
+  "invocationRequirement": "For each F18 goal baseline/red invocation, the coordinator must pass qaExpectedFontScale exactly 1.0 or 2.0 corresponding to the independently selected and admitted font. Use a distinct evaluationLabel for each method/font. This review did not inspect or modify a controller.",
+  "verification": {
+    "allThreeInputHashesMatched": true,
+    "independentUnifiedDiffInspected": true,
+    "independentReadOnlySourceAssertions": "Passed exact frozen hashes; ten unchanged safety/contract helpers; immutable strict argument; four context equality sites; Activity launch/helper/final checks; actual paint density check; case/paint evidence fields; original case and red order.",
+    "authorProtocolModelRuntimeStatus": "The author's two positive and eighteen negative protocol-model cases are static/model evidence only. This reviewer did not treat them as Android admission proof or repeat them as runtime checks.",
+    "reviewReceiptJsonParsed": true,
+    "compiled": false,
+    "instrumentationExecuted": false,
+    "runtimeFontMismatchRefusalObserved": false,
+    "runtimeRedObserved": false,
+    "pixelsInspected": false,
+    "deviceOrControllerAction": false,
+    "gitAction": false
+  },
+  "remainingLimits": [
+    "Source approval closes only F18-SPEC-01 for source02. Independent quality review, build/lint, exact APK/device admission and controller expectation binding remain separate.",
+    "Baseline, intended missing-label red, both native font matrices, native font mismatch refusal and original raw SQL/OS readback have not been observed by this reviewer.",
+    "Copied presentation does not establish persistence/history, TalkBack/keyboard, acoustic output or release acceptance. The synchronous Activity close still requires the coordinator's external bound."
+  ]
+}

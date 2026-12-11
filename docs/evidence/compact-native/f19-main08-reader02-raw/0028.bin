@@ -1,0 +1,3 @@
+def verify_identity(identity):
+    if identity.strip() != AVD.encode():
+        raise RuntimeError("Refusing an unverified debug QA emulator")

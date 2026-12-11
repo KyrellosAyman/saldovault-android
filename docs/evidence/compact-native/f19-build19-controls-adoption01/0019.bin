@@ -1,0 +1,52 @@
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import hashlib
+import importlib.util
+import json
+import subprocess
+
+HOME=Path(__file__).parent
+spec=importlib.util.spec_from_file_location('b19_contract_base',HOME/'selfcheck19-02.py')
+s=importlib.util.module_from_spec(spec);spec.loader.exec_module(s)
+
+def main():
+    checks=[]
+    def deny(*a,**k):raise AssertionError('Real subprocess forbidden')
+    with ExitStack() as processes:
+        for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):processes.enter_context(patch.object(subprocess,name,side_effect=deny))
+        m=s.load('json')
+        long_root=Path('D:/'+('x'*210))
+        try:s.preflight(m,long_root)
+        except AssertionError as error:assert 'Composed fixture path too long before setup' in str(error)
+        else:raise AssertionError('Long fixture path admitted')
+        assert not (long_root/'root').exists() and not (long_root/'art').exists()
+        checks.append('long-path-refused-before-fixture-mkdir')
+        fixture=s.t.fixture
+        for case in ('wrong-parent18-hash','extra-FX-delta','wrong-old-test-pair'):
+            def altered(m,allowed,kind):
+                root,art,p,repin=fixture(m,allowed,kind)
+                if case=='wrong-old-test-pair':p['pairs']['old'][1]={**p['pairs']['old'][1],'sha256':'0'*64}
+                else:
+                    path=m.c.BASE_EV/'f19-wealth01-strict-source-pins19.json'
+                    data=json.loads(path.read_bytes())
+                    if case=='wrong-parent18-hash':data['baseSourcePinsSha256']='0'*64
+                    else:data['sourceDeltaFrom18'].append('app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt')
+                    s.t.write(path,data)
+                    for row in p['metadata']:
+                        if row['path'].endswith('/f19-wealth01-strict-source-pins19.json'):row.update(bytes=path.stat().st_size,sha256=s.sha(path.read_bytes()))
+                repin();return root,art,p,repin
+            s.t.fixture=altered
+            s.t.scenario('json',case=case)
+            assert s.t.RESULTS[-1]['sdkClients']==0 and s.t.RESULTS[-1]['nativeInvocations']==0
+            checks.append(case+':refused-before-dispatch')
+    report=dict(status='pass',checks=checks,realSDKCalls=0,rootWrites=0,mainScenarios=s.t.RESULTS,
+        scope='Only BUILD19 parent18/sourceDelta/old18 pair branches and pre-setup maximum path refusal')
+    destination=HOME/'new-contract-verification19-03.json'
+    with destination.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',report=str(destination),sha256=hashlib.sha256(destination.read_bytes()).hexdigest())))
+
+if __name__=='__main__':main()

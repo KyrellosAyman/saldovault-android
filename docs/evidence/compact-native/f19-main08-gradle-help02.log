@@ -1,0 +1,37 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Task :help
+Detailed task information for :core:test
+
+Path
+     :core:test
+
+Type
+     Test (org.gradle.api.tasks.testing.Test)
+
+Options
+     --debug-jvm     Enable debugging for the test process. The process is started suspended and listening on port 5005.
+
+     --no-debug-jvm     Disables option --debug-jvm.
+
+     --fail-fast     Stops test execution after the first failed test.
+
+     --no-fail-fast     Disables option --fail-fast.
+
+     --test-dry-run     Simulate test execution.
+
+     --no-test-dry-run     Disables option --test-dry-run.
+
+     --tests     Sets test class or method name to be included (in addition to the test task filters), '*' is supported.
+
+     --rerun     Causes the task to be re-run even if up-to-date.
+
+Description
+     Runs the test suite.
+
+Group
+     verification
+
+BUILD SUCCESSFUL in 7s
+1 actionable task: 1 executed

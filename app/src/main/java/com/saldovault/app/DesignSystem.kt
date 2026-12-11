@@ -53,7 +53,8 @@ import androidx.compose.ui.unit.sp
             if(icon!=null)Icon(painterResource(icon),contentDescription=null,tint=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.size(20.dp))
             Text(label,modifier=Modifier.weight(1f))
             if(value!=null)Text(value,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(if(LocalArabic.current)"‹"else"›",color=MaterialTheme.colorScheme.onSurfaceVariant)
+            // Bidi mirrors this neutral glyph in RTL.
+            Text("›",color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -74,13 +75,14 @@ import androidx.compose.ui.unit.sp
     SectionLabel(tr("Plan & organize","التخطيط والتنظيم"))
     listOf(Triple("bills",tr("Recurring expenses","المصروفات المتكررة"),R.drawable.lc_receipt),Triple("categories",tr("Categories & icons","الفئات والأيقونات"),R.drawable.lc_shopping_cart),Triple("budgets",tr("Budgets","الميزانيات"),R.drawable.lc_wallet),Triple("goals",tr("Savings goals","أهداف الادخار"),R.drawable.lc_piggy_bank)).forEach { (route,label,icon)->MenuRow(label,icon=icon,modifier=restore(route)){open(route)} }
     SectionLabel(tr("Manage","الإدارة"))
+    MenuRow(tr("Holdings","الأصول"),icon=R.drawable.lc_wallet,modifier=restore("wealth")){open("wealth")}
     MenuRow(tr("Currencies & rates","العملات وأسعار الصرف"),icon=R.drawable.lc_coins,modifier=restore("rates")){open("rates")}
     MenuRow(tr("Backup & restore","النسخ والاستعادة"),icon=R.drawable.lc_shield_check,modifier=restore("backup")){open("backup")}
     MenuRow(tr("Corrections & history","التصحيح والتاريخ"),icon=R.drawable.lc_receipt,modifier=restore("audit")){open("audit")}
     MenuRow(tr("Settings","الإعدادات"),icon=R.drawable.lc_wrench,modifier=restore("settings")){open("settings")}
 }
 @Composable internal fun WalletNavigation(route:String,open:(String)->Unit) {
-    val labels=listOf(tr("Records","السجل"),tr("Statistics","الإحصائيات"),tr("Accounts","الحسابات"),tr("More","المزيد"))
+    val labels=listOf(tr("Home","الرئيسية"),tr("Statistics","الإحصائيات"),tr("Accounts","الحسابات"),tr("More","المزيد"))
     val icons=listOf(R.drawable.lc_receipt,R.drawable.lc_chart_no_axes_combined,R.drawable.lc_wallet,R.drawable.lc_receipt)
     val measurer=rememberTextMeasurer()
     val minimumLabelWidth=with(LocalDensity.current) {
@@ -94,7 +96,7 @@ import androidx.compose.ui.unit.sp
                     Row(Modifier.fillMaxWidth()) {
                         row.forEach { i->
                             val key=listOf("home","stats","accounts","more")[i]
-                            NavigationBarItem(selected=route==key||(key=="more"&&route !in listOf("home","stats","accounts")),onClick={open(key)},modifier=Modifier.testTag("nav-$key"),colors=NavigationBarItemDefaults.colors(selectedIconColor=MaterialTheme.colorScheme.primary,selectedTextColor=MaterialTheme.colorScheme.primary),icon={if(i==3)Icon(Icons.Default.Menu,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else Icon(painterResource(icons[i]),null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))},label={Text(labels[i],style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().testTag("nav-label-$key"))})
+                            NavigationBarItem(selected=route==key||(key=="more"&&route !in listOf("home","stats","accounts")),onClick={open(key)},modifier=Modifier.testTag("nav-$key"),colors=NavigationBarItemDefaults.colors(selectedIconColor=MaterialTheme.colorScheme.primary,selectedTextColor=MaterialTheme.colorScheme.primary),icon={if(i==0)Icon(Icons.Default.Home,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else if(i==3)Icon(Icons.Default.Menu,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else Icon(painterResource(icons[i]),null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))},label={Text(labels[i],style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().testTag("nav-label-$key"))})
                         }
                     }
                 }

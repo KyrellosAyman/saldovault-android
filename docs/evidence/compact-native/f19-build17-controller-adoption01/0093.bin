@@ -1,0 +1,145 @@
+"""Targeted preparation checks. Adapted GREEN12 bytes are synthetic, never native proof."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from contextlib import ExitStack
+import ast
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import types
+import uuid
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+RESULTS = []
+
+
+def digest(raw): return hashlib.sha256(raw).hexdigest()
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location('build17_' + uuid.uuid4().hex, HOME / name)
+    m = importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+
+def refuse(action, name):
+    try: action()
+    except AssertionError: RESULTS.append(name)
+    else: raise AssertionError('Malformed protocol admitted: ' + name)
+
+
+def protocol(m):
+    red = (HOME / 'fixtures/native-red12.log').read_bytes().decode().replace('\r\n', '\n')
+    wallet = (HOME / 'fixtures/native-wallet-green1.log').read_bytes().decode().replace('\r\n', '\n')
+    records = re.findall(r'([\s\S]*?)INSTRUMENTATION_STATUS_CODE: (-?\d+)\n', red.split('INSTRUMENTATION_RESULT: stream=')[0])
+    assert len(records) == 24
+    end = wallet.split('INSTRUMENTATION_STATUS_CODE: 1\n')[1].split('INSTRUMENTATION_STATUS_CODE: 0\n')[0]
+    own = []
+    for index, method in enumerate(m.JSON12_ORDER):
+        start, code = records[index * 2];assert code == '1'
+        assert re.findall(r'INSTRUMENTATION_STATUS: test=(\w+)\n', start) == [method]
+        fields = end.replace('com.saldovault.app.LocalizationWalletPhase', m.TEST_CLASS).replace('captureCurrentWalletReadOnly', method)
+        fields = fields.replace('numtests=1\n', 'numtests=12\n').replace('current=1\n', 'current=' + str(index + 1) + '\n')
+        own.extend([start, 'INSTRUMENTATION_STATUS_CODE: 1\n', fields, 'INSTRUMENTATION_STATUS_CODE: 0\n'])
+    terminal = wallet.split('INSTRUMENTATION_STATUS_CODE: 0\n')[1].replace('OK (1 test)', 'OK (12 tests)')
+    return (''.join(own) + terminal).encode()
+
+
+def pending_main(m):
+    with TemporaryDirectory(prefix='build17-prep-') as temp, ExitStack() as stack:
+        allowed = Path(temp).resolve();real_open = Path.open;real_mkdir = Path.mkdir
+        def guarded_open(path, mode='r', *args, **kwargs):
+            if any(flag in mode for flag in 'wax+'): assert path.resolve().is_relative_to(allowed), ('unfenced write', str(path), mode)
+            return real_open(path, mode, *args, **kwargs)
+        def guarded_mkdir(path, *args, **kwargs):
+            assert path.resolve().is_relative_to(allowed), ('unfenced mkdir', str(path))
+            return real_mkdir(path, *args, **kwargs)
+        stack.enter_context(patch.object(Path, 'open', guarded_open))
+        stack.enter_context(patch.object(Path, 'mkdir', guarded_mkdir))
+        for module in (m, m.c, *m.c.MODULES):
+            for key, value in list(vars(module).items()):
+                is_file = key == '__file__' and isinstance(value, str)
+                if is_file: value = Path(value)
+                if isinstance(value, Path):
+                    if value.is_relative_to(ROOT): value = allowed / 'root' / value.relative_to(ROOT)
+                    elif value.is_relative_to(ART): value = allowed / 'art' / value.relative_to(ART)
+                    setattr(module, key, str(value) if is_file else value)
+            for value in vars(module).values():
+                assert not isinstance(value, Path) or not (value.is_relative_to(ROOT) or value.is_relative_to(ART))
+            if hasattr(module, '__file__'): assert Path(module.__file__).is_relative_to(allowed)
+        caught = None
+        try: m.main(types.SimpleNamespace(run_uuid=str(uuid.uuid4())))
+        except RuntimeError as error: caught = error
+        assert caught and 'NEEDS_CONTEXT' in str(caught)
+        assert not m.c.EV.exists() and not list(allowed.iterdir())
+        RESULTS.append(m.__name__ + ': actual main refuses before directory or SDK')
+
+
+def operational_diff(old_path, new_path, changed, replacements):
+    old = old_path.read_text();new = new_path.read_text()
+    for before, after in replacements: old = old.replace(before, after)
+    old_functions = {n.name: ast.dump(n, include_attributes=False) for n in ast.parse(old).body if isinstance(n, ast.FunctionDef)}
+    new_functions = {n.name: ast.dump(n, include_attributes=False) for n in ast.parse(new).body if isinstance(n, ast.FunctionDef)}
+    assert set(old_functions) - changed == set(new_functions) - changed
+    for name in set(old_functions) - changed:
+        assert old_functions[name] == new_functions[name], ('operational function drift', name)
+    return sorted(set(old_functions) - changed)
+
+
+def main():
+    calls = []
+    def deny(*args, **kwargs): calls.append(repr(args));raise AssertionError('Real external process forbidden')
+    with ExitStack() as stack:
+        for name in ('Popen', 'run', 'call', 'check_call', 'check_output', 'getoutput', 'getstatusoutput'):
+            stack.enter_context(patch.object(subprocess, name, side_effect=deny))
+        for name in ('system', 'popen', 'startfile', 'kill'):
+            if hasattr(os, name): stack.enter_context(patch.object(os, name, side_effect=deny))
+        m = load('json-controller17-draft01.py');raw = protocol(m)
+        for newline in ('LF', 'CRLF'):
+            wire = raw if newline == 'LF' else raw.replace(b'\n', b'\r\n')
+            result = m.strict_green(wire)
+            assert result['completed'] == 12 and result['allPassed'] and len(result['passed']) == 12 and not result['failed']
+            RESULTS.append('synthetic GREEN12 positive ' + newline)
+            for suffix in (b'garbage', b'\nCaused by: java.lang.RuntimeException\n', b'\nSuppressed: java.lang.AssertionError\n', b'\nINSTRUMENTATION_CODE: -1\n', b'\nINSTRUMENTATION_STATUS: stream=late\n'):
+                refuse(lambda wire=wire, suffix=suffix: m.strict_green(wire + suffix), newline + ' late ' + repr(suffix))
+        mutants = [(b'id=AndroidJUnitRunner', b'id=ForeignRunner'), (b'numtests=12', b'numtests=13'),
+            (b'current=1\n', b'current=2\n'), (b'INSTRUMENTATION_STATUS_CODE: 0', b'INSTRUMENTATION_STATUS_CODE: -2'),
+            (b'OK (12 tests)', b'OK (11 tests)'), (b'INSTRUMENTATION_CODE: -1', b'INSTRUMENTATION_CODE: 0'),
+            (b'INSTRUMENTATION_STATUS: stream=.', b'INSTRUMENTATION_STATUS: stack=java.lang.AssertionError\nINSTRUMENTATION_STATUS: stream=.'),
+            (b'INSTRUMENTATION_STATUS: stream=.', b'INSTRUMENTATION_STATUS: stream=..'),
+            (b'class=com.saldovault.app.JsonCodecStrictTypesTest', b'class=com.example.Foreign'),
+            (m.JSON12_ORDER[0].encode(), m.JSON12_ORDER[1].encode())]
+        for index, (before, after) in enumerate(mutants):
+            changed = raw.replace(before, after, 1);assert changed != raw
+            refuse(lambda changed=changed: m.strict_green(changed), 'protocol field mutation ' + str(index))
+        for cut in (1, 20, len(raw)//2): refuse(lambda cut=cut: m.strict_green(raw[:-cut]), 'truncated ' + str(cut))
+        refuse(lambda: m.strict_green((HOME / 'fixtures/native-red12.log').read_bytes()), 'native RED12 is never GREEN')
+        pending_main(m);pending_main(load('install-controller17-draft01.py'))
+        assert not calls
+    unchanged = {}
+    unchanged['installer'] = operational_diff(HOME / 'preimages/wealth01-install16-controller01/controller.py', HOME / 'install-controller17-draft01.py', {'profile16', 'profile17'},
+        [('profile16()', 'profile17()'), ('install-profile16.json', 'install-profile17.json'), ('wealth01-install16-', 'wealth01-install17-'), ('Exact production15/test16 installed pair only', 'Exact BUILD17 installed pair only')])
+    unchanged['json'] = operational_diff(HOME / 'preimages/wealth01-json-controller01/controller03.py', HOME / 'json-controller17-draft01.py', {'profile16', 'profile17', 'strict_red', 'strict_green'},
+        [('profile16()', 'profile17()'), ('profile16-02.json', 'profile17.json'), ('wealth01-json03-', 'wealth01-json17-'), ('strict_red(raw)', 'strict_green(raw)')])
+    for row in json.loads((HOME / 'preimage-manifest01.json').read_bytes()):
+        raw = Path(row['path']).read_bytes();assert len(raw) == row['bytes'] and digest(raw) == row['sha256']
+        original = Path(row['source']).read_bytes();assert original == raw, row['source']
+    for name, contents in [('fixtures/adapted-synthetic-green12.log', raw_fixture := protocol(load('json-controller17-draft01.py'))),
+        ('preparation-check01.json', (json.dumps(dict(status='pass', realSDKCalls=0, buildCommands=0, GitCommands=0,
+            nativeProof=False, profileSealed=False, profileValidation=False, parserFixture='Explicitly adapted synthetic GREEN12 from native RED12 start identity/order and native green wallet pass/summary fields',
+            passedChecks=RESULTS, unchangedOperationalFunctions=unchanged), indent=2)+'\n').encode())]:
+        path = HOME / name
+        with path.open('xb') as stream: stream.write(contents)
+    print(json.dumps(dict(status='pass', checks=len(RESULTS), unchangedFunctions={key:len(value) for key,value in unchanged.items()}, profileSealed=False)))
+
+
+if __name__ == '__main__': main()

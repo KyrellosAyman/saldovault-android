@@ -64,7 +64,10 @@ class EntryEditorSurveyPhase {
         transportLabels=listOf(categoryName(transport,false),categoryName(transport,true))
         val rows=org.json.JSONObject()
         for((key,row)in appearance)rows.put(key,row?.let { org.json.JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }?:org.json.JSONObject.NULL)
-        File(folder,"preimage.json").writeText(org.json.JSONObject().put("fingerprint",original).put("appearance",rows).toString(2))
+        val preimage=org.json.JSONObject().put("fingerprint",original).put("appearance",rows).toString(2)
+        val checkpoint=File(folder,"preimage.json")
+        java.io.FileOutputStream(checkpoint).use { it.write(preimage.toByteArray(Charsets.UTF_8));it.fd.sync() }
+        check(checkpoint.readText(Charsets.UTF_8)==preimage)
         instrumentation.uiAutomation.serviceInfo=instrumentation.uiAutomation.serviceInfo.apply { flags=flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
         scenario=ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
@@ -229,8 +232,9 @@ class EntryEditorSurveyPhase {
             val alternateThrough=java.time.LocalDate.parse(from).toString()
             val egp=runBlocking { repo.snapshot() }.userAccounts().single { it.id=="survey-egp" }
             ui.onNodeWithTag("report-filters").performScrollTo().performClick()
-            ui.onNodeWithText(fromLabel).performScrollTo().performTextReplacement(alternateFrom);ui.onNodeWithText(fromLabel).performImeAction()
             val throughLabel=if(ar)"حتى · سنة-شهر-يوم"else"Through · YYYY-MM-DD"
+            val through=ui.onNodeWithText(throughLabel).performScrollTo().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
+            ui.onNodeWithText(fromLabel).performScrollTo().performTextReplacement(alternateFrom);ui.onNodeWithText(fromLabel).performImeAction()
             ui.onNodeWithText(throughLabel).performScrollTo().performTextReplacement(alternateThrough);ui.onNodeWithText(throughLabel).performImeAction()
             ui.onNodeWithText(if(ar)"الحساب"else"Account").performScrollTo().performClick()
             ui.onNodeWithText(egp.name+" · "+egp.currency).performScrollTo().performClick()
@@ -240,6 +244,15 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(throughLabel).performScrollTo().assertTextContains(alternateThrough)
             ui.onNode(hasText(egp.name+" · "+egp.currency)and hasClickAction()).performScrollTo().assertIsDisplayed()
             capture("statistics-recreated-filters")
+            // The route retains filters across tabs, so reset through its controls before the next mode.
+            ui.onNodeWithText(fromLabel).performScrollTo().performTextReplacement(from);ui.onNodeWithText(fromLabel).performImeAction()
+            ui.onNodeWithText(throughLabel).performScrollTo().performTextReplacement(through);ui.onNodeWithText(throughLabel).performImeAction()
+            ui.onNodeWithText(if(ar)"الحساب"else"Account").performScrollTo().performClick()
+            ui.onNodeWithText(if(ar)"كل الحسابات"else"All accounts",substring=false).performScrollTo().performClick()
+            ui.onNodeWithTag("report-filters").performScrollTo().performClick().assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription,if(ar)"مطوية"else"Collapsed"))
+            ui.onNodeWithTag("report-period").assertTextEquals(period)
+            ui.onNodeWithTag("report-active-filters").assertDoesNotExist()
+            ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).assertTextEquals(money(3500,com.saldovault.core.Currency.EGP))
         }
     }
     @Test fun statisticsFiltersAndBalanceHistoryUseOsInput() {
@@ -300,7 +313,12 @@ class EntryEditorSurveyPhase {
             tap(last,activate=false)
             ui.onNodeWithText(last).assertIsDisplayed()
             capture("statistics-os-history")
-            // The next mode opens a fresh report after its persisted preferences settle.
+            // The route retains report/account choices across tabs and appearance changes.
+            tap(if(ar)"الحساب"else"Account",-1);tap(if(ar)"كل الحسابات"else"All accounts")
+            tap(if(ar)"التقرير"else"Report",-1);tap(if(ar)"الدخل والإنفاق"else"Income & spending")
+            ui.onNodeWithTag("report-filters").assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription,if(ar)"مطوية"else"Collapsed"))
+            ui.onNodeWithTag("report-active-filters").assertDoesNotExist()
+            ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).assertTextEquals(money(3500,com.saldovault.core.Currency.EGP))
             ui.onNodeWithTag("nav-home").performClick()
         }
     }

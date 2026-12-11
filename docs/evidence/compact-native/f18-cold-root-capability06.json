@@ -1,0 +1,28 @@
+{
+  "scope": "Read-only native process command capability; no instrumentation, startup, signal or wallet write",
+  "activityInactive": true,
+  "commands": [
+    {
+      "args": [
+        "shell",
+        "getconf",
+        "CLK_TCK"
+      ],
+      "returncode": 0,
+      "stdout": "100\r\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "run-as",
+        "com.saldovault.app",
+        "pidof",
+        "com.saldovault.app"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

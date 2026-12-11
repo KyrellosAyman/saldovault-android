@@ -1,0 +1,143 @@
+"""Actual BUILD20 controller mains; virtual SDK I/O, real fenced exclusive writers."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import ast
+import hashlib
+import importlib.util
+import json
+import subprocess
+import uuid
+
+HOME=Path(__file__).parent
+ART=HOME.parent
+OLD19=ART/'wealth01-build19-controls01'
+ROOT=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV=ROOT/'docs/evidence/compact-native'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+spec=importlib.util.spec_from_file_location('b18_frozen_virtual_scenario',ART/'wealth01-build18-controls01/selfcheck18.py')
+t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
+PATH_CHECKS=[]
+
+def load(kind):
+    path=HOME/(('install' if kind=='installer' else 'json')+'-controller20-candidate01.py')
+    spec=importlib.util.spec_from_file_location(kind+uuid.uuid4().hex,path)
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+def planned_paths(m,allowed):
+    root=allowed/'root';art=allowed/'art'
+    def mapped(path):
+        if path.is_relative_to(ROOT):return root/path.relative_to(ROOT)
+        if path.is_relative_to(ART):return art/path.relative_to(ART)
+        if path.is_relative_to(allowed):return path
+        return allowed/'external'/sha(str(path).encode())[:16]/path.name
+    baseline=json.loads((OLD19/'profile19-sealed01.json').read_bytes())
+    source=json.loads((EV/'f19-wealth01-strict-source-pins20.json').read_bytes())
+    validation=json.loads((EV/'f19-wealth01-strict-build-validation20.json').read_bytes())
+    adoption=json.loads((EV/'f19-strict-boundary-fix-adoption20.json').read_bytes())
+    paths=[root/row['path'] for row in baseline['metadata']+source['files']+validation['jvmReports']+validation['lintReports']]
+    paths += [root/'docs/evidence/compact-native'/row['preserved'] for row in adoption['archived']]
+    paths += [mapped(m.HOME)/'preimages'/row['archive'] for row in baseline['preimages']+baseline['walletProducers']]
+    paths += [mapped(Path(row['source'])) for row in baseline['preimages']]
+    paths += [mapped(m.PROFILE),mapped(Path(m.__file__)),mapped(m.HOME)/'preimages/profile19-sealed01.json',root/baseline['reference']['path']]
+    paths += [art/name for name in ('prod17.apk','prod20.apk','arm20.apk','test19.apk')]
+    names=['f19-wealth01-strict-source-pins20.json','f19-wealth01-strict-build20.json','f19-wealth01-strict-build20.log',
+        'f19-wealth01-strict-build-validation20.json','f19-wealth01-strict-apk-preservation20.json',
+        'f19-strict-boundary-fix-adoption20.json','f19-wealth01-strict-baseline-acceptance19.json']
+    paths += [root/'docs/evidence/compact-native'/name for name in names]
+    m.configure('01234567-1234-1234-1234-0123456789ab')
+    paths += [mapped(m.c.EV)/name for name in m.c.RESERVED]
+    return mapped,paths
+
+def preflight(m,allowed):
+    _,paths=planned_paths(m,allowed)
+    longest=max(paths,key=lambda path:len(str(path)))
+    assert len(str(longest))<=240,('Composed fixture path too long before setup',str(longest))
+    assert not (allowed/'root').exists() and not (allowed/'art').exists()
+    PATH_CHECKS.append(dict(maxComposedCharacters=len(str(longest)),beforeFixtureMkdir=True))
+
+def fixture(m,allowed,kind):
+    mapped,_=planned_paths(m,allowed)
+    root=allowed/'root';art=allowed/'art'
+    baseline=json.loads((OLD19/'profile19-sealed01.json').read_bytes())
+    controller=Path(m.__file__).read_bytes()
+    for module in (m,m.c,*m.c.MODULES):
+        for key,value in list(vars(module).items()):
+            string_file=key=='__file__' and isinstance(value,str)
+            if string_file:value=Path(value)
+            if isinstance(value,Path):setattr(module,key,str(mapped(value)) if string_file else mapped(value))
+        if hasattr(module,'TIMED_OUT'):module.TIMED_OUT.clear()
+    for module in (m,m.c,*m.c.MODULES):
+        assert all(not isinstance(value,Path) or value.is_relative_to(allowed) for value in vars(module).values())
+        if hasattr(module,'__file__'):assert Path(module.__file__).is_relative_to(allowed)
+    write=t.write
+    for row in baseline['metadata']:write(root/row['path'],(ROOT/row['path']).read_bytes())
+    source=json.loads((EV/'f19-wealth01-strict-source-pins20.json').read_bytes())
+    for row in source['files']:write(root/row['path'],(ROOT/row['path']).read_bytes())
+    for row in baseline['preimages']:
+        raw=(OLD19/'preimages'/row['archive']).read_bytes()
+        write(m.HOME/'preimages'/row['archive'],raw)
+        row['source']=str(mapped(Path(row['source'])));write(Path(row['source']),raw)
+    for row in baseline['walletProducers']:write(m.HOME/'preimages'/row['archive'],(ROOT/row['path']).read_bytes())
+    write(root/baseline['reference']['path'],(ROOT/baseline['reference']['path']).read_bytes())
+    write(Path(m.__file__),controller)
+    def apk(name,raw):
+        path=art/name;write(path,raw);return dict(path=str(path),bytes=len(raw),sha256=sha(raw))
+    old_app=apk('prod17.apk',b'virtual-production17')
+    new_app=apk('prod20.apk',b'virtual-production20')
+    test=apk('test19.apk',b'virtual-test19-unchanged')
+    arm=apk('arm20.apk',b'virtual-arm20')
+    baseline['pairs']['new']=[old_app,test]
+    write(m.HOME/'preimages/profile19-sealed01.json',baseline)
+    m.BASELINE_PROFILE_SHA=sha((m.HOME/'preimages/profile19-sealed01.json').read_bytes())
+    p={**baseline,'version':'wealth01-build20-v1','metadata':list(baseline['metadata']),'pairs':dict(old=[old_app,test],new=[new_app,test])}
+    names=['f19-wealth01-strict-source-pins20.json','f19-strict-boundary-fix-adoption20.json','f19-wealth01-strict-baseline-acceptance19.json']
+    for name in names:write(m.c.BASE_EV/name,(EV/name).read_bytes())
+    adoption=json.loads((EV/'f19-strict-boundary-fix-adoption20.json').read_bytes())
+    for row in adoption['archived']:write(m.c.BASE_EV/row['preserved'],(EV/row['preserved']).read_bytes())
+    validation=json.loads((EV/'f19-wealth01-strict-build-validation20.json').read_bytes())
+    for row in validation['jvmReports']+validation['lintReports']:write(root/row['path'],(ROOT/row['path']).read_bytes())
+    for row in validation['apks']:
+        own=new_app if row['source']==m.c.APP_APK else test if row['source']==m.c.TEST_APK else arm
+        row.update(preserved=own['path'],bytes=own['bytes'],sha256=own['sha256'])
+        write(root/row['source'],Path(own['path']).read_bytes())
+    build=json.loads((EV/'f19-wealth01-strict-build20.json').read_bytes())
+    log=b'VIRTUAL ONLY BUILD SUCCESSFUL';write(m.c.BASE_EV/'f19-wealth01-strict-build20.log',log)
+    build['log']=dict(bytes=len(log),sha256=sha(log))
+    write(m.c.BASE_EV/'f19-wealth01-strict-build20.json',build)
+    write(m.c.BASE_EV/'f19-wealth01-strict-build-validation20.json',validation)
+    write(m.c.BASE_EV/'f19-wealth01-strict-apk-preservation20.json',dict(files=validation['apks']))
+    names+=['f19-wealth01-strict-build20.log','f19-wealth01-strict-build20.json','f19-wealth01-strict-build-validation20.json','f19-wealth01-strict-apk-preservation20.json']
+    for name in names:
+        path=m.c.BASE_EV/name;raw=path.read_bytes();p['metadata'].append(dict(path='docs/evidence/compact-native/'+name,bytes=len(raw),sha256=sha(raw)))
+    def repin():write(m.PROFILE,p);m.PROFILE_SHA=sha(m.PROFILE.read_bytes())
+    repin();assert m.profile20_data()==p
+    return root,art,p,repin
+
+scenario_source=t.scenario_source.replace("TemporaryDirectory(prefix='build18-actual-main-')", "TemporaryDirectory(prefix='b20-',dir=str(ART))")
+scenario_source=scenario_source.replace('        root,art,p,repin=fixture(m,allowed,kind)', '        preflight(m,allowed)\n        root,art,p,repin=fixture(m,allowed,kind)')
+scenario_source=scenario_source.replace("['pairs']['new'][1]", "['pairs']['new'][0]").replace('current[1]=','current[0]=').replace('installs.append(1)','installs.append(0)')
+scenario_source=scenario_source.replace('installs==[1]','installs==[0]').replace('([1] if initial','([0] if initial')
+scenario_source=scenario_source.replace("('install-test','installed-test')", "('install-app','installed-app')")
+scenario_source=scenario_source.replace("sum(len(row['failed']) for row in packet['native33'].values())==12", "sum(len(row['failed']) for row in packet['native33'].values())==0")
+scenario_source=scenario_source.replace('productionInstalls=0,testInstalls=len(installs)','productionInstalls=len(installs),testInstalls=0')
+t.HOME=HOME;t.ART=ART;t.load=load;t.fixture=fixture;t.preflight=preflight
+t.protocol=lambda m,selected:(HOME/'fixtures'/('adapted-synthetic-green-'+selected+'.log')).read_bytes()
+exec(compile(scenario_source,str(HOME/'inherited-scenario20'),'exec'),t.__dict__)
+
+def main():
+    with ExitStack() as processes:
+        def deny(*a,**k):raise AssertionError('Real subprocess forbidden')
+        for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):processes.enter_context(patch.object(subprocess,name,side_effect=deny))
+        t.scenario('installer');t.scenario('json')
+    report=dict(status='pass',rootWrites=0,sdkCalls=0,nativeExecuted=False,mainScenarios=t.RESULTS,pathPreflight=PATH_CHECKS,
+        realFunctions='main/configure/profile20_data/profile20/admit/wallet/invoke/dispatch/databases/custody/OS/full wallet/exclusive writers all actual; only external process I/O virtual',
+        fixture='Synthetic GREEN protocol only; actual grouped branch credit pending native20')
+    destination=HOME/('selfcheck20-01-'+str(uuid.uuid4())+'.json')
+    with destination.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',report=str(destination),sha256=sha(destination.read_bytes()))))
+
+if __name__=='__main__':main()

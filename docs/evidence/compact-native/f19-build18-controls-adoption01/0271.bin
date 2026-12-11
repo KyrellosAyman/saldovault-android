@@ -1,0 +1,69 @@
+"""Seal only actual Root BUILD18 receipts. No SDK/native/build/Git calls."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+import ast
+import hashlib
+import importlib.util
+import json
+
+HOME=Path(__file__).parent
+ROOT=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV=ROOT/'docs/evidence/compact-native'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def save(path,raw):
+    with path.open('xb') as stream:stream.write(raw if isinstance(raw,bytes) else raw.encode())
+
+def main():
+    baseline_raw=(HOME/'preimages/profile17-04.json').read_bytes()
+    assert sha(baseline_raw)=='13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87'
+    baseline=json.loads(baseline_raw)
+    names=['f19-wealth01-strict-source-pins18.json','f19-wealth01-strict-build18.json',
+        'f19-wealth01-strict-build18.log','f19-wealth01-strict-build-validation18.json',
+        'f19-wealth01-strict-apk-preservation18.json','f19-wealth01-strict-tests-adoption18.json']
+    for name in names:assert (EV/name).is_file() and not (EV/name).is_symlink(),('Actual Root receipt missing',name)
+    validation=json.loads((EV/'f19-wealth01-strict-build-validation18.json').read_bytes())
+    rows=validation['apks']
+    new=[]
+    for relative in ('app/build/outputs/apk/debug/app-x86_64-debug.apk','app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'):
+        row=next(row for row in rows if row['source']==relative)
+        new.append(dict(path=row['preserved'],bytes=row['bytes'],sha256=row['sha256']))
+    p={**baseline,'version':'wealth01-build18-v1','metadata':list(baseline['metadata']),
+        'pairs':dict(old=baseline['pairs']['new'],new=new)}
+    for name in names:
+        raw=(EV/name).read_bytes()
+        p['metadata'].append(dict(path='docs/evidence/compact-native/'+name,bytes=len(raw),sha256=sha(raw)))
+    for row in validation['lintReports']:
+        path=ROOT/row['path'];raw=path.read_bytes()
+        assert sha(raw)==row['sha256']
+        p['metadata'].append(dict(path=row['path'],bytes=len(raw),sha256=sha(raw)))
+    raw=(json.dumps(p,indent=2)+'\n').encode()
+    inspection=HOME/'profile18-inspection01.json';save(inspection,raw)
+    # The actual profile checker must pass before a dispatchable controller is created.
+    for kind in ('install','json'):
+        candidate=HOME/(kind+'-controller18-candidate'+('03' if kind=='install' else '04')+'.py')
+        spec=importlib.util.spec_from_file_location('actual18_'+kind,candidate)
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        m.PROFILE=inspection;m.PROFILE_SHA=sha(raw)
+        assert m.profile18_data()==p
+        if kind=='json':assert len(m.profile18()['files'])==330
+    profile=HOME/'profile18-sealed01.json';save(profile,raw)
+    controllers=[]
+    for kind in ('install','json'):
+        candidate=HOME/(kind+'-controller18-candidate'+('03' if kind=='install' else '04')+'.py')
+        text=candidate.read_text()
+        assert text.count('PROFILE_SHA = None')==1
+        text=text.replace('PROFILE_SHA = None', 'PROFILE_SHA = '+repr(sha(raw)))
+        text=text.replace("PROFILE = HOME / 'profile18.json'", "PROFILE = HOME / 'profile18-sealed01.json'")
+        ast.parse(text)
+        destination=HOME/(kind+'-controller18-sealed01.py');save(destination,text)
+        controllers.append(dict(path=str(destination),bytes=destination.stat().st_size,sha256=sha(destination.read_bytes())))
+    report=dict(status='SEALED_ACTUAL_ROOT_BUILD18_PROFILE_VALIDATED_NO_NATIVE_DISPATCH',profile=dict(path=str(profile),bytes=len(raw),sha256=sha(raw)),
+        controllers=controllers,sourceFiles=328,pairedBindings=330,pairs=p['pairs'],productionReinstallAllowed=False,
+        app73AndCore224FreshExecutedIn18=False,rootWrites=0,sdkCalls=0,nativeExecuted=False)
+    destination=HOME/'actual-closure18-01.json';save(destination,json.dumps(report,indent=2)+'\n')
+    print(json.dumps(report,indent=2))
+
+if __name__=='__main__':main()

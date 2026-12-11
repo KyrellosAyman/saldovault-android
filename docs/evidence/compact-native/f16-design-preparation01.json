@@ -1,0 +1,338 @@
+{
+  "preparationOnly": true,
+  "ticket": "UX-F16",
+  "createdUtc": "2026-10-28T12:10:02.087732+00:00",
+  "statusChanged": false,
+  "newAcceptance": false,
+  "canonical": {
+    "feature": "Recurring bills, loans and mortgages",
+    "statusAtRead": "queued",
+    "criteria": [
+      "Use due-date rows with distinct pending/partial/overdue labels and exact remaining amount.",
+      "Offer simple recurrence presets with a date preview; disclose advanced patterns and principal/interest/fees.",
+      "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+    ],
+    "steps": [
+      {
+        "id": "UX-F16.1",
+        "status": "queued",
+        "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+        "evidence": []
+      },
+      {
+        "id": "UX-F16.2",
+        "status": "queued",
+        "check": "Use due-date rows with distinct pending/partial/overdue labels and exact remaining amount. Offer simple recurrence presets with a date preview; disclose advanced patterns and principal/interest/fees. Change one surface at a time using existing native components.",
+        "evidence": []
+      },
+      {
+        "id": "UX-F16.3",
+        "status": "queued",
+        "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+        "evidence": []
+      }
+    ],
+    "reference": {
+      "path": "features_progress.html",
+      "line": 3035,
+      "anchor": "\"id\": \"UX-F16\""
+    },
+    "roadmap": {
+      "lane": "finance",
+      "requires": [
+        "FX-02",
+        "LINK-03"
+      ],
+      "reason": "Payment matching needs exact transfer/fee handling and safe event linkage.",
+      "parallel": "Table-test recurrence dates and design due/partial states before integration."
+    },
+    "interpretation": "FX-02 review status is not a blocker for fixed native-currency UI; LINK-03 matching contracts already have actual private-DB tests. No external prerequisite is established for deterministic design work."
+  },
+  "reusePriorInventory": "docs/evidence/compact-native/design-gap-preparation03.json, F16 row. Fresh source review below supersedes old source line numbers only; no previous acceptance is expanded.",
+  "sourceReferences": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 178,
+      "anchor": "fun BillsPage("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 192,
+      "anchor": "fun RecurringEditor("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 213,
+      "anchor": "fun SettleEditor("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "line": 12,
+      "anchor": "fun recurrence(id:"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "line": 16,
+      "anchor": "suspend fun create(name:"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "line": 23,
+      "anchor": "suspend fun sync(now:"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "line": 37,
+      "anchor": "suspend fun settle(id:"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "line": 63,
+      "anchor": "suspend fun voidPayment(id:"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+      "line": 7,
+      "anchor": "data class Recurrence("
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+      "line": 14,
+      "anchor": "fun dateAt(index:"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+      "line": 28,
+      "anchor": "fun between(start:"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+      "line": 58,
+      "anchor": "fun status(now:"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+      "line": 65,
+      "anchor": "fun shortfall(nativeBalance:"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 240,
+      "anchor": "internal fun accountOptions("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 241,
+      "anchor": "internal fun categoryOptions("
+    }
+  ],
+  "minimumImplementation": [
+    {
+      "surface": "BillsPage",
+      "change": "Retain dueAt ordering and native remaining amount. Add an explicit empty/no-unpaid state. Present account and localized scheduled local date clearly. Preserve partial status while also exposing overdue when a partial obligation is past due. Keep paid and voided allocations in history, never infer payment from date.",
+      "sourceFacts": "Lines184-188 sort dueAt and compute exact remaining/shortfall; UI exposes only Upcoming/Partial/Overdue. Installment.status prioritizes allocations before overdue. Partial-overdue therefore has no overdue label. History is before due rows and capped12; unpaid rows capped30 without a visible continuation.",
+      "baseline": "Composite copied rows: pending10000, overdue10000, partial principal2500 plus interest500/fees100 leaves7500, past-due partial still7500, charges-only leaves10000, paid principal10000 leaves0, voided principal2500 reopens10000. Require separate history/remaining semantics. Add31 unpaid rows and13 historical rows to expose silent caps before deciding on a minimal Show more continuation."
+    },
+    {
+      "surface": "RecurringEditor",
+      "change": "Keep Name/active Source account/active Category/Amount/First date, add Daily/Weekly/Monthly/Yearly presets and a Custom entry. Presets set unit and every1 only; advanced choices/time/reminder/loan stay remembered. Disclose Every N, monthly nth weekday, time, reminder lead and optional same-currency active liability. Show the next three exact dates and declared timezone using the same parsed Recurrence as Save.",
+      "sourceFacts": "Lines197-210 currently expose all parameters in a single form; no simple presets, preview or disclosure. All fields already use rememberSaveable.",
+      "previewReuse": "Use Recurrence.dateAt/between rather than a new scheduling engine. For three preview dates, r.between(r.anchor,r.dateAt(3),limit=4).take(3) covers an nth-weekday index0 preceding anchor without requesting years of daily occurrences. Retain end/maxCount semantics if ever exposed. Validate/normalize draft interval/date/time with the same parser for preview and Save; invalid preview must not display stale dates.",
+      "draftEdges": "Custom every2 must remain visibly Custom after collapse/recreation. Changing presets preserves account/category/amount/date/time/reminder/loan; choosing a preset intentionally resets the interval to1. Changing source currency must clear or visibly reject an incompatible debt selection. Defaults must use active accounts/categories; archived loan choices must not be offered."
+    },
+    {
+      "surface": "SettleEditor",
+      "change": "Keep actual principal and payment date primary. Disclose Actual interest/Actual fees, retaining entered values when collapsed. Show the already-computed exact Allocation.total as total cash outflow, while remaining depends only on principal. Preserve match-existing/separate-payment decisions and original reversal semantics.",
+      "sourceFacts": "Lines215-230 already compute exact total and matching candidates; total is not shown, all charges are expanded, and model.execute lacks the local error scope used by RecurringEditor. Failed saves can report through the scaffold snackbar behind the modal rather than through inline editor feedback.",
+      "baseline": "Open a copied installment, inspect/change principal/charges/date, disclose/collapse/recreate and Cancel without saving. A malformed amount can fail before calling PlanningService and safely reveal the current error surface. Do not call valid Save on a copied row against the live repository. Overpayment/negative/future-date backend cases belong in a private-DB test or an explicitly owned metadata fixture with durable rollback."
+    },
+    {
+      "surface": "Shared presentation and privacy",
+      "change": "Reuse Editor/Choice/DateField/Field, calibrated F15 String paint diagnostics, native window/IME checks and the existing reader key protocol. Do not add a new framework, schema, dependency, money representation or scheduler. New displayed money should use displayMoney; keep the actual hidden-amount route/editor gates.",
+      "baseline": "EN/AR, dark/light, actual system font1/2 plus short landscape alphabetic and numeric IME. Inspect original full frames and native complete glyph/48dp action bounds. Keep hidden Bills/editor gates and no raw amount leak. Hold a cancellable nonfinancial job only for disabled Save inspection; never activate a valid financial control."
+    }
+  ],
+  "acceptanceEdges": [
+    "Empty wallet/no eligible source account or category; no misleading ready-to-save default. Empty list versus all paid versus paused rules with retained unpaid history.",
+    "Due order including same date with distinct IDs; pending, exact due, overdue, future partial and overdue partial; correct10000-2500=7500 remaining.",
+    "Interest500 plus fees100 changes paid cash total3100 with principal2500, not remaining; charges-only cannot mark principal paid. Full principal closes unpaid row but retains history.",
+    "Voided allocations remain visibly reversed while their principal no longer reduces remaining. Correct-payment dialog needs fresh reason and actual Cancel; never execute reversal in the preserved wallet.",
+    "Funding shortfall uses only the same native account and earlier unpaid commitments. With balance8750, earlier10000 and current7500 the shortfall is8750. Other EGP/EUR/USD account balances must not subsidize it.",
+    "Daily, weekly, monthly, yearly presets; every2 custom, first/last nth weekday, all seven localized weekdays; advanced collapse and Activity recreation preserve exact draft values.",
+    "Preview examples independently fixed: monthly2027-01-31 -> Jan31/Feb28/Mar31; every2weeks2026-10-30 -> Oct30/Nov13/Nov27; lastFriday anchor2027-01-01 -> Jan29/Feb26/Mar26; yearly2024-02-29 returns Feb29 in2028. DST gap/repeat due instants follow the existing ZoneId.atZone contract, never device default timezone.",
+    "Preserve the original anchor after short months/leap years. Invalid date/time/interval must clear stale preview and keep corrective input editable; Arabic/ASCII digits normalize without changing free-text notes.",
+    "Validation: name blank, amount empty/nonpositive/excess decimals, interval0/366, impossible date,25:00 time, reminder -1/91. Settlement malformed/negative/over-remaining principal, negative charges, future date and overflow must leave original rows unchanged.",
+    "Active-account/category/loan eligibility including archived-first ordering and changing source currency. Keep the same-currency liability requirement and explicit bank-match/separate-payment choice.",
+    "Long mixed EN/AR bill/account names, large signed native values, date/isolate ordering, labels and exact amounts at1/2font. No clipped fields/error/actions under real numeric or alphabetic IME; physical Cancel and return focus.",
+    "Actual TalkBack must reach due rows/name/date/account/remaining/status; preset names/selection; advanced expanded/collapsed state; date preview; disabled Save and visible Cancel. Use real hardware keys and actual focus events, never semantic focus/scroll manufacture.",
+    "31st unpaid row and13th history row remain reachable or a visible explicit continuation identifies the truncated scope. No silent list cap presented as complete.",
+    "Notification denial retains in-app status; no notification permission is needed for these deterministic checks. No recording, quote fetching, cloud service or bank payment initiation."
+  ],
+  "meaningfulNextBaselineProbes": [
+    {
+      "proposedTest": "F16NativeBaselinePhase#copiedDueRowsExposeExactStatusRemainingAndHistory",
+      "scope": "In-memory presentation; no financial persistence claim",
+      "expectedRedCandidates": [
+        "Missing empty/no-unpaid explanation",
+        "Past-due partial lacks overdue state",
+        "Silent30/12 caps"
+      ],
+      "fixtureSafety": "Actual09d wallet must have no recurring/occurrence/cursor docs. BillsPage LaunchedEffect sync reads the real repository, not copied s; with no real rules it is a no-op. Never activate its copied rule Switch or correction confirmation, which use the real repository."
+    },
+    {
+      "proposedTest": "F16NativeBaselinePhase#presetsPreviewAndAdvancedDraftSurviveRecreationAndCancel",
+      "scope": "Actual RecurringEditor on copied state with actual source bank; no valid Save",
+      "expectedRedCandidates": [
+        "Simple preset chooser absent",
+        "Next-date preview absent",
+        "No advanced disclosure"
+      ],
+      "fixtureSafety": "Keep the real ledger at2 journals/4 original raw posting rows/balance8750. All form and choice interactions are drafts; real Cancel after actual IME dismissal. A valid schedule Save would create real metadata and trigger sync, so do not use it for this baseline."
+    },
+    {
+      "proposedTest": "F16NativeBaselinePhase#invalidDraftAndSettlementCancelExposeUsefulInlineFeedback",
+      "scope": "Copied forms plus malformed inputs that fail before service calls; all genuine ledger validation separately private DB",
+      "expectedRedCandidates": [
+        "Settlement feedback behind modal",
+        "Any physically clipped error/actions after real IME Save"
+      ],
+      "fixtureSafety": "An overpayment on a copied occurrence is not a valid live-repository oracle: missing real row fails first. Use malformed parse input only until a reviewed private-DB/owned metadata harness exists. Never confirm a valid payment or correction."
+    }
+  ],
+  "existingTests": [
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "line": 81,
+      "anchor": "fun monthEndReturnsToOriginalAnchor("
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "line": 82,
+      "anchor": "fun leapYearReturnsToFebruary29("
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "line": 83,
+      "anchor": "fun lastFridayAndEveryTwoWeeks("
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "line": 85,
+      "anchor": "fun recurrenceEndsAndIdsStable("
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "line": 86,
+      "anchor": "fun partialInterestAndFeesDoNotPayPrincipal("
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "line": 87,
+      "anchor": "fun priorDeficitIncludedInShortfall("
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "line": 88,
+      "anchor": "fun paidOnlyAfterFullPrincipalAllocation("
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "line": 89,
+      "anchor": "fun weekWarningIsCalendarBased("
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+      "line": 997,
+      "anchor": "fun recurringInvalidInputsStayInlineAndCanBeCorrected("
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+      "line": 1041,
+      "anchor": "fun recurringWeekdayOptionsAreLocalizedAndCanBeCancelled("
+    },
+    {
+      "path": "app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt",
+      "line": 281,
+      "anchor": "fun recurringValidationGivesLocalizedCorrectionActions("
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersistenceTest.kt",
+      "line": 84,
+      "anchor": "fun mortgagePrincipalReducesDebtAndCorrectionReopensInstallment("
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt",
+      "line": 110,
+      "anchor": "fun recurringSettlementKeepsLinkedSourcesAndRejectsReusingTheBankPayment("
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt",
+      "line": 120,
+      "anchor": "fun bankPaymentCanBeAllocatedToMortgageWithoutSecondDebitAndUndone("
+    }
+  ],
+  "fixtureCompatibility": {
+    "preservedWallet": "Compact bank: opening10000, expense1250, balance8750,2 journals,4 original raw PostingRows; fingerprint09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d.",
+    "entryEditorSurvey": "The two existing recurring UI methods require survey-egp/survey-eur and3 journals at setup lines55-58. Reuse their assertions, not their fixture admission on CompactEntry.",
+    "privateDatabases": "PersistenceTest and PaymentEvidenceTest create UUID-named SQLCipher DBs and delete only those owned DBs. Their mortgage/matching/reversal tests do not post to the application wallet.",
+    "requiredGuard": "Exact raw accounts/journals/postings IDs/metadata plus fingerprint, fsynced before any owned setting mutation; authentic raw settings restoration before potentially blocking Activity close; preserve primary failures; original/failure PNGs and actual focus/input receipts; no money rollback/replay."
+  },
+  "adjacentFunctionalContractsNotSilentDesignBlockers": [
+    "PlanCodec recurrence does not decode maxCount and PlanningService.create does not persist it, although core Recurrence supports it. Do not expose a count control while silently losing its value. A private-DB round-trip test can establish the small codec fix before adding such a control.",
+    "Multiple selected weekdays and a last-day checkbox are not separate backend representations today; WEEKS preserves the anchor weekday and MONTHS preserves its original day. Preserve supported semantics and label advanced choices honestly instead of claiming every REC-01 pattern verified.",
+    "PlanningService.create validates source type but not source archived state or category activity; the editor defaults to first user account and housing without checking activity, and its debt options omit an archive filter. Add private-DB refusal tests and UI eligibility probes before deciding the narrow fixes; source candidates are not newly reproduced failures.",
+    "REC-02 future edits/worker reboot/restore and REC-05 automatic actual-record opt-in remain separate functional qualification. The stored auto field is not read by sync; sync only prepares occurrence metadata and does not initiate money. Do not invent automatic payment behavior or mark those tickets verified from UI checks."
+  ],
+  "externalBlockersEstablishedForDeterministicWork": [],
+  "limits": [
+    "Preparation only; no new runtime/visual/reader/core pass asserted.",
+    "No sources/tracker edits, builds, Git mutations or device actions. Root reader07/compiler inputs stay untouched.",
+    "Existing historical tests retain their original fixtures/build scopes. No F16 status changed."
+  ],
+  "sourcePins": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+      "sha256": "91a39947b3dad3a16b7b1fa551210611a9149da90ac9e1096eb7658de337f4f1"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt",
+      "sha256": "3d83b9c83b2ae67e9d2feb9198d7bc902289056698c31b6c05efbc105758cb99"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersistenceTest.kt",
+      "sha256": "594ef2528e67e85173eb95874c1508835d74457046ad8a4fe935b422ef18edb3"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "sha256": "388b0eac3f67d0140b73fd1b62ba230f28bce4a391b004da4d4885e9756d0b42"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "67dbc9ce94b8c07c6c45202b0ca8f4ba1fa4de7528e91b3e6fa29ce530d5a786"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "sha256": "766e72c0a94ee3bc12c9579390b1cbf51a17662ea7bf19b15a5a7be19bdb280f"
+    },
+    {
+      "path": "app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt",
+      "sha256": "73da3f06f945b96604d8d71c99e96aed16946be7122ce9e3be8c4f89d8fc50b4"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+      "sha256": "c400ea58f4b0e84b40c909170bd71bb77e2eeb81a104e31c3f2512bdb9e134c3"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "sha256": "a0b3bab3a80234ac63ca3d78fabf2eab3e3f9f9ebef981bef7689bb0e20eca87"
+    },
+    {
+      "path": "docs/evidence/compact-native/design-gap-preparation03.json",
+      "sha256": "4cac03012ac5262da8ffaaccea9be1ce7262503d9389a744ac4206de31f76b00"
+    },
+    {
+      "path": "features_progress.html",
+      "sha256": "9fa43551bf2484a04a3c8b31570d3c1d6273e06cf2831d6307d47d31b0c50219"
+    }
+  ]
+}

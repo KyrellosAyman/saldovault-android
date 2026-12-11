@@ -1,0 +1,239 @@
+{
+  "createdUtc": "2026-10-27T23:59:51.412071+00:00",
+  "status": "accepted_scoped_native_reader_4_of_4",
+  "decision": "reader-compact03 qualifies actual installed TalkBack hardware-key traversal and Cancel/focus-return in EN/AR dark/light at normal font on the synthetic API36 emulator. No remaining P1/P2 finding identified in this run scope. Historical reader01/02 failures remain failed and unchanged.",
+  "reviewerScope": "Read-only source/receipt/kernel/original-image review plus mocked host self-check. Only this JSON authored; no emulator action, build, native execution, financial replay or product edit by reviewer.",
+  "nativeExecution": {
+    "test": "TalkBackKeyboardPhase.compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+    "expectedTests": 1,
+    "completedTests": 1,
+    "passedTests": 1,
+    "runnerDurationSeconds": 59.739,
+    "modeCount": 4,
+    "modes": [
+      {
+        "language": "en",
+        "theme": "dark",
+        "readerEnabled": true,
+        "titleRead": true,
+        "namedFieldRead": true,
+        "saveReachedWithoutActivation": true,
+        "cancelActivatedByKeyboard": true,
+        "originFocusRestored": true,
+        "walletUnchanged": true,
+        "focusMoves": 24,
+        "modeFingerprint": "cd498ab53f26693cbcc268c345e61182334931f6f439b84617efb20856d08a5e"
+      },
+      {
+        "language": "en",
+        "theme": "light",
+        "readerEnabled": true,
+        "titleRead": true,
+        "namedFieldRead": true,
+        "saveReachedWithoutActivation": true,
+        "cancelActivatedByKeyboard": true,
+        "originFocusRestored": true,
+        "walletUnchanged": true,
+        "focusMoves": 24,
+        "modeFingerprint": "99453b1692003699b28b5279c7215d47f394a36fa1379d30b7934cbb29e139df"
+      },
+      {
+        "language": "ar",
+        "theme": "dark",
+        "readerEnabled": true,
+        "titleRead": true,
+        "namedFieldRead": true,
+        "saveReachedWithoutActivation": true,
+        "cancelActivatedByKeyboard": true,
+        "originFocusRestored": true,
+        "walletUnchanged": true,
+        "focusMoves": 24,
+        "modeFingerprint": "2618fc09195f19d3a70bdb54b42fcd9d1fe2cb8825ed4debf61bf90fd0cecc1d"
+      },
+      {
+        "language": "ar",
+        "theme": "light",
+        "readerEnabled": true,
+        "titleRead": true,
+        "namedFieldRead": true,
+        "saveReachedWithoutActivation": true,
+        "cancelActivatedByKeyboard": true,
+        "originFocusRestored": true,
+        "walletUnchanged": true,
+        "focusMoves": 24,
+        "modeFingerprint": "932ecb8c12cd85e75d0ffc8f89f613ee54343f7d3e369726d692320aaac0326a"
+      }
+    ]
+  },
+  "actualReaderEvidence": {
+    "automaticInputFocus": "Each native autoFocusedInput is inputFocused android.widget.EditText; fixture also requires the exact capture field label.",
+    "saveSubtree": "All four focused Save parents are enabled/clickable with ACTION_CLICK. Every subtree contains exact Save or حفظ text and a native android.widget.Button child. Generic parent android.view.View is expected Compose grouping and is not a role defect.",
+    "roleResolution": "Actual native children now confirm the pinned Compose1.9.4 fake role-child mapping described in ux03-reader-partial-review01.json. No product role patch was necessary.",
+    "traversal": "Four title/named-field traversal checks and four exact origin-focus returns pass; each mode records24focus-trace observations. Green focus outlines in all four actual originals surround Save above keyboard. Save is not activated; Cancel is activated with hardware Alt+Enter.",
+    "announcementLimit": "titleRead/namedFieldRead describe focus traversal through named accessibility nodes, not independently recorded or transcribed audible speech."
+  },
+  "kernelVerification": {
+    "acknowledgedRequests": 92,
+    "sequenceRange": [
+      1,
+      92
+    ],
+    "pendingRequest": null,
+    "actualEvKeyEvents": 392,
+    "fullOrderMatchesRequests": true,
+    "ctrlAltLeft": 12,
+    "altRight": 72,
+    "altEnter": 8,
+    "balancedDownUp": true,
+    "nativeAccessibilityEvents": 718,
+    "droppedNativeEvents": 0,
+    "meaning": "All392EV_KEYevents, in exact order, equal the expected press/release expansion of all92same-run acknowledged shortcuts. Includes Ctrl/Alt and SYN_REPORT kernel evidence, not UiAutomation key-filter bypass."
+  },
+  "restoration": {
+    "nativeGuard": {
+      "before": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+      "after": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+      "walletUnchanged": true
+    },
+    "runId": "5d8b545d-93d9-4abf-9d72-d34d3956aeb7",
+    "authenticPreimageRows": [
+      {
+        "key": "language",
+        "row": {
+          "id": "setting:language",
+          "kind": "setting",
+          "payload": "en",
+          "updatedAt": 1793142389981
+        }
+      },
+      {
+        "key": "theme",
+        "row": {
+          "id": "setting:theme",
+          "kind": "setting",
+          "payload": "light",
+          "updatedAt": 1793142096346
+        }
+      }
+    ],
+    "priorFreshArabicFinancialEntriesExact": true,
+    "scope": "Preimage two financial journals equal manual-current-ar01/after.json. Native finally restores exact original language/theme rows including updatedAt; before/after/preimage full-wallet fingerprints match. Complete DAO fingerprint includes financial/configuration data, so no money/source writes occurred in this successful execution.",
+    "sourceReview": "Compact method deliberately writes only temporary language/theme settings, traverses empty capture and cancels. It has no seed/ingest/post/reverse/restoreJson calls. Exact prior nullable metadata rows are restored in a transaction.",
+    "forcedStopFallback": false,
+    "cleanupFailures": [],
+    "primaryFailure": null,
+    "environmentBoundary": "Wallet and native automation flags restoration are reviewed. Subsequent host restoration of TalkBack/ADB environment belongs to the coordinator’s separate receipt."
+  },
+  "controllerCorrection": {
+    "batching": "Each fixed validated evdev shortcut is one bounded checked shell transaction. EXIT/HUP/INT/TERM traps release shortcut/Alt/Ctrl and preserve primary failure; emergency host release runs only on failed transaction. No uncertain key-down replay or global server lifecycle control.",
+    "missingOriginalP2": "adb missing_ok now recognizes missing-file text regardless of exit status; validate_png checks PNG signature,13byteIHDR,nonzero dimensions,IHDRCRC and IEND. Invalid bytes are retained as.invalid.bin and cleanup failure, not counted as PNG. All four actual reader03 originals independently decode with PIL.",
+    "producerHashFile": "docs/evidence/compact-native/reader-batched-pins03.json",
+    "freshMockSelfCheck": {
+      "command": "python -B scripts/run_talkback_qa.py --self-test --phase compact",
+      "exitCode": 0,
+      "output": "Keyboard request checks passed",
+      "scope": "Mocked local failure/guard/batching/PNG checks only; no device branch entered."
+    }
+  },
+  "producerPins": [
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "sha256": "8c805033a8407db38252d7d89bc9407435e38cdf0be801d6d31069adfff00e13"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "b690700323e47d52bf2e51f179ab9ca2f7e15996942f9bdcfa41bf1a6d6920c2"
+    },
+    {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "sha256": "72e6e6f0c0984de544d5d0d08498fcf9f96b861db3836fd7e9cf560ffb7cd93f"
+    },
+    {
+      "path": "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+      "sha256": "324e868ef15ccb8e2197635dec38397d33c96552e69a2dbb64dd11b9db8116c7"
+    }
+  ],
+  "allProducerPinsCurrentlyMatch": true,
+  "actuallyInspectedOriginals": [
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/originals/en-dark-save.png",
+      "sha256": "a2abc62540f712afd6e1d8a9e83fe5ade50b736c83d81215ad520e8149f5bf45"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/originals/en-light-save.png",
+      "sha256": "a20c83f65a0c46316816862d9895f63379b9114c8310c633b7b40711e3e65d75"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/originals/ar-dark-save.png",
+      "sha256": "52d6f8ddb43e1c3623afa9ff03c32aa410b64eb16e9115399841aa017b4dc7ac"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/originals/ar-light-save.png",
+      "sha256": "8a80323f768d5fde3c77b686583bf91ed7ae3cf14880fa620f0ba6f62a2d784a"
+    }
+  ],
+  "runtime": {
+    "postflightEventLines": 7324,
+    "amAnrOrWatchdogMarkers": 0,
+    "postflightCrashLines": 167,
+    "appMentionedInCrashBuffer": false,
+    "scope": "Retained reader03 postflight buffers independently inspected; no whole-release or universal crash-free claim."
+  },
+  "evidenceHashes": [
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/result.json",
+      "sha256": "9f0b1083ec693124dfa5414ba7a87658761c2b1412485ee42db5bd1da779aeed"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/controller.json",
+      "sha256": "93785760d0143717fd77c440adb357847ca26c1db9a5b5643ce9f5b289673e13"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/guard.json",
+      "sha256": "4b26cb1422f8578e5a54791591a7a3ff62510e3f09cb1b2b4139d60a6b07cf72"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/preimage.json",
+      "sha256": "cbbf37af76e8df5d30ac98b2b98c333b5dc37387ce19fd468d3d98c5105a09dc"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/focus.json",
+      "sha256": "6f124b4d2f9d404e8eee46580c2d3a023d287b8483b4dc3872f6a0a5f9a8bc0b"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/keyboard.json",
+      "sha256": "c8971520deaaa99a32e2348cc9dc4005225db98dd618ded93196c04c8f7aeed2"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/kernel-events.txt",
+      "sha256": "2837d3e54031c522c5786cfd10ae3b61cb1f047421d62a283cc95e6785f229e0"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/events.json",
+      "sha256": "422570424d8e7bb2e451e0e81da2abd4146a93e164d3af2d0384ce3307c43fe0"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/instrumentation.txt",
+      "sha256": "db868487b78ac210943cac54409927267fa0e3caeeb7f4be3ecb9039d4fc69ee"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/postflight-events.txt",
+      "sha256": "c87f37b3e93acd47805485fff2436107293282c7b42d6c098fdd8e1f6e33c4b8"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact03/postflight-crash.txt",
+      "sha256": "a5e94cacca086167a80d3ebd6c2fc388468904432cb0cf0a3ac4dd99d2ca9cd0"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-batched-pins03.json",
+      "sha256": "6c4310e2410439d8caf113158f90e525324b10502ad5cd1c9ee34ba4285bb5da"
+    }
+  ],
+  "limits": [
+    "Normal-font actual reader only;200%layout and physical-tap evidence is separate and does not establish200%TalkBack.",
+    "No human usability study, audible-announcement transcription or physical-phone qualification.",
+    "Save role/traversal and Cancel/focus return are covered; this reader fixture does not financially post a capture.",
+    "Prior reader012/4 failure/malformed image artifacts and isolated reader020/4 host failure remain retained.",
+    "Whole-F01 and final-release gates remain separate."
+  ]
+}

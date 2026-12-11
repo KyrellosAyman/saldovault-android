@@ -1,0 +1,125 @@
+{
+  "ticket": "UX-F18",
+  "phase": "independent_production_goal_card_spec_review",
+  "createdUtc": "2026-10-29T11:03:56.161416+00:00",
+  "verdict": "request_changes",
+  "reviewedCandidateEditorsSha256": "6d1168f77a21857e176b7b316945c7f6d48d666b9889227d0fdc0b2a67c87616",
+  "sourcePins": {
+    "app/src/main/java/com/saldovault/app/Editors.kt": "6d1168f77a21857e176b7b316945c7f6d48d666b9889227d0fdc0b2a67c87616",
+    "docs/evidence/compact-native/f18-editors-prechange01.kt.txt": "2a1ff84016aab58e37857e88d5e139e1a95dfd78881e3ed83e9c68e8e0956ce0",
+    "docs/evidence/compact-native/f18-goal-card-change01.json": "0a47af2dd063eb2c90cc189a1c787017cc5f5249bfc0676e13a9987462925205",
+    "docs/evidence/compact-native/f18-goals-baseline-independent-review01.json": "197a939751b4f0db9ca721ef8f5905d8eca9f2ed843905191356412f6dfbd4dc",
+    "docs/evidence/compact-native/f18-integration-pins01.json": "03cd04f1dd8c5a160b3e37bdd51343510d2c31bd7f9bfa376b368c1e86ce0116",
+    "docs/superpowers/plans/2026-10-29-ux-f18-goals-history.md": "ede2fe9c2db50c791ff898b5f7a7c76b8515b3b61e5b06b5a28ff23a4543c78c",
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+    "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+    "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+    "core/src/main/kotlin/com/saldovault/core/Reports.kt": "60e6181f32cfe966bb01e9f93f2e40d941f146a06702f23bb8381f19c39f52a2",
+    "app/src/main/java/com/saldovault/app/Ui.kt": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+    "app/src/main/java/com/saldovault/app/AmountPrivacy.kt": "c94f0809fb976b3bfd570529cf0101f8dd7cd1fcf421ed6789b86ba068edba66",
+    "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt": "aa7609c209bd38c2fe9de81bc7ba1583e6c0f538b67eb0de376712b761bb7093",
+    "app/src/test/java/com/saldovault/app/MoneyPresentationTest.kt": "af692a4b5494547c6c7ce91d067f855b75d324afc8da810d222cc6ba2d6d4551"
+  },
+  "scope": {
+    "independentStaticReview": true,
+    "ownedOutput": "docs/evidence/compact-native/f18-goal-card-spec-review01.json",
+    "sourceEdits": false,
+    "builds": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "controllerActions": 0,
+    "htmlEdits": false,
+    "productTestsExecuted": 0
+  },
+  "criteriaReview": [
+    {
+      "criterion": "Explicit target, allocation and remaining, integer minor units and account currency",
+      "result": "source_conforms",
+      "evidence": "Editors 254-256 use existing money(Long,Currency) and Math.subtractExact(allowance,current); goal allowance is stored target and current stored allocated. Ui 93 uses BigDecimal.valueOf(minor,2), currency name and LRI/PDI isolation; no floating-point amount arithmetic was added."
+    },
+    {
+      "criterion": "Truthful partial/completed and account-backing context",
+      "result": "blocked",
+      "finding": "F18-SPEC-01",
+      "evidence": "Backed active targets and account-underfunded cases follow the plan, but supported restored goals with absent/null account fall through to Partial/Completed without a backing check."
+    },
+    {
+      "criterion": "Archived history stays distinct",
+      "result": "source_conforms",
+      "evidence": "Editors 252 preserves Archived/history caption; 257 guards all active status labels; exact historical amounts, progress, explanation, account caption when present and restore control remain."
+    },
+    {
+      "criterion": "Budget behavior, controls, callers and privacy gate preserved",
+      "result": "source_conforms",
+      "evidence": "Pure byte comparisons confirm everything outside PlansPage, prior PlansPage prefix, complete budget branch tail and actions identical to archived prechange. Ui route and editor are unchanged and goals remains outside hidden-amount route allowlist at Ui 162; AmountPrivacyNotice blocks entry."
+    },
+    {
+      "criterion": "No domain/storage/policy/dependency/helper/font change",
+      "result": "source_conforms",
+      "evidence": "All 298 non-Editors files in the 299-file integration manifest match physical SHA256; only the reviewed PlansPage source delta exists inside that bound inventory."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F18-SPEC-01",
+      "priority": "P2",
+      "blockingForSpecAcceptance": true,
+      "title": "Do not mark a restored goal completed when it has no backing account",
+      "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "startLine": 257,
+      "endLine": 260,
+      "trigger": {
+        "kind": "goals",
+        "payload": {
+          "name": "Restored goal without account",
+          "target": 5000,
+          "allocated": 5000,
+          "currency": "EGP",
+          "archived": false
+        },
+        "accountMember": "absent or JSON null"
+      },
+      "reachability": "VaultRepository.restoreJson at 231 runs account existence/type/currency validation only inside p.optional(\"account\")?.let. VaultDatabase 91 returns null for absent/JSON-null. The positive target, nonblank name and allocated range all pass for this goal; no later restore-wide goal-account validation occurs before docs are written at 264. SavingsPlans.goal requires a real account at 41, but restoreJson does not call it. A non-null nonexistent account is rejected by restore and is not the demonstrated case.",
+      "actualSourceBehavior": "PlansPage 247-250 assigns reviewFunding=false for account=null; at 259-260 allocated==target displays Completed. The account?.let at 264 also omits the account caption. Thus a reachable goal receives an unqualified completion without backing context.",
+      "requiredChange": "For an active goal with absent/null account, display Review funding instead of Partial/Completed. Keep the existing fallen-balance warning conditional on the actual below-reservations predicate, since missing backing does not prove a balance fell. Do not change restore validation, financial policy or storage as part of this presentation fix.",
+      "requiredVerification": "Add a bounded copied-presentation missing-account case or equivalent focused production status check. It must require Review funding and no Completed, preserve exact amounts and avoid claiming that savings have fallen. Re-run native green/paint checks against the corrected candidate; existing baseline/red does not qualify it.",
+      "proofKind": "source reachability and branch inspection only; restore/device not executed"
+    }
+  ],
+  "pureStaticValidation": {
+    "sentinel": "F18_SPEC_STATIC_SCOPE_AND_BOUNDARY_CHECKS_OK",
+    "exitCode": 0,
+    "outsidePlansPageByteIdentical": true,
+    "priorPlansPagePrefixByteIdentical": true,
+    "budgetBranchTailAndActionsByteIdentical": true,
+    "integrationNonEditorFilesVerified": 298,
+    "mismatches": [],
+    "largeBoundaryReasoning": {
+      "target": 9223372036854775807,
+      "allocated": 0,
+      "remaining": 9223372036854775807,
+      "existingFormatterDecimal": "92233720368547758.07",
+      "basis": "For restore-valid goal 0 <= allocated <= positive target <= Long.MAX_VALUE, subtraction lies in 0..Long.MAX_VALUE. Existing formatter is decimal; toDouble only remains in the unchanged visual progress fraction. Python Decimal arithmetic oracle checked the exact boundary; product code was not executed."
+    }
+  },
+  "baselineEvidence": {
+    "receipt": "docs/evidence/compact-native/f18-goals-baseline-independent-review01.json",
+    "sha256": "197a939751b4f0db9ca721ef8f5905d8eca9f2ed843905191356412f6dfbd4dc",
+    "acceptedScope": "Earlier baseline and missing-label red only. This reviewer verified the receipt hash and inspected bounded source/qualification fields; did not repeat native/pixel review.",
+    "qualifiesCurrentProduction": false
+  },
+  "notQualified": {
+    "currentProductionCompiled": false,
+    "nativeGreen": false,
+    "currentProductionPaintOrBounds": false,
+    "persistedGoalJourney": false,
+    "talkBackOrKeyboard": false,
+    "historyJourney": false,
+    "release": false
+  },
+  "limits": [
+    "Review applies only to pinned 6d1168 source, not a future correction.",
+    "No new abstraction, dependency, policy or persistence change is requested.",
+    "Account-backed zero/partial/full/underfunded/archive/huge current source logic was reviewed statically; no execution claim."
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "reviewedAtUtc": "2026-10-28T16:40:10.083214+00:00",
+  "status": "failed_reader09_retained_enabled_native_target_defect",
+  "acceptance": false,
+  "scope": "Completed reader09 normal-font failure only, preserved product08/test09 evidence, full raw/kernel/environment checks and all13 original PNGs. No device/build/source/tracker/Git mutation or product10 acceptance.",
+  "nativeResult": {
+    "testsRun": 1,
+    "failures": 1,
+    "seconds": 730.999,
+    "lastSequence": 441,
+    "failureStage": "ar-dark-copied-fresh",
+    "site": "TalkBackKeyboardPhase.kt:948 physical action-size check, called from reach958 at reenabled Refresh line1028",
+    "exportedCompletedModes": [
+      [
+        "en",
+        "dark"
+      ],
+      [
+        "en",
+        "light"
+      ]
+    ],
+    "requiredModes": 4,
+    "partialResultCorrectlyRejectedByFourModeValidator": true
+  },
+  "findings": [
+    {
+      "priority": "P2",
+      "kind": "enabled_native_accessibility_action_target",
+      "id": "reenabled-arabic-refresh-below48dp-native-target",
+      "source": "Historical product08 Ui.kt RatesPage Refresh Button; preserved test09 physical/reach oracle",
+      "trigger": "After a real held busy job is canceled/joined, TalkBack reaches reenabled Arabic Refresh in the copied fresh state.",
+      "observed": "The enabled clickable native group exposes ACTION_CLICK16 and meaningful Arabic Refresh/Button descendant, but its full native rectangle is169x62px at density1.3125. The preserved48dp contract requires63px;62+0.5<63 fails.",
+      "whyProductTargetFinding": "This is an enabled action target, unlike disabled read-only Refresh in08. The09 disabled-only exception is inapplicable and the enabled48dp guard was intentionally preserved. The measured native target does not meet that accepted contract.",
+      "requiredAction": "Retain the strict enabled-action oracle and qualify the smallest product adjustment that gives Refresh a complete at-least48dp native target. Do not waive the enabled check or globally widen tolerance.",
+      "limits": "Refresh was never activated, so this is not evidence of a missed physical tap, failed network operation or lost money. The geometric cause is not established; no rounding or clipping cause is asserted."
+    }
+  ],
+  "nativeGeometry": {
+    "enabled": true,
+    "clickable": true,
+    "actions": [
+      128,
+      1,
+      16
+    ],
+    "parentBounds": "[350,412][519,474]",
+    "parentWidthPx": 169,
+    "parentHeightPx": 62,
+    "densityDpi": 210,
+    "density": 1.3125,
+    "required48dpPx": 63,
+    "observedHeightDp": 47.23809523809524,
+    "unchangedTolerancePx": 0.5,
+    "checkPasses": false,
+    "childButtonBounds": "[350,414][519,472]",
+    "nativeButtonRolePresent": true,
+    "lastFocusWindow": {
+      "stage": "ar-dark-copied-fresh",
+      "sequence": 441,
+      "windowId": 2607,
+      "nativeFocused": true,
+      "nativeActive": true,
+      "package": "com.saldovault.app",
+      "nativeWindow": "[0,0][540,1200]",
+      "viewport": "[0,32][540,1168]",
+      "bounds": "[350,412][519,474]",
+      "activityFocused": true,
+      "dialogScoped": false,
+      "nativeDialogContentMatches": false,
+      "flagSecure": false,
+      "imeClear": true,
+      "complete": true,
+      "target48dp": false
+    },
+    "interpretation": "The visible label is readable and the control is in the correct focused application window and viewport. Those facts do not replace the minimum enabled native target-size contract."
+  },
+  "distinctionFrom08": {
+    "disabledReadPassedBeforeFailure": true,
+    "disabledSequence": 433,
+    "disabledActions": [
+      128
+    ],
+    "enabledFailureSequence": 441,
+    "meaning": "The09 correction retained disabled name/role/state/no-click/viewport checks, then the unchanged enabled reach separately exposed this target defect. The08 disabled-only decision does not authorize ignoring an enabled native target failure.",
+    "priorClassificationSha256": "db189174145fac74cd040dae59ecb0671be47d8ad01f72af372f400ac5b389f2",
+    "floatComparisonLimit": "Prior baseline float touch411.5..474.5 and reader integer412..474 are distinct observations. Direct Math.round of the former would yield412..475; exact conversion, clipping or cross-run cause remains unproven. No new renderer calibration is established here."
+  },
+  "recommendation": {
+    "productCandidateScope": "Root reports a Rates Button heightIn(min=48.dp) candidate and Arabic-first ordering of the same four reader modes. These later source/build/runtime inputs are outside this09 classification and must be pinned/qualified separately.",
+    "preserve": [
+      "All enabled48dp checks and tolerances, native window/viewport/IME ownership, reader event equality and current focus checks.",
+      "All four language/theme combinations at both requested fonts; fail-fast ordering may change order but not omit any cell.",
+      "No Refresh/currency activation, no persisted synthetic quotes/money and exact raw/OS restoration.",
+      "Failed06/07/08/09 originals and partial results; a later pass does not relabel them."
+    ],
+    "completionRequirement": "Only a new completed frozen-producer normal/200percent run with full result schema, ordered kernel/original evidence and exact cleanup can close this reader target finding."
+  },
+  "integrity": {
+    "hardwareRequests": 441,
+    "entireOrderedKernelMatches": true,
+    "nativeEvents": 2207,
+    "droppedEvents": 0,
+    "focusWindowTraceEntries": 481,
+    "recordedTraceValid": true,
+    "originalRawWalletArraysEqual": true,
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "accounts": 34,
+    "journals": 2,
+    "documents": 14,
+    "rawPostingRows": 4,
+    "bankMinor": 8750,
+    "hostCleanupErrors": [],
+    "pendingHardwareRequest": null,
+    "forcedStopFallback": false,
+    "restorationStatus": "verified_native_guard",
+    "originalSecureRowsFontAndFullUidEqual": true,
+    "environmentCleanupErrors": []
+  },
+  "visualReview": {
+    "originalsIndividuallyInspected": 13,
+    "allDecoded540x1200": true,
+    "observations": "Failure original shows the reenabled gold Arabic Refresh control with real reader focus, final date/Saved/provider captions and no visible label truncation. Actual missing-state/currency Close originals and copied English fresh/stale/fallback originals remain partial within a failed run.",
+    "actuallyInspectedOriginals": [
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\ar-dark-actual-currency.png",
+        "sha256": "2ed53b8221c22fe507eee8557b3b9df9ce81ac28ee20b732598dfb3fa029ca98"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\ar-dark-actual-missing.png",
+        "sha256": "876a5de8e20217085479d63a0250523d7bfc04602b76113262ecc67225a813b9"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-dark-actual-currency.png",
+        "sha256": "83046f1eadadd430a2a472304f6b9bc2fd2eebc4f3573ff8d6a95aceaec8d895"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-dark-actual-missing.png",
+        "sha256": "dc6632ec4890603d9329f45ce943d6b1f71e8e5d6649b1d04df65b2b77341922"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-dark-copied-fallback.png",
+        "sha256": "7c46168388b854bef46dafc305c0b1d43ac6ce53d6b7c748190e059426052cbc"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-dark-copied-fresh.png",
+        "sha256": "15de02bc355d5b49a778ed6be85cb6d5deb94db574aca22985dd63cb271756c0"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-dark-copied-stale.png",
+        "sha256": "481d56828f8f1d8c831565dd34cf3554d2277f0595860dff9053914dde0d534a"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-light-actual-currency.png",
+        "sha256": "9cb69cef5552b0d11c39079e3ff6d2c1f301b7389437279be0bdb215b93d7ada"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-light-actual-missing.png",
+        "sha256": "8c9c840bed7ab92c4890c0f98ed185d5de453e4afc3d714a0a39bdc13ff615b2"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-light-copied-fallback.png",
+        "sha256": "2e03945971cf100e67046a8fc05a5c0fc03ee72aa1a181d9387ef1605f36f493"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-light-copied-fresh.png",
+        "sha256": "f0b87c68d9b20aa37619c3479142ad0a8c224227917335bd5a986b3fac357442"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-light-copied-stale.png",
+        "sha256": "1cf55be4031b2282eedc2ad8c004158538f3f3b30457449c6afe59f257708b62"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\failure.png",
+        "sha256": "3222de899be33d4559d2e4053132da5c347d858565dad55d1d7da8df03d1ce7d"
+      }
+    ]
+  },
+  "binding": {
+    "pins09": {
+      "path": "docs\\evidence\\compact-native\\f15-reader-pins09.json",
+      "sha256": "bd73be65799a052e207712e8e91637ee37d85d68c3acbd44f35b66d172926037"
+    },
+    "archivedNative09": {
+      "path": "docs\\evidence\\compact-native\\F15TalkBack-producer09.kt.txt",
+      "sha256": "da674db51ecf8c327cdfd966fc6d14f3ff7ba75495d969360d2fce345d81235b",
+      "matchesPin": true
+    },
+    "product08ApkSha256": "1b3e4ab742b703a155897d6718746702eaa0b3ffdc37dabfa93d9c18c3ae2fbd",
+    "test09ApkSha256": "61b16156984bd6a9a52d57176ed364f8523f065084ed93e6fb03276d9799f13d",
+    "wrapper09Sha256": "dffba146c15bbd4c25c26303f48c6eeee376427e8cb38ad38e6821c99ce1b33d",
+    "historicalSourceQualification": "docs\\evidence\\compact-native\\f15-source-independent-review09.json",
+    "qualification": "Current product10/test changes are not substituted for the historical failed09 producer."
+  },
+  "reviewSnapshotHashes": {
+    "qualification": "Reviewer inventory of37 preserved exported run files, not an original producer manifest.",
+    "files": [
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\controller.json",
+        "bytes": 380,
+        "sha256": "31ecbab7b8b2d2d4ee0968fa1b857bd007d5a5ad5ae5cc897d9cdc961bdd0acc"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\events.json",
+        "bytes": 2273952,
+        "sha256": "312ad1369b5e4cfb7cb6e3893ebb5bc9a425c129dfb838d09e236335bfbc618f"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\failure.json",
+        "bytes": 4327,
+        "sha256": "e317d8f1a2e755b9d37493e528417974cd1f3f698a5899aba1a62acf56300650"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\focus.json",
+        "bytes": 847886,
+        "sha256": "1adff7dd96d168a6583c6617021d48110797c6aaf83af823f0ada2b023bb0c68"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\font.json",
+        "bytes": 20,
+        "sha256": "1ff44b30e2653df3306b83e2533f1cee57e24de51a7ce9808caf662cbacbc29c"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\guard.json",
+        "bytes": 12583,
+        "sha256": "25a3e90f8a0b139565dfcfa5778e7cece3376c4408ef2fd84c37e84d421164ed"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\identity.json",
+        "bytes": 335,
+        "sha256": "797a452ad452837193dbafb117e14749b802ed8b719b4ecd9f67bd941d31f263"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\instrumentation.txt",
+        "bytes": 3158,
+        "sha256": "7b430b4387bf067fbc4581a2bf62013f53211f5f2790ffb4f628e666d57b1a0e"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\kernel-events.txt",
+        "bytes": 277944,
+        "sha256": "59fa9ad699ec5be88f7c42c5d94af58f5d10065c02d382205eb666c1cf8d3d28"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\keyboard.json",
+        "bytes": 60364,
+        "sha256": "926c38203783fcc17f2089cd63f33e50f949df71d55dc617b3fafd54fd19c3a7"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\ar-dark-actual-currency.png",
+        "bytes": 44049,
+        "sha256": "2ed53b8221c22fe507eee8557b3b9df9ce81ac28ee20b732598dfb3fa029ca98"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\ar-dark-actual-missing.png",
+        "bytes": 41645,
+        "sha256": "876a5de8e20217085479d63a0250523d7bfc04602b76113262ecc67225a813b9"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-dark-actual-currency.png",
+        "bytes": 45482,
+        "sha256": "83046f1eadadd430a2a472304f6b9bc2fd2eebc4f3573ff8d6a95aceaec8d895"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-dark-actual-missing.png",
+        "bytes": 38937,
+        "sha256": "dc6632ec4890603d9329f45ce943d6b1f71e8e5d6649b1d04df65b2b77341922"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-dark-copied-fallback.png",
+        "bytes": 31455,
+        "sha256": "7c46168388b854bef46dafc305c0b1d43ac6ce53d6b7c748190e059426052cbc"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-dark-copied-fresh.png",
+        "bytes": 35321,
+        "sha256": "15de02bc355d5b49a778ed6be85cb6d5deb94db574aca22985dd63cb271756c0"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-dark-copied-stale.png",
+        "bytes": 37751,
+        "sha256": "481d56828f8f1d8c831565dd34cf3554d2277f0595860dff9053914dde0d534a"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-light-actual-currency.png",
+        "bytes": 45768,
+        "sha256": "9cb69cef5552b0d11c39079e3ff6d2c1f301b7389437279be0bdb215b93d7ada"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-light-actual-missing.png",
+        "bytes": 38779,
+        "sha256": "8c9c840bed7ab92c4890c0f98ed185d5de453e4afc3d714a0a39bdc13ff615b2"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-light-copied-fallback.png",
+        "bytes": 30223,
+        "sha256": "2e03945971cf100e67046a8fc05a5c0fc03ee72aa1a181d9387ef1605f36f493"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-light-copied-fresh.png",
+        "bytes": 34328,
+        "sha256": "f0b87c68d9b20aa37619c3479142ad0a8c224227917335bd5a986b3fac357442"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\en-light-copied-stale.png",
+        "bytes": 36504,
+        "sha256": "1cf55be4031b2282eedc2ad8c004158538f3f3b30457449c6afe59f257708b62"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\originals\\failure.png",
+        "bytes": 37154,
+        "sha256": "3222de899be33d4559d2e4053132da5c347d858565dad55d1d7da8df03d1ce7d"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\preimage.json",
+        "bytes": 13044,
+        "sha256": "01bf2aa37e2f896db61d2e572d3d688aa89aa33d7c3c55315dc0c1ff94ecab35"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\result.json",
+        "bytes": 10138,
+        "sha256": "c5dbe66722b321b264f3e88612a1a622a8b7b54a8bd661f68de39abec0cb1a0c"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\ar-dark-actual-currency.json",
+        "bytes": 18487,
+        "sha256": "c4a8c014a206362f166d1d4f34d3c6595598c4a74f7542496dcd59f75cf69872"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\ar-dark-actual-missing.json",
+        "bytes": 46693,
+        "sha256": "724d74839c1d625b6c6324af410a786ff47b1e04a239cf274f7b1d3562350717"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\en-dark-actual-currency.json",
+        "bytes": 18467,
+        "sha256": "bcbc04b8361ac2f07579a16f3fb2a1386b97d5d69d50f2b498d7eb99ec4821a4"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\en-dark-actual-missing.json",
+        "bytes": 46449,
+        "sha256": "28b528fb30174a62999b02f6d16709f0429fd363e8b4ed921a32f27ad4006a45"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\en-dark-copied-fallback.json",
+        "bytes": 18617,
+        "sha256": "6f604b58080b2e71f886c4ee8e3cc00983d1c599128f54c1da5e83a604e95c5d"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\en-dark-copied-fresh.json",
+        "bytes": 18769,
+        "sha256": "9d932eac04007debe0b0ecf6db0157ff4212dd80e9b487ee7713528902377d7d"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\en-dark-copied-stale.json",
+        "bytes": 20475,
+        "sha256": "f3b5e879b8773014dc3aa35f846d641fa2fe6ca212905886332ea16f937da704"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\en-light-actual-currency.json",
+        "bytes": 18470,
+        "sha256": "57314824d08dbde028079b17e1b56b8a9ff15e7f69c3a20e8666d002f57a1dfe"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\en-light-actual-missing.json",
+        "bytes": 46452,
+        "sha256": "1976fb5f93b05fee31e2c03d6a4281fb44d9e582123d7ffcd68df9fef71586a2"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\en-light-copied-fallback.json",
+        "bytes": 18619,
+        "sha256": "e90a675338e37890233d6827241847ebd21d22dc5773f829d060e21fb86de128"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\en-light-copied-fresh.json",
+        "bytes": 18771,
+        "sha256": "26d4a209f265ad8b4efef6f0a9d9715eb3124024fa797eab7bc8e0eac73fe676"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates09-normal\\trees\\en-light-copied-stale.json",
+        "bytes": 20477,
+        "sha256": "63a6ee9e0ac187e42841665b04178535a9db7613f316c8e99157baf44f4840d6"
+      }
+    ],
+    "additional": {
+      "docs\\evidence\\compact-native\\f15-reader-environment-before09.json": "6380d992fe0252c56ea3c4ec0bba625720f67d2b9e46fd6fde85dc7b61c68d10",
+      "docs\\evidence\\compact-native\\f15-reader-environment-restored09.json": "5bcb3e7620b801f3be544eafbb0c0fb7ede24b1ebd2c949c3c04047072e1759e",
+      "docs\\evidence\\compact-native\\f15-source-independent-review09.json": "90768a6c20e09b6664c35d22817df178d3bb6cc55a50085e2f769025cdd6fc2f"
+    }
+  },
+  "limits": [
+    "Reader09 remains failed0/1. Two completed English mode records and Arabic partial traversal do not establish a complete bilingual matrix or200percent pass.",
+    "No native parent rectangle failure is converted into a confirmed missed physical touch or an established renderer rounding/clipping cause.",
+    "No product10 acceptance, actual shell primary-link destination, live rate refresh/worker, Android system Back, physical phone, spoken audio quality, human study, whole UX-F15 closure or release claim."
+  ]
+}

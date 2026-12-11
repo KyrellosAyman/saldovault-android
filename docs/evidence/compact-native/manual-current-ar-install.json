@@ -1,0 +1,50 @@
+{
+  "at": "2026-10-27T22:44:10.915882+00:00",
+  "avd": "SaldoVault_CompactEntry_API36\n\nOK\n\n",
+  "priorCheckpoint": "capture-checkpoint01/wallet.json",
+  "priorReadback": {
+    "verified": true,
+    "entries": 8,
+    "balanceMinor": 8750,
+    "optionalPermissionsDenied": true,
+    "fingerprint": "36a1dd142fc92f0a00434f9b75b6cde6e8b5181d38e0a49833fe6b4c0861f548",
+    "exportDidNotMutateWallet": true
+  },
+  "scope": "Explicit fresh synthetic Arabic first-entry install; no preservation claimed across this reset",
+  "actions": [
+    {
+      "args": [
+        "uninstall",
+        "com.saldovault.app"
+      ],
+      "stdout": "Success\n"
+    },
+    {
+      "args": [
+        "install",
+        "app/build/outputs/apk/debug/app-x86_64-debug.apk"
+      ],
+      "stdout": "Performing Streamed Install\nSuccess\n"
+    },
+    {
+      "args": [
+        "install",
+        "-r",
+        "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+      ],
+      "stdout": "Performing Streamed Install\nSuccess\n"
+    }
+  ],
+  "pins": [
+    {
+      "path": "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+      "bytes": 180340110,
+      "sha256": "324e868ef15ccb8e2197635dec38397d33c96552e69a2dbb64dd11b9db8116c7"
+    },
+    {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 11000759,
+      "sha256": "7418679198325f5f99018ddcf6d6bc0d525db5f138796ae36091d8a7b66314b0"
+    }
+  ]
+}

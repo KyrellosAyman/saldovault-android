@@ -1,0 +1,56 @@
+{
+  "scope": "Read-only actual alias and absent evaluation directory calibration; prior quoted exec-out script refusal retained",
+  "results": [
+    {
+      "args": [
+        "exec-out",
+        "run-as",
+        "com.saldovault.app",
+        "pwd"
+      ],
+      "returncode": 0,
+      "stdout": "/data/user/0/com.saldovault.app\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "exec-out",
+        "run-as",
+        "com.saldovault.app",
+        "readlink",
+        "-f",
+        "/data/user/0/com.saldovault.app/files"
+      ],
+      "returncode": 0,
+      "stdout": "/data/user/0/com.saldovault.app/files\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "exec-out",
+        "run-as",
+        "com.saldovault.app",
+        "readlink",
+        "-f",
+        "/data/user/0/com.saldovault.app/files/qa-f18-reader"
+      ],
+      "returncode": 0,
+      "stdout": "/data/user/0/com.saldovault.app/files/qa-f18-reader\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "run-as",
+        "com.saldovault.app",
+        "test",
+        "!",
+        "-e",
+        "files/qa-f18-reader/f18-r-goals-n-89fbd0"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

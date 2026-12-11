@@ -1,0 +1,80 @@
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from datetime import datetime,timezone
+import types,hashlib,json,os,re,subprocess,uuid
+
+root=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev=root/'docs/evidence/compact-native';sha=lambda raw:hashlib.sha256(raw).hexdigest()
+pinpath=ev/'f17-integration-pins12.json'
+assert sha(pinpath.read_bytes())=='9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837'
+assert sha((ev/'f17-integration-build12.json').read_bytes())=='ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559'
+pins=json.loads(pinpath.read_bytes());assert len(pins['files'])==305
+path=Path('D:/_Personal_Apps/SaldoVault/artifacts/compact-statistics-native13.py');raw=path.read_bytes()
+assert sha(raw)=='27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2'
+c=types.ModuleType('f17_root_install12');c.__file__=str(path);sys.modules[c.__name__]=c
+exec(compile(raw,str(path),'exec'),c.__dict__);q=c.q
+run_id=uuid.uuid4();output=ev/('f17-install12-'+str(run_id));output.mkdir(exist_ok=False)
+c.EV=q.ev=output;c.PINS=pins
+labels=['f17i12-b-'+run_id.hex[:8],'f17i12-a-'+run_id.hex[:8]];c.LABELS=labels
+def save(name,value):
+    assert Path(name).name==name
+    raw_=value if isinstance(value,bytes) else (json.dumps(value,indent=2)+'\n').encode()
+    with (output/name).open('xb') as f:f.write(raw_);f.flush();os.fsync(f.fileno())
+    assert (output/name).read_bytes()==raw_
+q.store=save
+new={row['path']:row['sha256'] for row in pins['files']}
+app='app/build/outputs/apk/debug/app-x86_64-debug.apk'
+test='app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
+expected={app:'72c9db57cc330c14808d23e87e4c3f1b433bce3fcda189082fcbb12ed7c77c72',test:'aa12a6d22792f07b33bee8efa84758b4ed33c71d03fc0692f478350cde0d79ec'}
+def bindings(value):
+    assert value==pins
+    q.identity()
+    for relative,digest in new.items():assert sha((root/relative).read_bytes())==digest,relative
+    for package,artifact in [('com.saldovault.app',app),('com.saldovault.app.test',test)]:
+        installed=q.adb('shell','pm','path',package).decode().strip()
+        assert re.fullmatch(r'package:/data/app/[A-Za-z0-9_+/=~.\-]+/base.apk',installed)
+        assert q.adb('shell','sha256sum',installed[8:]).decode().split()[0]==expected[artifact]
+q.bindings=bindings
+reference=(ev/'f03-read-wallet-post10-wallet.json').read_bytes()
+assert len(reference)==7165 and sha(reference)=='f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a'
+def wallet(label):
+    for args,code in [(['test','-d','files'],0),(['test','-e','files/qa-f02-'+label+'-wallet.json'],1)]:
+        result=subprocess.run(q.prefix+['shell','run-as','com.saldovault.app',*args],capture_output=True,timeout=40)
+        assert result.returncode==code and result.stdout==result.stderr==b'',(args,result.returncode,result.stdout,result.stderr)
+    c.bounded_run(label,[c.WALLET])
+    log=(output/(label+'.log')).read_bytes()
+    assert not re.search(rb'Suppressed:|Caused by:|TimeoutException|timed out|INSTRUMENTATION_(?:FAILED|ABORTED)|shortMsg=|Process crash|FATAL EXCEPTION|java\.lang\.(?:AssertionError|\w*Exception)',log,re.I)
+    record=json.loads((output/(label+'.json')).read_bytes())
+    assert record['expected']==record['completed_cases']==record['passed']==1 and record['failed']==record['skipped']==0 and record['runner_completed'] and record['all_passed']
+    result=q.adb('exec-out','run-as','com.saldovault.app','cat','files/qa-f02-'+label+'-wallet.json')
+    save(label+'-wallet.json',result);assert result==reference
+    return sha(result)
+
+try:
+    c.require_inactive('preinstall-admission-idle');bindings(pins)
+    before=q.snapshot();save('environment-before.json',before)
+    assert before['system']['font_scale']=={'exists':True,'value':'1.0'}
+    assert before['secure']['enabled_accessibility_services']['value'] in (None,'','null')
+    assert before['secure']['accessibility_enabled']['value'] in (None,'0')
+    assert before['wm']=={'size':'Physical size: 540x1200','density':'Physical density: 210','user-rotation':'free','fixed-to-user-rotation':'default'}
+    before_sha=wallet(labels[0]);assert q.snapshot()==before
+    for kind,artifact in [('app',app),('test',test)]:
+        c.require_inactive('install-'+kind+'-idle');bindings(pins);assert q.snapshot()==before
+        result=q.adb('install','-r',str(root/artifact));save('install-'+kind+'.txt',result)
+        assert re.search(rb'(?m)^Success\r?$',result),result
+        expected[artifact]=new[artifact]
+        c.require_inactive('installed-'+kind+'-idle');bindings(pins);assert q.snapshot()==before
+    after_sha=wallet(labels[1]);bindings(pins);after=q.snapshot();assert after==before
+    idle=c.require_inactive('final-idle')
+    save('environment-after.json',after)
+    packet={'atUtc':datetime.now(timezone.utc).isoformat(),'scope':'Root-owned guarded installation of exact combined BUILD12; no selected feature native journey yet','output':str(output.relative_to(root)).replace('\\','/'),'pinsSha256':sha(pinpath.read_bytes()),'buildReceiptSha256':'ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559','all305LocalAndInstalledBindingsMatch':True,'twoFullRawWalletReadbacksByteExact':before_sha==after_sha==sha(reference),'walletSha256':after_sha,'originalOSExact':True,'nativeInactive':idle,'financialReplay':False}
+    raw_=(json.dumps(packet,indent=2)+'\n').encode();destination=ev/'f17-integration-install12.json'
+    with destination.open('xb') as f:f.write(raw_);f.flush();os.fsync(f.fileno())
+    assert destination.read_bytes()==raw_
+    print(json.dumps({'installed':'BUILD12','bindings':305,'fullRawWallets':2,'originalOS':'exact','nativeInactive':True,'receiptSha256':sha(raw_)}))
+except BaseException as error:
+    save('installation-failure.json',{'failure':repr(error),'notes':getattr(error,'__notes__',[]),'nativeOrClientKilled':False,'financialReplay':False,'installedExpectedAtFailure':expected})
+    raise

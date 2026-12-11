@@ -1,0 +1,70 @@
+{
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T10:57:15Z",
+  "phase": "production_goal_presentation_source_candidate",
+  "runtimeAccepted": false,
+  "sourceHold": {
+    "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "beforeArchive": "docs/evidence/compact-native/f18-editors-prechange01.kt.txt",
+    "beforeSha256": "2a1ff84016aab58e37857e88d5e139e1a95dfd78881e3ed83e9c68e8e0956ce0",
+    "afterSha256": "6d1168f77a21857e176b7b316945c7f6d48d666b9889227d0fdc0b2a67c87616",
+    "fixedPendingCoordinatorReviewAndBuild": true,
+    "addedLines": 16,
+    "deletedLines": 5
+  },
+  "redBeforeProductionChange": {
+    "evidence": [
+      "docs/evidence/compact-native/f18-root-red-postflight01.json",
+      "docs/evidence/compact-native/f18-baseline-native01-red-packet.json"
+    ],
+    "selectedMethod": "com.saldovault.app.F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+    "classification": "expected_missing_target_label_red",
+    "firstCase": "partial-en-dark",
+    "missingExactLabel": "Target: \u206650 EGP\u2069",
+    "nativeRedRemainsFailed": true,
+    "producerPath": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+    "producerSha256Unchanged": "aa7609c209bd38c2fe9de81bc7ba1583e6c0f538b67eb0de376712b761bb7093"
+  },
+  "change": [
+    "Goal cards replace the ratio with Target, Allocated existing savings and Remaining to allocate, using existing localized Text and isolated money formatting.",
+    "Remaining uses Math.subtractExact(allowance,current), with no model, storage or financial policy change.",
+    "Active cards display Review funding when the existing account-backing predicate is true; otherwise Partial below target and Completed at full allocation.",
+    "The existing checked sum of unarchived allocations and account balance comparison are computed once before SurfaceCard and reused for status and the unchanged funding warning.",
+    "Archived cards retain their history caption and historical amounts without active Partial or Completed status. The existing warning behavior still applies when another active goal underfunds the shared account."
+  ],
+  "sourceOnlyVerification": {
+    "scopeCheck": "F18_SOURCE_SCOPE_OK observed with exit 0 using Python standard-library byte comparisons against the archived source.",
+    "outsidePlansPageByteIdentical": true,
+    "plansPagePrefixBeforeNewPredicateByteIdentical": true,
+    "budgetBranchTailAndActionsByteIdentical": true,
+    "budgetRatioExpressionRetained": true,
+    "sharedProgressAndAccountCaptionRetained": true,
+    "existingFundingWarningExact": true,
+    "backingPredicateOccurrences": 1,
+    "backingResultUses": 2,
+    "kotlinPsi": {
+      "tool": "Installed kotlin-compiler-embeddable 2.2.20, JShell 21.0.10, KotlinCoreEnvironment and KtPsiFactory",
+      "scope": "Complete Editors.kt, CRLF normalized to LF only in parser memory",
+      "psiErrorElements": 0,
+      "observedSentinel": "F18_PRODUCTION_PSI_ZERO_ERRORS_VERIFIED",
+      "projectCompilationOrTypeResolution": false
+    },
+    "sourceAndProducerHashesReadBack": true
+  },
+  "agentMutationScope": [
+    "app/src/main/java/com/saldovault/app/Editors.kt: PlansPage goal presentation only",
+    "docs/evidence/compact-native/f18-goal-card-change01.json"
+  ],
+  "limits": {
+    "buildsRun": 0,
+    "testsRunByImplementer": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "dependenciesAdded": 0,
+    "newHelpersOrComponents": 0,
+    "nativeGreenUnverified": true,
+    "nativePaintAndBoundsUnverified": true,
+    "persistenceAndReaderAcceptanceUnverified": true,
+    "coordinatorOwnsSpecAndQualityReviewsBuildDeviceAndCanonicalProgress": true
+  }
+}

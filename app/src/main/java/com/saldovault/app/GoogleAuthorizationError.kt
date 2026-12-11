@@ -16,6 +16,19 @@ internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secr
 
 /** Only exact app-owned messages may reach the UI; unknown exceptions can contain financial input. */
 private val operationFailureTranslations=listOf(
+    "Enter a valid number." to "أدخل رقماً صالحاً.",
+    "Cannot divide by zero." to "لا يمكن القسمة على صفر.",
+    "The result must be greater than zero." to "يجب أن تكون النتيجة أكبر من صفر.",
+    "Enter a template name." to "اكتب اسم النموذج.",
+    "Percentages must total 100%." to "يجب أن يكون مجموع النسب ١٠٠٪.",
+    "The total must equal the fixed template amount." to "يجب أن يطابق الإجمالي المبلغ الثابت في النموذج.",
+    "The total is too small to allocate every category." to "الإجمالي أقل من المبلغ اللازم لتوزيعه على كل الفئات.",
+    "Original source is unavailable." to "المصدر الأصلي غير متاح.",
+    "Choose a receiving account." to "اختر حساب الاستلام.",
+    "The possible receipts changed. Reopen this sale and review it again." to "تغيرت المتحصلات المحتملة. أعد فتح البيع وراجعها مجدداً.",
+    "Review the exact current possible receipts before recording separate proceeds" to "راجع المتحصلات المحتملة قبل تسجيل متحصلات مستقلة.",
+    "The holding changed; review it again" to "تغير الأصل. راجعه مجدداً.",
+    "Use the holding's original correction workflow." to "صحح القيد من صفحة الأصول.",
     "Statement date cannot be in the future." to "لا يمكن أن يكون تاريخ الكشف في المستقبل.",
     "Due date must be after the statement date." to "يجب أن يكون تاريخ الاستحقاق بعد تاريخ الكشف.",
     "Use a non-negative statement balance and a minimum no greater than that balance." to "أدخل رصيد كشف غير سالب وحداً أدنى لا يتجاوز هذا الرصيد.",

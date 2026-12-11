@@ -1,0 +1,115 @@
+{
+  "kind": "read-only prerequisite preparation, not GUI acceptance",
+  "recordedAtUtc": "2026-10-28T12:23:55.499375+00:00",
+  "scope": {
+    "deviceActions": false,
+    "builds": false,
+    "configChanges": false,
+    "dependencyChanges": false,
+    "onlyCreatedFile": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f15-maestro-isolation-preparation01.json"
+  },
+  "installedArtifacts": [
+    {
+      "path": "C:\\Users\\User\\.maestro\\lib\\maestro-cli-2.3.0.jar",
+      "bytes": 1173770,
+      "sha256": "7eca993696167723950d2aed61e9cd10d014dfdb790b503a435a1ccf36f59bc2"
+    },
+    {
+      "path": "C:\\Users\\User\\.maestro\\lib\\maestro-client.jar",
+      "bytes": 13032001,
+      "sha256": "f34725f892d9bb94469514e77b39091c1d3ac46b3a9e280e942edb4645a13c6f"
+    },
+    {
+      "path": "C:\\Users\\User\\.maestro\\lib\\maestro-orchestra.jar",
+      "bytes": 324494,
+      "sha256": "df1e88157a7d69347e2801f5759311b73ba26b4808ff71d28bf2160e1f9a081c"
+    }
+  ],
+  "analysisTool": {
+    "path": "C:\\Program Files\\Microsoft\\jdk-21.0.10.7-hotspot\\bin\\javap.exe",
+    "command": "javap -c -p / javap -v -p, local JAR class inspection only"
+  },
+  "findings": [
+    {
+      "id": "single-shard-fixed-port",
+      "claim": "In this installed TestCommand path, one shard selects 7001 unconditionally. No configurable replacement is read by selectPort. No supported user-facing Android gRPC override was identified in the inspected CLI path; this is not a universal claim about every Maestro version or library API.",
+      "anchors": [
+        "TestCommand.selectPort(int): bytecode0..8",
+        "TestCommand.runShardSuite: bytecode0..5,147..194"
+      ],
+      "proof": "private final int selectPort(int);\n    Code:\n       0: iload_1\n       1: iconst_1\n       2: if_icmpne     11\n       5: sipush        7001\n       8: goto          132\n      11: new           #617                // class kotlin/ranges/IntRange\n      14: dup\n      15: sipush        7001\n      18: sipush        7128\n      21: invokespecial #620                // Method kotlin/ranges/IntRange.\"<init>\":(II)V\n      24: checkcast     #176                // class java/lang/Iterable\n      27: invokestatic  #623                // Method kotlin/collections/CollectionsKt.shuffled:(Ljava/lang/Iterable;)Ljava/util/List;\n      30: checkcast     #176                // class java/lang/Iterable\n      33: astore_2\n      34: aload_2\n      35: invokeinterface #186,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;\n      40: astore_3\n      41: aload_3\n      42: invokeinterface #191,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z\n      47: ifeq          103\n      50: aload_3\n      51: invokeinterface #195,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;\n      56: astore        4\n      58: aload         4\n      60: checkcast     #550                // class java/lang/Number\n      63: invokevirtual #553                // Method java/lang/Number.intValue:()I\n      66: istore        5\n      68: iconst_0\n      69: istore        6\n      71: aload_0\n      72: getfield      #98                 // Field usedPorts:Ljava/util/concurrent/ConcurrentHashMap;\n      75: iload         5\n      77: invokestatic  #439                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\n      80: iconst_1\n      81: invokestatic  #628                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;\n      84: invokevirtual #632                // Method java/util/concurrent/ConcurrentHashMap.putIfAbsent:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;\n      87: ifnonnull     94\n      90: iconst_1\n      91: goto          95\n      94: iconst_0\n      95: ifeq          41\n      98: aload         4\n     100: goto          104\n     103: aconst_null\n     104: checkcast     #435                // class java/lang/Integer\n     107: dup\n     108: ifnull        117\n     111: invokevirtual #633                // Method java/lang/Integer.intValue:()I\n     114: goto          132\n     117: pop\n     118: new           #635                // class java/lang/IllegalStateException\n     121: dup\n     122: ldc_w         #637                // String No available ports found\n     125: invokevirtual #640                // Method java/lang/Object.toString:()Ljava/lang/String;\n     128: invokespecial #641                // Method java/lang/IllegalStateException.\"<init>\":(Ljava/lang/String;)V\n     131: athrow\n     132: ireturn",
+      "callSiteProof": "       0: aload_0\n       1: iload_1\n       2: invokespecial #560                // Method selectPort:(I)I\n       5: istore        7\n     147: aload         10\n     149: aload         11\n     151: aload         12\n     153: iload         7\n     155: invokestatic  #439                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\n     158: aload         8\n     160: aload         13\n     162: aload         14\n     164: iconst_0\n     165: iload         15\n     167: aload         16\n     169: iload         17\n     171: aconst_null\n     172: aload         9\n     174: aload_0\n     175: iload_1\n     176: aload         6\n     178: aload         8\n     180: aload         5\n     182: aload         4\n     184: iload_3\n     185: invokedynamic #605,  0            // InvokeDynamic #2:invoke:(Lmaestro/cli/command/TestCommand;ILjava/nio/file/Path;Ljava/lang/String;Ljava/nio/file/Path;Ljava/util/List;I)Lkotlin/jvm/functions/Function1;\n     190: sipush        1088\n     193: aconst_null\n     194: invokestatic  #609                // Method maestro/cli/session/MaestroSessionManager.newSession$default:(Lmaestro/cli/session/MaestroSessionManager;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;ZLjava/lang/Integer;Lmaestro/orchestra/workspace/WorkspaceExecutionPlanner$ExecutionPlan;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/Object;"
+    },
+    {
+      "id": "library-port-is-not-cli-port",
+      "claim": "AndroidDriver library accepts nullable Integer hostPort, default 7001, uses localhost:hostPort for gRPC and forwards the same local and remote port. The hidden global --port is used by pickAndroidDevice as a Dadb device endpoint; it is not an Android gRPC host-port option.",
+      "anchors": [
+        "App.port hidden picocli option",
+        "MaestroSessionManager.pickAndroidDevice: bytecode0..30 and209..228",
+        "AndroidDriver constructor: bytecode45..61,115..125",
+        "AndroidDriver.allocateForwarder: bytecode18..35"
+      ],
+      "proof": {
+        "appPortField": "private java.lang.Integer port;\n    descriptor: Ljava/lang/Integer;\n    flags: (0x0002) ACC_PRIVATE\n    RuntimeVisibleAnnotations:\n      0: #78(#79=[s#91],#90=Z#83)\n        picocli.CommandLine$Option(\n          names=[\"--port\"]\n          hidden=true\n        )\n    RuntimeInvisibleAnnotations:\n      0: #23()\n        org.jetbrains.annotations.Nullable",
+        "deviceEndpoint": "       0: aload_2\n       1: ifnull        33\n       4: getstatic     #378                // Field dadb/Dadb.Companion:Ldadb/Dadb$Companion;\n       7: aload_1\n       8: dup\n       9: ifnonnull     16\n      12: pop\n      13: ldc_w         #380                // String localhost\n      16: aload_2\n      17: invokevirtual #353                // Method java/lang/Integer.intValue:()I\n      20: aconst_null\n      21: iconst_0\n      22: iconst_0\n      23: iconst_0\n      24: bipush        60\n      26: aconst_null\n      27: invokestatic  #386                // Method dadb/Dadb$Companion.create$default:(Ldadb/Dadb$Companion;Ljava/lang/String;ILdadb/AdbKeyPair;IIZILjava/lang/Object;)Ldadb/Dadb;\n      30: goto          207",
+        "driverConstruction": "     209: getstatic     #430                // Field maestro/Maestro.Companion:Lmaestro/Maestro$Companion;\n     212: new           #432                // class maestro/drivers/AndroidDriver\n     215: dup\n     216: aload         7\n     218: aload_3\n     219: ldc_w         #434                // String\n     222: iload         5\n     224: aconst_null\n     225: bipush        16\n     227: aconst_null\n     228: invokespecial #437                // Method maestro/drivers/AndroidDriver.\"<init>\":(Ldadb/Dadb;Ljava/lang/Integer;Ljava/lang/String;ZLmaestro/utils/Metrics;ILkotlin/jvm/internal/DefaultConstructorMarker;)V",
+        "driverDefault": "      45: aload_0\n      46: aload_2\n      47: dup\n      48: ifnull        57\n      51: invokevirtual #44                 // Method java/lang/Integer.intValue:()I\n      54: goto          61\n      57: pop\n      58: sipush        7001\n      61: putfield      #48                 // Field hostPort:I",
+        "grpcChannel": "     115: aload_0\n     116: ldc           #83                 // String localhost\n     118: aload_0\n     119: getfield      #48                 // Field hostPort:I\n     122: invokestatic  #89                 // Method io/grpc/ManagedChannelBuilder.forAddress:(Ljava/lang/String;I)Lio/grpc/ManagedChannelBuilder;\n     125: invokevirtual #93                 // Method io/grpc/ManagedChannelBuilder.usePlaintext:()Lio/grpc/ManagedChannelBuilder;",
+        "forward": "private final void allocateForwarder();\n    Code:\n       0: aload_0\n       1: getfield      #358                // Field portForwarder:Ljava/lang/AutoCloseable;\n       4: dup\n       5: ifnull        16\n       8: invokeinterface #361,  1          // InterfaceMethod java/lang/AutoCloseable.close:()V\n      13: goto          17\n      16: pop\n      17: aload_0\n      18: aload_0\n      19: getfield      #28                 // Field dadb:Ldadb/Dadb;\n      22: aload_0\n      23: getfield      #48                 // Field hostPort:I\n      26: aload_0\n      27: getfield      #48                 // Field hostPort:I\n      30: invokeinterface #365,  3          // InterfaceMethod dadb/Dadb.tcpForward:(II)Ljava/lang/AutoCloseable;\n      35: putfield      #358                // Field portForwarder:Ljava/lang/AutoCloseable;\n      38: return"
+      }
+    },
+    {
+      "id": "multi-shard-not-cross-process-isolation",
+      "claim": "Other shard counts shuffle 7001..7128 and reserve numbers only in the current TestCommand usedPorts ConcurrentHashMap. This is not an OS socket reservation or coordination with independent worktrees. Do not change shard semantics to obtain an arbitrary port.",
+      "anchors": [
+        "TestCommand.selectPort(int): bytecode11..132"
+      ]
+    },
+    {
+      "id": "launch-default-grants",
+      "claim": "When LaunchAppCommand.permissions is null, Orchestra substitutes all:allow and calls Maestro.setPermissions before launching. Omitting permissions does not preserve current denials.",
+      "anchors": [
+        "Orchestra.launchAppCommand: bytecode91..123"
+      ],
+      "proof": "      91: nop\n      92: aload_1\n      93: invokevirtual #2252               // Method maestro/orchestra/LaunchAppCommand.getPermissions:()Ljava/util/Map;\n      96: dup\n      97: ifnonnull     113\n     100: pop\n     101: ldc_w         #1667               // String all\n     104: ldc_w         #2254               // String allow\n     107: invokestatic  #1675               // Method kotlin/TuplesKt.to:(Ljava/lang/Object;Ljava/lang/Object;)Lkotlin/Pair;\n     110: invokestatic  #1681               // Method kotlin/collections/MapsKt.mapOf:(Lkotlin/Pair;)Ljava/util/Map;\n     113: astore_2\n     114: aload_0\n     115: getfield      #45                 // Field maestro:Lmaestro/Maestro;\n     118: aload_1\n     119: invokevirtual #2239               // Method maestro/orchestra/LaunchAppCommand.getAppId:()Ljava/lang/String;\n     122: aload_2\n     123: invokevirtual #1685               // Method maestro/Maestro.setPermissions:(Ljava/lang/String;Ljava/util/Map;)V"
+    }
+  ],
+  "candidateFlow": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\.maestro\\compact-rates-readonly.yaml",
+    "sha256": "a272e35c67efd9106fa40e99c8f8a45aa940147f1de89fe7621923c91bc1e33f",
+    "containsLaunchAppSetPermissionsClearState": {
+      "launchApp": false,
+      "setPermissions": false,
+      "clearState": false
+    },
+    "qualification": "Text inspection only. No flow was executed."
+  },
+  "ownedEndpoints": {
+    "adbServer": "tcp:127.0.0.1:5071",
+    "device": "127.0.0.1:18711",
+    "qualification": "Parent-provided ownership facts; not queried by this review."
+  },
+  "safeExecutionOptions": [
+    {
+      "option": "Serialize actual Maestro ownership",
+      "condition": "A fresh local TCP 7001 listener preflight can detect an already occupied port but cannot reserve it until Maestro binds. Proceed only with coordinated exclusive ownership across all current Maestro users for the whole run. A private lock helps only if every competing user honors it.",
+      "limitation": "This review cannot guarantee machine-wide exclusivity or absence of a race. Separate ADB server 5071 does not itself isolate localhost:7001. Do not stop another user or modify JARs to obtain it."
+    },
+    {
+      "option": "Actual OS GUI using existing owned ADB transport",
+      "condition": "Parent can launch the exact app through owned adb am start, then use already established physical input and native hierarchy/window/screenshot evidence against 127.0.0.1:18711. Preserve exact wallet and permission guards.",
+      "limitation": "A valid emulator journey does not by itself verify the separate shared Maestro acceptance criterion. Do not label it a Maestro run."
+    },
+    {
+      "option": "Flow without launchApp",
+      "condition": "Parent candidate already omits launchApp, setPermissions and clearState. Use the owned external Activity launch when running that flow.",
+      "limitation": "Avoids the proven default permission grant, but does not resolve Maestro gRPC port contention."
+    }
+  ],
+  "notClaimed": [
+    "No device or Maestro session was started.",
+    "No listener availability or cross-user exclusivity was verified.",
+    "No config, JAR, dependency or source was changed.",
+    "No F15 design acceptance or GUI result is established by this preparation."
+  ]
+}

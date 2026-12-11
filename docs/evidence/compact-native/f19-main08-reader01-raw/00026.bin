@@ -1,0 +1,5 @@
+def verify_device(hardware, uid, input_name, package):
+    if hardware.strip() not in (b"ranchu", b"goldfish") or b"uid=0(root)" not in uid:
+        raise RuntimeError("Root only the dedicated synthetic emulator first")
+    if input_name.strip() != b"qwerty2" or b"DEBUGGABLE" not in package:
+        raise RuntimeError("Refusing an unverified input device or non-debug app")

@@ -1,0 +1,32 @@
+import ast
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+HOME=Path(__file__).parent
+OLD=HOME.parent/'wealth01-build17-qualification01'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def functions(path):return {node.name:node for node in ast.parse(path.read_text()).body if isinstance(node,ast.FunctionDef)}
+checks=[]
+for kind,prior in [('install','install-controller17-04.py'),('json','json-controller17-05.py')]:
+    current=HOME/(kind+'-controller18-candidate03.py')
+    before=functions(OLD/prior);after=functions(current)
+    names=['safe_adb','clean_wallet_native','wallet','databases']
+    names+=['invoke','uid_matches','installed','pair'] if kind=='install' else ['application_uid']
+    for name in names:
+        assert ast.dump(before[name],include_attributes=False)==ast.dump(after[name],include_attributes=False),(kind,name)
+        checks.append(dict(kind=kind,unchangedFunction=name,astEqual=True))
+    result=subprocess.run([sys.executable,'-O','-B',str(current),'--run-uuid','01234567-1234-1234-1234-0123456789ab'],capture_output=True)
+    assert result.returncode!=0 and result.stdout==b'' and result.stderr.strip()==b'QA assertions require normal Python'
+    checks.append(dict(kind=kind,optimizedRefusedBeforeImports=True))
+left=functions(HOME/'install-controller18-candidate03.py')['profile18_data']
+right=functions(HOME/'json-controller18-candidate03.py')['profile18_data']
+assert ast.dump(left,include_attributes=False)==ast.dump(right,include_attributes=False)
+report=dict(status='pass',checks=checks,profileASTEqual=True,realSDKCalls=0,
+    inputs=[dict(path=str(path),bytes=path.stat().st_size,sha256=sha(path.read_bytes())) for path in [HOME/'install-controller18-candidate03.py',HOME/'json-controller18-candidate03.py']])
+destination=HOME/'static-verification18-01.json'
+with destination.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+print(json.dumps(dict(status='pass',checks=len(checks),report=str(destination),sha256=sha(destination.read_bytes()))))

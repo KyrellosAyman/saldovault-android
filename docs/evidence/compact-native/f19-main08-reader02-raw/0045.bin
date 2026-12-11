@@ -1,0 +1,234 @@
+"""Independent bounded SPEC02 controls: real reader main/guards/writers, virtual I/O."""
+import ast
+from datetime import datetime, timezone
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+from unittest.mock import patch
+
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ART = Path('D:/_Personal_Apps/SaldoVault/artifacts')
+EV = ROOT / 'docs/evidence/compact-native'
+pins = []
+checks = []
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+def pinned(path, expected=None):
+    raw = path.read_bytes()
+    digest = sha(raw)
+    if expected is not None:
+        assert digest == expected, str(path)
+    pins.append(dict(path=str(path), bytes=len(raw), sha256=digest))
+    return raw
+
+prior = json.loads(pinned(ART/'f19-main08-merge-spec01.json', 'e8f2d54be81b150adddb09d908a2bd193a227f3d2e522c6b930ccd9a0bdd202b'))
+pinned(ART/'f19-main08-merge-spec01-check-results.json', 'e047e7ec2492a99e5522522fef382e64bd715f1d3f6bbba1d34406d66051111d')
+candidate = ART/'f19-main08-run-talkback-candidate02.py'
+source = pinned(candidate, '8af4944459b7f6f8fcd88694b71269ef884ca8074e15ff2229d90b87e310e3ad').decode()
+old_source = pinned(ART/'f19-main08-run-talkback-candidate01.py', '3d78b5b51cad10b247dd276b4de6c08806a0653919fb59ba58729fd4349a9920').decode()
+receipt = json.loads(pinned(ART/'f19-main08-reader-audit02/receipt.json', '00cc216a02f035bcbf5a6ebc43ea5fdc053571e775bfc902e27862af1037a8ec'))
+for row in receipt['auditFiles']:
+    assert len(pinned(Path(row['path']), row['sha256'])) == row['bytes']
+checks.append(dict(name='candidate02_receipt_and_all_audit_files_exact', passed=True))
+manifest = json.loads(pinned(EV/'f19-main08-merge-preimages01/manifest.json', 'bae975c7f77f0a28b534915f76ae6dc0f1ca3882dd21c0a98c9b8b0ddc57286d'))
+snapshots = {}
+for row in manifest['files']:
+    raw = pinned(EV/'f19-main08-merge-preimages01'/row['archive'], row['sha256'])
+    assert len(raw) == row['bytes']
+    snapshots[row['path'], row['stage']] = raw
+checks.append(dict(name='all_16_preimages_exact', passed=True))
+
+def functions(text):
+    return {n.name: ast.get_source_segment(text, n) for n in ast.parse(text).body if isinstance(n, ast.FunctionDef)}
+
+ours = functions(snapshots['scripts/run_talkback_qa.py', 2].decode())
+current = functions(source)
+previous = functions(old_source)
+assert len(ours) == 26
+assert all(current[name] == value for name, value in ours.items() if name != 'main')
+assert all(current[name] == value for name, value in previous.items() if name != 'main')
+assert current['main'].split('        finally:\n            def cleanup_attempt')[0] == previous['main'].split('        finally:\n            for code in (28, 105, 106, 56, 29):')[0]
+assert 'if args.phase != "recurring":\n                    return attempt(errors, label, operation)' in current['main']
+assert 'else:\n                completion = finish_instrumentation(process, cleanup_errors)' in current['main']
+checks.append(dict(name='25_root_helpers_all_predecessor_nonmain_and_main_before_cleanup_exact', passed=True))
+
+def assignment(text, name):
+    return next(ast.literal_eval(n.value) for n in ast.parse(text).body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in n.targets))
+
+our_methods = assignment(snapshots['scripts/run_talkback_qa.py', 2].decode(), 'METHODS')
+methods = assignment(source, 'METHODS')
+assert len(our_methods) == 17 and all(methods[k] == v for k, v in our_methods.items())
+assert len(methods) == 18 and methods['recurring'] == 'recurringPaymentsScheduleAndHistoryUseActualTalkBackKeyboardInFourModes'
+assert assignment(source, 'COMPACT_PHASES') == assignment(old_source, 'COMPACT_PHASES')
+checks.append(dict(name='17_root_phase_bindings_plus_recurring_preserved', passed=True))
+
+for row in prior['sourcePins']:
+    assert len(pinned(Path(row['path']), row['sha256'])) == row['bytes']
+checks.append(dict(name='all_9_shared_integration_source_pins_unchanged', passed=True))
+for row in prior['reviewEvidence']:
+    if row['path'].endswith(('register-merge01.json', 'register-readback01.json', 'doc-merge01.json', 'scripts\\run_talkback_qa.py')):
+        pinned(Path(row['path']), row['sha256'])
+
+html = pinned(ROOT/'features_progress.html')
+register = json.loads((EV/'f19-main08-register-merge01.json').read_bytes())
+assert sha(html) == register['candidateSha256']
+pattern = rb'(<script type="application/json" id="feature-data">)(.*?)(</script>)'
+raw_htmls = [snapshots['features_progress.html', k] for k in (1, 2, 3)] + [html]
+matches = [re.search(pattern, value, re.S) for value in raw_htmls]
+data = [json.loads(m[2]) for m in matches]
+ticket_maps = [{t['id']:t for f in d['features'] for t in f['tickets']} for d in data]
+base, own, incoming, merged = ticket_maps
+own_changes = {k for k in own if own[k] != base[k]}
+incoming_changes = {k for k in incoming if incoming[k] != base[k]}
+assert len(own_changes) == 10 and len(incoming_changes) == 7 and not own_changes & incoming_changes
+assert all(merged[k] == own[k] for k in merged if k not in incoming_changes)
+assert all(merged[k] == incoming[k] for k in merged if k not in own_changes)
+assert all(value in data[-1]['current'] for value in data[1]['current'] + data[2]['current'])
+assert data[-1]['currentTicket'] == 'WEALTH-01'
+doc_receipt = json.loads((EV/'f19-main08-doc-merge01.json').read_bytes())
+for row in doc_receipt['files']:
+    resolved = pinned(ROOT/row['path'], row['candidateSha256']).decode().replace('\r\n', '\n')
+    conflict = snapshots[row['path'], 'working-conflict'].decode().replace('\r\n', '\n')
+    blocks = re.findall(r'^<<<<<<<[^\n]*\n(.*?)^=======\n(.*?)^>>>>>>>[^\n]*\n', conflict, re.M | re.S)
+    assert len(blocks)*2 == row['conflictBodiesPreserved']
+    assert all(body in resolved for block in blocks for body in block)
+    assert not re.search(r'^(<<<<<<<|=======|>>>>>>>)', resolved, re.M)
+checks.append(dict(name='current_html_ticket_history_and_6_doc_conflict_bodies_preserved', passed=True))
+
+outer_path = ROOT/'docs/evidence/f16-recurring/recurring_reader_qa.py'
+outer = pinned(outer_path).decode()
+assert 'keyboard = json.loads((self.last_child / "keyboard.json").read_bytes())' in outer
+assert 'assert keyboard["runId"] == run_id' in outer
+assert 'self.idle(); self.unchanged()' in outer
+assert 'assert not getattr(self.device, "phase_pending", False)' in outer
+checks.append(dict(name='outer_recovery_runid_dependency_and_idle_fences_inspected', passed=True))
+
+def denied(*args, **kwargs):
+    raise AssertionError('Real external process prohibited')
+
+def load(path, label):
+    with patch.object(subprocess, 'run', denied), patch.object(subprocess, 'Popen', denied), patch.object(os, 'system', denied):
+        spec = importlib.util.spec_from_file_location(label, path)
+        driver = importlib.util.module_from_spec(spec)
+        sys.modules[label] = driver
+        spec.loader.exec_module(driver)
+    return driver
+
+def exercise(driver, case, corrected):
+    mode, prior_primary, completed = case
+    with tempfile.TemporaryDirectory(prefix='f19-spec02-independent-') as temp:
+        fence = Path(temp).resolve()
+        output = fence/'evidence'
+        commands = []
+        clients = []
+        state = dict(started=False, failed=False)
+        primary = RuntimeError('independent original request failure')
+        primary.add_note('independent original note')
+        secondary = OSError('independent trace poll failure') if mode == 'trace-poll' else KeyboardInterrupt('independent cleanup interruption')
+        class Client:
+            def __init__(self, kind):
+                self.kind = kind
+                self.waits = []
+                self.terminates = 0
+            def poll(self):
+                if self.kind == 'trace':
+                    if mode == 'trace-poll' and (state['failed'] or not prior_primary):
+                        raise secondary
+                    return None
+                return 0 if completed and (not prior_primary or state['failed']) else None
+            def wait(self, timeout):
+                self.waits.append(timeout)
+                if self.kind == 'native':
+                    if mode == 'native-wait':
+                        raise secondary
+                    raise subprocess.TimeoutExpired('virtual-only', timeout)
+                if mode == 'trace-wait':
+                    raise secondary
+                return 0
+            def terminate(self):
+                assert self.kind == 'trace', 'Native termination prohibited'
+                self.terminates += 1
+        def run(command, **kwargs):
+            assert command[:3] == [str(driver.ADB), '-s', '127.0.0.1:18821']
+            assert kwargs['env']['ADB_SERVER_SOCKET'] == 'tcp:127.0.0.1:18828'
+            args = tuple(command[3:]); commands.append(args)
+            status = 0
+            if args == ('shell','getprop','ro.boot.qemu.avd_name'): raw = b'SaldoVault_Recurring_API36\n'
+            elif args == ('shell','getprop','ro.hardware'): raw = b'ranchu\n'
+            elif args == ('shell','id'): raw = b'uid=0(root) gid=0(root)\n'
+            elif args == ('shell','cat','/sys/class/input/event13/device/name'): raw = b'qwerty2\n'
+            elif args == ('shell','dumpsys','package',driver.PACKAGE): raw = b'flags=[ DEBUGGABLE ]\n'
+            elif args == ('shell','settings','get','system','font_scale'): raw = b'2.0\n'
+            elif args == ('shell','am','force-stop',driver.PACKAGE):
+                assert not state['started'], 'Native stop after dispatch prohibited'; raw = b''
+            elif args[:2] == ('shell','sendevent'):
+                assert args[-1] == '0'; raw = b''
+            elif args == ('exec-out','run-as',driver.PACKAGE,'cat','files/qa03-key-request.json'):
+                state['failed'] = True
+                raise primary
+            elif args[:4] == ('exec-out','run-as',driver.PACKAGE,'cat'): raw = b''
+            elif args[:6] == ('shell','-T','run-as',driver.PACKAGE,'ls','-ld'):
+                status = 1; raw = f'ls: {args[-1]}: No such file or directory\n'.encode()
+            else: raise AssertionError(f'Unapproved virtual command: {args!r}')
+            return subprocess.CompletedProcess(command, status, raw, b'')
+        def popen(command, **kwargs):
+            assert Path(kwargs['stdout'].name).resolve().is_relative_to(fence)
+            assert kwargs['env']['ADB_SERVER_SOCKET'] == 'tcp:127.0.0.1:18828'
+            if command[3:6] == ['shell','getevent','-lt']:
+                client = Client('trace')
+            else:
+                assert '.RecurringTalkBackPhase#' in command[command.index('class')+1]
+                assert command[command.index('qaRunId')+1] == 'spec02-independent-run'
+                state['started'] = True; client = Client('native')
+            clients.append(client)
+            return client
+        with patch.object(driver, 'ADB', fence/'sdk/platform-tools/adb.exe'), patch.object(subprocess,'run',run), patch.object(subprocess,'Popen',popen), patch.object(os,'system',denied), patch.object(sys,'argv',['reader','--phase','recurring','--serial','127.0.0.1:18821','--avd','SaldoVault_Recurring_API36','--adb-server-port','18828','--output-dir',str(output)]), patch.object(driver.uuid,'uuid4',return_value='spec02-independent-run'):
+            try: driver.main()
+            except BaseException as error: observed = error
+            else: raise AssertionError('Expected failure missing')
+        expected = primary if prior_primary else secondary
+        if corrected:
+            assert observed is expected, (mode,type(observed).__name__)
+            keyboard = json.loads((output/'keyboard.json').read_bytes())
+            controller = json.loads((output/'controller.json').read_bytes())
+            assert keyboard == dict(runId='spec02-independent-run',device='/dev/input/event13',events=[])
+            assert controller['primaryFailure'] == str(expected)
+            assert controller['nativePhasePending'] is (not completed)
+            assert controller['nativePhaseStopRequested'] is False
+            assert controller['forcedStopFallback'] is False
+            assert controller['cleanupFailures']
+            assert any('Cleanup failures:' in note for note in observed.__notes__)
+            if prior_primary: assert observed.__notes__[0] == 'independent original note'
+            assert clients[0].waits == [10]
+        else:
+            assert observed is secondary
+            assert not (output/'keyboard.json').exists() and not (output/'controller.json').exists()
+            controller = None
+        assert clients[1].terminates == 0
+        if mode == 'trace-poll': assert clients[0].terminates == 0
+        assert not any(c[:3] == ('shell','settings','put') or any('network' in part for part in c) for c in commands)
+        return dict(mode=mode,priorPrimary=prior_primary,knownNativeCompletion=completed,exceptionType=type(observed).__name__,expectedIdentityPreserved=observed is expected,controller=controller,files=sorted(str(p.relative_to(fence)) for p in fence.rglob('*') if p.is_file()),virtualCalls=len(commands),passed=True)
+
+old = load(ART/'f19-main08-run-talkback-candidate01.py','spec02_independent_old')
+new = load(candidate,'spec02_independent_new')
+cases = [('trace-poll',True,False),('native-wait',True,False),('trace-wait',False,True),('trace-poll',False,True)]
+red = [exercise(old, case, False) for case in cases[:2]]
+green = [exercise(new, case, True) for case in cases]
+checks.append(dict(name='2_predecessor_red_and_4_corrected_real_main_controls',passed=True))
+result = dict(createdAt=datetime.now(timezone.utc).isoformat(),checks=checks,predecessorRed=red,correctedGreen=green,pins=pins,scope='Actual main, guards, helpers and writers; only external subprocess I/O virtualized. Candidate has no ROOT/EV/store globals; ADB and every host write path are TempDir fenced.',limitations=['No SDK, ADB, native/Java, real child process, build/install, Git mutation or source/HTML/producer edits.','Prior broad 16-group checks are rehashed carry evidence, not a fresh execution.','No-earlier-primary controls use known native completion and cleanup poll/wait failures.','No current merged native acceptance.'])
+target = ART/'f19-main08-merge-spec02-check-results.json'
+with target.open('xb') as stream:
+    stream.write((json.dumps(result,indent=2)+'\n').encode())
+    stream.flush(); os.fsync(stream.fileno())
+assert json.loads(target.read_bytes()) == result
+print(json.dumps(dict(checks=checks,red=len(red),green=len(green),result=str(target),sha256=sha(target.read_bytes())),indent=2))

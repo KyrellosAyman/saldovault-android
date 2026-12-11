@@ -1,0 +1,73 @@
+"""Corrective SPEC checks, actual composition and an independent all-write audit."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+from unittest.mock import patch
+import hashlib
+import importlib.util
+import json
+import os
+import runpy
+import subprocess
+import tempfile
+
+HOME = Path(__file__).parent
+CANDIDATE = HOME.parent / 'wealth01-json-controller01'
+OUTPUT = HOME / 'json04'
+PINS = {'controller03.py': 'd55595f2e6e5a9132ef9e63ab50ff474cd84cf30b27770c398679de3b0b5d0dd',
+        'profile16-02.json': '2096a71c1f17752029badb400b0756bc168b2205bae78d4e271ecbc18a6907eb',
+        'selfcheck04.py': '90fe3b597a892979efa6d8fc1f54311f6583fd299047227385523b9a48f2d22a'}
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def deny(*args, **kwargs): raise AssertionError('Reviewer forbids real external I/O')
+for name, expected in PINS.items(): assert sha(CANDIDATE / name) == expected
+temporary_base = Path(tempfile.gettempdir()).resolve()
+temporary_roots = []
+events = []
+escapes = []
+def audit(event, args):
+    if event == 'tempfile.mkdtemp':
+        path = Path(args[0]).resolve()
+        assert path.parent == temporary_base and path.name.startswith('json12-control-')
+        temporary_roots.append(path)
+    path = None
+    if event == 'open' and not isinstance(args[0], int):
+        if args[2] & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND): path = Path(args[0]).resolve()
+    elif event in ('os.mkdir', 'os.remove', 'os.rmdir'):
+        path = Path(args[0]).resolve()
+    elif event in ('os.rename', 'os.link', 'os.symlink'):
+        raise AssertionError('Unexpected mutation: ' + event)
+    if path is not None:
+        record = {'event': event, 'path': str(path)}
+        events.append(record)
+        if not path.is_relative_to(OUTPUT) and not any(path.is_relative_to(root) for root in temporary_roots):
+            escapes.append(record)
+            raise AssertionError('Write outside reviewer output / owned TempDir: ' + str(path))
+sys.addaudithook(audit)
+OUTPUT.mkdir()
+for name in PINS:
+    with (OUTPUT / name).open('xb') as output: output.write((CANDIDATE / name).read_bytes())
+with patch.object(subprocess, 'Popen', deny), patch.object(subprocess, 'run', deny), patch.object(subprocess, 'check_output', deny), patch.object(os, 'system', deny):
+    spec = importlib.util.spec_from_file_location('spec_json_corrective04', OUTPUT / 'controller03.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert len(module.profile16()['files']) == 328
+    historical = module.c.BASE_EV / module.ENV_NAME
+    assert historical.stat().st_size == 1960 and sha(historical) == '1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742'
+    definitions = runpy.run_path(str(OUTPUT / 'selfcheck04.py'), run_name='__review_definitions__')
+    scope = definitions['scenario'].__globals__
+    for newline in ('LF', 'CRLF'): definitions['scenario'](newline=newline)
+    for case in ('drift-accelerometer', 'drift-user-rotation', 'drift-reader-shortcut', 'drift-reader-presence', 'drift-airplane', 'drift-permission-flags'):
+        definitions['scenario'](case)
+    results = scope['RESULTS']
+assert len(results) == 8 and all(row['exclusiveWrites'] == 87 for row in results[:2])
+assert all(row['firstAdmissionFailurePreserved'] and row['nativeDispatches'] == 0 for row in results[2:])
+assert not escapes and len(temporary_roots) == 8
+for name, expected in PINS.items(): assert sha(CANDIDATE / name) == expected
+receipt = {'status': 'pass', 'checks': results, 'candidatePins': PINS, 'actualLocalBindings': 328,
+           'historicalReceiptSha256': sha(historical), 'allWriteAuditEvents': len(events),
+           'ownedTemporaryRoots': len(temporary_roots), 'writeEscapes': escapes,
+           'setupAudited': True, 'realSDKCalls': 0, 'realNativeExecuted': False,
+           'publishedCandidateHashesUnchanged': True}
+with (OUTPUT / 'spec-controls04.json').open('xb') as output: output.write((json.dumps(receipt, indent=2) + '\n').encode())
+with (OUTPUT / 'all-write-events04.json').open('xb') as output: output.write((json.dumps(events, indent=2) + '\n').encode())
+print(json.dumps({'status': 'pass', 'checks': len(results), 'auditEvents': len(events), 'writeEscapes': len(escapes), 'realSDKCalls': 0}))

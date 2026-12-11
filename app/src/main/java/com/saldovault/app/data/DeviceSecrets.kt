@@ -12,17 +12,43 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-class DeviceSecrets(private val context:Context) {
+class DeviceSecrets internal constructor(private val context:Context,private val alias:String) {
+    constructor(context:Context):this(context,"saldovault.device.v1")
+
     companion object { private val keyLock=Any() }
     private val store=KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-    private fun wrappingKey():SecretKey = synchronized(keyLock) {
-        val alias="saldovault.device.v1"
-        (store.getKey(alias,null) as? SecretKey) ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore").run {
-            init(KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setRandomizedEncryptionRequired(true).build());generateKey()
+    private fun existingKey()=store.getKey(alias,null) as? SecretKey
+    private fun wrappingKeyForWrite():SecretKey = synchronized(keyLock) {
+        existingKey()?.let { return@synchronized it }
+        val file=File(context.noBackupFilesDir,"database-key.v1")
+        require(!databaseExists()&&!file.exists()&&!File(file.path+".bak").exists()) {
+            "The device key is missing. Recover the wallet from an encrypted backup."
+        }
+        KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore").run {
+            init(KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build())
+            generateKey()
         }
     }
-    fun seal(bytes:ByteArray):ByteArray=Cipher.getInstance("AES/GCM/NoPadding").run { init(Cipher.ENCRYPT_MODE,wrappingKey());iv+doFinal(bytes) }
-    fun unseal(bytes:ByteArray):ByteArray { require(bytes.size>=28);return Cipher.getInstance("AES/GCM/NoPadding").run { init(Cipher.DECRYPT_MODE,wrappingKey(),GCMParameterSpec(128,bytes.copyOfRange(0,12)));doFinal(bytes,12,bytes.size-12) } }
+    private fun databaseExists():Boolean {
+        val file=context.getDatabasePath("saldovault.db")
+        return listOf("", "-wal", "-shm", "-journal").any { File(file.path+it).exists() }
+    }
+    fun seal(bytes:ByteArray):ByteArray=Cipher.getInstance("AES/GCM/NoPadding").run {
+        init(Cipher.ENCRYPT_MODE,wrappingKeyForWrite())
+        iv+doFinal(bytes)
+    }
+    fun unseal(bytes:ByteArray):ByteArray=synchronized(keyLock) {
+        require(bytes.size>=28)
+        val key=requireNotNull(existingKey()) { "The device key is missing. Recover the wallet from an encrypted backup." }
+        Cipher.getInstance("AES/GCM/NoPadding").run {
+            init(Cipher.DECRYPT_MODE,key,GCMParameterSpec(128,bytes.copyOfRange(0,12)))
+            doFinal(bytes,12,bytes.size-12)
+        }
+    }
     fun databaseKey():ByteArray = synchronized(keyLock) {
         val file=AtomicFile(File(context.noBackupFilesDir,"database-key.v1"))
         val backup=File(file.baseFile.path+".bak")
@@ -39,9 +65,9 @@ class DeviceSecrets(private val context:Context) {
             check(!backup.exists()) { "Database key recovery could not finish" }
             return@synchronized readKey(sealed)
         }
-        require(!context.getDatabasePath("saldovault.db").exists()) { "Database key is missing. Restore an encrypted backup; never replace the key over an existing database." }
+        require(!databaseExists()) { "Database key is missing. Restore an encrypted backup; never replace the key over an existing database." }
         val raw=ByteArray(32).also(SecureRandom()::nextBytes);val out=file.startWrite()
-        try { out.write(seal(raw));file.finishWrite(out) } catch(e:Exception) { file.failWrite(out);throw e }
+        try { out.write(seal(raw));file.finishWrite(out) } catch(e:Exception) { raw.fill(0);file.failWrite(out);throw e }
         raw
     }
     fun rememberRecoverySecret(password:CharArray)=synchronized(keyLock) {

@@ -1,0 +1,162 @@
+{
+  "review_kind": "fresh independent SPEC review",
+  "status": "pass_source_spec_only",
+  "reviewed_at_utc": "2026-10-29T18:03:49.253463+00:00",
+  "receipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-merge-source01\\receipt.json",
+    "sha256": "206e4766cf84e22fc78fd489103084217b6c5480bcb87c524423ea0251742b3c"
+  },
+  "root_head": "7044bf585cc469cf00ce246a20c7bd8feb80030a",
+  "incoming": "839fdf2051cc4ae9490b6ba6ebb219d148be97f0",
+  "worktree": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation",
+  "candidate_map": {
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-merge-source01\\Editors.kt": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-merge-source01\\TalkBackKeyboardPhase.kt": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-merge-source01\\run_talkback_qa.py": "scripts/run_talkback_qa.py",
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-merge-source01\\F18GoalsPhase.kt": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt"
+  },
+  "candidate_sha256": {
+    "Editors.kt": "2500abeea5f529547035d47dd34c5de69b53b9922a47363caf47953ce6334ffc",
+    "TalkBackKeyboardPhase.kt": "7520f2fd3a12c1a48f287710c8e5dc1e14431d11ee4c220bbe03ffea36b4563a",
+    "run_talkback_qa.py": "68ff084041e2153a85bf0217b429581b4798f35f0825351d564a9cae2ad0aaf9",
+    "F18GoalsPhase.kt": "27ef3b0913b3081e4a1ab2dbae0533bfca5b9d074fabcfe4fdf6b459dde58400"
+  },
+  "original_bindings": {
+    "app/src/main/java/com/saldovault/app/Editors.kt": {
+      "working_sha256": "7de15d0c6fcf9ecff41b2213a5bf5b63988a6da68daf59c160744bf4d808cb1d",
+      "stage1_sha256": "5db4a42744fba7d545abead71b11c8f56f1cc69da0ef1e3cd53b644d5529aab9",
+      "stage2_sha256": "b141eb9fdf8ca1a4cff1fdbb356d2b49b849372fb21dd4369feb6dd7de8c31bf",
+      "stage3_sha256": "da25e4f20514755e03b9754e086ac46d53c1e5f0bf3e546cf58e20be41a37b93"
+    },
+    "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt": {
+      "working_sha256": "84d56661141974109c140f57d897971e0d32ad334cb09d69564f3ee546ffa3f7",
+      "stage1_sha256": "d7c867fc72249a86387efdd095f3a3ad24ac90ec2ca6f41d0e92ad03dc694cfc",
+      "stage2_sha256": "64af6b58f97cf50a3a76372e07723a06457ef8f32df7029865933d75520360cf",
+      "stage3_sha256": "0e98bcf5796ad7d047bf0c0840ede88db0c3925d3c9b74c7aee7e70ec8697a0f"
+    },
+    "scripts/run_talkback_qa.py": {
+      "working_sha256": "8ad604b669309be4f5c2e8385b6c38a0760b86def0340997b5a1e817b51ca83d",
+      "stage1_sha256": "48ed554253fb7e802cb706ab8892e54fe1ad8965492b42d404a6b073936e59b7",
+      "stage2_sha256": "3ed32a29eaa7a196de82b41d39005d917f3d33bc1537e1e8010593cad8bb59cd",
+      "stage3_sha256": "96189bcc62fbc8ce9bfac73288fe7fae0601afa0945f819346671dfabd0433b3"
+    },
+    "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt": {
+      "working_sha256": "73bf80f067593000b4f02786a17226622826f7e6f5121ef8ba9ef86390644528"
+    },
+    "app/src/main/java/com/saldovault/app/Ui.kt": {
+      "working_sha256": "491d9e157c3aaa714b1434503c702700b6bb79b7caaea9528d299d537a36e761"
+    }
+  },
+  "supporting_incoming_source_sha256": {
+    "app/src/main/java/com/saldovault/app/BudgetDetails.kt": "be92fcbdda8a59bf7bdbfe548ae1d105132e41c5df9fdebc770a3d485032da36",
+    "app/src/main/java/com/saldovault/app/integration/BudgetPlans.kt": "e3f4823f3e21ec16c6c3390c8945c2ee0fd57c96c58d06d8161cbf63499fb83f",
+    "core/src/main/kotlin/com/saldovault/core/Reports.kt": "ed868ba87eceac257139e175947f3335748f997741bb9ed0779860d6104feac3",
+    "core/src/test/kotlin/com/saldovault/core/ReportsTest.kt": "043ffeb7b6eb45e4d39381c32677d5aedc11aa4da69ea4899f192952d4c1b109"
+  },
+  "findings": [],
+  "spec_scopes": [
+    {
+      "requirement": "Root F03, Statistics, privacy, inset preservation",
+      "result": "pass",
+      "evidence": "Editors outside PlansPage equals root apart from contentDescription import. Ui.kt equals root exactly after only replacing PlansPage callback at177. Full root TalkBack producer prefix retained."
+    },
+    {
+      "requirement": "Root goal labels, accountless status, funding and BigInteger behavior",
+      "result": "pass",
+      "evidence": "Editors250-280 preserves exact funding block, same-account nonarchived BigInteger aggregate, accountless/underfunded Review funding, Partial/Completed, exact labels and Math.subtractExact. Goal button semantics remain root; descriptions are budgets-only."
+    },
+    {
+      "requirement": "Incoming budget API, report scope, drilldown and error/remaining behavior",
+      "result": "pass",
+      "evidence": "Editors237/241 forwards explicit onEntry; Ui177 selects detail editor; F18GoalsPhase221 explicitly refuses unexpected entry. BudgetDetails/Reports/ReportsTest/BudgetPlans equal incoming LF-normalized. BudgetDetails77-87 retains month/disclosure/scroll,209-211 shares matchingEntries scope and forwards actual source. Editors246-287 keeps calculation failure, partial notice and BigInteger remaining/overspend."
+    },
+    {
+      "requirement": "Reader producer combination",
+      "result": "pass",
+      "evidence": "Complete root class prefix preserved before final brace. Exact incoming budget method1586-1722 appended once, including original25EUR/saved50 quote guards, four modes, owned-row restoration before fingerprint assertion and ActivityScenario closure."
+    },
+    {
+      "requirement": "Root atomic keyboard transaction, narrow Ctrl+Right extension and cleanup",
+      "result": "pass",
+      "evidence": "Request368 and script386 extend Ctrl allowlist to right only. Ctrl+Enter/malformed modifiers still refuse. Existing shortcuts yield byte-identical shell scripts. Every root top-level function except request_key/shortcut_script/main has identical AST, retaining guarded stdin transaction, signal traps, emergency releases, primary diagnostics and60s native rollback grace."
+    },
+    {
+      "requirement": "Phase mapping, parser, timeout, kernel and owned server combination",
+      "result": "pass",
+      "evidence": "Exact17-method union, no duplicate CLI options, every method resolves; all16 root timeouts unchanged and budgets720s added once. Budget kernel-keys.log matches consumer. CompactEntry/budget/audit AVDs and owned-loopback server handling retained."
+    },
+    {
+      "requirement": "Historical evidence remains independently scoped",
+      "result": "pass",
+      "evidence": "No attributes/HTML/docs edits by review. Historical F18 BUILD11 and incoming F17 passes do not certify this combined source."
+    }
+  ],
+  "fresh_checks": {
+    "stage_and_candidate_pins": "pass",
+    "independent_source_contract_assertions": "pass",
+    "unchanged_root_driver_functions": [
+      "phase_binding",
+      "compact_original_names",
+      "privacy_results_valid",
+      "rates_results_valid",
+      "rates_kernel_valid",
+      "rates_trace_valid",
+      "verify_identity",
+      "verify_statistics_reader",
+      "verify_compact_statistics_reader",
+      "qa_serial",
+      "adb_environment",
+      "verify_device",
+      "device_event",
+      "loopback_endpoint",
+      "server_environment",
+      "validate_png",
+      "guard_boot_identity",
+      "adb",
+      "key",
+      "attempt",
+      "shortcut",
+      "finish_instrumentation",
+      "restoration_verified"
+    ],
+    "phase_count": 17,
+    "plans_call_sites": [
+      "Editors.kt237 definition",
+      "Ui.kt177 actual route",
+      "F18GoalsPhase.kt221 presentation"
+    ],
+    "offline_self_test": {
+      "exit_code": 0,
+      "stdout": "Keyboard request and Statistics reader checks passed",
+      "mock_shell_processes": 6,
+      "device_processes": 0,
+      "network": "audit blocked",
+      "outside_temporary_directory_writes": "audit blocked",
+      "execution": "Separate python -B child, empty PATH, actual self-test body inspected, exact reviewed mock sendevent shells only."
+    },
+    "optimized_refusal": {
+      "exit_code": 1,
+      "stderr": "Run without -O: QA assertions are required",
+      "device_processes": 0,
+      "mock_processes": 0
+    },
+    "review_harness_notes": [
+      "Two initial audit harness attempts refused before any shell because Windows Popen audit uses executable=None plus string arguments. Inspected representation, corrected harness, then full self-test passed without candidate change.",
+      "An initial exact goal-block assertion refused indentation introduced by the enclosing budget result branch; whitespace-normalized goal block matches and actual control flow was reviewed. No report was written on that refusal."
+    ]
+  },
+  "required_runtime_followup": [
+    "Fresh QUALITY review against these candidate hashes, then coordinator adoption and destination hash readback.",
+    "Combined Kotlin compile including every PlansPage caller, appropriate JVM/native/lint gates and exact source/APK identities.",
+    "Do not dispatch incoming F17 reader on the current restored root2-journal wallet. Its1586-1598 preconditions require the admitted budget-dinner EUR source and saved50 quote from a different synthetic fixture. Establish authorized fixture/preimage/restoration first; an expected precondition refusal is not a product regression.",
+    "If F17 native acceptance is needed, run normal/enlarged EN/AR dark/light budget source/focus/error-recovery journeys with real kernel trace, raw originals, exact owned-row/wallet and OS restoration.",
+    "Qualify combined root F03 capture, Statistics/privacy and F18 funding/labels as applicable. Preserve separate historical build scopes and physical/ARM/minified/owner-signing limitations."
+  ],
+  "limits": [
+    "Source SPEC review only; not a substitute for QUALITY review.",
+    "No combined build, installed APK, native/device acceptance, Android service or wallet operation performed.",
+    "No broader2706-file evidence audit; bounded relevant source and receipt review only.",
+    "No source, index stage content, Git ref, attributes, HTML or documentation mutation."
+  ],
+  "exclusive_review_output": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-merge-source-spec01.json"
+}

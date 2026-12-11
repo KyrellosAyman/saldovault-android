@@ -1,0 +1,79 @@
+package com.saldovault.app.integration
+
+import androidx.room.withTransaction
+import com.saldovault.app.data.*
+import com.saldovault.core.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.*
+import java.util.UUID
+
+object PlanCodec {
+    fun recurrence(id:String,j:JSONObject)=Recurrence(id,LocalDate.parse(j.getString("anchor")),LocalTime.parse(j.getString("time")),ZoneId.of(j.getString("zone")),j.getInt("every"),RepeatUnit.valueOf(j.getString("unit")),DayOfWeek.of(j.optInt("weekday",5)),j.optInt("nth",-1),j.optional("end")?.let(LocalDate::parse))
+    fun installment(id:String,j:JSONObject)=Installment(id,j.getLong("expectedMinor"),Instant.ofEpochMilli(j.getLong("dueAt")),j.getJSONArray("allocations").objects().filter { !it.optBoolean("voided",false) }.map { Allocation(it.getString("id"),it.getLong("principal"),it.getLong("interest"),it.getLong("fees")) })
+}
+class PlanningService(private val repo:VaultRepository) {
+    suspend fun create(name:String,account:String,category:String,amount:Long,r:Recurrence,lead:Int=7,auto:Boolean=true,loanAccount:String?=null) {
+        require(name.isNotBlank()&&amount>0&&lead in 0..90)
+        val a=repo.dao.accounts().first { it.id==account };require(a.type in listOf("ASSET","LIABILITY"))
+        if(loanAccount!=null){val loan=repo.dao.accounts().first { it.id==loanAccount };require(loan.id!=a.id&&loan.currency==a.currency&&loan.type=="LIABILITY"&&!loan.archived)}
+        repo.dao.document(DocumentRow(r.id,"recurring",JSONObject().put("name",name).put("account",account).put("loanAccount",loanAccount).put("category",category).put("minor",amount).put("currency",a.currency).put("anchor",r.anchor.toString()).put("time",r.time.toString()).put("zone",r.zone.id).put("every",r.every).put("unit",r.unit.name).put("weekday",r.weekday.value).put("nth",r.nth).put("end",r.end?.toString()).put("lead",lead).put("auto",auto).put("active",true).toString()))
+        sync(Instant.now())
+    }
+    suspend fun sync(now:Instant)=repo.db.withTransaction {
+        val rules=repo.dao.documents().filter { it.kind=="recurring" }
+        for(row in rules) {
+            val j=JSONObject(row.payload);if(!j.optBoolean("active",true))continue
+            val r=PlanCodec.recurrence(row.id,j);val horizon=now.atZone(r.zone).toLocalDate().plusDays(90)
+            val cursor=repo.dao.document("cursor:${r.id}")?.payload?.let(LocalDate::parse)?:r.anchor.minusDays(1)
+            var start=cursor.plusDays(1);var batches=0
+            while(start<=horizon&&batches++<24) {
+                val stop=minOf(horizon,start.plusDays(89))
+                for(o in r.between(start,stop))if(repo.dao.document(o.key)==null)repo.dao.document(DocumentRow(o.key,"occurrence",JSONObject().put("rule",r.id).put("name",j.getString("name")).put("account",j.getString("account")).put("loanAccount",j.optional("loanAccount")).put("category",j.getString("category")).put("currency",j.getString("currency")).put("expectedMinor",j.getLong("minor")).put("dueAt",o.dueAt.toEpochMilli()).put("localDate",o.date.toString()).put("allocations",JSONArray()).toString()))
+                repo.dao.document(DocumentRow("cursor:${r.id}","cursor",stop.toString()));start=stop.plusDays(1)
+            }
+        }
+    }
+    suspend fun settle(id:String,paymentId:String,principal:Long,interest:Long,fees:Long,paidAt:Instant,existingEntryId:String?=null,separatePayment:Boolean=false)=repo.ledgerTransaction {
+        require(paidAt<=Instant.now().plusSeconds(60))
+        val row=requireNotNull(repo.dao.document(id));val j=JSONObject(row.payload)
+        require(j.getJSONArray("allocations").objects().none { it.getString("id")==paymentId&&it.optBoolean("voided",false) }){"A voided payment identity cannot be reused"}
+        val previous=PlanCodec.installment(id,j);val allocation=Allocation(paymentId,principal,interest,fees);val next=previous.allocate(allocation)
+        if(next==previous)return@ledgerTransaction
+        val account=j.getString("account");val name=j.getString("name")
+        val amount=Money(allocation.total(),Currency.valueOf(j.getString("currency")))
+        val s=repo.snapshot();val from=s.accounts.first { it.id==account }.domain()
+        val matches=repo.possiblePayments(account,amount,EntryKind.EXPENSE,paidAt)
+        val original=existingEntryId?.let { selected->
+            val e=matches.firstOrNull { it.id==selected }
+            require(e!=null&&e.kind==EntryKind.EXPENSE){"Choose an unreversed expense with this exact payment amount and date"}
+            require(e.postings.filter { it.accountId!=account }.all { p->s.accounts.first { it.id==p.accountId }.type=="EXPENSE" })
+            require(s.docs("occurrence").none { other->JSONObject(other.payload).getJSONArray("allocations").objects().any { !it.optBoolean("voided",false)&&it.optional("matchedEntry")==selected } }){"This bank record is already matched to an installment"}
+            repo.post(e.reversal("reclassify:$id:$paymentId",e.occurredAt).copy(note="Matched to actual installment · $name"))
+            e
+        }
+        require(matches.isEmpty()||original!=null||separatePayment){"A similar payment exists. Match it or confirm a separate payment."}
+        val principalAccount=s.accounts.first { it.id==(j.optional("loanAccount")?:"${j.getString("category")}:${from.currency}") }.domain()
+        val chargesAccount=s.accounts.first { it.id=="interest:${from.currency}" }.domain()
+        val fx=original?.fxSnapshotId?:s.fxAt(paidAt)?.id
+        repo.post(Ledger.installment(UUID.randomUUID().toString(),"$id:$paymentId:settlement",from,principalAccount,chargesAccount,principal,Math.addExact(interest,fees),paidAt,name,fx,original?.evidenceId))
+        j.getJSONArray("allocations").put(JSONObject().put("id",paymentId).put("principal",principal).put("interest",interest).put("fees",fees).put("paidAt",paidAt.toEpochMilli()).put("matchedEntry",original?.id))
+        repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
+    }
+    suspend fun voidPayment(id:String,paymentId:String,reason:String)=repo.ledgerTransaction {
+        require(reason.isNotBlank())
+        val row=requireNotNull(repo.dao.document(id));val j=JSONObject(row.payload)
+        val allocation=j.getJSONArray("allocations").objects().first { it.getString("id")==paymentId }
+        if(allocation.optBoolean("voided",false))return@ledgerTransaction
+        val original=repo.snapshot().entries.filter { it.idempotencyKey.startsWith("$id:$paymentId:") }
+        require(original.isNotEmpty()){"Original payment journals are missing"}
+        original.forEach { e->repo.post(e.reversal("void-allocation:${e.id}",e.occurredAt).copy(note="Payment correction: $reason")) }
+        allocation.optional("matchedEntry")?.let { entryId->
+            val matched=repo.snapshot().entries.first { it.id==entryId }
+            repo.post(matched.copy(id=UUID.randomUUID().toString(),idempotencyKey="restored-match:$id:$paymentId",note=matched.note+" · installment match undone"))
+        }
+        allocation.put("voided",true).put("voidReason",reason).put("voidedAt",System.currentTimeMillis())
+        // JSONArray.objects() returns the live JSON objects; retain them for the audit trail.
+        repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
+    }
+}

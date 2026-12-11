@@ -1,0 +1,6 @@
+def compact_original_names(phase):
+    if phase == "compact-rates":
+        return [f"{language}-{theme}-{stage}" for language in ("en", "ar") for theme in ("dark", "light")
+                for stage in ("actual-missing", "actual-currency", "copied-fresh", "copied-stale", "copied-fallback")]
+    suffix = "before-hide" if phase == "compact-privacy" else "save"
+    return [f"{language}-{theme}-{suffix}" for language in ("en", "ar") for theme in ("dark", "light")]

@@ -1,0 +1,383 @@
+{
+  "candidateSha256": "8af4944459b7f6f8fcd88694b71269ef884ca8074e15ff2229d90b87e310e3ad",
+  "predecessorRed": [
+    {
+      "case": {
+        "name": "trace-poll-oserror-primary-pending",
+        "prior": true,
+        "completion": "pending",
+        "trace": "poll"
+      },
+      "passed": true,
+      "observedType": "OSError",
+      "primaryIdentityPreserved": false,
+      "files": [
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log"
+      ],
+      "controller": null,
+      "virtualCommands": 36,
+      "scope": "Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced"
+    },
+    {
+      "case": {
+        "name": "native-wait-interrupt-primary-pending",
+        "prior": true,
+        "completion": "interrupt",
+        "trace": null
+      },
+      "passed": true,
+      "observedType": "KeyboardInterrupt",
+      "primaryIdentityPreserved": false,
+      "files": [
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log"
+      ],
+      "controller": null,
+      "virtualCommands": 36,
+      "scope": "Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced"
+    }
+  ],
+  "correctedGreen": [
+    {
+      "case": {
+        "name": "trace-poll-oserror-primary-pending",
+        "prior": true,
+        "completion": "pending",
+        "trace": "poll"
+      },
+      "passed": true,
+      "observedType": "RuntimeError",
+      "primaryIdentityPreserved": true,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "controller": {
+        "primaryFailure": "PRIMARY retained transport failure",
+        "primaryNotes": [
+          "Original primary note"
+        ],
+        "cleanupFailures": [
+          "Recurring native phase pending after bounded wait; retain durable checkpoint and offline state for outer AM/exact-wallet recovery; no stop requested",
+          "poll owned kernel trace: OSError: secondary trace poll unavailable; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": true,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "virtualCommands": 58,
+      "scope": "Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced"
+    },
+    {
+      "case": {
+        "name": "native-wait-interrupt-primary-pending",
+        "prior": true,
+        "completion": "interrupt",
+        "trace": null
+      },
+      "passed": true,
+      "observedType": "RuntimeError",
+      "primaryIdentityPreserved": true,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "controller": {
+        "primaryFailure": "PRIMARY retained transport failure",
+        "primaryNotes": [
+          "Original primary note"
+        ],
+        "cleanupFailures": [
+          "finish recurring instrumentation: KeyboardInterrupt: secondary cleanup interrupted; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": true,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "virtualCommands": 58,
+      "scope": "Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced"
+    },
+    {
+      "case": {
+        "name": "trace-poll-first-known-completion",
+        "prior": false,
+        "completion": "completed",
+        "trace": "poll"
+      },
+      "passed": true,
+      "observedType": "OSError",
+      "primaryIdentityPreserved": true,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "controller": {
+        "primaryFailure": "secondary trace poll unavailable",
+        "primaryNotes": [],
+        "cleanupFailures": [
+          "poll owned kernel trace: OSError: secondary trace poll unavailable; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": false,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "virtualCommands": 56,
+      "scope": "Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced"
+    },
+    {
+      "case": {
+        "name": "trace-terminate-first-known-completion",
+        "prior": false,
+        "completion": "completed",
+        "trace": "terminate"
+      },
+      "passed": true,
+      "observedType": "KeyboardInterrupt",
+      "primaryIdentityPreserved": true,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "controller": {
+        "primaryFailure": "secondary cleanup interrupted",
+        "primaryNotes": [],
+        "cleanupFailures": [
+          "terminate owned kernel trace: KeyboardInterrupt: secondary cleanup interrupted; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": false,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "virtualCommands": 56,
+      "scope": "Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced"
+    },
+    {
+      "case": {
+        "name": "trace-wait-first-known-completion",
+        "prior": false,
+        "completion": "completed",
+        "trace": "wait"
+      },
+      "passed": true,
+      "observedType": "KeyboardInterrupt",
+      "primaryIdentityPreserved": true,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "controller": {
+        "primaryFailure": "secondary cleanup interrupted",
+        "primaryNotes": [],
+        "cleanupFailures": [
+          "wait owned kernel trace: KeyboardInterrupt: secondary cleanup interrupted; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": false,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "virtualCommands": 56,
+      "scope": "Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced"
+    },
+    {
+      "case": {
+        "name": "trace-poll-primary-known-completion",
+        "prior": true,
+        "completion": "completed",
+        "trace": "poll"
+      },
+      "passed": true,
+      "observedType": "RuntimeError",
+      "primaryIdentityPreserved": true,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "controller": {
+        "primaryFailure": "PRIMARY retained transport failure",
+        "primaryNotes": [
+          "Original primary note"
+        ],
+        "cleanupFailures": [
+          "poll owned kernel trace: OSError: secondary trace poll unavailable; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": false,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "virtualCommands": 58,
+      "scope": "Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced"
+    },
+    {
+      "case": {
+        "name": "trace-wait-primary-pending",
+        "prior": true,
+        "completion": "pending",
+        "trace": "wait"
+      },
+      "passed": true,
+      "observedType": "RuntimeError",
+      "primaryIdentityPreserved": true,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "controller": {
+        "primaryFailure": "PRIMARY retained transport failure",
+        "primaryNotes": [
+          "Original primary note"
+        ],
+        "cleanupFailures": [
+          "Recurring native phase pending after bounded wait; retain durable checkpoint and offline state for outer AM/exact-wallet recovery; no stop requested",
+          "wait owned kernel trace: KeyboardInterrupt: secondary cleanup interrupted; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": true,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "virtualCommands": 58,
+      "scope": "Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced"
+    },
+    {
+      "case": {
+        "name": "native-poll-interrupt-primary-unknown",
+        "prior": true,
+        "completion": "poll-interrupt",
+        "trace": null
+      },
+      "passed": true,
+      "observedType": "RuntimeError",
+      "primaryIdentityPreserved": true,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "controller": {
+        "primaryFailure": "PRIMARY retained transport failure",
+        "primaryNotes": [
+          "Original primary note"
+        ],
+        "cleanupFailures": [
+          "finish recurring instrumentation: KeyboardInterrupt: secondary cleanup interrupted; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": true,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "virtualCommands": 58,
+      "scope": "Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced"
+    }
+  ],
+  "limitations": [
+    "No SDK, device, process, Java, build, Git or repository mutation.",
+    "No-earlier-primary controls use known native completion, the real normal-loop exit; native pending completion is reachable here after a retained request failure."
+  ]
+}

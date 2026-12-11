@@ -1,0 +1,22 @@
+def rates_kernel_valid(kernel, events, run_id):
+    if not isinstance(events, list) or not events:
+        return False
+    expected = []
+    names = {21: "KEY_LEFT", 22: "KEY_RIGHT", 66: "KEY_ENTER"}
+    for sequence, event in enumerate(events, 1):
+        if (not isinstance(event, dict) or event.get("runId") != run_id or type(event.get("sequence")) is not int or
+                event["sequence"] != sequence or type(event.get("key")) is not int or event["key"] not in names or
+                type(event.get("control", False)) is not bool or event.get("control", False) and event["key"] != 21):
+            return False
+        pressed = (["KEY_LEFTCTRL"] if event.get("control", False) else []) + ["KEY_LEFTALT", names[event["key"]]]
+        for key, direction in [(key, "DOWN") for key in pressed] + [(key, "UP") for key in reversed(pressed)]:
+            expected += [("EV_KEY", key, direction), ("EV_SYN", "SYN_REPORT", "00000000")]
+    actual = []
+    for line in kernel.splitlines():
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"\[\s*[0-9]+\.[0-9]+\]\s+(EV_KEY|EV_SYN)\s+(\S+)\s+(\S+)\s*", line)
+        if match is None:
+            return False
+        actual.append(match.groups())
+    return actual == expected

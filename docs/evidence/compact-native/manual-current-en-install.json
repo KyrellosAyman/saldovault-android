@@ -1,0 +1,49 @@
+{
+  "at": "2026-10-27T22:01:40.121372+00:00",
+  "avd": "SaldoVault_CompactEntry_API36\n\nOK\n\n",
+  "priorArchive": "full-typed-ar-green01/after-reversal.json",
+  "priorReadback": {
+    "originalsUnchanged": true,
+    "sourceRetained": true,
+    "postedExpenseRetained": true,
+    "balanceMinor": 8750,
+    "entries": 8,
+    "fingerprint": "2ca47416a8564ee2c83f011a516cee5862754c57b5c3b5155e8fefd19fe9197e"
+  },
+  "actions": [
+    {
+      "args": [
+        "uninstall",
+        "com.saldovault.app"
+      ],
+      "stdout": "Success\n"
+    },
+    {
+      "args": [
+        "install",
+        "app/build/outputs/apk/debug/app-x86_64-debug.apk"
+      ],
+      "stdout": "Performing Streamed Install\nSuccess\n"
+    },
+    {
+      "args": [
+        "install",
+        "-r",
+        "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+      ],
+      "stdout": "Performing Streamed Install\nSuccess\n"
+    }
+  ],
+  "pins": [
+    {
+      "path": "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+      "bytes": 180340110,
+      "sha256": "324e868ef15ccb8e2197635dec38397d33c96552e69a2dbb64dd11b9db8116c7"
+    },
+    {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 10974159,
+      "sha256": "76f5eb9908638a5ace4f7097e99c64db66d053f0df15424df18d77c4dbb728f5"
+    }
+  ]
+}

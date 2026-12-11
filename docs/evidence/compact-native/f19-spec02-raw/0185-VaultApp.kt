@@ -1,0 +1,40 @@
+package com.saldovault.app
+
+import android.app.Application
+import androidx.room.withTransaction
+import com.saldovault.app.data.*
+import com.saldovault.app.integration.VaultJobs
+import com.saldovault.app.integration.BackupSchedule
+import com.saldovault.app.integration.PortableBackup
+import kotlinx.coroutines.*
+
+class VaultApp:Application() {
+    val scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
+    val database by lazy { VaultDatabase.open(this) }
+    val repository by lazy { VaultRepository(database) }
+    override fun onCreate() { super.onCreate()
+        // Capture before activities; delayed recovery must preserve newly created exports.
+        val cache=runCatching { cacheDir.listFiles()?.mapNotNull { file->runCatching { file to android.system.Os.lstat(file.path) }.getOrNull() }?.toMap().orEmpty() }.getOrDefault(emptyMap())
+        scope.launch {
+        repository.seed()
+        runCatching { PortableBackup(this@VaultApp,repository).recoverStaging(cache) }.onFailure {
+            if(it is CancellationException)throw it
+            android.util.Log.w("SaldoVault","Backup staging recovery deferred")
+        }
+        database.withTransaction {
+            repository.dao.documentsOfKinds(listOf("voice")).forEach { row->
+                val j=org.json.JSONObject(row.payload);val status=j.optString("status")
+                if(status in listOf("recording","processing")) {
+                    if(status=="processing")j.put("processingError","Processing paused. Saved audio can be resumed.")
+                    else if(!j.has("error"))j.put("error","Capture was interrupted. Saved audio can be resumed.")
+                    repository.dao.document(row.copy(payload=j.put("status","interrupted").toString()))
+                }
+            }
+        }
+        runCatching { BackupSchedule.reconcile(this@VaultApp,repository) }.onFailure {
+            if(it is CancellationException)throw it
+            android.util.Log.w("SaldoVault","Backup schedule recovery deferred")
+        }
+        VaultJobs.install(this@VaultApp)
+    } }
+}

@@ -1,0 +1,42 @@
+def rates_results_valid(result, font):
+    if type(font) not in (int, float) or font not in (1, 2) or not isinstance(result, list) or len(result) != 4:
+        return False
+    if any(not isinstance(row, dict) for row in result) or {(r.get("language"), r.get("theme")) for r in result} != {
+            (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}:
+        return False
+    def currency(value):
+        return isinstance(value, dict) and all(value.get(k) is True for k in (
+            "optionsRead", "egpSelected", "closedByKeyboard", "originFocusRestored"))
+    def button(value, enabled):
+        if not isinstance(value, dict) or value.get("enabled") is not enabled or value.get("visible") is not True:
+            return False
+        def role(node):
+            return (isinstance(node, dict) and (node.get("class") == "android.widget.Button" or
+                    isinstance(node.get("children"), list) and any(role(child) for child in node["children"])))
+        return role(value)
+    for row in result:
+        if (type(row.get("fontScale")) not in (int, float) or row["fontScale"] != font or
+                row.get("readerEnabled") is not True or row.get("financialAndUnownedRowsUnchanged") is not True or
+                type(row.get("focusMoves")) is not int or row["focusMoves"] <= 0 or
+                type(row.get("droppedEvents")) is not int or row["droppedEvents"] != 0 or
+                not isinstance(row.get("modeFingerprint"), str) or re.fullmatch(r"[0-9a-f]{64}", row["modeFingerprint"]) is None):
+            return False
+        route = row.get("actualRoute")
+        if (not isinstance(route, dict) or route.get("systemBackTested") is not False or
+                not currency(route.get("currency")) or not all(route.get(k) is True for k in (
+                "accountsEntry", "missingSnapshotRead", "refreshReadWithoutActivation", "accountsToolbarBack", "moreEntry", "moreToolbarBack"))):
+            return False
+        quotes = row.get("copiedQuotes")
+        if (not isinstance(quotes, list) or len(quotes) != 3 or any(not isinstance(q, dict) for q in quotes) or
+                {q.get("kind") for q in quotes} != {"fresh", "stale", "fallback"}):
+            return False
+        for quote in quotes:
+            if (not currency(quote.get("currency")) or not all(quote.get(k) is True for k in (
+                    "captionsRead", "mainCurrencyRead", "providerCorrect", "effectiveAndSavedRead", "staleStateCorrect", "attributionCorrect", "refreshReadWithoutActivation"))):
+                return False
+            if quote["kind"] == "fresh":
+                if not button(quote.get("busyDisabledState"), False) or not button(quote.get("reenabledState"), True):
+                    return False
+            elif quote.get("busyDisabledState") is not None or quote.get("reenabledState") is not None:
+                return False
+    return True

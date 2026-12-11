@@ -1,0 +1,39 @@
+{
+  "role": "fresh independent SPEC review, second immutable report",
+  "decision": "CHANGES REQUIRED: JSON controller02 does not enforce exact historical OS baseline",
+  "installerDecisionUnchanged": "installer-spec01.json remains SPEC compliant for installer-only candidate",
+  "candidate": {
+    "controller02.py": "e679e51b712ca75184bdba867d070b2558ba974bff6890c5aa48f6752121f8b3",
+    "selfcheck03.py": "7850cf1fc0641084cce115981b04199e622b34b822ede9bd22057203f5d259c8",
+    "profile16.json": "22a552e80c2365ad2af333b998e8c24e0b39569ee26898a308e5335d6976f96f",
+    "workerSelfcheck03Receipt": "5a98365c11403170d41ef3e4ac715899b08dbf919cb9f6fad169febe72bf6462",
+    "workerReport03": "9b636a5b8aea803ea85a333cf65b66f14bd73ca26bf31ac81ec134f46f34743f"
+  },
+  "findings": [
+    {
+      "priority": 1,
+      "title": "Bind the complete initial OS/permission/network snapshot to the exact historical original",
+      "file": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-json-controller01/controller02.py",
+      "symbol": "admit(initial=True)",
+      "requirement": "Full OS, permission and network profile must remain the same historical original, with fresh guards for each native qualification",
+      "observed": "Initial admission constrains wm, font_scale and three reader values, then assigns the fresh snapshot to c.OS_BEFORE. It never loads or equals the full historical original. Later equality only establishes stability against this newly adopted snapshot.",
+      "actualMainProof": "Changed only runtime-os fixture system.user_rotation.value from0 to1, left pinned source/APK/UID/wallet/native protocols unchanged, and ran the real main/admission/profile/inactivity/owned-client/exclusive-writer composition. It completed3 virtual instrumentation calls and87 exclusive outputs, retained changed rotation as environment-before, and emitted packet.json with osUnchanged=true.",
+      "proof": "os-drift-proof01.json",
+      "proofSha256": "722374db913ffa3163a65c480e529aa8e3cf3010df709e54554931429910acb3",
+      "reproduction": "prove_json_os01.py",
+      "reproductionSha256": "9b6e8db07bd2e085f257f3714b69d65974aa72d20cc9efba9ec19d0239d2722d",
+      "retainedActualOutputs": "os-drift-evidence,87 files",
+      "requiredCorrection": "Preserve predecessor artifacts. Pin the complete historical environment receipt in a new profile, compare each observed full snapshot to it before setting the baseline, and add actual-main drift refusal controls. Requalify the exact new controller/checker/profile bytes before native dispatch."
+    }
+  ],
+  "historicalEnvironment": {
+    "path": "docs/evidence/compact-native/f17-install12-a8d436bb-9c95-477b-a6dc-c3347cbc2319/environment-before.json",
+    "bytes": 1960,
+    "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+  },
+  "correctedCheckerFence": "selfcheck03 maps imported string __file__ paths and Path globals, guards all Path.open write modes and mkdir before setup, and retains real main/admission/inactivity/writers; this fixes the separate rejected selfcheck02 fence issue but cannot compensate for missing historical admission logic",
+  "externalSDKExecuted": false,
+  "nativeExecuted": false,
+  "sourceAdoptionGitBuildOrProductWrites": false,
+  "remainingRisk": "Expected native JSON8fail/4pass remains unobserved. Controller02 must not be admitted based on the passing54 matrix; it lacks the reproduced historical-state refusal."
+}

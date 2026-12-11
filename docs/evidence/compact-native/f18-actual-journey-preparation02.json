@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-29",
+  "status": "source-candidate-only-not-adopted",
+  "candidate": "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase02.kt",
+  "candidateSha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+  "candidateLines": 358,
+  "immutablePredecessor": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase01.kt",
+    "sha256": "0308755657e29d2d90de1406a499a9e390fa3f81f18e9ca14c9c8816ba211a93",
+    "preserved": true
+  },
+  "scope": "Only candidate01 pending VaultModel.execute write settlement and dependent cleanup/readback ordering; original journeys otherwise preserved. No app/core, build, device, Git or HTML actions.",
+  "rootCause": "A UI Save/Archive IO task can still commit after a row-appearance wait fails. Immediate discovery/deletion and raw guard could run before that late commit.",
+  "change": [
+    "15-second absolute settlement deadline observes a posted main-queue idle callback and model.busy false; polls busy without joining perpetual ViewModel stateIn children",
+    "Sticky settlement refusal retains preimage/ownership evidence, skips owned discovery/deletion, appearance restoration, raw restoration claims and Activity close; final-result denies next-producer admission pending external settled-state recovery",
+    "Owned checkpoints and saved-goal readback settle before database observation; appearance restoration settles before writes; cancellation and history raw guards settle first",
+    "Finally begins with settlement before any cleanup branch, records restorationVerified separately and preserves primary/suppressed failures"
+  ],
+  "sourceChecks": {
+    "predecessorHash": "passed",
+    "twoOriginalTestMethods": "passed",
+    "ownedDiscoveryAfterSettlement": "passed",
+    "appearanceMutationAfterSettlement": "passed",
+    "finallyAllCleanupAndGuardAndCloseInsideSettledBranch": "passed",
+    "stickyRefusalBlocksRawGuardAndClose": "passed",
+    "noViewModelChildrenJoin": "passed",
+    "forbiddenBroadMutationOrBackPatternsAbsent": "passed",
+    "changedDiffLinesIncludingClassRename": 66
+  },
+  "negativeControlScope": "Source boundary assertions plus deterministic protocol model only; does not execute Kotlin, Android Looper, Compose, VaultModel or database IO.",
+  "protocolControls": [
+    {
+      "name": "busy-never-clears",
+      "passed": true,
+      "events": [
+        "settle",
+        "main-idle-busy:True",
+        "main-idle-busy:True",
+        "main-idle-busy:True",
+        "refuse",
+        "retain-preimage",
+        "require-external-recovery"
+      ]
+    },
+    {
+      "name": "main-never-idles",
+      "passed": true,
+      "events": [
+        "settle",
+        "refuse",
+        "retain-preimage",
+        "require-external-recovery"
+      ]
+    },
+    {
+      "name": "queued-main-write-before-idle",
+      "passed": true,
+      "events": [
+        "settle",
+        "main-idle-busy:True",
+        "main-idle-busy:False",
+        "owned-discovery",
+        "delete-owned",
+        "restore-appearance",
+        "raw-guard",
+        "activity-close"
+      ]
+    },
+    {
+      "name": "already-idle-and-finished",
+      "passed": true,
+      "events": [
+        "settle",
+        "main-idle-busy:False",
+        "owned-discovery",
+        "delete-owned",
+        "restore-appearance",
+        "raw-guard",
+        "activity-close"
+      ]
+    }
+  ],
+  "sourceReferences": {
+    "app/src/main/java/com/saldovault/app/VaultModel.kt": "80d91f4f332cc7c8b1b68711f63f8b93f441d0b0bf725d9e5be572eee7eecbd1",
+    "app/src/androidTest/java/com/saldovault/app/VaultExecutionTest.kt": "8fdf5a57ef8bb91f42b6ef960c8913cfe07565429b82235ff7799a9ac8908511",
+    "app/src/androidTest/java/com/saldovault/app/SettingsLanguageTest.kt": "8ce432e1643838674bbb489cb29bec8fd9970f42d397d0a4cea73da5e433e84d"
+  },
+  "notVerified": [
+    "Kotlin compilation or lint",
+    "Actual main-idle/busy integration or delayed IO/refusal native proof",
+    "Native wallet/settings/OS restoration",
+    "Actual history or goal journeys",
+    "True process-cold readback",
+    "Pixel or reader acceptance"
+  ],
+  "adoptionBoundary": "Root review and explicit adoption after current source hold and goal green. On unsettled refusal the external controller must retain files, forbid the next producer, wait for independently proven settlement and perform exact owned-state recovery."
+}

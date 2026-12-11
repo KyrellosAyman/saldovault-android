@@ -1,0 +1,22 @@
+def validate_focused_observation(row, require_expected=False):
+    assert isinstance(row, dict) and isinstance(row.get("native"), str) and row["native"]
+    nodes = row.get("focusedSubtree")
+    assert row.get("subtreeComplete") is True and isinstance(nodes, list) and 1 <= len(nodes) <= 128
+    fields = ("text", "description", "hint", "state", "error")
+    content = []
+    for index, node in enumerate(nodes):
+        assert isinstance(node, dict) and node.get("window") == row["window"]
+        parent, depth = node.get("parent"), node.get("depth")
+        assert type(parent) is int and type(depth) is int and 0 <= depth <= 16
+        assert (parent == -1 and depth == 0) if index == 0 else (0 <= parent < index and depth == nodes[parent]["depth"] + 1)
+        for field in fields:
+            value = node.get(field)
+            assert value is None or isinstance(value, str)
+            if value is not None:
+                content.append(value)
+    assert sum(len(value.encode("utf-16-le")) // 2 for value in content) <= 65536
+    for field in fields + ("class", "role", "window", "bounds", "enabled", "clickable", "editable", "checkable", "checked", "selected"):
+        assert row.get(field) == nodes[0].get(field)
+    expected = row.get("expectedContent")
+    assert isinstance(expected, list) and (expected or not require_expected)
+    assert all(isinstance(value, str) and value and value in content for value in expected)

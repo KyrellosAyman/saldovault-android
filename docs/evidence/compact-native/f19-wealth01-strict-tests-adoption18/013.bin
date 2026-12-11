@@ -1,0 +1,12 @@
+--- a/fx8
++++ b/fx8
+@@ -69,7 +69,8 @@
+             val wire=j.toString().replace("\"OVERSIZED\"","9223372036854775808")
+             assertEquals(1,Regex("9223372036854775808").findAll(wire).count())
+             assertFalse(wire.contains("OVERSIZED"))
+-            assertThrows(field,Exception::class.java) { JsonCodec.readFx(JSONObject(wire)) }
++            val malformed=JSONObject(wire)
++            assertThrows(field,Exception::class.java) { JsonCodec.readFx(malformed) }
+         }
+     }
+ 

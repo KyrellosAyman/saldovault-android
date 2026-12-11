@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-10-28",
+  "scope": "Read-only independent source and original-image review of UX-03. Only this JSON was authored; no build, emulator action or Git write.",
+  "decision": "One source-derived P2 regression in the initial date-boundary fix; no scoped P1/P2 findings in the reviewed journey test logic.",
+  "sourceReviewed": [
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/CaptureDates.kt",
+      "lines": "8-23",
+      "sha256": "01c42ef1d42f37153c13024aac3b7c21b953fc22d6ff40b1c7aa97ff7e6c96c0"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/CaptureDatesTest.kt",
+      "lines": "8-19"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+      "lines": "10-19"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "lines": "26-58,63-87"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/ReviewedCaptureJourneyPhase.kt",
+      "lines": "68-147,155-251"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/FullTypedCaptureJourneyPhase.kt",
+      "lines": "38-116"
+    }
+  ],
+  "findings": [
+    {
+      "priority": "P2",
+      "status": "open at reviewed source hash; source-derived, not independently executed",
+      "path": "core/src/main/kotlin/com/saldovault/core/CaptureDates.kt",
+      "line": 18,
+      "problem": "The new standalone boundary rejects the previously matched common conjunction form وغداً / وغدا. CategoryResolver.normalize removes diacritics but retains attached و. Thus اليوم وغداً resolves only today instead of preserving multiple_payment_dates_require_review and future_payment_date.",
+      "smallestCorrection": "Retain the Arabic conjunction form while excluding الغداء/للغداء, and add an independent conjunction/future-conflict regression. Preserve the retained lunch red/green evidence."
+    }
+  ],
+  "testReview": {
+    "dateFix": "Retained lunch-date-red.xml directly reproduces the lunch false positive. lunch-date-green.xml passes all 7 date cases; existing core XML reports total 156 tests, zero failures/errors. Standalone tomorrow controls remain, but conjunction is absent from that test.",
+    "legacyRecovery": "verifyExistingPreparedPurchase accepts exactly one future_payment_date issue only for the already-created Arabic fixture, verifies original journals/accounts/documents and raw source, then records its exact candidate/source/fingerprint and legacy marker. It does not re-ingest or erase the flag. measureKnownReview remains pinned to that candidate, source and full fingerprint.",
+    "money": "Independent 2350/account/food/EGP postings,6400 post balance, exact retained original expense/source, one linked opposite reversal,8750 restored balance and four journals remain asserted. Missing-account correction changes only local UI Account and Ignore retains source without a journal.",
+    "fullTyped": "Current source distinguishes UI language from financialFixtureLanguage, preserves all baseline rows, allows the prior other-language typed source, and uses actual CaptureEditor touch/input/Save. Raw source equals the original phrase; candidate equals Digits.normalize(phrase). Counted native keyboard Back occurs only when Save is offscreen with IME visible; all explicit swipes/taps are logged. No hidden performScrollTo or direct ingest/posting. A target miss is a valid completed measurement of saved capture plus prospective Confirm; financial Confirm is never tapped, and post-observation Ignore is outside budget.",
+    "sourceGateLimit": "The optional other-language source count is marker-based. The no-pending guard and exact financial baseline prevent resuming an unfinished other-language candidate; it is not a recovery mechanism."
+  },
+  "evidenceRead": [
+    "docs/evidence/compact-native/lunch-date-red.xml",
+    "docs/evidence/compact-native/lunch-date-green.xml",
+    "docs/evidence/compact-native/lunch-date-green-pins.json",
+    "docs/evidence/compact-native/manual-first-ar01/measurement.json",
+    "docs/evidence/compact-native/manual-first-ar01/cold-readback.json",
+    "docs/evidence/compact-native/manual-first-ar-cold-readback.json",
+    "docs/evidence/compact-native/review-ar-verify-prepared02.log",
+    "docs/evidence/compact-native/review-ar02.log",
+    "docs/evidence/compact-native/review-ar02/observation.json",
+    "docs/evidence/compact-native/review-ar-edges01.log",
+    "docs/evidence/compact-native/review-ar-edges01/edge-readback.json"
+  ],
+  "observedResults": {
+    "arabicFirstEntryMs": 6978,
+    "arabicColdReadback": "1/1; exact full fingerprint,2 journals,8750 minor units and all four optional permissions denied",
+    "arabicPreparedReview": "1/1 in9.382s;2 actual taps,0 swipes; capture and typing excluded",
+    "arabicEdges": "1/1 in9.544s; cancel full fingerprint unchanged,Account-only correction,Ignore without posting,source retained",
+    "directHostColdGui": "6s reported by root; this reviewer did not independently inspect its GUI result"
+  },
+  "inspectedOriginals": [
+    "docs/evidence/compact-native/review-ar02/records-start.png",
+    "docs/evidence/compact-native/review-ar02/before-confirm.png",
+    "docs/evidence/compact-native/review-ar02/posted-review.png",
+    "docs/evidence/compact-native/review-ar02/reversed-original.png",
+    "docs/evidence/compact-native/review-ar-edges01/capture-cancel.png",
+    "docs/evidence/compact-native/review-ar-edges01/missing-account.png",
+    "docs/evidence/compact-native/review-ar-edges01/account-corrected.png",
+    "docs/evidence/compact-native/manual-first-ar01/onboarding.png",
+    "docs/evidence/compact-native/manual-first-ar01/first-entry.png"
+  ],
+  "visualObservations": [
+    "No genuine clipping in these nine originals. capture-cancel.png starts within scrolled Records content; its missing month header is an expected scroll cutoff.",
+    "Legacy before-confirm.png visibly retains generic review warning and shows unchanged original Arabic digits separately from the normalized candidate excerpt. This is historical fixture state, not fresh native proof of corrected date parsing.",
+    "Missing Account shows Choose and disabled Confirm; corrected Account shows Compact bank and enabled Confirm with2350/category unchanged.",
+    "Reversed original visibly retains -23.5EGP, original Arabic evidence and the retained-history notice.",
+    "English generated Opening balance and the prior Food & dining journal note remain visible on Arabic Records. These are existing UX-F02/localization observations, not new UX-03 regressions."
+  ],
+  "limits": [
+    "Full typed-flow runtime measurement and its originals are not reviewed in this JSON; two-tap prepared Review evidence cannot establish the full capture three-action target.",
+    "The legacy Arabic2350 candidate predates the lunch fix; only fresh ingest after the fix can establish native absence of its historical future-date flag.",
+    "Normal-scale dark-theme API36 emulator evidence only; no broad theme/large-text/TalkBack/keyboard accessibility acceptance, physical device, ASR, live integration or final release claim.",
+    "Automated formative walkthroughs, not a human usability study. No contrast measurements or accessibility-focus conclusions were made from screenshots."
+  ]
+}

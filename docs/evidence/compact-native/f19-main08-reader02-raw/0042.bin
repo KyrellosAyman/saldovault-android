@@ -1,0 +1,136 @@
+"""SPEC01 cleanup reproductions against immutable 01 and corrected external 02."""
+import contextlib
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from unittest.mock import patch
+
+ART=Path('D:/_Personal_Apps/SaldoVault/artifacts')
+AUDIT=Path(__file__).parent
+ROOT=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+run_id='spec01-cleanup-regression'
+
+def denied(*args,**kwargs):raise AssertionError('No real SDK/process call permitted')
+
+def load(version):
+    path=ART/f'f19-main08-run-talkback-candidate{version:02}.py'
+    with patch.object(subprocess,'run',denied),patch.object(subprocess,'Popen',denied),patch.object(os,'system',denied):
+        spec=importlib.util.spec_from_file_location(f'cleanup_candidate{version}',path)
+        module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)
+    return module
+
+CASES=[
+    dict(name='trace-poll-oserror-primary-pending',prior=True,completion='pending',trace='poll'),
+    dict(name='native-wait-interrupt-primary-pending',prior=True,completion='interrupt',trace=None),
+    dict(name='trace-poll-first-known-completion',prior=False,completion='completed',trace='poll'),
+    dict(name='trace-terminate-first-known-completion',prior=False,completion='completed',trace='terminate'),
+    dict(name='trace-wait-first-known-completion',prior=False,completion='completed',trace='wait'),
+    dict(name='trace-poll-primary-known-completion',prior=True,completion='completed',trace='poll'),
+    dict(name='trace-wait-primary-pending',prior=True,completion='pending',trace='wait'),
+    dict(name='native-poll-interrupt-primary-unknown',prior=True,completion='poll-interrupt',trace=None),
+]
+
+def exercise(driver,case,fixed):
+    with tempfile.TemporaryDirectory(prefix='f19-reader-cleanup-') as temporary:
+        fence=Path(temporary).resolve();output=fence/'evidence'
+        commands=[];clients=[];state=dict(started=False,failed=False,nativePolls=0)
+        original=RuntimeError('PRIMARY retained transport failure');original.add_note('Original primary note')
+        diagnostic=OSError('secondary trace poll unavailable') if case['trace']=='poll' else KeyboardInterrupt('secondary cleanup interrupted')
+        class Client:
+            def __init__(self,kind):self.kind=kind;self.stopped=False;self.waits=[];self.terminations=0
+            def poll(self):
+                if self.kind=='trace':
+                    if case['trace']=='poll' and (state['failed'] or not case['prior']):raise diagnostic
+                    return 0 if self.stopped else None
+                state['nativePolls']+=1
+                if case['completion']=='poll-interrupt' and state['failed']:raise diagnostic
+                if case['prior'] and not state['failed']:return None
+                return 0 if case['completion']=='completed' else None
+            def wait(self,timeout):
+                self.waits.append(timeout)
+                if self.kind=='native':
+                    if case['completion']=='interrupt':raise diagnostic
+                    if case['completion']=='pending':raise subprocess.TimeoutExpired('virtual native',timeout)
+                    return 0
+                if case['trace']=='wait':raise diagnostic
+                return 0
+            def terminate(self):
+                self.terminations+=1
+                assert self.kind=='trace','Recurring native client must never be terminated'
+                if case['trace']=='terminate':raise diagnostic
+                self.stopped=True
+        def virtual_run(command,**options):
+            assert command[:3]==[str(driver.ADB),'-s','127.0.0.1:18821']
+            assert options['env']['ADB_SERVER_SOCKET']=='tcp:127.0.0.1:18828'
+            args=tuple(command[3:]);commands.append(args);status=0
+            if args==('shell','getprop','ro.boot.qemu.avd_name'):response=b'SaldoVault_Recurring_API36\n'
+            elif args==('shell','getprop','ro.hardware'):response=b'ranchu\n'
+            elif args==('shell','id'):response=b'uid=0(root) gid=0(root)\n'
+            elif args==('shell','cat','/sys/class/input/event13/device/name'):response=b'qwerty2\n'
+            elif args==('shell','dumpsys','package',driver.PACKAGE):response=b'flags=[ DEBUGGABLE ]\n'
+            elif args==('shell','settings','get','system','font_scale'):response=b'2.0\n'
+            elif args==('shell','am','force-stop',driver.PACKAGE):
+                assert not state['started'],'No native stop after dispatch';response=b''
+            elif args[:2]==('shell','sendevent'):
+                assert args[-1]=='0';response=b''
+            elif args==('exec-out','run-as',driver.PACKAGE,'cat','files/qa03-key-request.json'):
+                state['failed']=True;raise original
+            elif args[:4]==('exec-out','run-as',driver.PACKAGE,'cat'):
+                response=b''
+            elif args[:6]==('shell','-T','run-as',driver.PACKAGE,'ls','-ld'):
+                status=1;response=f'ls: {args[-1]}: No such file or directory\n'.encode()
+            else:raise AssertionError('Unexpected external command '+repr(args))
+            return subprocess.CompletedProcess(command,status,response,b'')
+        def virtual_popen(command,**options):
+            assert options['env']['ADB_SERVER_SOCKET']=='tcp:127.0.0.1:18828'
+            assert Path(options['stdout'].name).resolve().is_relative_to(fence)
+            if command[3:6]==['shell','getevent','-lt']:client=Client('trace')
+            else:
+                assert '.RecurringTalkBackPhase#' in command[command.index('class')+1]
+                assert command[command.index('qaRunId')+1]==run_id
+                state['started']=True;client=Client('native')
+            clients.append(client);return client
+        saved=driver.SERIAL,driver.AVD,driver.DEVICE,driver.ADB_ENV
+        try:
+            with patch.object(subprocess,'run',virtual_run),patch.object(subprocess,'Popen',virtual_popen),patch.object(os,'system',denied), \
+                    patch.object(sys,'argv',['reader','--phase','recurring','--serial','127.0.0.1:18821','--avd','SaldoVault_Recurring_API36','--adb-server-port','18828','--output-dir',str(output)]), \
+                    patch.object(driver.uuid,'uuid4',return_value=run_id):
+                try:driver.main()
+                except BaseException as error:observed=error
+                else:raise AssertionError('Expected cleanup failure missing')
+        finally:driver.SERIAL,driver.AVD,driver.DEVICE,driver.ADB_ENV=saved
+        expected=original if case['prior'] else diagnostic
+        if fixed:
+            assert observed is expected,(case['name'],type(observed).__name__,str(observed))
+            keyboard=json.loads((output/'keyboard.json').read_bytes())
+            controller=json.loads((output/'controller.json').read_bytes())
+            assert keyboard==dict(runId=run_id,device='/dev/input/event13',events=[])
+            assert controller['primaryFailure']==str(expected)
+            assert controller['nativePhasePending'] is (case['completion']!='completed')
+            assert controller['nativePhaseStopRequested'] is False
+            assert controller['cleanupFailures']
+            if case['prior']:assert observed.__notes__[0]=='Original primary note'
+            assert any('Cleanup failures:' in note for note in observed.__notes__)
+            assert clients[0].waits==[10],'Trace wait must be independent of trace poll/termination failure'
+        else:
+            assert observed is diagnostic and observed is not original
+            assert not (output/'keyboard.json').exists() and not (output/'controller.json').exists()
+            controller=None
+        assert clients[1].terminations==0
+        if case['trace']=='poll':assert clients[0].terminations==0,'Unknown trace ownership must not be terminated'
+        assert not any(c[:3]==('shell','settings','put') or any('network' in p for p in c) for c in commands)
+        files=sorted(str(p.relative_to(fence)) for p in fence.rglob('*') if p.is_file())
+        return dict(case=case,passed=True,observedType=type(observed).__name__,primaryIdentityPreserved=observed is expected,files=files,controller=controller,virtualCommands=len(commands),scope='Real main/guards/writers; only subprocess external I/O virtualized; all writes TempDir-fenced')
+
+before=load(1)
+red=[exercise(before,case,False) for case in CASES[:2]]
+after=load(2)
+green=[exercise(after,case,True) for case in CASES]
+result=dict(candidateSha256=hashlib.sha256((ART/'f19-main08-run-talkback-candidate02.py').read_bytes()).hexdigest(),predecessorRed=red,correctedGreen=green,limitations=['No SDK, device, process, Java, build, Git or repository mutation.', 'No-earlier-primary controls use known native completion, the real normal-loop exit; native pending completion is reachable here after a retained request failure.'])
+with (AUDIT/'regression-results.json').open('x',encoding='utf-8',newline='\n') as output:json.dump(result,output,indent=2);output.write('\n')
+print(json.dumps(dict(predecessorRed=len(red),correctedGreen=len(green)),indent=2))

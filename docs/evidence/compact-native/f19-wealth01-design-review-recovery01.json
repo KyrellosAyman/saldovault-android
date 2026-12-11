@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "ticket": "UX-F19 / WEALTH-01",
+  "kind": "Evidence recovery provenance",
+  "atUtc": "2026-10-29T20:37:37.6838885Z",
+  "originalRetained": false,
+  "exactPublishedPredecessorReconstructed": true,
+  "method": "Read frozen final 11a3 version; apply the exact inverse of the known last consent amendment in memory; serialize with the original ConvertTo-Json -Depth30, UTF-8 without BOM, trailing LF; write only a new recovery file; require the complete published predecessor SHA256 283a2ea5fdaea36ebfb6f723f27bfcb12e192759fc649b8dd82e3653f06c4930",
+  "current01ChangedDuringRecovery": false,
+  "files": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-wealth01-design-review01.json",
+      "sha256": "11a3d41212cd6bf3585cb09d75b0337d8a6eab051410f7d4de6e4d06e5c55eeb",
+      "bytes": 67042,
+      "validJson": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-wealth01-design-review02.json",
+      "sha256": "11a3d41212cd6bf3585cb09d75b0337d8a6eab051410f7d4de6e4d06e5c55eeb",
+      "bytes": 67042,
+      "validJson": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-wealth01-design-review01-recovered-283a.json",
+      "sha256": "283a2ea5fdaea36ebfb6f723f27bfcb12e192759fc649b8dd82e3653f06c4930",
+      "bytes": 64592,
+      "validJson": true
+    }
+  ],
+  "provenance": "Original 01 was mistakenly overwritten after its 283a hash was published. The recovered file is an exact SHA-verified reconstruction, not an originally retained preimage. Current 11a3 bytes remain at 01 and a byte-identical frozen copy is saved as 02. The root will use 11a3 for the final specification and record predecessor supersession.",
+  "preventRepeat": "Once an artifact hash has been published, never amend that path. Write a new versioned artifact and publish its new hash, preserving earlier versions.",
+  "limits": "No SDK, device, build, source, Git or other chat actions. No directory scan. Only known report paths were read or newly written."
+}

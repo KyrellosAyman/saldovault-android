@@ -1,0 +1,67 @@
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import ast
+import hashlib
+import importlib.util
+import json
+import subprocess
+
+HOME=Path(__file__).parent
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def main():
+    checks=[];files=[]
+    closure=json.loads((HOME/'actual-closure20-01.json').read_bytes())
+    for kind in ('install','json'):
+        candidate=HOME/(kind+'-controller20-candidate01.py')
+        sealed=HOME/(kind+'-controller20-sealed01.py')
+        def normalized(path):
+            tree=ast.parse(path.read_text())
+            return ast.dump(ast.Module(body=[node for node in tree.body if not (isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id in ('PROFILE','PROFILE_SHA') for target in node.targets))],type_ignores=[]),include_attributes=False)
+        assert normalized(candidate)==normalized(sealed),'Sealing changed operational code'
+        with ExitStack() as guard:
+            def deny(*a,**k):raise AssertionError('SDK/native subprocess forbidden during actual closure validation')
+            for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):guard.enter_context(patch.object(subprocess,name,side_effect=deny))
+            spec=importlib.util.spec_from_file_location('sealed20_'+kind,sealed)
+            m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+            profile=m.profile20_data()
+            assert m.PROFILE==HOME/'profile20-sealed01.json' and m.PROFILE_SHA==sha(m.PROFILE.read_bytes())
+            assert profile['pairs']==closure['pairs']
+            assert profile['pairs']['new'][0]['sha256']=='b93b95ed471fe2c169e6aed560fd4c023e2cbfb7c7cac81720c6c3335593dd31'
+            assert profile['pairs']['old'][1]==profile['pairs']['new'][1]
+            assert profile['pairs']['new'][1]['sha256']=='a33c987fa30b57410341a71ae0fe69b7ad89f956d4aa59b67d972b9e8e635316'
+            if kind=='json':
+                assert len(m.profile20()['files'])==330
+                for selected in m.METHODS:
+                    adapted=(HOME/'fixtures'/('adapted-synthetic-green-'+selected+'.log')).read_bytes()
+                    result=m.strict_green(adapted,selected)
+                    assert result['allPassed'] and result['failed']==[] and result['completed']==len(m.METHODS[selected])
+                    if selected!='JsonCodecStrictTypesTest':
+                        actual19=(HOME/'fixtures'/('actual19-'+selected+'.log')).read_bytes()
+                        try:m.strict_green(actual19,selected)
+                        except AssertionError:pass
+                        else:raise AssertionError('Accepted native19 RED credited as native20 GREEN')
+        result=subprocess.run([sys.executable,'-O','-B',str(sealed)],capture_output=True)
+        assert result.returncode and result.stdout==b'' and result.stderr.strip()==b'QA assertions require normal Python'
+        checks.append(dict(kind=kind,actualProfileValid=True,onlyProfileConstantsChanged=True,optimizedRefusedBeforeImports=True))
+        files.append(dict(path=str(sealed),bytes=sealed.stat().st_size,sha256=sha(sealed.read_bytes())))
+    for name in ('profile20-sealed01.json','actual-closure20-01.json','selfcheck20-01-137ae993-465d-448f-a8c0-7324668e1331.json',
+            'contract-verification20-02.json','green-parser-verification20-01.json','fixtures-provenance20-01.json',
+            'profile-contract20.txt','green-parser20.txt','selfcheck20-01.py','check-contract20-02.py','check-green-parser20-01.py','seal20-01.py'):
+        path=HOME/name;files.append(dict(path=str(path),bytes=path.stat().st_size,sha256=sha(path.read_bytes())))
+    report=dict(status='ACTUAL_BUILD20_GREEN_CONTROLS_SEALED_PENDING_INDEPENDENT_SPEC_QUALITY_AND_NATIVE',
+        checks=checks,files=files,rootWrites=0,sdkCalls=0,nativeExecuted=False,sourceFiles=328,pairedBindings=330,productionDeltaFiles=2,
+        productionOnlyInstallIndex=0,testReinstallAllowed=False,freshAppJVMTests=73,core224ReusedNotFresh=True,
+        native19GenuineRedRetainedAndRefusedForGreen=True,greenFixtureScope='ADAPTED_SYNTHETIC_PROTOCOL_NOT_NATIVE20',
+        all33GroupedBranchesCredited=False,
+        retainedSideEffects='Existing runner same-value onboarding commit and original wallet exports retained/disclosed; isolated wealth-json UUID DB cleanup remains actual native20 proof obligation',
+        skipped='No SDK/native install/replay, Android/Room/SQLCipher20 execution, physical device or release qualification')
+    path=HOME/'sealed-qualification20-02.json'
+    with path.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',path=str(path),sha256=sha(path.read_bytes()))))
+
+if __name__=='__main__':main()

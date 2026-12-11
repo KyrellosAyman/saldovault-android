@@ -1,0 +1,61 @@
+"""Offline reproduction: a changed historical OS field passes actual JSON main."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import hashlib
+import json
+import os
+import runpy
+import shutil
+import subprocess
+
+HOME = Path(__file__).parent
+CANDIDATE = HOME.parent / 'wealth01-json-controller01'
+FIXTURE = HOME / 'os-drift-fixtures'
+ORIGINAL = HOME.parent / 'f19-baseline-controller06/fixtures'
+EXPECTED = {'controller02.py': 'e679e51b712ca75184bdba867d070b2558ba974bff6890c5aa48f6752121f8b3',
+            'selfcheck03.py': '7850cf1fc0641084cce115981b04199e622b34b822ede9bd22057203f5d259c8'}
+for name, sha in EXPECTED.items(): assert hashlib.sha256((CANDIDATE / name).read_bytes()).hexdigest() == sha
+FIXTURE.mkdir()
+for path in ORIGINAL.iterdir():
+    if path.is_file():
+        with (FIXTURE / path.name).open('xb') as output: output.write(path.read_bytes())
+path = FIXTURE / 'runtime-os.json'
+baseline = json.loads(path.read_bytes())
+assert baseline['system']['user_rotation'] == {'exists': True, 'value': '0'}
+drifted = json.loads(path.read_bytes())
+drifted['system']['user_rotation']['value'] = '1'
+path.write_bytes((json.dumps(drifted, indent=2) + '\n').encode())
+
+class RetainedTemp(TemporaryDirectory):
+    def __exit__(self, *args):
+        evidence = Path(self.name) / 'root/docs/evidence/compact-native'
+        for folder in evidence.iterdir():
+            if folder.is_dir() and folder.name.startswith('wealth01-json02-'):
+                shutil.copytree(folder, HOME / 'os-drift-evidence')
+        return super().__exit__(*args)
+
+def deny(*args, **kwargs): raise AssertionError('Real external I/O forbidden')
+with patch.object(subprocess, 'Popen', deny), patch.object(subprocess, 'run', deny), patch.object(subprocess, 'check_output', deny), patch.object(os, 'system', deny):
+    definitions = runpy.run_path(str(CANDIDATE / 'selfcheck03.py'), run_name='__review_definitions__')
+    scope = definitions['scenario'].__globals__
+    scope['FIX'] = FIXTURE
+    scope['TemporaryDirectory'] = RetainedTemp
+    definitions['scenario']('pass')
+    checks = scope['RESULTS']
+packet = json.loads((HOME / 'os-drift-evidence/packet.json').read_bytes())
+observed = json.loads((HOME / 'os-drift-evidence/environment-before.json').read_bytes())
+assert observed == drifted and observed != baseline
+assert packet['osUnchanged'] is True
+assert checks[-1]['caught'] == 'None' and checks[-1]['nativeDispatches'] == 3
+report = {'result': 'REPRODUCED: changed historical user_rotation admitted and passing packet emitted',
+          'baseline': baseline['system']['user_rotation'], 'admitted': observed['system']['user_rotation'],
+          'actualMainScenario': checks[-1], 'originalCandidateUnchanged': True,
+          'realSDKCalls': 0, 'realNativeExecuted': False, 'retainedOutputs': []}
+for path in sorted((HOME / 'os-drift-evidence').iterdir()):
+    report['retainedOutputs'].append({'path': path.name, 'bytes': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+for name, sha in EXPECTED.items(): assert hashlib.sha256((CANDIDATE / name).read_bytes()).hexdigest() == sha
+with (HOME / 'os-drift-proof01.json').open('xb') as output: output.write((json.dumps(report, indent=2) + '\n').encode())
+print(json.dumps({'result': report['result'], 'retainedOutputs': len(report['retainedOutputs']), 'realSDKCalls': 0}))

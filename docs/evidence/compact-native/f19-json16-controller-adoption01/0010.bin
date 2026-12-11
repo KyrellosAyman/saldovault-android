@@ -1,0 +1,227 @@
+"""External-I/O-only virtual Android; synthetic protocol adaptations are not native observations."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from contextlib import ExitStack
+import importlib.util
+import hashlib
+import json
+import os
+import re
+import subprocess
+import types
+import uuid
+
+HOME = Path(__file__).parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ART = Path('D:/_Personal_Apps/SaldoVault/artifacts')
+EV = ROOT / 'docs/evidence/compact-native'
+FIX = ART / 'f19-baseline-controller06/fixtures'
+RESULTS = []
+
+
+def digest(raw): return hashlib.sha256(raw).hexdigest()
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes((json.dumps(value, indent=2) + '\n').encode())
+
+
+def load():
+    spec = importlib.util.spec_from_file_location('json_private', HOME / 'controller.py')
+    m = importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+    return m
+
+
+def protocol(m):
+    """Adapt retained runner field ordering and assertion stack shape, explicitly synthetic IDs/counts/messages."""
+    red = (EV / 'audit-red15.log').read_bytes().decode().replace('\r\n', '\n')
+    first = red.split('INSTRUMENTATION_STATUS_CODE: -2\n')[0]
+    start, end = first.split('INSTRUMENTATION_STATUS_CODE: 1\n')
+    oldclass = 'com.saldovault.app.CompactAuditNavigationPhase'
+    oldmethod = 'cancellingReasonDoesNotPrefillDifferentRecord'
+    oldstack = re.search(r'INSTRUMENTATION_STATUS: stack=([\s\S]*?)\nINSTRUMENTATION_STATUS: stream=', end)[1].rstrip()
+    stack = 'java.lang.AssertionError: expected java.lang.Exception to be thrown, but nothing was thrown\n\tat org.junit.Assert.assertThrows(Assert.java:1028)\n\tat ' + m.TEST_CLASS + '.METHOD(JsonCodecStrictTypesTest.kt:42)'
+    methods = sorted(m.FAILURES | m.PASSES);parts = [];failures = []
+    for index, method in enumerate(methods):
+        def adapt(value):
+            return value.replace(oldclass, m.TEST_CLASS).replace(oldmethod, method).replace('numtests=3', 'numtests=12').replace('current=1', 'current=' + str(index + 1))
+        parts.append(adapt(start) + 'INSTRUMENTATION_STATUS_CODE: 1\n')
+        if method in m.FAILURES:
+            ownstack = stack.replace('METHOD', method)
+            terminal = adapt(end.replace(oldstack, ownstack))
+            parts.append(terminal + 'INSTRUMENTATION_STATUS_CODE: -2\n');failures.append((method, ownstack))
+        else:
+            terminal = '\n'.join(line for line in adapt(start).splitlines() if not line.startswith('com.saldovault.app.')) + '\n'
+            parts.append(terminal + 'INSTRUMENTATION_STATUS_CODE: 0\n')
+    result = '\n\nTime: 1.0\nThere were 8 failures:\n'
+    result += ''.join(str(i + 1) + ') ' + method + '(' + m.TEST_CLASS + ')\n' + stack + '\n' for i, (method, stack) in enumerate(failures))
+    result += '\nFAILURES!!!\nTests run: 12,  Failures: 8\n\n\nINSTRUMENTATION_CODE: -1\n'
+    return (''.join(parts) + 'INSTRUMENTATION_RESULT: stream=' + result).encode()
+
+
+def fence(m, temp):
+    root = Path(temp) / 'root';art = Path(temp) / 'art';root.mkdir();art.mkdir()
+    original_root, original_art = m.c.ROOT, m.ART
+    modules = (m, m.c, *m.c.MODULES)
+    for module in modules:
+        for key, value in list(vars(module).items()):
+            if isinstance(value, Path):
+                if value.is_relative_to(original_root): setattr(module, key, root / value.relative_to(original_root))
+                elif value.is_relative_to(original_art): setattr(module, key, art / value.relative_to(original_art))
+    for module in modules:
+        for value in vars(module).values():
+            assert not isinstance(value, Path) or not (value.is_relative_to(original_root) or value.is_relative_to(original_art))
+    sources = json.loads((EV / 'f19-wealth01-json-source-pins16.json').read_bytes())
+    for row in sources['files']:
+        p = root / row['path'];p.parent.mkdir(parents=True, exist_ok=True);p.write_bytes((ROOT / row['path']).read_bytes())
+    for row in json.loads((HOME / 'profile16.json').read_bytes())['metadata']:
+        p = root / row['path'];p.parent.mkdir(parents=True, exist_ok=True);p.write_bytes((ROOT / row['path']).read_bytes())
+    m.PROFILE.parent.mkdir(parents=True, exist_ok=True)
+    Path(m.__file__).write_bytes((HOME / 'controller.py').read_bytes())
+    m.c.b.REFERENCE.parent.mkdir(parents=True, exist_ok=True);m.c.b.REFERENCE.write_bytes((FIX / 'runtime-wallet-before.json').read_bytes())
+    validation_path = m.c.BASE_EV / 'f19-main09-build-validation15.json'
+    validation = json.loads(validation_path.read_bytes())
+    for row in validation['apks']:
+        old = Path(row['preserved']);p = art / old.relative_to(ART);p.parent.mkdir(parents=True, exist_ok=True)
+        raw = row['source'].encode();p.write_bytes(raw);row.update(preserved=str(p), bytes=len(raw), sha256=digest(raw))
+        current = root / row['source'];current.parent.mkdir(parents=True, exist_ok=True);current.write_bytes(raw)
+    write(validation_path, validation)
+    vpath = m.c.BASE_EV / 'f19-wealth01-json-build-validation16.json';v = json.loads(vpath.read_bytes())
+    p = art / Path(v['testApk']['path']).relative_to(ART);p.parent.mkdir(parents=True, exist_ok=True);raw=b'virtual-current-test-apk';p.write_bytes(raw)
+    v['testApk'].update(path=str(p), bytes=len(raw), sha256=digest(raw));write(vpath, v)
+    (root / m.c.TEST_APK).write_bytes(raw)
+    profile = json.loads((HOME / 'profile16.json').read_bytes())
+    for row in profile['metadata']:
+        raw = (root / row['path']).read_bytes();row.update(bytes=len(raw), sha256=digest(raw))
+    write(m.PROFILE, profile);m.PROFILE_SHA=digest(m.PROFILE.read_bytes())
+    assert len(m.profile16()['files']) == 328
+    return root, art
+
+
+def scenario(case='pass', newline='LF', phase=1, error_type=OSError, state=0):
+    m=load();c=m.c;synthetic=protocol(m)
+    with TemporaryDirectory(prefix='json12-control-') as temp:
+        root, art=fence(m,temp);c.TIMED_OUT.clear()
+        for module in c.MODULES:
+            if hasattr(module,'TIMED_OUT'): module.TIMED_OUT.clear()
+        os_before=json.loads((FIX/'runtime-os.json').read_bytes())
+        package=(FIX/'runtime-package.txt').read_bytes();uid=(FIX/'runtime-app-uid.txt').read_bytes()
+        idle=(FIX/'postflight-activity.txt').read_bytes();database=(FIX/'runtime-db-before.txt').read_bytes()
+        wallet=(FIX/'runtime-wallet-before.json').read_bytes();green=(FIX/'runtime-wallet-before.log').read_bytes()
+        def wire(raw):
+            raw=raw.replace(b'\r\n',b'\n');return raw if newline=='LF' else raw.replace(b'\n',b'\r\n')
+        native={};calls=[];clients=[];fault={};created=[];first=error_type('owned first wait exception')
+        def adb(*args):
+            calls.append(args)
+            if args[:2]==('shell','getprop'):
+                values={'ro.boot.qemu.avd_name':c.q.avd,'ro.hardware':'ranchu','ro.build.version.sdk':'36','ro.product.cpu.abi':'x86_64'}
+                return wire((values[args[2]]+'\n').encode())
+            if args==('shell','id'):return (os_before['uid']+'\n').encode()
+            if args==('shell','dumpsys','package',m.PACKAGE):return wire(package)
+            if args==('shell','run-as',m.PACKAGE,'id','-u'):return b'10237\n' if case=='uid' else wire(uid)
+            if args[:3]==('shell','pm','path'):return ('package:/data/app/'+('test' if args[3].endswith('.test') else 'app')+'/base.apk\n').encode()
+            if args[:2]==('shell','sha256sum'):
+                path=c.TEST_APK if '/test/' in args[2] else c.APP_APK
+                sha=digest((root/path).read_bytes()) if case!='apk' else '0'*64
+                return (sha+'  '+args[2]+'\n').encode()
+            if args==('shell','dumpsys','activity'):
+                raw=idle
+                if case=='active':raw=raw.replace(b'  mForceBackgroundCheck=false',b'  mActiveInstrumentation=ActiveInstrumentation{synthetic}\n  mForceBackgroundCheck=false')
+                if case=='truncated':raw=raw[:100]
+                return wire(raw)
+            if args[:2]==('shell','wm'):return (os_before['wm'][args[2]]+'\n').encode()
+            if args[:3]==('shell','settings','list'):
+                rows=os_before['offline']['global'] if args[3]=='global' else os_before[args[3]]
+                return ''.join(key+'='+row['value']+'\n' for key,row in rows.items() if row['exists']).encode()
+            if args==('shell','dumpsys','connectivity'):return b'Active default network: none\n'
+            if args==('exec-out','run-as',m.PACKAGE,'find','databases','-maxdepth','1','-type','f'):
+                return b'databases/saldovault.db-wal\n' if case=='db' else database
+            if args[:6]==('shell','run-as',m.PACKAGE,'test','!','-e'):
+                assert args[6] not in native
+                if case=='remote-collision':raise subprocess.CalledProcessError(1,args)
+                return b''
+            if args[:4]==('exec-out','run-as',m.PACKAGE,'cat'):return native[args[4]]
+            raise AssertionError(('Unexpected SDK call',args))
+        class Process:
+            def __init__(self,command,stdout,stderr):
+                self.pid=8000+len(clients);clients.append(self);self.code=None
+                label=command[command.index('evaluationLabel')+1];selected=command[command.index('class')+1]
+                if selected.endswith(c.WALLET):
+                    raw=green.replace(b'f18-ggw-before02',label.encode())
+                    native['files/qa-f02-'+label+'-wallet.json']=wallet+(b'\n' if case=='raw' and len(clients)==1 else b'')
+                else:raw=synthetic
+                stdout.write(wire(raw));stdout.flush()
+            def wait(self,timeout):
+                if case=='wait' and len(clients)==phase and not fault:
+                    self.code=state;fault.update(calls=len(calls),clients=len(clients));raise first
+                self.code=0;return 0
+            def poll(self):
+                if self.code=='unknown':raise OSError('poll unavailable')
+                return self.code
+        original_open=Path.open
+        def opened(path,mode='r',*args,**kwargs):
+            if mode=='xb':
+                assert path.is_relative_to(root) or path.is_relative_to(art)
+                created.append(str(path));assert len(created)==len(set(created))
+            return original_open(path,mode,*args,**kwargs)
+        if case=='source':(root/m.TEST_SOURCE).write_bytes(b'wrong source')
+        runid=str(uuid.uuid4());args=types.SimpleNamespace(run_uuid=runid)
+        if case=='host-collision':m.configure(runid);c.EV.mkdir()
+        caught=None
+        with patch.object(c.q,'adb',side_effect=adb),patch.object(subprocess,'Popen',Process),patch.object(time_module(),'sleep',lambda _:None),patch.object(Path,'open',opened):
+            try:m.main(args)
+            except BaseException as error:caught=error
+        if case=='pass':
+            assert caught is None,repr(caught)
+            packet=json.loads((c.EV/'packet.json').read_bytes());assert packet['json12']['completed']==12 and len(clients)==3
+            restored=json.loads((c.EV/'environment-restored.json').read_bytes());assert len(restored['ownedHostClients'])==3
+            assert len(created)==len(c.RESERVED)-len(c.JOBS) # read-only admission names for JSON -read unused
+        else:
+            assert caught is not None and not (c.EV/'packet.json').exists(),case
+        if case=='wait':
+            assert caught is first
+            if state in (None,'unknown'):assert len(calls)==fault['calls'] and len(clients)==fault['clients']
+        assert all(not (call[:2]==('shell','settings') and call[2]!='list') for call in calls)
+        RESULTS.append(dict(case=case,newline=newline,phase=phase,error=error_type.__name__,state=state,
+            caught=repr(caught),exclusiveWrites=len(created),nativeDispatches=len(clients),sdkCalls=len(calls),realSDK=False))
+
+
+def time_module():import time;return time
+
+
+def main():
+    def deny(*args,**kwargs):raise RuntimeError('Real process/SDK forbidden')
+    with ExitStack() as stack:
+        for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):stack.enter_context(patch.object(subprocess,name,side_effect=deny))
+        for name in ('system','popen','startfile','kill'):
+            if hasattr(os,name):stack.enter_context(patch.object(os,name,side_effect=deny))
+        m=load();raw=protocol(m)
+        for newline in ('LF','CRLF'):
+            wire=raw if newline=='LF' else raw.replace(b'\n',b'\r\n')
+            assert m.strict_red(wire)['completed']==12
+            for suffix in (b'garbage',b'\nCaused by: java.lang.RuntimeException\n',b'\nSuppressed: java.lang.AssertionError\n',b'\nINSTRUMENTATION_CODE: -1\n'):
+                try:m.strict_red(wire+suffix)
+                except AssertionError:pass
+                else:raise AssertionError('extra protocol accepted')
+            for old,new in ((b'numtests=12',b'numtests=13'),(b'INSTRUMENTATION_STATUS_CODE: -2',b'INSTRUMENTATION_STATUS_CODE: -1'),(b'AssertionError:',b'RuntimeException:'),(b'current=1\n',b'current=2\n'),(b'Tests run: 12,  Failures: 8',b'Tests run: 12,  Failures: 9')):
+                changed=raw.replace(old,new,1);assert changed!=raw
+                try:m.strict_red(changed)
+                except AssertionError:pass
+                else:raise AssertionError('malformed protocol accepted')
+            scenario(newline=newline)
+        for case in ('source','apk','uid','raw','db','active','truncated','remote-collision','host-collision'):scenario(case)
+        for phase in (1,2,3):
+            for error in (OSError,KeyboardInterrupt,SystemExit):
+                for state in (None,'unknown',0):scenario('wait',phase=phase,error_type=error,state=state)
+        write(HOME/'selfcheck-receipt.json',dict(status='pass',realSDKCalls=0,realNativeExecuted=False,
+            protocolFixture='retained audit-red15 ordering/stack grammar with explicitly synthetic JSON12 identities/counts/assertThrows message',
+            retainedFixtures=[dict(path=str(p),bytes=p.stat().st_size,sha256=digest(p.read_bytes())) for p in [EV/'audit-red15.log',*[FIX/name for name in ('runtime-os.json','runtime-package.txt','runtime-app-uid.txt','postflight-activity.txt','runtime-db-before.txt','runtime-wallet-before.json','runtime-wallet-before.log')]]],
+            actualUnmocked=['main','profile16','configure','admit','wallet','dispatch','databases','strict_red','application_uid','c.inactive','c.require_clients_completed','c.ORIGINAL_BINDINGS','c.q.identity','c.q.snapshot','c.raw_store','c.store'],scenarios=RESULTS))
+    print(json.dumps(dict(status='pass',scenarios=len(RESULTS),realSDKCalls=0)))
+
+
+if __name__=='__main__':main()

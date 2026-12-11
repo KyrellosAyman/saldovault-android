@@ -1,0 +1,165 @@
+"""Owned read-only Rates GUI renewal; run only after the reader releases the device."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+from pathlib import Path
+import datetime, hashlib, importlib.util, io, json, os, re, subprocess, xml.etree.ElementTree as ET
+from PIL import Image
+
+root = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev = root / 'docs/evidence/compact-native'
+out = ev / 'f03-gui06'
+helper = Path(__file__).with_name('compact-f03-native03.py')
+assert hashlib.sha256(helper.read_bytes()).hexdigest() == '47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6'
+spec = importlib.util.spec_from_file_location('compact_native03', helper)
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+
+def store(name, data):
+    p = out / name
+    assert not p.exists(), p
+    p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+
+def idle():
+    command = "$ErrorActionPreference='Stop';$p=@(Get-CimInstance Win32_Process|Where-Object{$_.Name -in @('java.exe','javaw.exe') -and $_.CommandLine -match 'maestro\\.cli\\.AppKt'});$l=@(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue|Where-Object{$_.LocalPort -eq 7001});@{maestroProcesses=$p.Count;listeners7001=$l.Count}|ConvertTo-Json -Compress"
+    data = json.loads(subprocess.check_output(['powershell.exe', '-NoProfile', '-Command', command], timeout=30))
+    assert data == {'maestroProcesses': 0, 'listeners7001': 0}, data
+    return data
+
+def bounds(value):
+    match = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', value)
+    assert match, value
+    left, top, right, bottom = map(int, match.groups())
+    assert 0 <= left < right <= 540 and 32 <= top < bottom <= 1168, value
+    assert right-left+.5 >= 48*210/160 and bottom-top+.5 >= 48*210/160, value
+    return left, top, right, bottom
+
+assert bounds('[270,1063][405,1168]') == (270,1063,405,1168)
+for bad in ['[0,0][100,100]', '[0,32][5,100]', '[0,32][600,1200]', 'garbage']:
+    try:
+        bounds(bad)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('Invalid native target accepted')
+
+def window(name):
+    m.identity()
+    raw = m.adb('shell', 'dumpsys', 'window').decode('utf-8')
+    (out / name).write_text(raw, encoding='utf-8')
+    assert re.search(r'mCurrentFocus=Window\{[^\n]*com\.saldovault\.app/(?:com\.saldovault\.app\.)?MainActivity\}', raw)
+    assert re.search(r'mFocusedApp=ActivityRecord\{[^\n]*com\.saldovault\.app/\.MainActivity\b', raw)
+    assert 'mImeShowing=false' in raw and not re.search(r'type=ime[^\n]*visible=true', raw)
+
+def tree(name):
+    m.identity()
+    remote = '/data/local/tmp/f03-gui06-' + name
+    m.adb('shell', 'uiautomator', 'dump', remote)
+    raw = m.adb('exec-out', 'cat', remote)
+    (out / name).write_bytes(raw)
+    return ET.fromstring(raw)
+
+def target(tree, label):
+    parents = {child: parent for parent in tree.iter() for child in parent}
+    leaves = [n for n in tree.iter('node') if n.attrib.get('text') == label or n.attrib.get('content-desc') == label]
+    assert len(leaves) == 1, (label, len(leaves))
+    node = leaves[0]
+    while node.attrib.get('clickable') != 'true' and node in parents:
+        node = parents[node]
+    assert node.attrib.get('package') == 'com.saldovault.app' and node.attrib.get('enabled') == 'true' and node.attrib.get('clickable') == 'true'
+    bounds(node.attrib['bounds'])
+    return node
+
+def screenshot(name):
+    raw = m.adb('exec-out', 'screencap', '-p')
+    with Image.open(io.BytesIO(raw)) as image:
+        assert image.size == (540,1200)
+        image.verify()
+    (out / name).write_bytes(raw)
+
+agreement = json.loads((ev / 'f03-maestro-window06.json').read_bytes())
+assert agreement['humanAuthorized'] and agreement['peerConfirmedIdle']
+m.identity()
+pins = json.loads((ev / 'f03-integration-pins06.json').read_bytes())
+m.bindings(pins)
+before = m.snapshot()
+assert before['system']['font_scale'] == {'exists': True, 'value': '1.0'}
+assert before['secure']['enabled_accessibility_services'] == {'exists': False, 'value': None}
+assert before['wm']['size'] == 'Physical size: 540x1200' and before['wm']['density'] == 'Physical density: 210'
+host_before = idle()
+out.mkdir(exist_ok=False)
+store('preflight.json', {'at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'state': before, 'idle': host_before, 'sourcePins': 'f03-integration-pins06.json', 'driverSha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), 'agreement': agreement})
+primary = None
+cleanup = []
+environment = os.environ.copy()
+environment['JAVA_HOME'] = 'C:/Program Files/Microsoft/jdk-21.0.10.7-hotspot'
+cli = [str(Path.home() / '.maestro/bin/maestro.bat'), '--platform', 'android', '--host', '127.0.0.1', '--port', '18711']
+try:
+    m.wallet('f03-gui-before06')
+    m.identity()
+    (out / 'launch.txt').write_bytes(m.adb('shell', 'am', 'start', '-W', '-n', 'com.saldovault.app/.MainActivity'))
+    window('start-window.txt')
+    start = tree('start.xml')
+    entry = target(start, 'Accounts')
+    screenshot('start.png')
+    box = bounds(entry.attrib['bounds'])
+    window('accounts-entry-window.txt')
+    current = target(tree('accounts-entry.xml'), 'Accounts')
+    assert current.attrib == entry.attrib
+    m.mutate('input', 'tap', str((box[0]+box[2])//2), str((box[1]+box[3])//2))
+    accounts = tree('accounts.xml')
+    assert target(accounts, 'Accounts').attrib.get('selected') == 'true'
+    bank = [n for n in accounts.iter('node') if n.attrib.get('text') == 'Compact bank']
+    balances = [n for n in accounts.iter('node') if '87.5 EGP' in n.attrib.get('text','')]
+    assert len(bank) == 1 and len(balances) == 2
+    target(accounts, 'Rates')
+    screenshot('accounts-native.png')
+    idle()
+    hierarchy = subprocess.run(cli + ['hierarchy'], cwd=root, env=environment, capture_output=True, timeout=120)
+    (out / 'maestro-hierarchy.txt').write_bytes(hierarchy.stdout)
+    (out / 'hierarchy-stderr.txt').write_bytes(hierarchy.stderr)
+    assert hierarchy.returncode == 0
+    driver = json.loads(hierarchy.stdout.decode('utf-8'))
+    def nodes(n):
+        yield n.get('attributes', {})
+        for child in n.get('children', []):
+            yield from nodes(child)
+    records = list(nodes(driver))
+    assert len([n for n in records if n.get('text') == 'Compact bank' and n.get('bounds') == bank[0].attrib['bounds']]) == 1
+    for balance in balances:
+        assert any('87.5 EGP' in n.get('text','') and n.get('bounds') == balance.attrib['bounds'] for n in records)
+    store('maestro-identity.json', {'directEndpointNativeWalletAgreement': True, 'exit': hierarchy.returncode, 'host': '127.0.0.1', 'port': 18711})
+    idle()
+    flow = root / '.maestro/compact-rates-readonly.yaml'
+    assert hashlib.sha256(flow.read_bytes()).hexdigest() == 'ff469938183d54040ab56beac73f92c68f7763d1d8f496b70240e79a4671fb28'
+    (out / 'source.yaml').write_bytes(flow.read_bytes())
+    command = cli + ['test', '--format', 'JUNIT', '--output', str(out/'result.xml'), '--debug-output', str(out/'debug'), '-e', 'ARTIFACT_DIR='+str(out/'maestro'), str(flow)]
+    store('invocation.json', {'command': command, 'sourcePins': 'f03-integration-pins06.json', 'noFinancialRefreshCurrencySelectionResetOrGrant': True})
+    with (out / 'console.log').open('xb') as log:
+        result = subprocess.run(command, cwd=root, env=environment, stdout=log, stderr=subprocess.STDOUT, timeout=300)
+    assert result.returncode == 0, result.returncode
+    report = ET.parse(out/'result.xml').getroot()
+    assert len(report.findall('.//testcase')) == 1 and not report.findall('.//failure') and not report.findall('.//error')
+    returned = tree('accounts-return.xml')
+    assert target(returned, 'Accounts').attrib.get('selected') == 'true'
+    assert len([n for n in returned.iter('node') if n.attrib.get('text') == 'Compact bank']) == 1
+    window('return-window.txt')
+except BaseException as error:
+    primary = repr(error)
+    raise
+finally:
+    after = None
+    for label, action in [('wallet', lambda: m.wallet('f03-gui-after06')), ('idle', idle)]:
+        try:
+            action()
+        except BaseException as error:
+            cleanup.append({'action': label, 'failure': repr(error)})
+    try:
+        after = m.snapshot()
+        m.bindings(pins)
+    except BaseException as error:
+        cleanup.append({'action': 'postflight', 'failure': repr(error)})
+    wallet_equal = (ev/'f03-gui-before06-wallet.json').read_bytes() == (ev/'f03-gui-after06-wallet.json').read_bytes() if (ev/'f03-gui-after06-wallet.json').exists() else False
+    store('postflight.json', {'primaryFailure': primary, 'cleanupErrors': cleanup, 'stateBefore': before, 'stateAfter': after, 'stateExactlyRestored': after == before, 'walletBytesExactlyRestored': wallet_equal})
+    if primary is None:
+        assert not cleanup and after == before and wallet_equal

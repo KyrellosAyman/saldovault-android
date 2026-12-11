@@ -1,0 +1,142 @@
+{
+  "recordType": "independent_combined_controller_specification_review",
+  "reviewedAtUtc": "2026-10-29T18:24:52.992818+00:00",
+  "status": "specification_conformant_pending_fresh_quality_and_root_native_admission",
+  "reviewer": "f17_combined_controller_spec01",
+  "controller": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native01.py",
+    "sha256": "b10012f9d62508f6b852eb96768654e85e13b69db857dfd6c756df4bab9e643a",
+    "bytes": 26361
+  },
+  "boundInputs": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller01\\receipt.json",
+      "sha256": "f47805218b6409b4bdc29549d37bef0dfefeff9a4e7792118d63104cd01d6820",
+      "bytes": 7328
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-integration-source-pins12.json",
+      "sha256": "0f0025558b7a19667d5d429e287468b366d30336b0a6870093a39abf855276de",
+      "bytes": 53229
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-integration-build12.json",
+      "sha256": "ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559",
+      "bytes": 12444
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-integration-pins12.json",
+      "sha256": "9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837",
+      "bytes": 52634
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-native-admission01.json",
+      "sha256": "f2df11b3d2302c12d9c4a98f1ea0d0c365789374b284c50d1564f3a311298d1e",
+      "bytes": 23003
+    }
+  ],
+  "scope": "Fresh independent specification review only. No source/worktree/device/build/install/Git mutation. Read-only verification of completed BUILD12 local outputs was explicitly authorized after build completion. Only exclusive review artifacts and temporary fenced fixtures were written.",
+  "findings": [],
+  "p1Findings": 0,
+  "requiredMatrix": {
+    "budgetClass": "com.saldovault.app.BudgetPersistenceTest",
+    "budgetInvocations": 1,
+    "budgetMethods": 5,
+    "budgetDatabase": "Separate encrypted budget-UUID.db; no VaultApp.repository in pinned test source; unchanged five-method class audited in full. Exact pre/post database filename set and absence of all budget-prefixed databases/sidecars required.",
+    "copiedMethods": [
+      "goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+      "aggregateGoalReservationsRequireFundingReviewInFourModes",
+      "copiedExtremeNativeEgpHistoryHasWholeTextInFourModes"
+    ],
+    "fontScales": [
+      "1.0",
+      "2.0"
+    ],
+    "copiedInvocations": 6,
+    "selectedInvocations": 7,
+    "independentFullRawWalletReadbacks": 9,
+    "copiedGoalCases": 80,
+    "copiedHistoryCells": 16,
+    "excluded": "BudgetUiPhase, hardcoded foreign budget reader and all financial fixture replay"
+  },
+  "contractTrace": {
+    "profile": "Exact 300 predecessor source paths plus the three specified additions. Exactly303 source hashes and two app/test APK rows produce exactly305 bindings. Immutable command pins/build hashes bind the exact source manifest. All305 local hashes, APK byte sizes and reviewed merge source association checked by actual validate_profile.",
+    "target": "Exact AVD SaldoVault_CompactEntry_API36; private ADB5071; serial127.0.0.1:18711; API36/x86_64/ranchu/debug/shell2000. Full denied runtime grants, offline network and OS readbacks are admitted. Runtime identity not invoked in this review.",
+    "nativeOwnership": "Reused complete full-ActivityManager dump parser requires observed settings prefix, process-section markers, users boundary and component-alias trailer; any instrumentation record or unsupported/truncated shape refuses. Fresh proof before all native calls, font writes, exports and final restoration.",
+    "timeout": "Selected runs bounded600s, wallet runs120s. On timeout retains raw logfile, attempts guarded raw diagnostics, waits60s for natural rollback, never kills/terminates native or host client. Active/unknown final state prevents new wallet/native/font work and records unverified custody.",
+    "primaryFailure": "Primary native/runner failure is captured before export; export and restoration failures are secondary notes. Full emitted native logs reject late suppression/cause/exception/error, incomplete runner completion, missing/foreign/duplicate test results.",
+    "custody": "Fresh full UUID host directory and UUID-derived controlled device labels; preflight absence for copied exports and wallet outputs. Root-owned reserved exclusive xb writers with flush/fsync; no frozen file overwrite or inherited retired-input validator. All raw export originals copied and manifest retained before bundle decoding or semantic validation.",
+    "wallet": "Pinned7165-byte full original reference includes34 accounts,2 entries,4 posting rows and14 documents. Host wallet comparisons use complete parsed raw rows, posting IDs and document fields, not fingerprint alone. No financial replay path.",
+    "validators": "Existing frozen ordinary-goal, aggregate-reservation and copied-history validators reused through their actual module ABI. Only four pure history03 functions AST-extracted, preserving exact narrow LRI softwrap glyph calibration; process-global historical audit is not imported. Bundle checks exact file/PNG set, hashes/byte sizes, decoded540x1200 PNGs, paint/line/glyph bounds and raw wallet guards.",
+    "finalAcceptance": "Independent final wallet and exact isolated database fileset, all source/APK bindings including installed APK digest calls, complete OS readback and no timeout required before packet acceptance. Profile/source drift can refuse owned font restoration; this remains explicit failure rather than forced cleanup."
+  },
+  "actualChecks": {
+    "immutableInputHashesMatched": true,
+    "all303SourceHashesMatched": true,
+    "frozenHelperAndImplementerFileHashesMatched": true,
+    "actualCompletedBuild12PureProfileAccepted": true,
+    "localBindingsMatched": 305,
+    "externalCallsDuringPureProfile": 0,
+    "buildReceiptContract": {
+      "exitCode": 0,
+      "all303SourceInputsMatch": true,
+      "tasks": [
+        ":app:assembleDebug",
+        ":app:assembleDebugAndroidTest",
+        ":app:lintDebug",
+        ":core:test",
+        ":app:testDebugUnitTest"
+      ],
+      "compilerExecutionStrategy": "in-process",
+      "jvmExecuted": true,
+      "nativeExecuted": false,
+      "lintErrors": 0,
+      "lintWarnings": 28,
+      "logSha256": "938764a2cf2242f92ee2f5713875ad11ff20d2334c2d548f6e20446c53f28f9f",
+      "pinnedLogCleanBuildSuccessChecked": true
+    },
+    "actualApkRows": [
+      {
+        "path": "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+        "sha256": "6617977b92d45309decc8c0aa2839bcb9091f1f15964a53f9fe2d5d42e7e98ee",
+        "bytes": 180622497
+      },
+      {
+        "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+        "sha256": "90d2d8498319a9dfc01f4bd45f9ed66533c28484d0af396948c9848faea3cf6b",
+        "bytes": 13719831
+      }
+    ],
+    "fencedSelfControls": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller-spec01-self-controls.json",
+      "sha256": "62c55c4c6bbb4473be04714c5bf2546cf47c6728a9b3f2944d6e8c03129f2a01",
+      "exitCode": 0,
+      "negativeControls": 72,
+      "LFCRLFProtocolPositives": 10,
+      "actualHistoricalExportFixtures": 6,
+      "paintRecords": 1032,
+      "glyphs": 21028,
+      "selectedAndWalletOrchestrationSmoke": "7 selected /9 wallet /exact final restoration",
+      "allImportedEVRootAndStoreGlobalsTempFenced": true,
+      "subprocessAndDeviceActionsRaising": true,
+      "negativeMutationsDifferFromIntendedFixture": true,
+      "externalProcessCalls": 0,
+      "deviceCalls": 0
+    },
+    "actualHistoricalNativeLogAbi": "Actual clean_native plus frozen clean-log function accepted retained ordinary/reservation/history/wallet1/1 transcripts and BudgetPersistenceTest5/5 transcript persistence66.log; read_bytes preserved LF/CRLF representation. No native rerun.",
+    "optimizedRefusal": {
+      "exitCode": 1,
+      "stdoutEmpty": true,
+      "exactStderr": "QA assertions require normal Python\\r\\n"
+    },
+    "helpImportExitCode": 0,
+    "reviewToolCorrection": "One read-only AST transcript check initially used Windows default text encoding and refused decoding before checks. Retried with explicit UTF-8; all five actual transcripts accepted. No target action or file mutation occurred."
+  },
+  "limits": [
+    "Fresh QUALITY review still required.",
+    "No device/installed APK identity, native dispatch, current OS/wallet state or runtime acceptance verified. Parent reports device still has BUILD11; no installation was performed.",
+    "No new compilation or JVM tests executed by this reviewer; completed root BUILD12 receipts/local artifacts were read-only validated.",
+    "Historical producer replay and synthetic orchestration are specification evidence only; no combined budget UI, reader, pointer, hardware or release acceptance.",
+    "Assumes a single root-controlled dispatcher and frozen reviewed controller/helper bytes; no concurrent native driver is authorized."
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T06:33:55.483058+00:00",
+  "scope": "Independent read-only inspection of actual probe04 original PNG/geometry/log/restoration, and exact source05 class delta. Only this receipt written. No source/build/device/network action.",
+  "verdict": "Probe04 confirms a test reveal failure before day activation; source05 shared calendar reveal accepted. Runtime05 remains pending.",
+  "probe04Observed": {
+    "method": "com.saldovault.app.LedgerViewsPhase#actualCombinedScopeSurvivesSettingsRecreationAndTabs",
+    "appearance": "Original EN/light at system font2.0",
+    "elapsedSeconds": 4.093,
+    "completed": true,
+    "passed": 0,
+    "failed": 1,
+    "failure": "Immediate calendarDay.assertIsDisplayed at line224, before chained performClick.",
+    "geometry": {
+      "stage": "before-inapp-pointer",
+      "day": 28,
+      "selected": false,
+      "positionOnScreen": "[164.0,1513.0][235.0,1576.0]",
+      "systemBarExcludedViewport": "[0.0,32.0][540.0,1168.0]",
+      "insideViewport": false,
+      "activityFocused": true,
+      "boundsInRoot": "Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)",
+      "touchBoundsInRoot": "Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)",
+      "fontScale": 2
+    },
+    "originalImage": {
+      "path": "docs/evidence/compact-native/f03-ledger-large04/actual-scope-return/calendar-day-before-inapp-pointer.png",
+      "sha256": "a4e92d89b0e7411adcab8b76248487749911358d0c3f3e8e5312d21beee90f86",
+      "size": [
+        540,
+        1200
+      ],
+      "decoded": true,
+      "visuallyInspected": true,
+      "observation": "Calendar period is visibly selected. Screen shows month, period tabs, entry/voice/review actions, flow summary, search and Filters near the bottom navigation. No calendar day is visible; calendar lies below the visible content."
+    },
+    "afterClickArtifactsAbsent": true,
+    "noDayActivationInProbe04": true,
+    "manifestEntries": 5,
+    "allManifestHashesAndLengthsMatch": true
+  },
+  "causeClassification": {
+    "directObservation": "Existing day performScrollTo returned with day28 entirely below the native usable viewport and zero clipped/touch bounds. The new display guard correctly refused before day activation. This is a failure of test reveal/precondition, not evidence of a calendar click handler or Settings/tab retention defect.",
+    "sourceAndBytecodeMechanism": "Ui.kt nests day buttons under the calendar horizontalScroll Column inside the page verticalScroll. Previously inspected exact local Compose1.9.4 ActionsKt chooses only the closest hasScrollAction ancestor; UtilsKt excludes the target itself by default. The horizontal ancestor can consider its child locally visible without revealing the whole calendar within the outer vertical viewport.",
+    "mechanismEvidence": "docs/evidence/compact-native/f03-ledger-failure-review03.json",
+    "mechanismEvidenceSha256": "1ede91818f23de364c9e4de48d1add09039b3d24d7e8b02955a4090bd2af6a77",
+    "limits": [
+      "Probe04 directly proves pre-activation nonvisibility for this04 run. Original03 did not retain its pre-click geometry, so its actual pointer delivery/hit coordinates remain unavailable.",
+      "Probe04 did not attempt an on-screen day click or OS-routed calendar activation. It does not establish a product selection bug or complete end-user reachability acceptance.",
+      "Original03 and04 failures remain failed evidence despite exact restoration."
+    ]
+  },
+  "preservation": {
+    "walletBeforeAfterBytesIdentical": true,
+    "walletBytesAlsoEqualOriginal03Readback": true,
+    "walletSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "rawFinancialAndDocumentIdentity": "Both diagnostic readbacks are byte-identical to the retained original03 readback, which includes exact raw accounts/entries/posting rows and documents.",
+    "ledgerGuard": {
+      "before": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+      "after": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+      "walletUnchanged": true
+    },
+    "OSBeforeEqualsAfter": true,
+    "matchesOriginal": true,
+    "walletExactlyRestored": true,
+    "cleanupErrors": []
+  },
+  "source05Acceptance": {
+    "file": "app/src/androidTest/java/com/saldovault/app/LedgerViewsPhase.kt",
+    "source04RawSha256": "6d87932cd9d1b406b703d1a366c2182553e00dc3a9fa1263d451dc3d727f8ffa",
+    "source05RawSha256": "a607ba068ab9e7afd2551606d4cfa520b6fd09c3db09362b5bc6fcb878191ab4",
+    "freeze04": {
+      "path": "docs/evidence/compact-native/f03-source-pins04.json",
+      "sha256": "5f7f8a9c1975500b6be612a50cdc968952de86af3736f25e2fd1fa98ba655be0"
+    },
+    "freeze05": {
+      "path": "docs/evidence/compact-native/f03-source-pins05.json",
+      "sha256": "f30b0b2b7cdbc0ab5f386e6835abbebdc49470b4d15260c4828a1cba57bc6b07"
+    },
+    "frozenCount": 279,
+    "allCurrent05HashesMatch": true,
+    "onlyChangedSource04To05": [
+      "app/src/androidTest/java/com/saldovault/app/LedgerViewsPhase.kt"
+    ],
+    "productChanges": false,
+    "other278InputsUnchanged": true,
+    "exactClassDeltaProof": "Replacing only the current period(value) helper bytes with the original one-line body reconstructs the exact frozen04 raw file SHA. Therefore all four callsites, pre/post diagnostics, pointer/display/immediate-selection/retention guards, durable tag preimage and cleanup are byte-preserved outside that helper.",
+    "periodHelper04": "    private fun period(value:String) { ui.onNodeWithTag(\"records-period-$value\").performScrollTo().assertIsDisplayed().performClick() }\n",
+    "periodHelper05": "    private fun period(value:String) {\n        ui.onNodeWithTag(\"records-period-$value\").performScrollTo().assertIsDisplayed().performClick()\n        // Reveal the horizontal calendar through its vertical parent before scrolling individual days.\n        if(value==\"calendar\")ui.onNode(SemanticsMatcher(\"Calendar horizontal scroller\") {\n            it.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange)!=null\n        } and hasAnyDescendant(hasTestTag(\"records-day-1\"))).performScrollTo()\n    }\n",
+    "helperDiff": [
+      "--- period04",
+      "+++ period05",
+      "@@ -1 +1,7 @@",
+      "-    private fun period(value:String) { ui.onNodeWithTag(\"records-period-$value\").performScrollTo().assertIsDisplayed().performClick() }",
+      "+    private fun period(value:String) {",
+      "+        ui.onNodeWithTag(\"records-period-$value\").performScrollTo().assertIsDisplayed().performClick()",
+      "+        // Reveal the horizontal calendar through its vertical parent before scrolling individual days.",
+      "+        if(value==\"calendar\")ui.onNode(SemanticsMatcher(\"Calendar horizontal scroller\") {",
+      "+            it.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange)!=null",
+      "+        } and hasAnyDescendant(hasTestTag(\"records-day-1\"))).performScrollTo()",
+      "+    }"
+    ],
+    "selection": "Unique merged semantics node with HorizontalScrollAxisRange and descendant records-day-1. onNode fails on missing/ambiguous selection.",
+    "whyApplicable": "performScrollTo on the horizontal calendar node excludes that node itself and reaches its outer vertical scroll parent; existing target-day performScrollTo still handles horizontal alignment. No product code, generic helper or semantic OnClick substitution was introduced.",
+    "callers": [
+      {
+        "method": "datedPresentationKeepsExactRowsAndReversalSearchAcrossFiveViews",
+        "line": 145
+      },
+      {
+        "method": "combinedPresentationFiltersIntersectAndInvalidDatesReject",
+        "line": 179
+      },
+      {
+        "method": "actualCombinedScopeSurvivesSettingsRecreationAndTabs",
+        "line": 214
+      },
+      {
+        "method": "mixedAccountLabelsAndLargeSignedAmountsRemainWhole",
+        "line": 298
+      }
+    ],
+    "callerCount": 4,
+    "sourceVerdict": "Accepted for the observed portrait harness reveal issue; runtime not yet verified.",
+    "retainedLimits": [
+      "A calendar taller than the viewport may still leave a target row offscreen; target-day display/geometry/selection checks remain required. No landscape extension is claimed.",
+      "The matcher intentionally fails if invalid date scope removes the calendar or if multiple matching scrollers appear. Current four callers select calendar while scope is valid.",
+      "Keep actual per-mode/font outcome reporting. One EN/light actual-wallet pass does not prove all four appearance modes."
+    ]
+  },
+  "runtime04Binding": {
+    "path": "docs/evidence/compact-native/f03-integration-pins04.json",
+    "sha256": "45827a5cbc62e20cbd548176eccdbded873e2b0b8d3a6a6436681b616648c62f",
+    "executedSource": "f03-source-pins04.json",
+    "testApkSha256": "35be79f62db17cad57aa93d7b48962289b1d40707eb5628ace62b37405f53ed0",
+    "appApkSha256": "1cc37c36500f74c1262ce13fbc1f2da0063055aff7428e874aad4fee46ef2b07",
+    "qualification": "Historical executable binding inspected as evidence only; current running05 build outputs were not inspected."
+  },
+  "evidencePins": [
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-large04/actual-scope-return/calendar-day-before-inapp-pointer.json",
+      "sha256": "4c9e5befb468fdfc1616075ec48da78ce71b3465a2f38770e7d54421368d82db"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-large04/actual-scope-return/calendar-day-before-inapp-pointer.png",
+      "sha256": "a4e92d89b0e7411adcab8b76248487749911358d0c3f3e8e5312d21beee90f86"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-large04.json",
+      "sha256": "a93ad971423b1a19b5834c1f3a005e1d849d6f300369d3edc0011aeddb974739"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-large04.log",
+      "sha256": "57376c773fd8df6cb6eae0787426f36aea21b169836f90508d01c6958869de95"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-large04/manifest.json",
+      "sha256": "bc405cb14a6b602c68471888d5f024fed0686b5dc8e27799c5d6b9e688d49f20"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-diagnostic-restored04.json",
+      "sha256": "77eb2fbc49b911bf91e834e5f8bd0a338b94f10a48c35d3f6270e44d2a61c0b4"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-large04/actual-scope-return/guard.json",
+      "sha256": "ce3d23208363ef337f61dd6388dbf754a3792d9d9cdab8014f614fd4f3315356"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-diag-before04-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-diag-after04-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+    }
+  ],
+  "findings": [],
+  "remaining": [
+    "Wait for completed05 build and exact source/APK execution binding.",
+    "Run the authorized enlarged diagnostic/unfinished cases under05 and retain pre/post originals plus full raw/OS restoration. Native05 acceptance remains unverified by this review."
+  ],
+  "notPerformed": [
+    "No source changes",
+    "No build or dependency operation",
+    "No device/emulator/ADB commands",
+    "No network",
+    "No Git stage/commit",
+    "No replay of completed cases"
+  ]
+}

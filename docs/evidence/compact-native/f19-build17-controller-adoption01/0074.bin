@@ -1,0 +1,12 @@
+"""Keep readback05, correct its normalized-name expectation and capture the result."""
+import sys
+sys.dont_write_bytecode=True
+from pathlib import Path
+import json
+HOME=Path(__file__).parent
+text=(HOME/'final-readback05.py').read_text()
+before="{'profile17','profile17_data','checked','strict_red','strict_green'}"
+assert text.count(before)==1
+text=text.replace(before,"{'profile17','profile17_data','checked','strict_green'}").replace('final-readback05.json','final-readback06.json')
+with (HOME/'final-readback06.py').open('xb') as stream:stream.write(text.encode())
+with (HOME/'readback05-expectation-refusal.json').open('xb') as stream:stream.write((json.dumps(dict(status='refused',reason='AST comparison normalizes strict_red(raw) to strict_green(raw), including the function definition, so the expected changed-name set must omit strict_red',producerChanges=False,SDKCalls=0),indent=2)+'\n').encode())

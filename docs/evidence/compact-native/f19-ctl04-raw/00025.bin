@@ -1,0 +1,108 @@
+"""Publish one immutable03 preparation receipt after fresh local-only readback."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import importlib.util
+import json
+import subprocess
+
+HOME = Path(__file__).parent
+SOURCE = HOME.parent / 'compact-f19-baseline03.py'
+
+
+def deny(*args, **kwargs): raise AssertionError('Publication permits no SDK/process call')
+
+
+with ExitStack() as stack:
+    for name in ('Popen', 'run', 'call', 'check_call', 'check_output', 'getoutput', 'getstatusoutput'): stack.enter_context(patch.object(subprocess, name, side_effect=deny))
+    spec = importlib.util.spec_from_file_location('f19_publish_target03', SOURCE);m = importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+    c = m.c;c.PIN_SHA, c.BUILD_SHA, c.SOURCE_SHA = m.PIN_SHA, m.BUILD_SHA, m.SOURCE_SHA
+    assert len(c.validate_profile()['files']) == 305
+    source_sha = c.digest(SOURCE.read_bytes())
+    controls_path = HOME / 'self-controls04.json';extra_path = HOME / 'extra-controls04.json'
+    controls = json.loads(controls_path.read_bytes());extra = json.loads(extra_path.read_bytes())
+    assert controls['status'] == extra['status'] == 'pass'
+    assert controls['controllerSha256'] == extra['controllerSha256'] == source_sha
+    assert controls['realDeviceOrProcessCalls'] == extra['importAndHelpExternalCalls'] == 0
+    assert len(controls['timeoutOrchestrations']) == 38 and len(controls['successfulOrchestrations']) == len(extra['uidPositiveProtocols']) == 4
+    raw_cases = {row['case']: row for row in controls['negativeOrchestrations'] if row['case'] in ('raw-bytes-before', 'raw-bytes-final')}
+    assert set(raw_cases) == {'raw-bytes-before', 'raw-bytes-final'}
+    for row in raw_cases.values():
+        assert len(row['rawWalletDrift']) == 1 and row['rawWalletDrift'][0]['jsonEqual'] and row['rawWalletDrift'][0]['rawChanged']
+        assert 'Full original raw wallet bytes differ' in row['error'] and not row['restoration']['walletExactlyRestored']
+        assert row['restoration']['restorationStatus'] == 'failed_or_unverified'
+    for row in controls['successfulOrchestrations']:
+        assert row['realExclusiveCreations'] == len(row['namespacePlan']['successfulWriteOwners']) == 111
+        assert row['fontWrites'] == ['1.0'] and row['restoration']['restorationStatus'] == 'verified'
+        assert row['nativeInvocations'] == ['wallet', 'launch', 'dump', 'tap', 'dump', 'dump', 'wallet']
+    assert (HOME / 'attempt02.stderr.log').read_bytes() == (HOME / 'extra-controls04.stderr.log').read_bytes() == b''
+    assert (HOME / 'optimized-final.stdout.log').read_bytes() == b''
+    assert (HOME / 'optimized-final.stderr.log').read_text(encoding='utf-8').strip() == 'QA assertions require normal Python'
+    assert '--run-uuid' in (HOME / 'help-final.stdout.log').read_text(encoding='utf-8') and (HOME / 'help-final.stderr.log').read_bytes() == b''
+    old_spec_path = HOME / 'predecessor02/f19-baseline-spec02.json'
+    assert c.digest(old_spec_path.read_bytes()) == '27b9f302ff4a8f6d9c65581fd66bee0743ce4bb03a818d69a40a318ecff480ed'
+    old_spec = json.loads(old_spec_path.read_bytes());assert old_spec['status'] == 'fail' and old_spec['findings'][0]['id'] == 'F19-SPEC02-01'
+    fixture_paths = [c.b.REFERENCE, c.b.IDLE_ORIGINAL, c.BASE_EV / 'f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/environment-before.json',
+                     c.BASE_EV / 'f03-gui07/start.xml', c.BASE_EV / 'f03-gui07/start-window.txt', c.BASE_EV / 'f03-gui07/start.png', c.BASE_EV / 'f18-ggw-before02.log',
+                     c.SOURCE, c.BUILD, c.PINS, c.OLD_SOURCE, c.PACKAGE_RECEIPT, c.ADMISSION]
+    fixture_pins = [{'path': str(path), 'bytes': path.stat().st_size, 'sha256': c.digest(path.read_bytes())} for path in fixture_paths]
+    fixture_pins += controls['currentPackageFixturePins']
+    assert controls['currentPackageFixturePins'] == extra['currentPackageFixturePins']
+    for fixture in fixture_pins:
+        path = Path(fixture['path']);assert len(path.read_bytes()) == fixture['bytes'] and c.digest(path.read_bytes()) == fixture['sha256']
+    for row in controls['successfulOrchestrations']:
+        def protocol(raw):
+            raw = raw.replace(b'\r\n', b'\n')
+            return raw if row['newline'] == 'LF' else raw.replace(b'\n', b'\r\n')
+        assert row['files']['before-input.xml']['sha256'] == c.digest(protocol((c.BASE_EV / 'f03-gui07/start.xml').read_bytes()))
+        assert row['files']['before-input-window-before.txt']['sha256'] == c.digest(protocol((c.BASE_EV / 'f03-gui07/start-window.txt').read_bytes()))
+        assert row['files']['before-input.png']['sha256'] == c.digest((c.BASE_EV / 'f03-gui07/start.png').read_bytes())
+        fixture = c.BASE_EV / ('f17-runtime12-retry05-' + row['packageFixture'])
+        assert row['files']['package.txt']['sha256'] == c.digest(protocol((fixture / 'package.txt').read_bytes()))
+        assert row['files']['app-uid.txt']['sha256'] == c.digest(protocol((fixture / 'app-uid.txt').read_bytes()))
+    raw = SOURCE.read_bytes();archive = HOME / 'compact-f19-baseline03.py.txt'
+    with archive.open('xb') as stream: stream.write(raw)
+    assert archive.read_bytes() == raw
+    closure_matches = [path for path in HOME.glob('producer-preimage-*/manifest.json') if json.loads(path.read_bytes()) == controls['producerClosure']]
+    assert len(closure_matches) == 1, 'Final exact producer closure not uniquely retained'
+    closure_manifest = closure_matches[0]
+    closure_files = [closure_manifest]
+    for entry in controls['producerClosure']:
+        path = closure_manifest.parent / entry['path']
+        assert path.stat().st_size == entry['bytes'] and c.digest(path.read_bytes()) == entry['sha256']
+        closure_files.append(path)
+    files = [SOURCE, archive, Path(__file__), HOME / 'self_controls.py', HOME / 'extra_controls.py', controls_path, extra_path,
+             HOME / 'attempt01.stdout.log', HOME / 'attempt01.stderr.log', HOME / 'attempt02.stdout.log', HOME / 'attempt02.stderr.log',
+             HOME / 'extra-controls03.stdout.log', HOME / 'extra-controls03.stderr.log', HOME / 'extra-controls04.stdout.log', HOME / 'extra-controls04.stderr.log',
+             HOME / 'self-controls03.json', HOME / 'extra-controls03.json', HOME / 'help.stdout.log', HOME / 'help.stderr.log', HOME / 'optimized-refusal.stdout.log', HOME / 'optimized-refusal.stderr.log',
+             HOME / 'help-final.stdout.log', HOME / 'help-final.stderr.log', HOME / 'optimized-final.stdout.log', HOME / 'optimized-final.stderr.log',
+             *closure_files,
+             *[HOME / 'predecessor02' / name for name in ('compact-f19-baseline02.py', 'self_controls.py', 'extra_controls.py', 'publish_receipt.py', 'receipt.json', 'f19-baseline-spec02.json')]]
+    manifest = [{'path': str(path), 'bytes': path.stat().st_size, 'sha256': c.digest(path.read_bytes())} for path in files]
+    count = len(controls['checks']) + len(extra['negativeChecks'])
+    receipt = {'status': 'offline_preparation_passed_native_not_executed', 'controller': str(SOURCE), 'controllerSha256': source_sha,
+        'library': str(m.LIBRARY), 'librarySha256': m.LIBRARY_SHA, 'sourcePinsSha256': m.SOURCE_SHA,
+        'buildReceiptSha256': m.BUILD_SHA, 'pinsSha256': m.PIN_SHA, 'freshLocalBindingsMatched': 305, 'sourceBindings': 303,
+        'successfulActualOrchestrationControls': 4, 'exclusiveRealFilesEach': 111, 'negativeChecks': count, 'timeoutOrchestrations': 38,
+        'sdkAndDeviceCalls': 0, 'hostExternalProcessCallsWithinControls': 0, 'nativeExecuted': False, 'installedDeviceClaim': False,
+        'helpExitCode': 0, 'optimizedRefusalExitCode': 1, 'currentPackageFixturePins': controls['currentPackageFixturePins'],
+        'activeAppTreeCalibration': extra['activeAppTreeCalibration'],
+        'allInputFixturePins': fixture_pins, 'uidGuard': 'Retain owned run-as PACKAGE id-u bytes before parsing; require numeric user0 application UID, unique matching actual package appId/debug/user0 installation and focused native-window owner. Actual before/after retained LF/CRLF protocols pass.',
+        'initialViewportScope': 'Selected More plus ordered visible source prefix Capture/threeCaptureRows/PlanAndOrganize minimum. Record observedNativeLabels/native bounds separately from full sourceGroups11rows and unobservedSourceRows. Partially clipped later labels remain observations. No all-rows-visible or full-layout acceptance; native absence is scoped to current viewport, source absence to pinned DesignSystem/Ui.',
+        'sameValueOsWriteScope': 'Frozen restore attempts settings put system font_scale1.0 once even without appearance variation; all four positive orchestrations observed it.',
+        'clientCustody': 'Wallet instrumentation, MainActivity launch, OS-routed tap and every uiautomator dump use tracked bounded Popen; no kill/terminate/replay. Pending/unknown clients and completed UI clients with active target fence later native/OS calls. First TimeoutExpired identity survives secondary grace failure.',
+        'rawWalletGuard': 'Both frozen wallet calls additionally require saved packet bytes equal qualified7165-byte reference; actual-main w0/w8 JSON-equivalent newline drift refuses with explicit error and no pass packet.',
+        'rawWalletDriftControls': raw_cases, 'predecessor02UidRED': {'report': str(old_spec_path), 'sha256': c.digest(old_spec_path.read_bytes()), 'finding': 'F19-SPEC02-01', 'status': 'retained independent actual-main RED for four current package protocols'},
+        'nativeBaselinePending': 'Root fresh SPEC03 then QUALITY, exact-byte adoption, one owned native calibration dispatch and independent original PNG/tree review required.',
+        'fixtureScope': 'More labels/bounds/selection are synthetic offline prefixes derived from retained native start-tree shape. Historical screenshots/windows/wallet logs and four exact current package/UID fixtures are calibration inputs, not actual More native acceptance.',
+        'failureRetention': 'All01/02 published files remain unchanged; exact02 mutable producer scripts, receipt and immutable SPEC02 FAIL copied before03 edits. Draft03 observation guards were refined after self-review; prior matching reports/preimages remain retained.',
+        'limits': 'Only original EN/light/font1 initial More viewport and one OS route tap. No scrolling, financial/settings/privacy actions, other destinations, full layout, multiappearance, reader/acoustic/editor/persistence, physical-device or release acceptance.',
+        'manifest': manifest, 'producerClosureManifest': {'path': str(closure_manifest), 'sha256': c.digest(closure_manifest.read_bytes())},
+        'producerClosure': controls['producerClosure']}
+    path = HOME / 'receipt.json'
+    with path.open('xb') as stream: stream.write((json.dumps(receipt, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+    assert json.loads(path.read_bytes()) == receipt
+    print(json.dumps({'receipt': str(path), 'receiptSha256': c.digest(path.read_bytes()), 'controllerSha256': source_sha, 'negativeChecks': count, 'status': receipt['status']}))

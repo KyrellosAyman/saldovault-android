@@ -1,0 +1,5 @@
+def device_event(device):
+    match = re.fullmatch(r"/dev/input/(event[0-9]+)", device)
+    if match is None:
+        raise ValueError("Use an explicit /dev/input/eventN device")
+    return match[1]

@@ -1,0 +1,98 @@
+{
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T11:08:31Z",
+  "preparationOnly": true,
+  "newAcceptance": false,
+  "sourcePhase": "copied presentation, no persistence claim",
+  "scope": "Test-only regression extension for F18-SPEC-01. Production remains fixed pending coordinator native RED.",
+  "supersedesSourceOnly": "docs/evidence/compact-native/f18-goals-producer02.json",
+  "preservedSource02": {
+    "path": "docs/evidence/compact-native/f18-goals-producer02.kt.txt",
+    "sha256": "aa7609c209bd38c2fe9de81bc7ba1583e6c0f538b67eb0de376712b761bb7093",
+    "proof": "Required the exact current source02 hash, wrote original raw bytes with exclusive CreateNew and Flush(true), and verified the archive hash before source edits. Existing source01/source02 receipts and all observed native logs remain unchanged."
+  },
+  "source03": {
+    "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+    "archive": "docs/evidence/compact-native/f18-goals-producer03.kt.txt",
+    "sha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "sourceHold": true,
+    "archiveProof": "Exact final raw bytes written with exclusive CreateNew and Flush(true), then SHA256 readback verified. No source edits follow this snapshot."
+  },
+  "productionUnchanged": {
+    "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "sha256": "6d1168f77a21857e176b7b316945c7f6d48d666b9889227d0fdc0b2a67c87616",
+    "review": "docs/evidence/compact-native/f18-goal-card-spec-review01.json",
+    "finding": "F18-SPEC-01",
+    "expectedFailure": "Current candidate has amount labels but still presents Completed or Partial for supported accountless goals. The focused native assertion has not been run by this implementer."
+  },
+  "focusedMethod": {
+    "name": "com.saldovault.app.F18GoalsPhase#accountlessGoalsRequireFundingReviewInFourModes",
+    "guard": "guarded(true)",
+    "sharedBody": "accountlessCases()",
+    "caseOrder": ["accountless-full", "accountless-partial"],
+    "modeOrder": ["en-dark", "en-light", "ar-dark", "ar-light"],
+    "copiedStatesPerInvocation": 8,
+    "firstCase": "accountless-full-en-dark",
+    "firstAssertionMarker": "accountless-full-en-dark missing required accountless funding status: Review funding",
+    "firstAssertionPosition": "After render and requiredStatus observation, before normal amount, forbidden-text and paint contract checks."
+  },
+  "copiedFixtures": [
+    {
+      "case": "accountless-full",
+      "targetMinor": 5000,
+      "allocatedMinor": 5000,
+      "remainingMinor": 0,
+      "accountRepresentation": "Explicit JSONObject.NULL member"
+    },
+    {
+      "case": "accountless-partial",
+      "targetMinor": 5000,
+      "allocatedMinor": 1250,
+      "remainingMinor": 3750,
+      "accountRepresentation": "Absent member from JSONObject.put(account,null)"
+    }
+  ],
+  "accountlessContract": {
+    "requiredStatus": {"en": "Review funding", "ar": "راجع التمويل"},
+    "requiredAmounts": ["Target", "Allocated existing savings", "Remaining to allocate"],
+    "amountFormatting": "Existing localized exact label plus money(Long,Currency.EGP); remaining uses Math.subtractExact.",
+    "forbiddenText": ["Completed or مكتمل", "Partial or جزئي", "Exact existing localized fallen-balance warning", "Compact bank"],
+    "retained": ["Goal name", "Allocation explanation", "Edit plan", "Archive plan", "Native complete text paint and geometry"],
+    "requiredStatusObservation": {"case": "identity", "requiredStatus": "localized Review funding", "present": "boolean"},
+    "forbiddenObservation": {"case": "identity", "forbiddenText": "exact localized forbidden string or Compact bank", "present": "boolean"},
+    "allForbiddenObservationsMustBeFalse": true,
+    "absenceAssertionsAreExecuted": "Each forbidden observation is immediately followed by assertDoesNotExist when the preceding required-status assertion has passed."
+  },
+  "retainedContract": {
+    "baselineMethod": "captureGoalCardBaselineInFourModes",
+    "baselineCasesAndObservations": "Original seven cases and four modes only; cases(false) and baseline test body unchanged.",
+    "mainGreenMethod": "goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+    "mainGreenOrder": "Original cases(true), then shared accountlessCases(); original 28 copied states precede 8 accountless states.",
+    "historicalFirstRed": "Original partial-en-dark missing Target label remains first in cases(true); no historical evidence rewritten.",
+    "originalSevenCases": ["partial", "zero", "full", "underfunded", "archived", "huge", "empty"],
+    "originalCaseObservations": "No new observations for the original seven names. Original fixture values, backed account, warning/status behavior and exact existing observations remain.",
+    "guards": "Strict expected font binding, original wallet admission, raw preimage/fsync, whole-wallet equality, native paint/geometry, cleanup and unique-output refusal unchanged.",
+    "copiedWallet": "Both new cases preserve original accounts and entries and bank balance8750; only an in-memory goal document is appended. No restore or persistence journey is claimed."
+  },
+  "sourceOnlyVerification": {
+    "kotlinPsi": "Installed Kotlin compiler-embeddable2.2.20 through JShell21.0.10; complete final file parsed after in-memory CRLF-to-LF normalization.",
+    "finalPsiErrorElements": 0,
+    "finalSentinel": "F18_SOURCE03_FINAL_PSI_AND_UNCHANGED_GUARDS_VERIFIED",
+    "unchangedHelperMismatches": [],
+    "comparison": "KtNamedFunction text compared against source02 archive. Every existing named function except fixture, contract and the intentionally extended main green method is exact. This includes all guards, paint, geometry, cases and baseline method.",
+    "compiledByImplementer": false,
+    "instrumentationExecutedByImplementer": false,
+    "nativeRedObservedByImplementer": false,
+    "nativeGreenObservedByImplementer": false
+  },
+  "limits": {
+    "productionEditsThisExtension": 0,
+    "buildsByImplementer": 0,
+    "deviceActionsByImplementer": 0,
+    "databaseWrites": 0,
+    "gitActions": 0,
+    "htmlOrControllerEdits": 0,
+    "runtimeOrPersistenceAcceptance": false,
+    "remaining": "Coordinator owns exact-source build/lint/core checks, focused native RED before production correction, independent reviews and complete native green. Synchronous ActivityScenario.close retains its existing external bound requirement."
+  }
+}

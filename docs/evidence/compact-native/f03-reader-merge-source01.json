@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T05:58:56.434920+00:00",
+  "scope": "Independent read-only source review of the three resolved reader/category files. Only this receipt is written. No product/test/controller source, build input, index, commit, ADB, emulator, build, or network operation performed by this reviewer.",
+  "verdict": "changes_requested_P2_before_native_execution",
+  "heads": {
+    "HEAD": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+    "MERGE_HEAD": "a8f74bb27eacae7546c966fd2276d7a4295c0463"
+  },
+  "sourceFreeze": {
+    "path": "docs/evidence/compact-native/f03-source-pins01.json",
+    "sha256": "67f8e9a51c9323b2f76167871d71f398d54e2226b94daa9007fbba11e984bedc",
+    "fileCount": 279,
+    "currentHashMismatches": [],
+    "verifiedBeforeAndAtReceiptWrite": true
+  },
+  "files": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "rawByteSha256": {
+        "root": "adb6c3195d8ce350cdf05c862f97e9dba46d50a874e6d44552999f17c38b1be8",
+        "incoming": "0873b9476236743b92d7e4282ba5eeb005e89439db7a303952b2694c4210755c",
+        "current": "7d865c11dafbddbbb6d7695b2c1d315d8f6a8edf2e0ec0964c8adc807064d262",
+        "index": "d0aaef5eb66484d87fe88a803f3848787ab71fa994ca6549e2bd1fdd61607a3c"
+      },
+      "currentEqualsIndexAfterCRLFToLF": true
+    },
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "rawByteSha256": {
+        "root": "866cf59e4e0ee7acd1312293a17b952411bc313d60fade3e51f9b1c6eaf555cf",
+        "incoming": "e9d7c4b928b1e628ec96042de2c220b8cf02c14471ba3d8eaa809f28fa74d863",
+        "current": "0ba86017a2f6b3abf6d6e61665a8ba681e33f3fd90d0d2dfa2a71cc016077471",
+        "index": "1d53c8d2252cf100ef6b68afb0e674c269a741fafbaf7469d570d729a94e6692"
+      },
+      "currentEqualsIndexAfterCRLFToLF": true
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CategoryJourneyTest.kt",
+      "rawByteSha256": {
+        "root": "420409c76ffd95af1c8709b2f3b06cfa71f89ecadb38df30e250cf046c78d46b",
+        "incoming": "b033854fbd5794752379efca1b1737fe95e8dcb44f76c749363944e02515ec58",
+        "current": "c62b104b03e15f1185da818adb68994adf1005d40a3d1988e88bb77f45742d2c",
+        "index": "4e3b94b144b7381b4e71f4d6e0f5ce50407546c1a713f16acc95b6560b0c936e"
+      },
+      "currentEqualsIndexAfterCRLFToLF": true
+    }
+  ],
+  "unionProof": {
+    "rootTestCount": 9,
+    "incomingTestCount": 12,
+    "mergedTestCount": 15,
+    "common": [
+      "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+      "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+      "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+      "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+      "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+      "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes"
+    ],
+    "rootOnly": [
+      "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+      "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+      "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes"
+    ],
+    "incomingOnly": [
+      "allMainPagesHaveNamedKeyboardRoutesInFourModes",
+      "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
+      "moreBackRestoresReaderFocusInFourModes",
+      "nestedDialogReaderFocusReturnsInFourModes",
+      "ratesBodyAndBackUseActualReaderInFourModes",
+      "secondaryDialogReaderFocusReturnsInFourModes"
+    ],
+    "missing": [],
+    "extra": [],
+    "fiveCommonIdenticalInBothParentsAndMerged": [
+      "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+      "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+      "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+      "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+      "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes"
+    ],
+    "categoryCommonMethodMatchesIncomingCleanupFix": true,
+    "incomingSharedAuditMainPagesHelperLFNormalizedSha256": "c12a63ee523500375f9f89debe985a59b9758d63f638c0e3ec8ebf6458704628",
+    "incomingSharedAuditMainPagesHelperUnchanged": true,
+    "phaseMaps": {
+      "root": {
+        "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+        "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+        "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+        "first-launch": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+        "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+        "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+        "compact": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+        "compact-privacy": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+        "compact-rates": "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes"
+      },
+      "incoming": {
+        "accessibility-rates": "ratesBodyAndBackUseActualReaderInFourModes",
+        "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
+        "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+        "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+        "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+        "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+        "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+        "first-launch": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+        "accessibility": "allMainPagesHaveNamedKeyboardRoutesInFourModes",
+        "accessibility-focus": "moreBackRestoresReaderFocusInFourModes",
+        "accessibility-dialogs": "nestedDialogReaderFocusReturnsInFourModes",
+        "accessibility-secondary-dialogs": "secondaryDialogReaderFocusReturnsInFourModes"
+      },
+      "current": {
+        "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+        "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+        "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+        "first-launch": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+        "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+        "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+        "compact": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+        "compact-privacy": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+        "compact-rates": "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes",
+        "accessibility-rates": "ratesBodyAndBackUseActualReaderInFourModes",
+        "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
+        "accessibility": "allMainPagesHaveNamedKeyboardRoutesInFourModes",
+        "accessibility-focus": "moreBackRestoresReaderFocusInFourModes",
+        "accessibility-dialogs": "nestedDialogReaderFocusReturnsInFourModes",
+        "accessibility-secondary-dialogs": "secondaryDialogReaderFocusReturnsInFourModes"
+      }
+    },
+    "methods": [
+      {
+        "name": "allMainPagesHaveNamedKeyboardRoutesInFourModes",
+        "form": "expression declaration",
+        "sha256LFNormalized": {
+          "incoming": "4c2560bea04a9fe0763f3405e341d43e22a6b217c59879c72ee3e8e9c1059b73",
+          "current": "4c2560bea04a9fe0763f3405e341d43e22a6b217c59879c72ee3e8e9c1059b73"
+        },
+        "equalsRoot": null,
+        "equalsIncoming": true
+      },
+      {
+        "name": "moreBackRestoresReaderFocusInFourModes",
+        "form": "expression declaration",
+        "sha256LFNormalized": {
+          "incoming": "02f57252554c4be72a2f223c3de3f6195189045ad174f45c6956f1e51de5e3f2",
+          "current": "02f57252554c4be72a2f223c3de3f6195189045ad174f45c6956f1e51de5e3f2"
+        },
+        "equalsRoot": null,
+        "equalsIncoming": true
+      },
+      {
+        "name": "ratesBodyAndBackUseActualReaderInFourModes",
+        "form": "expression declaration",
+        "sha256LFNormalized": {
+          "incoming": "8f1d55212ac94901596a9bb3e4acb597ba2a4a6f510ffd4d24e1b0e44a6d80a2",
+          "current": "8f1d55212ac94901596a9bb3e4acb597ba2a4a6f510ffd4d24e1b0e44a6d80a2"
+        },
+        "equalsRoot": null,
+        "equalsIncoming": true
+      },
+      {
+        "name": "nestedDialogReaderFocusReturnsInFourModes",
+        "form": "expression declaration",
+        "sha256LFNormalized": {
+          "incoming": "040f187567914e7e358a6a41327d5ca2a3d6196a582fdeca52651279c6f300a6",
+          "current": "040f187567914e7e358a6a41327d5ca2a3d6196a582fdeca52651279c6f300a6"
+        },
+        "equalsRoot": null,
+        "equalsIncoming": true
+      },
+      {
+        "name": "secondaryDialogReaderFocusReturnsInFourModes",
+        "form": "expression declaration",
+        "sha256LFNormalized": {
+          "incoming": "b94174da91b9a18ad37f86c2c5786e2b9c34b5f9753f4bfafab7cee2322ba273",
+          "current": "b94174da91b9a18ad37f86c2c5786e2b9c34b5f9753f4bfafab7cee2322ba273"
+        },
+        "equalsRoot": null,
+        "equalsIncoming": true
+      },
+      {
+        "name": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+        "form": "braced test method",
+        "sha256LFNormalized": {
+          "root": "9d88bfe8a772d618b2dc7037cd67cc646875d1275fd19ea8b3c526f743eea01f",
+          "current": "9d88bfe8a772d618b2dc7037cd67cc646875d1275fd19ea8b3c526f743eea01f"
+        },
+        "equalsRoot": true,
+        "equalsIncoming": null
+      },
+      {
+        "name": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+        "form": "braced test method",
+        "sha256LFNormalized": {
+          "root": "804138ff621e1897c89ddd3ead01735c237f944da433714503661936cffea394",
+          "current": "804138ff621e1897c89ddd3ead01735c237f944da433714503661936cffea394"
+        },
+        "equalsRoot": true,
+        "equalsIncoming": null
+      },
+      {
+        "name": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+        "form": "braced test method",
+        "sha256LFNormalized": {
+          "root": "02b07b778823ec29b7211b32bc78e746085e251b706c00ced90bdde9d51da947",
+          "incoming": "57c21dbafac6986b85b4037bb19aa9fec25f100efcee93f7f27ff1ad90168c17",
+          "current": "57c21dbafac6986b85b4037bb19aa9fec25f100efcee93f7f27ff1ad90168c17"
+        },
+        "equalsRoot": false,
+        "equalsIncoming": true
+      },
+      {
+        "name": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+        "form": "braced test method",
+        "sha256LFNormalized": {
+          "root": "7f9b77931eb65c64d5ade9beee4abfcad93a0d808bc3ca98413875efdc5e6976",
+          "incoming": "7f9b77931eb65c64d5ade9beee4abfcad93a0d808bc3ca98413875efdc5e6976",
+          "current": "7f9b77931eb65c64d5ade9beee4abfcad93a0d808bc3ca98413875efdc5e6976"
+        },
+        "equalsRoot": true,
+        "equalsIncoming": true
+      },
+      {
+        "name": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+        "form": "braced test method",
+        "sha256LFNormalized": {
+          "root": "fbac0687f1eab8226e694e519c9155bb0f3635e08f6319da49afe7412c74a4f7",
+          "incoming": "fbac0687f1eab8226e694e519c9155bb0f3635e08f6319da49afe7412c74a4f7",
+          "current": "fbac0687f1eab8226e694e519c9155bb0f3635e08f6319da49afe7412c74a4f7"
+        },
+        "equalsRoot": true,
+        "equalsIncoming": true
+      },
+      {
+        "name": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+        "form": "braced test method",
+        "sha256LFNormalized": {
+          "root": "40cbb8d12e9098f10f1e4e0575f28d97a94996c0f408096fd8b304dcccc47649",
+          "incoming": "40cbb8d12e9098f10f1e4e0575f28d97a94996c0f408096fd8b304dcccc47649",
+          "current": "40cbb8d12e9098f10f1e4e0575f28d97a94996c0f408096fd8b304dcccc47649"
+        },
+        "equalsRoot": true,
+        "equalsIncoming": true
+      },
+      {
+        "name": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+        "form": "braced test method",
+        "sha256LFNormalized": {
+          "root": "60c0f43d7739e82f6fe1bac4a3d6bac876fd49a054b7d013f5f2e3ce46b42670",
+          "incoming": "60c0f43d7739e82f6fe1bac4a3d6bac876fd49a054b7d013f5f2e3ce46b42670",
+          "current": "60c0f43d7739e82f6fe1bac4a3d6bac876fd49a054b7d013f5f2e3ce46b42670"
+        },
+        "equalsRoot": true,
+        "equalsIncoming": true
+      },
+      {
+        "name": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+        "form": "braced test method",
+        "sha256LFNormalized": {
+          "root": "d43bd849105eaf4817c37ed04519bfb8d8db918b693e0cd20369a567f1316b5a",
+          "incoming": "d43bd849105eaf4817c37ed04519bfb8d8db918b693e0cd20369a567f1316b5a",
+          "current": "d43bd849105eaf4817c37ed04519bfb8d8db918b693e0cd20369a567f1316b5a"
+        },
+        "equalsRoot": true,
+        "equalsIncoming": true
+      },
+      {
+        "name": "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes",
+        "form": "braced test method",
+        "sha256LFNormalized": {
+          "root": "549798d419c9ad16b032833e9162a37a08a253e035b505ecf370ea09fb48054c",
+          "current": "d3bd6a96c06c4139c333a77e443bc2cb01fe6eecf4342caa7407d23520496614"
+        },
+        "equalsRoot": false,
+        "equalsIncoming": null
+      },
+      {
+        "name": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
+        "form": "braced test method",
+        "sha256LFNormalized": {
+          "incoming": "fcf1546637d418177b3cfb0077fa1eeb3522a46ef15d0fcf6e6610c3aa01a7ca",
+          "current": "fcf1546637d418177b3cfb0077fa1eeb3522a46ef15d0fcf6e6610c3aa01a7ca"
+        },
+        "equalsRoot": null,
+        "equalsIncoming": true
+      }
+    ]
+  },
+  "controllerReview": {
+    "optimizedPythonRefusalBeforeAssertions": true,
+    "rootKeyNameBindingAndNoMainLocalKeyShadowRetained": true,
+    "nativeAckTimeoutMs": 45000,
+    "naturalCleanupWaitSeconds": 60,
+    "compactRatesAggregateCapSeconds": 1800,
+    "atomicEvdevDeliveryAndEmergencyUpOnlyCleanupRetained": true,
+    "identityGuardBeforeEachADBCommandRetained": true,
+    "incomingAccessibilityAndFxValidationAndFocusImageRetentionPresent": true,
+    "forcedStopDoesNotProveRestoration": true
+  },
+  "fixtureReview": {
+    "compactRates": "Original root09d hash, exact one Compact bank/EGP/8750 balance, opening10000 and expense1250 postings, full raw wallet preimage/post guard, no-network and denied permissions remain. Three root compact methods are separate from incoming accessibility survey methods.",
+    "incomingSurvey": "The five incoming accessibility entry methods and auditMainPages helper are unchanged from MERGE_HEAD. The helper requires survey-egp and survey-eur, exact opening:survey-egp/opening:survey-eur/survey-lunch-v1 idempotency keys and96500/10000 balances. The source does not contain a literal441 fingerprint assertion; its structural survey guard must not be described as09d admission.",
+    "incomingFx": "The incoming fx method is unchanged. It intentionally chooses and later restores reporting currency and is not admissible as the root read-only compact-rates proof.",
+    "category": "Merged setup retains CompactEntry exact09d admission plus exact runtime AVD/debug/hardware checks, incoming Accessibility AVD allowance and startup joining. Raw-posting before/after guards survive. P2 concerns only the lost durable checkpoint block.",
+    "cleanup": "The shared category reader method exactly adopts incoming settings restoration committed before fingerprint/receipt guard. CategoryJourneyTest likewise commits restoration and appearance-finally before final fingerprint/raw-row evidence/assertions and then dismisses IME/closes ActivityScenario."
+  },
+  "f15Review": {
+    "deltaFromRootWithinCompactRatesMethod": [
+      "--- root",
+      "+++ current",
+      "@@ -112,7 +112,7 @@",
+      "                 first();reach(refresh);check(find(current()){it.className?.toString()==\"android.widget.Button\"}!=null);observe(\"refresh-not-activated\")",
+      "                 first();reach(back);activate();waitFor(\"Rates toolbar Back did not return Accounts\"){find(root()){it.isSelected && named(it,accounts)}!=null};automation.waitForIdle(200,5000);waitFor(\"Accounts return did not settle reader focus\"){find(root()){it.isSelected && named(it,accounts)}!=null && current()?.isVisibleToUser==true};observe(\"accounts-return\")",
+      "                 first();reach(more);activate();waitFor(\"More tab not selected\"){find(root()){it.isSelected && named(it,more)}!=null};first();reach(title);activate();waitFor(\"More route did not open Rates\"){named(root(),title) && named(root(),refresh)}",
+      "-                first();reach(back);activate();waitFor(\"Rates toolbar Back did not return More\"){find(root()){it.isSelected && named(it,more)}!=null && named(root(),label(\"Capture\",\"\u0627\u0644\u0625\u062f\u062e\u0627\u0644\")) && find(root()){it.isVisibleToUser && it.isClickable && named(it,label(\"Voice diary\",\"\u0627\u0644\u064a\u0648\u0645\u064a\u0629 \u0627\u0644\u0635\u0648\u062a\u064a\u0629\"))}!=null};automation.waitForIdle(200,5000);waitFor(\"More return did not settle reader focus\"){find(root()){it.isSelected && named(it,more)}!=null && current()?.isVisibleToUser==true};observe(\"more-return\")",
+      "+                first();reach(back);activate();waitFor(\"Rates toolbar Back did not return More\"){find(root()){it.isSelected && named(it,more)}!=null && (find(root()){it.isVisibleToUser && it.isClickable && named(it,title)}!=null || (named(root(),label(\"Capture\",\"\u0627\u0644\u0625\u062f\u062e\u0627\u0644\")) && find(root()){it.isVisibleToUser && it.isClickable && named(it,label(\"Voice diary\",\"\u0627\u0644\u064a\u0648\u0645\u064a\u0629 \u0627\u0644\u0635\u0648\u062a\u064a\u0629\"))}!=null))};automation.waitForIdle(200,5000);waitFor(\"More return did not settle reader focus\"){find(root()){it.isSelected && named(it,more)}!=null && current()?.isVisibleToUser==true};observe(\"more-return\")",
+      "                 assertEquals(modeFingerprint,runBlocking { repo.fingerprint() });unchanged();restoreAppearance();assertEquals(original,runBlocking { repo.fingerprint() });main!!.close();main=null;activity=null",
+      "                 val actual=JSONObject().put(\"accountsEntry\",true).put(\"missingSnapshotRead\",true).put(\"currency\",actualClose).put(\"refreshReadWithoutActivation\",true).put(\"accountsToolbarBack\",true).put(\"moreEntry\",true).put(\"moreToolbarBack\",true).put(\"systemBackTested\",false)",
+      "                 val quoteResults=org.json.JSONArray()",
+      "@@ -125,7 +125,7 @@",
+      "                         MaterialTheme(colorScheme=vaultColorScheme(theme==\"dark\"),typography=compactTypography(ar)){Surface(Modifier.fillMaxSize()){Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)){RatesPage(copiedState,model)}}}",
+      "                     } } }",
+      "                     waitFor(\"Copied Rates not focused\"){root()!=null && named(root(),refresh)}",
+      "-                    val expected=listOf(\"1 EUR \u2248 50.00 EGP\",\"1 USD \u2248 50.00 EGP\",decoded.provider,label(\"Rate date: \",\"\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0633\u0639\u0631: \")+displayDateTime(decoded.effectiveAt,copiedState.homeZone(),ar),label(\"Saved: \",\"\u062d\u064f\u0641\u0638\u062a: \")+displayDateTime(decoded.fetchedAt,copiedState.homeZone(),ar))+",
+      "+                    val expected=listOf(\"1 EUR \u2248 50 EGP\",\"1 USD \u2248 50 EGP\",decoded.provider,label(\"Rate date: \",\"\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0633\u0639\u0631: \")+displayDateTime(decoded.effectiveAt,copiedState.homeZone(),ar),label(\"Checked: \",\"\u0622\u062e\u0631 \u062a\u062d\u0642\u0642: \")+displayDateTime(decoded.fetchedAt,copiedState.homeZone(),ar))+",
+      "                         (if(kind==\"stale\")listOf(label(\"Stale cached rates\",\"\u0623\u0633\u0639\u0627\u0631 \u0645\u062d\u0641\u0648\u0638\u0629 \u0642\u062f\u064a\u0645\u0629\"))else emptyList())+(if(kind!=\"fallback\")listOf(\"Rates By Exchange Rate API \u00b7 exchangerate-api.com\")else emptyList())",
+      "                     check(readable(root(),\"Rates By Exchange Rate API \u00b7 exchangerate-api.com\")== (kind!=\"fallback\"));check(readable(root(),label(\"Stale cached rates\",\"\u0623\u0633\u0639\u0627\u0631 \u0645\u062d\u0641\u0648\u0638\u0629 \u0642\u062f\u064a\u0645\u0629\"))==(kind==\"stale\"))",
+      "                     val seen=mutableSetOf<String>();first();var refreshReached=false"
+    ],
+    "checkedCaption": "Checked: / \u0622\u062e\u0631 \u062a\u062d\u0642\u0642:",
+    "quoteUnits": [
+      "1 EUR \u2248 50 EGP",
+      "1 USD \u2248 50 EGP"
+    ],
+    "moreToolbarBack": "Requires selected More and either visible clickable Rates row or Capture with visible clickable Voice diary; then native visible accessibility focus. No exact More opener restoration is asserted.",
+    "currencyClose": "Strict Main currency opener accessibility focus restoration is unchanged.",
+    "runtimeAcceptance": "Unverified on the merged candidate by this source review."
+  },
+  "findings": [
+    {
+      "priority": "P2",
+      "title": "Restore the root durable category checkpoint before populated-fixture execution",
+      "file": "app/src/androidTest/java/com/saldovault/app/CategoryJourneyTest.kt",
+      "startLine": 107,
+      "endLine": 109,
+      "trigger": "Run CategoryJourneyTest on the admitted populated SaldoVault_CompactEntry_API36 fixture, then interrupt or lose the process after setup starts changing settings or adding owned categories/accounts.",
+      "problem": "The conflict resolution adopted the incoming checkpoint.writeText block and dropped the root rawPostings preimage plus FileOutputStream.fd.sync and explicit UTF-8 readback. In-memory postingPreimage and normal teardown raw-row guards remain, but they do not survive process loss; exportJson entries do not retain database posting-row IDs. This weakens the root interruption-recovery evidence before the first fixture mutation.",
+      "provenance": {
+        "root": "        val checkpoint=File(context.filesDir,\"qa-f14/$run/${testName.methodName}/baseline.json\")\n        check(!checkpoint.exists());check(checkpoint.parentFile!!.mkdirs())\n        val original=org.json.JSONObject().put(\"ownerPrefix\",prefix).put(\"fingerprint\",fingerprint).put(\"rawPostings\",postingJson(postingPreimage)).put(\"documents\",org.json.JSONArray(before.documents.map {\n            org.json.JSONObject().put(\"id\",it.id).put(\"kind\",it.kind).put(\"payload\",it.payload).put(\"updatedAt\",it.updatedAt)\n        })).put(\"financialPreimage\",org.json.JSONObject(String(repo.exportJson(),Charsets.UTF_8)).let { org.json.JSONObject().put(\"accounts\",it.getJSONArray(\"accounts\")).put(\"entries\",it.getJSONArray(\"entries\")) }).toString()\n        java.io.FileOutputStream(checkpoint).use { it.write(original.toByteArray(Charsets.UTF_8));it.fd.sync() }\n        check(checkpoint.readText(Charsets.UTF_8)==original)",
+        "incoming": "        val checkpoint=File(context.filesDir,\"qa-f14/$run/${testName.methodName}/baseline.json\")\n        check(!checkpoint.exists());check(checkpoint.parentFile!!.mkdirs())\n        checkpoint.writeText(org.json.JSONObject().put(\"ownerPrefix\",prefix).put(\"fingerprint\",fingerprint).put(\"documents\",org.json.JSONArray(before.documents.map {\n            org.json.JSONObject().put(\"id\",it.id).put(\"kind\",it.kind).put(\"payload\",it.payload).put(\"updatedAt\",it.updatedAt)\n        })).put(\"financialPreimage\",org.json.JSONObject(String(repo.exportJson())).let { org.json.JSONObject().put(\"accounts\",it.getJSONArray(\"accounts\")).put(\"entries\",it.getJSONArray(\"entries\")) }).toString())",
+        "current": "        val checkpoint=File(context.filesDir,\"qa-f14/$run/${testName.methodName}/baseline.json\")\n        check(!checkpoint.exists());check(checkpoint.parentFile!!.mkdirs())\n        checkpoint.writeText(org.json.JSONObject().put(\"ownerPrefix\",prefix).put(\"fingerprint\",fingerprint).put(\"documents\",org.json.JSONArray(before.documents.map {\n            org.json.JSONObject().put(\"id\",it.id).put(\"kind\",it.kind).put(\"payload\",it.payload).put(\"updatedAt\",it.updatedAt)\n        })).put(\"financialPreimage\",org.json.JSONObject(String(repo.exportJson())).let { org.json.JSONObject().put(\"accounts\",it.getJSONArray(\"accounts\")).put(\"entries\",it.getJSONArray(\"entries\")) }).toString())"
+      },
+      "minimalRestorationProposal": "Restore only the root checkpoint payload/write block: include rawPostings=postingJson(postingPreimage), construct the JSON text with explicit UTF-8 export decoding, write through FileOutputStream and fd.sync(), then verify checkpoint.readText(Charsets.UTF_8)==original before repo.setting calls. Keep the incoming cleanup transactions and final fingerprint/raw-posting assertions outside the restoration transaction, and keep restoration before ActivityScenario.close.",
+      "disposition": "Source remains frozen and unmodified by this review. Parent acknowledged: retain build02 as compilation-only, repair durability before installation/native execution, then build a fresh test APK."
+    }
+  ],
+  "hostChecks": [
+    {
+      "command": "python -B scripts/run_talkback_qa.py --self-test",
+      "exitCode": 0,
+      "stdout": "Keyboard request checks passed\n",
+      "scope": "Existing mocked host self-test; no device access."
+    },
+    {
+      "command": "python -B -O scripts/run_talkback_qa.py --self-test",
+      "exitCode": 1,
+      "stdout": "Run without -O: QA assertions are required\n",
+      "scope": "Expected explicit refusal before assertion-based controls or device access."
+    }
+  ],
+  "notPerformed": [
+    "No device or TalkBack/emulator execution",
+    "No new build or inspection of running build outputs",
+    "No product/test/controller source or build-input edits",
+    "No Git stage/commit or network",
+    "No repeat of existing UI/passive auto-merge reviews"
+  ],
+  "limitations": [
+    "Source union and host checks do not establish merged APK correctness, native accessibility, installed identity, fixture restoration, speech output, or release readiness.",
+    "P2 must be repaired and newly frozen/rebuilt before native qualification; this receipt binds the current frozen source only."
+  ]
+}

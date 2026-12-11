@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "ticket": "UX-01 Statistics owner integration / PR6",
+  "at": "2026-10-29T08:41:40.971750+00:00",
+  "sourceReviewOnly": true,
+  "newNativeAcceptance": false,
+  "scope": {
+    "ownedSourcePaths": [
+      "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "scripts/run_talkback_qa.py"
+    ],
+    "receiptPath": "docs/evidence/compact-native/f03-statistics-reader-union12.json",
+    "actions": "Reviewed the native auto-merge, resolved host conflicts, added pure regression controls, executed host self-test/optimized refusal and direct pre-ADB Compact refusal checks. No staging, commit, build, device, network or other source writes."
+  },
+  "sourceBinding": {
+    "head": "cdd0bcaf063e103abff676fe3cf2f5a7608499d2",
+    "incoming": "d6e48781c0c26887925e7d283f3ba498ea6433f5",
+    "sourceFiles": [
+      {
+        "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+        "bytes": 149954,
+        "sha256": "0a577c5736728605079d5c2956c9b05cdf46beda4f0a2b35cc340f8cb1379319",
+        "normalizedUtf8Sha256": "be3f80335618fe0ea18ac65992a0e9e873bb92611b40ade54ba52e0ca1312a21"
+      },
+      {
+        "path": "scripts/run_talkback_qa.py",
+        "bytes": 79559,
+        "sha256": "ca7567e70f48b41e7b058e9edaf9c84e24e95c8b22034ac26280a0e24a0bcc48",
+        "normalizedUtf8Sha256": "bc66097e63dff0529ae2132f0950b3083b4d32c2d358721c5fdc1c7dc4882268"
+      }
+    ],
+    "nativeMethods": [
+      "allMainPagesHaveNamedKeyboardRoutesInFourModes",
+      "moreBackRestoresReaderFocusInFourModes",
+      "ratesBodyAndBackUseActualReaderInFourModes",
+      "statisticsBodyAndFiltersUseActualReaderInFourModes",
+      "nestedDialogReaderFocusReturnsInFourModes",
+      "secondaryDialogReaderFocusReturnsInFourModes",
+      "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+      "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+      "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+      "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+      "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+      "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+      "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+      "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+      "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes",
+      "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes"
+    ],
+    "hostMappings": {
+      "accessibility-statistics": "statisticsBodyAndFiltersUseActualReaderInFourModes",
+      "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+      "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+      "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+      "first-launch": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+      "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+      "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+      "compact": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+      "compact-privacy": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+      "compact-rates": "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes",
+      "accessibility-rates": "ratesBodyAndBackUseActualReaderInFourModes",
+      "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
+      "accessibility": "allMainPagesHaveNamedKeyboardRoutesInFourModes",
+      "accessibility-focus": "moreBackRestoresReaderFocusInFourModes",
+      "accessibility-dialogs": "nestedDialogReaderFocusReturnsInFourModes",
+      "accessibility-secondary-dialogs": "secondaryDialogReaderFocusReturnsInFourModes"
+    },
+    "compactMethodPins": [
+      {
+        "method": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+        "normalizedUtf8Sha256": "3a063a6ff853550cf12413731264880d3277ce39b4fe41c6d2f94a71c605f0ff",
+        "matchesHEAD": true
+      },
+      {
+        "method": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+        "normalizedUtf8Sha256": "0d4c340b2e59364dbd826119577372cf2c10b1ebb771448637aff1f5441527fd",
+        "matchesHEAD": true
+      },
+      {
+        "method": "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes",
+        "normalizedUtf8Sha256": "08a221aaba6c40294ebc0cab2632a864fd460398a3acf43b4025f7d02f123092",
+        "matchesHEAD": true
+      }
+    ],
+    "otherExactExistingNativeMethods": [
+      "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+      "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+      "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+      "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+      "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+      "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+      "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+      "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes",
+      "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes"
+    ],
+    "unchangedHostFunctions": [
+      "phase_binding",
+      "compact_original_names",
+      "privacy_results_valid",
+      "rates_results_valid",
+      "rates_kernel_valid",
+      "rates_trace_valid",
+      "verify_identity",
+      "qa_serial",
+      "adb_environment",
+      "verify_device",
+      "device_event",
+      "loopback_endpoint",
+      "server_environment",
+      "validate_png",
+      "guard_boot_identity",
+      "adb",
+      "request_key",
+      "key",
+      "attempt",
+      "shortcut_script",
+      "shortcut",
+      "finish_instrumentation",
+      "restoration_verified"
+    ],
+    "statisticsValidatorMatchesIncomingAst": true,
+    "phaseTimeouts": {
+      "accessibility-statistics": 480,
+      "settings": 300,
+      "credit": 480,
+      "accounts": 300,
+      "first-launch": 480,
+      "languages": 480,
+      "categories": 480,
+      "compact": 480,
+      "compact-privacy": 480,
+      "compact-rates": 1800,
+      "accessibility-rates": 480,
+      "fx": 300,
+      "accessibility": 3600,
+      "accessibility-focus": 480,
+      "accessibility-dialogs": 480,
+      "accessibility-secondary-dialogs": 1800
+    },
+    "checks": {
+      "markerScan": true,
+      "sixteenNativeAndHostIdentities": true,
+      "allPreexistingHostFunctionAstUnchanged": true,
+      "selfTest": {
+        "exit": 0,
+        "stdout": "Keyboard request and Statistics reader checks passed"
+      },
+      "optimizedRefusal": {
+        "exit": 1,
+        "stderr": "Run without -O: QA assertions are required"
+      }
+    }
+  },
+  "sourceDecisions": {
+    "native": "Keep auto-merged16-method class. Native file was reviewed but not edited by this resolver. Shared focused-subtree content helper is exactly the former mixed-records helper modulo indentation/private visibility. Statistics-only branches prepare the tab with native ACTION_CLICK, then use actual hardware shortcuts for body/filter traversal. Non-Statistics admission and unrelated methods retain current behavior.",
+    "host": "Start from current HEAD controller. Add Statistics mapping/validator/exports/screenshot-route-page-result cases and480s budget; preserve all15 mappings, current actual font1/2 checks, compact method data guards, finite native10000 traces, durable Capture preimage, owned-port/environment/identity/input guards, key_name/no-shadow control, natural60s completion, native45s ACK and optional-file exact missing-cat to exact shell-ls confirmation.",
+    "conflictDecisions": [
+      "METHODS includes Statistics once and no duplicate incoming existing phases.",
+      "Keep current adb-server-port argument once. AVD enum unions the already-declared incoming SaldoVault_UX01_Audit_API36 option; phase_binding is unchanged and adds no Compact exception.",
+      "Keep current shortcut failure expected release ordering; incoming older LEFTCTRL-down expectation discarded.",
+      "Union current full15-phase self-test and incoming three Statistics negatives. All three negatives assert their intended missing-label/sign/summary-order reason.",
+      "Keep current font observation and only one in-instrumentation aggregate limit; add Statistics480s there.",
+      "Keep current preimage=None initialization and current export order; append statistics export suffix."
+    ],
+    "nativeCompactPreservation": "All three complete current Compact test blocks match HEAD after line-ending normalization, including current1/2font admission, recorded actualfont metadata, finite10000 native events, interaction/privacy/rollback and durable Capture guards. Physical native bytes were never rewritten by this resolver.",
+    "hostFunctionPreservation": "All23 preexisting non-main Python functions have identical ASTs to HEAD. The full focused Git diff was reviewed; existing optional-file and timeout negative controls are retained."
+  },
+  "statisticsAdmissionReview": {
+    "entrypoint": "statisticsBodyAndFiltersUseActualReaderInFourModes -> auditMainPages(false,statisticsOnly=true)",
+    "beforePreimage": [
+      "Require emulator hardware/debug app and already-enabled official TalkBack.",
+      "Wait for startup child jobs, then unconditional repo.seed() before the fingerprint.",
+      "Require exactly survey-egp/survey-eur user accounts; opening:survey-egp, opening:survey-eur and survey-lunch-v1 journals; balances96500EGP/10000EUR.",
+      "Snapshot language/theme/privacyScreen/appLock exact DocumentRows. Statistics creates no budget/FX fixture.",
+      "Write ordinary writeText preimage, without fsync/readback durable recovery."
+    ],
+    "ownedMutations": [
+      "Temporarily set privacyScreen=false and appLock=false.",
+      "Set language/theme for each of four modes.",
+      "Prepare More then Statistics by native ACTION_CLICK; activate Filters, reach From and collapse filters with real hardware shortcuts."
+    ],
+    "teardown": [
+      "Restore all four exact setting rows or absence inside one transaction before final fingerprint.",
+      "Write before/after guard and assert fingerprint equality.",
+      "Nested finally clears listener, writes search directions/events then closes scenario. Existing teardown is not a durable interrupted-run recovery owner and can replace a primary error with a restoration/close error."
+    ],
+    "hostOracle": "Exact summary0/35/-35EGP within focused subtree content before Spending by category, all four language/theme modes, selected Statistics tab and hardware filter roundtrip; no acoustic output claimed.",
+    "compactCompatibility": "Incompatible unchanged. phase_binding rejects both normal Compact serial and owned-loopback Compact before any ADB call; native seed/survey admission must not be bypassed directly on original09d.",
+    "directCliCompactRefusals": [
+      {
+        "argv": [
+          "-B",
+          "scripts/run_talkback_qa.py",
+          "--self-test",
+          "--phase",
+          "accessibility-statistics",
+          "--avd",
+          "SaldoVault_CompactEntry_API36",
+          "--serial",
+          "emulator-18710"
+        ],
+        "exit": 2,
+        "reason": "CompactEntry is reserved for compact reader phases",
+        "beforeAdbCall": true
+      },
+      {
+        "argv": [
+          "-B",
+          "scripts/run_talkback_qa.py",
+          "--self-test",
+          "--phase",
+          "accessibility-statistics",
+          "--avd",
+          "SaldoVault_CompactEntry_API36",
+          "--serial",
+          "127.0.0.1:18711",
+          "--adb-server-port",
+          "5071"
+        ],
+        "exit": 2,
+        "reason": "CompactEntry is reserved for compact reader phases",
+        "beforeAdbCall": true
+      }
+    ]
+  },
+  "compactQualificationProposal": {
+    "implemented": false,
+    "approvalRequiredFromCoordinatorBeforeAdmissionChange": true,
+    "smallestSafeScope": "Adapt only Statistics-only setup/teardown and its host fixture binding, reusing the existing reader traversal and existing Compact patterns. Preserve incoming survey route if required through an explicit closed fixture mode. Do not broaden COMPACT_PHASES because that also drives incompatible screenshot exports.",
+    "nativeAdmission": [
+      "Skip repo.seed() before any Compact snapshot or mutation. Require API36/x86_64/emulator/debug/officialTalkBack/offline and denied runtime permissions.",
+      "Require original fingerprint09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d plus34accounts/2journals/4raw postings/14docs, one unarchived ASSET Compact bank EGP8750 and exact10000opening/-1250food expense posting pairs.",
+      "Require existing appLock/privacyScreen/hideAmounts baselines, no provider/voice/FX activation and exact owned/unowned file absence guards.",
+      "Admit only actual system font1/2 and retain it in preimage/results."
+    ],
+    "restoration": [
+      "Own only language/theme because existing original lock/privacy baseline already permits the route.",
+      "Before setting writes, fsync and read back exact owned DocumentRow preimages including payload, updatedAt and absence, plus full raw wallet with raw posting IDs and run/phase identity. Retain checkpoint for interruption recovery.",
+      "Restore transaction before final financial/unrelated/raw wallet and original fingerprint guards; preserve primary plus suppressed cleanup errors and bounded listener/scenario cleanup."
+    ],
+    "oracle": [
+      "Calculate original-wallet statistics baseline with FinancialReports and recorded home-zone date; expect0/12.50/-12.50EGP when original expense is in the admitted default range. Refuse a mismatched time range rather than substitute35EGP.",
+      "Retain actual focused subtree body values before category heading, selected tab, real hardware Filters/From/collapse traversal and kernel/native event proof.",
+      "Add unowned/mismatched-fixture, bad-font, missing/wrong-sign/later-trend and interrupted/rollback controls before native qualification."
+    ],
+    "hostBinding": "Add an explicit closed Statistics-Compact fixture admission requiring18710 or owned loopback plus boot identity and exact original wallet preflight. Keep COMPACT_PHASES screenshot collection untouched; add actualfont and full raw guard validation specifically for Statistics Compact.",
+    "smallerAlternative": "Qualify unchanged incoming Statistics reader on its existing declared UX01 Audit AVD survey fixture, keeping original09d coverage unverified."
+  },
+  "verification": {
+    "sourceDiffCheckExit": 0,
+    "selfTestPassed": true,
+    "optimizedExecutionRefused": true,
+    "nativeAndHostUnionCount": 16,
+    "compactCurrentMethodExactCount": 3,
+    "sharedContentHelperPreserved": true,
+    "markerScanPassed": true,
+    "allPriorTimeoutsPreserved": true,
+    "statisticsTimeoutSeconds": 480,
+    "buildAndDeviceExecuted": false
+  },
+  "limits": [
+    "No native compilation or device journey was executed by this source resolver.",
+    "Current Statistics remains survey-fixture-only. No original09d admission/coverage is claimed.",
+    "No signing/physical-device/acoustic/minified acceptance is added."
+  ]
+}

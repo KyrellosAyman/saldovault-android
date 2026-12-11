@@ -1,0 +1,135 @@
+{
+  "reviewType": "QUALITY",
+  "verdict": "PASS",
+  "findings": [],
+  "scope": "Frozen offline history03 successor for retained history02 only; root owns adoption.",
+  "reviewedControllerSha256": "cf9ea6d1fac3acfc775d6efba427a7531d4fd5d3e94a88921c14909394325565",
+  "specReceiptSha256": "b90bd2042b179f09d3d40e7393fa6eb0c8b177a475912982215be786775328c5",
+  "preparationReceiptSha256": "84aa5a52397f4d7fefb8a53db7662c0507e9d7c64e1b565c14c090556ee27a8b",
+  "diagnosisSha256": "a6379c9edc1bd83f6ba449d68f7bc15daf3a24ecd35ff68c1bfefaff9f8a5e99",
+  "checks": {
+    "controllerArchiveExact": true,
+    "frozenHelperChainInspectedBeforeExecution": true,
+    "sourceAndLocalPhysicalApkPins": "300 source files and two local APKs rehashed by frozen validate_pins; no current installed APK claim.",
+    "narrowRectangleCallback": "Four exact Arabic font2 positive/negative dark/light text-8 cases only; index14/UTF16 offset15; exact LRI text, 292x126 size, bounded raw(273,0,7-or-15,63), seam16, preceding-glyph adjacency. No hull or general normalization.",
+    "callbackGlobalsUnchangedAfterSuccessAndRefusal": true,
+    "inputRowsUnchanged": true,
+    "retainedChecks": "Unchanged frozen paint verifier enforces fonts, containment, viewport/window/focus/root/size/IME, overflow and full contiguous unellipsized text. Original bundle manifests, every PNG decode/hash, copied opening/exact point/raw-wallet guard and historical full native logs remain checked.",
+    "sameFramePixelCalibrations": 4,
+    "originalFiles": 168,
+    "originalPngs": 160,
+    "paintRecords": 144,
+    "glyphs": 4280,
+    "copiedCells": 16,
+    "additionalGeometryContextRefusals": 5,
+    "additionalAuditFenceRefusals": 10,
+    "effectFences": "Process/write/mutation audit hook precedes frozen helper loading; process APIs and native/store entry points deny. Readonly03 controls need no TempDir. Historical02 selftest never run.",
+    "ownedInputsExactBeforeAndAfter": 201,
+    "ownedInputInventorySha256": "f171a3ac7e824e6c330ee3878b478fbbfee004ccb55a9a885f02b2dc1a182f67",
+    "unrelatedEvidenceDirectoryQuietWindowRequired": false
+  },
+  "freshOfflineVerification": [
+    {
+      "command": [
+        "C:\\Program Files\\Python311\\python.exe",
+        "-B",
+        "D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-history03.py",
+        "--self-test"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "7ef5ea32e8681f563e1e4722a092d4aed6a05336e7780602b0eedb6a7549becb",
+      "stderr": "",
+      "result": {
+        "selftest": "pass",
+        "actualGlyphsChecked": 4280,
+        "calibratedBoundaryPositives": 4,
+        "glyphContextOverflowLineRefusals": 16,
+        "ordinaryRectangleOrderingPreserved": true,
+        "missingOriginalRefusals": 4,
+        "missingPointRefusal": true,
+        "forbiddenOperationRefusals": 10,
+        "wrongProfilePinsRefusals": 2,
+        "subprocessCalls": 0,
+        "adbCalls": 0,
+        "mutations": 0,
+        "memoryOnlyControls": true,
+        "wholeEvidenceDirectoryStabilityRequired": false
+      }
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Python311\\python.exe",
+        "-B",
+        "D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-history03.py",
+        "revalidate-history02",
+        "f18-integration-pins07.json",
+        "e571fbb4e626d7f7e55b65432f77ecff2babe6901bdc166bdfbb8d6d536d17be"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "6239965aa0f49a8e00b80a8fbc0fa6859a195ce3d6753da2d3e7f26ba1cc2979",
+      "stderr": "",
+      "result": {
+        "profile": "revalidate-history02",
+        "offlineCandidateValidationPassed": true,
+        "counts": {
+          "copiedCells": 16,
+          "paintRecords": 144,
+          "glyphs": 4280,
+          "pngs": 160,
+          "files": 168
+        },
+        "sameFramePixelExactCalibrations": 4,
+        "newNativeRuns": 0,
+        "adbCalls": 0,
+        "subprocessCalls": 0,
+        "mutations": 0,
+        "currentDeviceStateClaim": false,
+        "currentInstalledApkClaim": false
+      },
+      "ownedInputs": 201
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Python311\\python.exe",
+        "-O",
+        "-B",
+        "D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-history03.py",
+        "--self-test"
+      ],
+      "exitCode": 1,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "QA assertions require normal Python\r\n"
+    }
+  ],
+  "newNativeRuns": 0,
+  "adbCalls": 0,
+  "controllerSubprocessCalls": 0,
+  "controllerMutations": 0,
+  "currentDeviceStateClaim": false,
+  "currentInstalledApkClaim": false,
+  "nativeAcceptanceFromThisReview": false,
+  "limitations": "Single bounded offline process against exact retained exports. No current device/OS/wallet/inactivity, persistence, full Statistics header, reader, pointer, physical-device or release qualification. Audit fences prevent accidental reviewed-helper effects; this is not a sandbox for hostile Python. Only this review receipt is written.",
+  "reviewedInputs": {
+    "D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-history03.py": {
+      "bytes": 18426,
+      "sha256": "cf9ea6d1fac3acfc775d6efba427a7531d4fd5d3e94a88921c14909394325565"
+    },
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-history-controller03.py.txt": {
+      "bytes": 18426,
+      "sha256": "cf9ea6d1fac3acfc775d6efba427a7531d4fd5d3e94a88921c14909394325565"
+    },
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-history-controller-spec03.json": {
+      "bytes": 6358,
+      "sha256": "b90bd2042b179f09d3d40e7393fa6eb0c8b177a475912982215be786775328c5"
+    },
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-history-controller03.json": {
+      "bytes": 66430,
+      "sha256": "84aa5a52397f4d7fefb8a53db7662c0507e9d7c64e1b565c14c090556ee27a8b"
+    },
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-history-glyph-review01.json": {
+      "bytes": 20679,
+      "sha256": "a6379c9edc1bd83f6ba449d68f7bc15daf3a24ecd35ff68c1bfefaff9f8a5e99"
+    }
+  },
+  "atUtc": "2026-10-29T15:46:15.187936+00:00"
+}

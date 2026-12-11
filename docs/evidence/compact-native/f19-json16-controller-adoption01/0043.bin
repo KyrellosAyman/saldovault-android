@@ -1,0 +1,271 @@
+{
+  "atUtc": "2026-10-30T03:09:54.301703+00:00",
+  "status": "corrected private candidate and60 host controls passed; native unexecuted",
+  "candidate": "controller03.py",
+  "verification": "selfcheck04.py",
+  "profile": "profile16-02.json",
+  "files": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\controller03.py",
+      "bytes": 17798,
+      "sha256": "d55595f2e6e5a9132ef9e63ab50ff474cd84cf30b27770c398679de3b0b5d0dd"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\selfcheck04.py",
+      "bytes": 21388,
+      "sha256": "90fe3b597a892979efa6d8fc1f54311f6583fd299047227385523b9a48f2d22a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\profile16-02.json",
+      "bytes": 1923,
+      "sha256": "2096a71c1f17752029badb400b0756bc168b2205bae78d4e271ecbc18a6907eb"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\selfcheck04-receipt.json",
+      "bytes": 26090,
+      "sha256": "54f2447354ae18b3b8c91480ca827c645f4b5f4e5e61e888863c3cffc94fd1b7"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\selfcheck04.stdout.log",
+      "bytes": 56,
+      "sha256": "cd3caffcfb888b8c1aebd14c6d83eb99936cc577606412e99a7c88b94190e39e"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\selfcheck04.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\profile-check03.json",
+      "bytes": 795,
+      "sha256": "440a48f840358287570a53c3cbee30fd736039e952e850c372bfe86dc21e4cb4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\red-drift-proof04.json",
+      "bytes": 348,
+      "sha256": "7d72a0ddd211287e8dcdbc8be7ee0fc66c0f86da4fd6c78a53d1a51d947f8ab4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\help03.stdout.log",
+      "bytes": 225,
+      "sha256": "c0dc164469272503dd24ee2737c81152aaf0411096df431acbe82110a0a9877d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\help03.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\optimized03.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\optimized03.stderr.log",
+      "bytes": 37,
+      "sha256": "cbf45f32a47f2250c36ac01ffa4079708c4e6d0af5b3681e1878711a4f438a01"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\preimages\\manifest.json",
+      "bytes": 2497,
+      "sha256": "1a3951248a84728770b18276fd30add29ae8e1e107ed4e59ee1d7a66f07e6ff5"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\corrective04-preimages\\manifest.json",
+      "bytes": 1283,
+      "sha256": "92290a5260c7422e112b2ef79cd2ea756638995cad2e6144e361abf9c511404b"
+    }
+  ],
+  "correction": "Pin the exact original historical OS receipt as ninth metadata entry; require full observed equality before initial baseline assignment and at every later admission. No app-source, APK, frozen helper or historical evidence changes.",
+  "historicalEnvironment": {
+    "path": "docs/evidence/compact-native/f17-install12-a8d436bb-9c95-477b-a6dc-c3347cbc2319/environment-before.json",
+    "bytes": 1960,
+    "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+  },
+  "sourceProfile": {
+    "version": "wealth01-json-build16-production15-v2",
+    "sources": 326,
+    "pairedBindings": 328,
+    "testClass": "com.saldovault.app.JsonCodecStrictTypesTest",
+    "methods": 12,
+    "expectedFailures": 8,
+    "expectedPasses": 4,
+    "actualJsonSemanticsObserved": false
+  },
+  "evidence": {
+    "fullyFencedScenarios": 60,
+    "lfCrlfPositiveOrchestrations": 2,
+    "actualExclusiveWritesEach": [
+      87,
+      87
+    ],
+    "all6OsDriftsRefuseBeforeAnyNative": true,
+    "all6FirstAdmissionFailureIdentitiesPreserved": true,
+    "osDriftControls": [
+      {
+        "case": "drift-accelerometer",
+        "newline": "LF",
+        "phase": 1,
+        "error": "OSError",
+        "state": 0,
+        "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+        "exclusiveWrites": 11,
+        "nativeDispatches": 0,
+        "sdkCalls": 82,
+        "realSDK": false,
+        "osDrift": {
+          "field": "system.accelerometer_rotation",
+          "before": {
+            "exists": true,
+            "value": "1"
+          },
+          "after": {
+            "exists": true,
+            "value": "0"
+          }
+        },
+        "firstAdmissionFailurePreserved": true
+      },
+      {
+        "case": "drift-user-rotation",
+        "newline": "LF",
+        "phase": 1,
+        "error": "OSError",
+        "state": 0,
+        "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+        "exclusiveWrites": 11,
+        "nativeDispatches": 0,
+        "sdkCalls": 82,
+        "realSDK": false,
+        "osDrift": {
+          "field": "system.user_rotation",
+          "before": {
+            "exists": true,
+            "value": "0"
+          },
+          "after": {
+            "exists": true,
+            "value": "1"
+          }
+        },
+        "firstAdmissionFailurePreserved": true
+      },
+      {
+        "case": "drift-reader-shortcut",
+        "newline": "LF",
+        "phase": 1,
+        "error": "OSError",
+        "state": 0,
+        "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+        "exclusiveWrites": 11,
+        "nativeDispatches": 0,
+        "sdkCalls": 82,
+        "realSDK": false,
+        "osDrift": {
+          "field": "secure.accessibility_shortcut_target_service",
+          "before": {
+            "exists": true,
+            "value": ""
+          },
+          "after": {
+            "exists": true,
+            "value": "com.example.Reader/.Service"
+          }
+        },
+        "firstAdmissionFailurePreserved": true
+      },
+      {
+        "case": "drift-reader-presence",
+        "newline": "LF",
+        "phase": 1,
+        "error": "OSError",
+        "state": 0,
+        "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+        "exclusiveWrites": 11,
+        "nativeDispatches": 0,
+        "sdkCalls": 82,
+        "realSDK": false,
+        "osDrift": {
+          "field": "secure.enabled_accessibility_services",
+          "before": {
+            "exists": false,
+            "value": null
+          },
+          "after": {
+            "exists": true,
+            "value": ""
+          }
+        },
+        "firstAdmissionFailurePreserved": true
+      },
+      {
+        "case": "drift-airplane",
+        "newline": "LF",
+        "phase": 1,
+        "error": "OSError",
+        "state": 0,
+        "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+        "exclusiveWrites": 11,
+        "nativeDispatches": 0,
+        "sdkCalls": 82,
+        "realSDK": false,
+        "osDrift": {
+          "field": "offline.global.airplane_mode_on",
+          "before": {
+            "exists": true,
+            "value": "0"
+          },
+          "after": {
+            "exists": true,
+            "value": "1"
+          }
+        },
+        "firstAdmissionFailurePreserved": true
+      },
+      {
+        "case": "drift-permission-flags",
+        "newline": "LF",
+        "phase": 1,
+        "error": "OSError",
+        "state": 0,
+        "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+        "exclusiveWrites": 11,
+        "nativeDispatches": 0,
+        "sdkCalls": 82,
+        "realSDK": false,
+        "osDrift": {
+          "field": "permissions.READ_SMS.flags",
+          "before": "[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]",
+          "after": "[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT|USER_SET]"
+        },
+        "firstAdmissionFailurePreserved": true
+      }
+    ],
+    "realSDKCalls": 0,
+    "realNativeExecuted": false,
+    "actualLocalProfileBindings": 328,
+    "all10FrozenHelperPreimagesUnchanged": true,
+    "all5PriorPublishedArtifactsUnchanged": true
+  },
+  "originalRegression": {
+    "localProof": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-json-controller01\\red-drift-proof04.json",
+    "independentProof": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-native16-spec01\\os-drift-proof01.json",
+    "independentProofSha256": "722374db913ffa3163a65c480e529aa8e3cf3010df709e54554931429910acb3",
+    "observed": "Old controller02 accepted user_rotation0-to1 in real main and produced a passing packet under virtual external I/O; new control first fails before fix, then passes after historical equality."
+  },
+  "verificationFence": "String __file__ and every imported Path root/store are remapped into TemporaryDirectory; write modes and mkdir guards installed before population remain throughout real main. All SDK read/instrumentation processes use real safe_adb/custody, with only Popen external I/O virtualized. No native semantics simulated or claimed.",
+  "scopePreserved": [
+    "current production15/test16 source and installed APK binding",
+    "UID10236/debug/user0/full historical OS and offline/grants",
+    "every SDK read/instrumentation Popen registered before communicate/wait; pending/unknown fences all subsequent SDK",
+    "fresh definite inactivity before native dispatch",
+    "strict12 complete expected-RED protocol and anchored retained wallet green protocol",
+    "full7165-byte raw and parsed wallet equality; positive DB witness and exact file-set; no budget/json/strict/wealth DB prefixes",
+    "BaseException primary identity and notes; final client refresh after wallet; no financial replay or OS/font/install/uninstall/kill"
+  ],
+  "supersedes": "controller02/report03 remain immutable historical host-control records, but independent SPEC refused their fresh OS baseline admission. This report qualifies corrected controller03 host controls only; Root owns fresh SPEC, QUALITY, installed-pair admission and native dispatch.",
+  "limits": [
+    "No SDK/ADB/native controller executed by this worker; expected8fail4pass remains unobserved.",
+    "Native producer24-character label limit uses UUID-derived labels with exclusive remote absence and full UUID host evidence namespace."
+  ]
+}

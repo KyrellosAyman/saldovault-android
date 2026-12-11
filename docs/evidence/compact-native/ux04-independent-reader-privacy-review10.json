@@ -1,0 +1,268 @@
+{
+  "scope": "Independent read-only review of reader-privacy10 and ux04-privacy-main10. No source/register change, build, staging, commit or device action. All24 original PNGs listed below were individually decoded and visually inspected.",
+  "decision": "Accept bounded pre-F02-merge product07/test10 privacy and actual TalkBack keyboard evidence at font1.0. No P1/P2 found within this scope. Whole UX04 remains open.",
+  "producer": {
+    "pin": "docs/evidence/compact-native/ux04-test-pins10.json",
+    "productSha256": "616497478510becb437cc8fb4d3b5ab0da682a6350c302a8aa0a894de15844ae",
+    "testApkSha256": "2bb74e15f38889d26080ec663eab30fa9abc6b3d51879b86d25bbee622fe5b59",
+    "binaryHashReadback": "Both actual local APK bytes match the historical pin during this review.",
+    "sourceSnapshot": "d793d7ee681749c22f5ec58d5c5e69ee84967d63",
+    "sourceVerification": "All five pinned source bodies reproduce their exact SHA256 from the checkpoint. VoiceAmountPrivacyPhase and LedgerViewsPhase are LF; controller, TalkBackKeyboardPhase and AmountPrivacyPhase match after reconstructing their recorded CRLF bytes. Exact digest matches were checked, not inferred from filenames.",
+    "boundary": "This evidence does not qualify the newly merged F02 source or its shared typography/date/search changes."
+  },
+  "reader": {
+    "nativeMethodsPassed": 1,
+    "seconds": 146.637,
+    "modes": [
+      "en-dark",
+      "en-light",
+      "ar-dark",
+      "ar-light"
+    ],
+    "fontScale": 1.0,
+    "hardwareRequests": 152,
+    "orderedKernelKeyEvents": 664,
+    "exactProtocolMatch": true,
+    "shortcuts": {
+      "CtrlAltLeft": 28,
+      "AltRight": 100,
+      "AltEnter": 24
+    },
+    "hardwareScope": "All152 sequential run-ID-bound requests independently expanded into ordered evdev modifier/key DOWN/UP events and compared exactly to the retained kernel trace. Device is event13 qwerty2 under the pinned controller guard.",
+    "nativeEvents": 1094,
+    "nativeAccessibilityFocusEvents": 144,
+    "eventsDropped": 0,
+    "focusTraceRecords": 172,
+    "treesReviewed": 12,
+    "treeNodeCountsPerMode": {
+      "home": 105,
+      "addGate": 14,
+      "voice": 60
+    },
+    "treeResult": "All12 native trees have FLAG_SECURE true, no editable financial/source widget and no private12.5/87.5/100EGP amounts. All4 Voice trees omit transcript/audio-retention/edit/playback controls.",
+    "journey": "Actual hardware traversal reached named checkable Hide/Show toggle, checked state after hiding, Add privacy gate, Back and restored Add focus, Speak route and meaningful Start/disabled Stop buttons, then returned and revealed via the header. All4 pre-hide originals show the green native TalkBack focus on the visibility control.",
+    "roleQualification": "Native grouping and named descendants are accepted; no arbitrary requirement that the clickable parent itself have android.widget.Button class. The pinned native test asserts Button descendants for Start/Stop.",
+    "controller": "No primary failure, cleanup failure, pending request or forced-stop fallback. Acknowledged sequence152; native raw-wallet guard verified. Controller does not own or broadly stop the root-owned ADB server.",
+    "voiceLimit": "Closed-session voice controls traversed without activation. This is not actual recording/processing Stop/Pause or audible speech-transcription evidence."
+  },
+  "mainPrivacy": {
+    "nativeMethodsPassed": 1,
+    "seconds": 45.015,
+    "modes": 4,
+    "fontScale": 1.0,
+    "manifestFilesVerified": 39,
+    "layoutOriginalsInspected": 16,
+    "recentsOriginalsInspected": 4,
+    "focusedCaptureReceiptsVerified": 16,
+    "focusResult": "Every layout capture has app-owned, active and focused native window plus focused Activity, before and after, bounds[0,0][540,1200] and the same task ID.",
+    "visualResult": "EN/AR in dark/light show masked summary, entry amounts and freeform previews in Records, masked net worth/account balance in Accounts, and exact87.5EGP after explicit reveal. No genuine clipping found in the inspected visible content. Partially visible lower scrollable records are not labelled intrinsic clipping.",
+    "recentsReturn": "Pinned test explicitly re-enters the existing Activity with REORDER_TO_FRONT/SINGLE_TOP and waits for the native app window after Recents. All4 revealed Accounts originals are full foreground app layouts, resolving the prior EN-dark08 Recents capture limitation.",
+    "syntheticCaptureOverride": "Eight hidden Records/Accounts layout images temporarily clear FLAG_SECURE only for this owned synthetic fixture. The pinned helper asserts protection before clearing, restores it in finally and asserts protection afterward. These images prove masked rendering, not protected screenshot availability.",
+    "realRedactionProof": "The four separate untouched Recents originals show black protected task cards. They are redaction proof only and are excluded from layout-frame counts."
+  },
+  "preservation": {
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "wallet": "Both reader and main privacy guards match original and final full fingerprint. Reader pinned source compares all raw accounts, journals, posting identities/values and all documents after exact preference restoration. Its authentic raw preimage also independently equals the earlier reviewed notification08 final wallet, including payloads/timestamps and posting IDs.",
+    "metadata": "Original language=en/theme=light rows with exact timestamps restored; hideAmounts row absence restored; privacyScreen=false exact row restored. No source/candidate/voice/audio/recurring/notice writes or ledger posting in the reader journey.",
+    "environment": "Recorded original and restored secure accessibility settings dictionaries match exactly, including empty shortcut target; font1.0 and non-root shell UID match. Native source restores its UiAutomation service flags. Endpoint/server remain root-owned scoped transport, not a claim that every host process or environment variable was restored.",
+    "evidence": [
+      "reader-environment-before01.json",
+      "reader-privacy-environment09.json",
+      "reader-environment-restored10.json",
+      "reader-privacy10/preimage.json",
+      "reader-privacy10/guard.json",
+      "ux04-privacy-main10/priv-main10-preimage.json",
+      "ux04-privacy-main10/priv-main10-guard.json"
+    ]
+  },
+  "retainedLimits": [
+    "Green08 Voice black frames remain unqualified as layout proof; no originals or failed controls were replaced.",
+    "Normal font1.0 emulator evidence only. Remaining palette/font/active-voice/long-label and large-amount matrix work is not inferred complete.",
+    "No physical phone, human study, audible TalkBack transcript, actual voice-service lifecycle or whole release claim.",
+    "No post-F02-merge acceptance from these earlier producer pins."
+  ],
+  "sourcePins": [
+    {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "sha256": "2bb74e15f38889d26080ec663eab30fa9abc6b3d51879b86d25bbee622fe5b59"
+    },
+    {
+      "path": "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+      "sha256": "616497478510becb437cc8fb4d3b5ab0da682a6350c302a8aa0a894de15844ae"
+    },
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "sha256": "fd4993bcdc16503a59ab625769e1886c78ec194542579a9c19d972114ee6e530"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "ee63be0aec16448d6782c919d2622ed3455966c3ba7ff618c04a70135e6963af"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/VoiceAmountPrivacyPhase.kt",
+      "sha256": "0e5904a04df05c917598d3cd31a1f1390d78c65f74aff1ecdf6d9beec1a07689"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/AmountPrivacyPhase.kt",
+      "sha256": "fb5e0c110a8c0feb980c28d77a5c67f1601e020f375dc8ce6ace88898dcc3147"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LedgerViewsPhase.kt",
+      "sha256": "a80f38213e8d558065e4f9e64d4351a8f8453cbbec7cb75c88d2130f26010edb"
+    }
+  ],
+  "verifiedManifests": [
+    {
+      "scope": "reader",
+      "path": "docs/evidence/compact-native/ux04-reader-acceptance10.json",
+      "sha256": "ebdbe94455a53185c5b3f0eec4980306bbfb7b69b318da965a9ff1daabb93e84",
+      "filesVerified": 25
+    },
+    {
+      "scope": "mainPrivacy",
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/manifest.json",
+      "sha256": "b8991a54ee41f7d99cdc46f89fcc8461eb216e139152694f60f63f967416bad1",
+      "filesVerified": 39
+    }
+  ],
+  "actuallyInspectedOriginals": [
+    {
+      "path": "docs/evidence/compact-native/reader-privacy10/originals/ar-dark-before-hide.png",
+      "sha256": "2885677801e2fd985174d06438265220e3aa4597e55aeeeb90c9423938233f16",
+      "qualification": "Native pre-hide focused header"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-privacy10/originals/ar-light-before-hide.png",
+      "sha256": "f1886d2eaac384e97b6a8e03f03a49ffd6b103cdfd5ff56a1d43e3b3f2cbd653",
+      "qualification": "Native pre-hide focused header"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-privacy10/originals/en-dark-before-hide.png",
+      "sha256": "5480f610d7194aa12a222e6fed390227a09cdace79df62056393fef8d0b0cef5",
+      "qualification": "Native pre-hide focused header"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-privacy10/originals/en-light-before-hide.png",
+      "sha256": "2fdcfb3ab9bfe630bdce2bfaad64ac2b3dcb67d09df0dbce79f9ebe65013e9a2",
+      "qualification": "Native pre-hide focused header"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/records-visible-false-true.png",
+      "sha256": "ade332a05c2675b6461c687163dd280db093953e0c46d2f42605ba1c10c6e585",
+      "qualification": "Foreground app layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/records-hidden-false-true.png",
+      "sha256": "f3ff125250d0f2cbda96ea5edb8e17fbb4c57036b473a5a3b07a3967769e4760",
+      "qualification": "Synthetic window-override masked layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/accounts-hidden-false-true.png",
+      "sha256": "261973b7fda9558d785cfc6a26153061030222ee160f082a16ea1f1d99ec7312",
+      "qualification": "Synthetic window-override masked layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/recents-false-true.png",
+      "sha256": "62fad80c0c876694e964f7bc0421d557e8623ec7a4aaa89ba32948a762478d2b",
+      "qualification": "Recents redaction only"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/accounts-revealed-false-true.png",
+      "sha256": "2047ddc86c492fb8014a647bfd4843acb46fd64a64ddde3c49fc7d7128c65fdc",
+      "qualification": "Foreground app layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/records-visible-false-false.png",
+      "sha256": "ab580f626e83e0a8a2e795d7bc55998a1fa7d395099d4eaa280f6a42dacad1d5",
+      "qualification": "Foreground app layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/records-hidden-false-false.png",
+      "sha256": "f02f8c35c7253fa969f1100e5985c8ee00726817e6289af7037e07cc4072456a",
+      "qualification": "Synthetic window-override masked layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/accounts-hidden-false-false.png",
+      "sha256": "3954425a355c626fc28b33e1ba4c4a251d24d1ee269dab381de7157b224316d4",
+      "qualification": "Synthetic window-override masked layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/recents-false-false.png",
+      "sha256": "62fad80c0c876694e964f7bc0421d557e8623ec7a4aaa89ba32948a762478d2b",
+      "qualification": "Recents redaction only"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/accounts-revealed-false-false.png",
+      "sha256": "56d5c7041ee11938c74628918ac58c75f9f8cc973a2e6404232960d0ce547736",
+      "qualification": "Foreground app layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/records-visible-true-true.png",
+      "sha256": "c545d5ce6846a7b40511c0a5ec07d7833304abb8c7c8de10dd6a094f77b27b9a",
+      "qualification": "Foreground app layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/records-hidden-true-true.png",
+      "sha256": "d5481e8d0e2ad906c2afba17423a3508084e1e976ba3763e67095e92e7949d8f",
+      "qualification": "Synthetic window-override masked layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/accounts-hidden-true-true.png",
+      "sha256": "d633b2be955490db3f10ba1527af38f381420e644eedce87ca520d9c906c837b",
+      "qualification": "Synthetic window-override masked layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/recents-true-true.png",
+      "sha256": "bb3c61751ee5d0a8c7e23702bc20ce43da5131d03855350bbb0bc202488ca39e",
+      "qualification": "Recents redaction only"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/accounts-revealed-true-true.png",
+      "sha256": "1db9b977873006296bfc744645cb08657f677e17604586cecba55b1609488ebb",
+      "qualification": "Foreground app layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/records-visible-true-false.png",
+      "sha256": "faecb3a94ba35183e3169433468ed3e3301aa14243e215c0bed8d3248482fb52",
+      "qualification": "Foreground app layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/records-hidden-true-false.png",
+      "sha256": "8097aa95c8352c9bd8bff887110888615637c26a46e52940392341e3991ed66a",
+      "qualification": "Synthetic window-override masked layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/accounts-hidden-true-false.png",
+      "sha256": "a3695454522746782ae41b8c03027f2f8670398b99416cf038d5985cf33286ab",
+      "qualification": "Synthetic window-override masked layout"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/recents-true-false.png",
+      "sha256": "bb3c61751ee5d0a8c7e23702bc20ce43da5131d03855350bbb0bc202488ca39e",
+      "qualification": "Recents redaction only"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-privacy-main10/priv-main10/accounts-revealed-true-false.png",
+      "sha256": "0ede872765cf24e046130eb5e008f58bf0d751661fef9d0f94fd4138d878cb5c",
+      "qualification": "Foreground app layout"
+    }
+  ],
+  "restorationEvidencePins": [
+    {
+      "path": "docs/evidence/compact-native/reader-environment-before01.json",
+      "sha256": "36668593b45499832abe6407a9de400569995efa2bfbf68187047a6883c01d4f"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-privacy-environment09.json",
+      "sha256": "fe23bc8f349fe39a8bb1da4ba9fe8d9f9ee2f890e70f6cbfa0e81bcf0ee88606"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-environment-restored10.json",
+      "sha256": "a08815ea09b8058721e791ee54482c0ffcab611957fb3015b486809dba461171"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-test-pins10.json",
+      "sha256": "d4d4851f6a94dea2e61df402db7220eadcbb88dda5f0c1369cccfdedbe9516d3"
+    }
+  ]
+}

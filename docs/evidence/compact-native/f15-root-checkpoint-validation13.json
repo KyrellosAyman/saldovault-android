@@ -1,0 +1,31 @@
+{
+  "at": "2026-10-28T22:12:42.597461+00:00",
+  "scope": "Root pre-commit F15 checkpoint, current product10/test11; no new device/build action",
+  "currentPinsVerified": 268,
+  "finalIndependentReceiptHashesVerified": [
+    "f15-source-independent-review11.json",
+    "f15-reader-independent-review12.json",
+    "f15-rates-independent-review11.json",
+    "f15-gui-independent-review13.json"
+  ],
+  "controllerSelfTest": {
+    "exitCode": 0,
+    "result": "Keyboard request checks passed",
+    "optimizedExitCode": 1,
+    "optimizedReason": "Run without -O: QA assertions are required"
+  },
+  "stagedEvidenceBytePreservation": {
+    "files": 3573,
+    "method": "Compare git ls-files stage0 blob OIDs with SHA1(blob header plus exact worktree bytes), only F15/reader-rates/rates-proposal evidence prefixes",
+    "mismatches": []
+  },
+  "stagedWhitespaceCheck": "git diff --cached --check exit0",
+  "authorAndCommitter": "KyrellosAyman <keroa123@gmail.com>",
+  "upstreamNext": "origin/main a8f74bb2 includes F03 and FX changes; current F15 runtime acceptance will retain its original build scope after integration",
+  "postflight": {
+    "receipt": "f15-final-postflight13.json",
+    "sha256": "fd9eb1381f13ba7dc08fb0802422612b6feab23ce9f7230a5da838fb4a802dd5",
+    "retainedAppAnrCrashEventLines": 0
+  },
+  "limits": "No live rates, physical-device, signed release, human study or integrated-main runtime acceptance."
+}

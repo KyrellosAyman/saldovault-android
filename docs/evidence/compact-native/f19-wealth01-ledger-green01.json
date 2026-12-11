@@ -1,0 +1,475 @@
+{
+  "scope": "Fresh full core suite after reviewed managed funding guards; no Android build or native execution",
+  "argv": [
+    "C:\\WINDOWS\\system32\\cmd.exe",
+    "/d",
+    "/c",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\gradlew.bat",
+    ":core:test",
+    "--rerun",
+    "--console=plain",
+    "--no-daemon",
+    "-Pkotlin.compiler.execution.strategy=in-process"
+  ],
+  "pid": 26040,
+  "started": "2026-10-30T00:48:42.206443+00:00",
+  "completed": "2026-10-30T00:49:10.540990+00:00",
+  "gradleReturncode": 0,
+  "tests": 187,
+  "failures": 0,
+  "errors": 0,
+  "reports": [
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.ArabicMatchingTest.xml",
+      "sha256": "082098a38d3dcf7bef044e40f5c9ab5961ffdbefbd646fd961486bb20149d1e2",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.ArabicMatchingTest#amountAndNumberWordNormalizationIsNotStemmed",
+        "com.saldovault.core.ArabicMatchingTest#spokenAccountNamesResolveWithoutASeparateAliasSetup",
+        "com.saldovault.core.ArabicMatchingTest#attachedArabicArticlesAndPrepositionsDoNotNeedManualAliases",
+        "com.saldovault.core.ArabicMatchingTest#wholeWordBoundariesAndAmbiguityArePreserved"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.AudioManifestTest.xml",
+      "sha256": "ec3840ea3ff8ff3c862e87ffbdf42dde204fcbc9ca60a113965ee185b17f6925",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.AudioManifestTest#completeAndInterruptedPrefixAreValid",
+        "com.saldovault.core.AudioManifestTest#gapsDuplicatesAndOutOfOrderProcessingAreRejected",
+        "com.saldovault.core.AudioManifestTest#invalidSizesHashesAndSessionIdsAreRejected"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.BackupCadenceTest.xml",
+      "sha256": "280e32e7451c15ff7906699495930f3ad764e401186bf5bbade5eb4ad0337455",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.BackupCadenceTest#delayedWeeklyJobKeepsTwoWeekPhase",
+        "com.saldovault.core.BackupCadenceTest#dailyKeepsLocalHourAcrossDst",
+        "com.saldovault.core.BackupCadenceTest#initialWeeklyChoosesRequestedWeekday",
+        "com.saldovault.core.BackupCadenceTest#monthEndReturnsToDay31",
+        "com.saldovault.core.BackupCadenceTest#badPeriodRejected",
+        "com.saldovault.core.BackupCadenceTest#longOfflinePeriodSkipsMissedCopiesWithoutDrift"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.BackupRetentionTest.xml",
+      "sha256": "333e0ac0519757567aa194de38dc9f7762dcacb985a2b4cdd675730ad019d09e",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.BackupRetentionTest#latestVerifiedAndUnknownCopiesAreAlwaysPreserved",
+        "com.saldovault.core.BackupRetentionTest#tierBucketsKeepDailyWeeklyAndMonthlyRepresentatives",
+        "com.saldovault.core.BackupRetentionTest#sameDayDuplicatesCanBeRemovedOnlyWhenVerified"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.BudgetCalendarTest.xml",
+      "sha256": "b310aa387b1fce7f71bc1f8303dfe827b72a617733c1f558c7ad029e6bc44777",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.BudgetCalendarTest#checkedArithmeticRejectsOverflow",
+        "com.saldovault.core.BudgetCalendarTest#datedTargetsCarryOnlyUnusedAndNeverCarryDebt",
+        "com.saldovault.core.BudgetCalendarTest#resetRecoversAfterUnknownConversionButCarryRemainsIncomplete",
+        "com.saldovault.core.BudgetCalendarTest#refundsAreNetSpendingAndLaterRuleCannotRewriteJanuary"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.CaptureDatesTest.xml",
+      "sha256": "5f63be6947cd72ef57e183c13ddab1f280776c7b50bbdd36d10f4a5b1abd0e29",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.CaptureDatesTest#arabicLunchDoesNotMeanTomorrow",
+        "com.saldovault.core.CaptureDatesTest#dateAndReferenceNumbersDoNotBecomeExpenses",
+        "com.saldovault.core.CaptureDatesTest#yesterdayResolvesInCairoForEitherLanguage",
+        "com.saldovault.core.CaptureDatesTest#dayBeforeYesterdayDoesNotBecomeYesterday",
+        "com.saldovault.core.CaptureDatesTest#todayAndTomorrowWithConjunctionRequireReview",
+        "com.saldovault.core.CaptureDatesTest#invalidFutureAndConflictingDatesRequireReview",
+        "com.saldovault.core.CaptureDatesTest#unsupportedRelativeDateIsNotQuietlyChangedToToday",
+        "com.saldovault.core.CaptureDatesTest#isoAndEgyptianDayFirstDatesSupportArabicDigits"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.CaptureSafetyTest.xml",
+      "sha256": "b64a0326554e6934d124d46d5d5b994583447005e5d5e9e09b6ca56b65845a6a",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.CaptureSafetyTest#conflictingMethodsOnOneAccountStillRequireReview",
+        "com.saldovault.core.CaptureSafetyTest#explicitDebitCannotSilentlySelectMappedCreditCard",
+        "com.saldovault.core.CaptureSafetyTest#reversedEntryIsNotSuggested",
+        "com.saldovault.core.CaptureSafetyTest#arabicRefundRecognized",
+        "com.saldovault.core.CaptureSafetyTest#matchingRespectsAccountCurrencyDirectionAmountAndTime",
+        "com.saldovault.core.CaptureSafetyTest#bankTemplatePreservesAmountPolarity",
+        "com.saldovault.core.CaptureSafetyTest#refundReducesExpenseRatherThanCreatingIncome",
+        "com.saldovault.core.CaptureSafetyTest#incompatibleExplicitInstrumentCannotAutoPost",
+        "com.saldovault.core.CaptureSafetyTest#declinedAndPendingPurchasesCannotBeAutomated",
+        "com.saldovault.core.CaptureSafetyTest#severalDebitCardsKeepOneUnderlyingAccount",
+        "com.saldovault.core.CaptureSafetyTest#bankMessagesCanLinkTheDebtCreditOfScheduledRepayment",
+        "com.saldovault.core.CaptureSafetyTest#matchingIsOnlyASuggestionAndKeepsRepeatedPurchases",
+        "com.saldovault.core.CaptureSafetyTest#unknownCardSuffixCannotDefaultToOnlyBankAccount",
+        "com.saldovault.core.CaptureSafetyTest#suffixAndAliasDisagreementCannotBeResolvedByCurrencyAlone",
+        "com.saldovault.core.CaptureSafetyTest#creditToLiabilityIsNeverSalaryByAssumption",
+        "com.saldovault.core.CaptureSafetyTest#bankMessagesCanLinkBothSidesOfAlreadyRecordedCardRepayment"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.CategoryRulesTest.xml",
+      "sha256": "5f5812f014c62aa7157323549fd94fbb267859eae3282c9dd5901692220d60dc",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.CategoryRulesTest#editableCategoryFieldsHaveActionableValidation",
+        "com.saldovault.core.CategoryRulesTest#backupRejectsInvalidNamesColorsAndDuplicateIds",
+        "com.saldovault.core.CategoryRulesTest#parentsMustExistAndCannotCycle",
+        "com.saldovault.core.CategoryRulesTest#renameAndAssetSelectionKeepStableIdentity",
+        "com.saldovault.core.CategoryRulesTest#normalizedArabicNamesCannotCollideOnCreateOrRename"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.CategoryVocabularyTest.xml",
+      "sha256": "4fc1b6f853f6e37884d9b8b259176c565d0ffd7a5cfa8029d9e5d6d627d37342",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.CategoryVocabularyTest#competingMeaningsStayReviewableRegardlessOfPhraseLength",
+        "com.saldovault.core.CategoryVocabularyTest#explicitMeaningOverridesGenericMerchantsInBothLanguages",
+        "com.saldovault.core.CategoryVocabularyTest#learnedCorrectionIsExactActiveAndDoesNotChangeOriginalCategories"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.ChartColorsTest.xml",
+      "sha256": "c74326064950c3eeeaf632918e87f0c76b3dbc988cd17c472f98a99699a93ee1",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.ChartColorsTest#personalAndDefaultAccentsRemainVisibleInBothThemes",
+        "com.saldovault.core.ChartColorsTest#AccentsWithSufficientContrastArePreserved"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.FinanceTest.xml",
+      "sha256": "00f39413632f2671023156d3a1b7c1d85f2cc8feab360885cf53e3c9c43920f4",
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.FinanceTest#refundsAndReversalsUndoBalances",
+        "com.saldovault.core.FinanceTest#historicalReportKeepsExactSavedRateFractions",
+        "com.saldovault.core.FinanceTest#euroStaysEuroAndRevalues",
+        "com.saldovault.core.FinanceTest#dailyRefreshBoundaryAndDeclaredProviderDeadline",
+        "com.saldovault.core.FinanceTest#totalsRoundOnce",
+        "com.saldovault.core.FinanceTest#neverSumCurrencies",
+        "com.saldovault.core.FinanceTest#monthEndReturnsToOriginalAnchor",
+        "com.saldovault.core.FinanceTest#utcPublicationDeadlineSurvivesHomeDayAndDstRollover",
+        "com.saldovault.core.FinanceTest#recurrenceEndsAndIdsStable",
+        "com.saldovault.core.FinanceTest#moneyOverflowRejected",
+        "com.saldovault.core.FinanceTest#halfEvenRounding",
+        "com.saldovault.core.FinanceTest#leapYearReturnsToFebruary29",
+        "com.saldovault.core.FinanceTest#exactFxHandlesNegativeTiesDecimalScalesCancellationAndOverflow",
+        "com.saldovault.core.FinanceTest#unbalancedEntryRejected",
+        "com.saldovault.core.FinanceTest#valuationKeepsExactFractionsUntilTheFinalMinorUnit",
+        "com.saldovault.core.FinanceTest#oldDailyRuleUsesBoundedWindow",
+        "com.saldovault.core.FinanceTest#unfinishedWesternHomeDayUsesCurrentTimeRatherThanAFutureClosingTime",
+        "com.saldovault.core.FinanceTest#lastFridayAndEveryTwoWeeks",
+        "com.saldovault.core.FinanceTest#oldSnapshotStillReportsOriginalSalary",
+        "com.saldovault.core.FinanceTest#exactMoneyAndArabicDigits",
+        "com.saldovault.core.FinanceTest#fxDoesNotTurnValuesEitherSideOfHalfMinorIntoTies",
+        "com.saldovault.core.FinanceTest#snapshotFreshnessAndRegression",
+        "com.saldovault.core.FinanceTest#crossCurrencyTransferAndFeeBalanceSeparately",
+        "com.saldovault.core.FinanceTest#paidOnlyAfterFullPrincipalAllocation",
+        "com.saldovault.core.FinanceTest#missingRatesAreNotZeroSilently",
+        "com.saldovault.core.FinanceTest#weekWarningIsCalendarBased",
+        "com.saldovault.core.FinanceTest#priorDeficitIncludedInShortfall",
+        "com.saldovault.core.FinanceTest#liabilitiesReduceNetWorth",
+        "com.saldovault.core.FinanceTest#creditPurchaseAndRepaymentAreNotDoubleExpense",
+        "com.saldovault.core.FinanceTest#partialInterestAndFeesDoNotPayPrincipal",
+        "com.saldovault.core.FinanceTest#historicalWealthDoesNotCarryAnExpiredQuoteIntoAnUnresolvedDay",
+        "com.saldovault.core.FinanceTest#tooManyDecimalsRejected"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.FramedBackupTest.xml",
+      "sha256": "21aac4fe0dd36147bade0091d91afcdc2f98d46c2b56c4572318c8deaab890f3",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.FramedBackupTest#changedWrongPasswordAndTruncatedFinalFrameAreRejected",
+        "com.saldovault.core.FramedBackupTest#multiFrameAndEmptyRoundTrips",
+        "com.saldovault.core.FramedBackupTest#reorderedFrameIndexAndModifiedHeaderFailClosed"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.JournalOperationsTest.xml",
+      "sha256": "4997b99f3eb882a6acd635da99d60d23d9ec0356d6ee95651edae99fbfb62bed",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.JournalOperationsTest#transferRejectsManagedSource",
+        "com.saldovault.core.JournalOperationsTest#balancedJournalAllowsExactCancellationAtTheIntegerBoundary",
+        "com.saldovault.core.JournalOperationsTest#paymentRejectsManagedFundingForEverySupportedKind",
+        "com.saldovault.core.JournalOperationsTest#equalStatementNeedsNoJournal",
+        "com.saldovault.core.JournalOperationsTest#ordinaryBankAndCreditKeepAllFiveFundingBehaviors",
+        "com.saldovault.core.JournalOperationsTest#splitBalancesAndDebitsAccountOnlyOnce",
+        "com.saldovault.core.JournalOperationsTest#genericReversalStillAcceptsAnArchivedOrdinaryAccount",
+        "com.saldovault.core.JournalOperationsTest#reconciliationHasNoIncomeOrExpense",
+        "com.saldovault.core.JournalOperationsTest#splitRejectsManagedFunding",
+        "com.saldovault.core.JournalOperationsTest#splitRejectsOverflow",
+        "com.saldovault.core.JournalOperationsTest#splitRejectsZeroLine",
+        "com.saldovault.core.JournalOperationsTest#reconciliationRejectsManagedFundingEvenForNoDifference",
+        "com.saldovault.core.JournalOperationsTest#installmentRejectsManagedFunding",
+        "com.saldovault.core.JournalOperationsTest#csvKeepsNativeMoneyAndQuotesAndPreventsFormulaInjection",
+        "com.saldovault.core.JournalOperationsTest#splitRejectsMixedCurrencies",
+        "com.saldovault.core.JournalOperationsTest#balanceUsesTheExactTotalRegardlessOfJournalOrder",
+        "com.saldovault.core.JournalOperationsTest#transferRejectsManagedDestination",
+        "com.saldovault.core.JournalOperationsTest#futureManagedNamespaceCannotBypassFundingGuards"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.LatestBackupRetentionTest.xml",
+      "sha256": "fd706b73831b1b2a1334498c836198e5149aa2fccb8fb5d9e5806bac11128359",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.LatestBackupRetentionTest#missingNewUploadAbortsBeforeAnyDeletionPlan",
+        "com.saldovault.core.LatestBackupRetentionTest#keepsOnlyNewestThreeVerifiedAcrossAllCalendarTiers",
+        "com.saldovault.core.LatestBackupRetentionTest#timestampTiesHaveStableOrderIndependentOfServerPageOrder",
+        "com.saldovault.core.LatestBackupRetentionTest#unknownUnverifiedCopiesNeverDeletedAndFewerThanThreeSafe",
+        "com.saldovault.core.LatestBackupRetentionTest#duplicateIdsAndChangedUploadOrderingAbortPruning"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.NumberWordsTest.xml",
+      "sha256": "38d802d563c922a4335d53764a4064feb804c3d399f682b013fca217bbd58e5f",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.NumberWordsTest#halvesAndDecimals",
+        "com.saldovault.core.NumberWordsTest#arabicThousands",
+        "com.saldovault.core.NumberWordsTest#noNumberForOrdinaryWords",
+        "com.saldovault.core.NumberWordsTest#egyptianConjunctions",
+        "com.saldovault.core.NumberWordsTest#retainsExactOriginalEvidenceSpan",
+        "com.saldovault.core.NumberWordsTest#wordsNearTwoPurchasesRemainSeparate",
+        "com.saldovault.core.NumberWordsTest#englishThousandsAndHundreds",
+        "com.saldovault.core.NumberWordsTest#codeSwitchedWordAmountMapsToNativeBank"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.PersonalFinanceTest.xml",
+      "sha256": "d66f80dbf205857efd3113337f21670698deffd8b5751520492aa58662070c5b",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.PersonalFinanceTest#historyPreservesMinimumLongAndRejectsOverflowWithoutNewerAndroidApi",
+        "com.saldovault.core.PersonalFinanceTest#archivedCategoriesStayIdentifiableButAreNotSuggested",
+        "com.saldovault.core.PersonalFinanceTest#tagsPreserveArabicAndEmojiAndNormalizeDuplicates",
+        "com.saldovault.core.PersonalFinanceTest#balanceHistoryIncludesNativeOpeningAndLiabilitiesWithoutInventingRates",
+        "com.saldovault.core.PersonalFinanceTest#cardDatesClampMonthEndAndPutDueAfterStatement"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.RecordsSelectionTest.xml",
+      "sha256": "a581d710ae770f88abc6f1d11bd9066309aabeaa36eca4252931919596416b05",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.RecordsSelectionTest#refundsAndReversalsProduceExactFilteredFlow",
+        "com.saldovault.core.RecordsSelectionTest#monthAndCalendarDayUseTheHomeTimezone",
+        "com.saldovault.core.RecordsSelectionTest#searchAndTagKeepTheReversalOfAMatchedOriginal",
+        "com.saldovault.core.RecordsSelectionTest#localizedDisplaySearchKeepsRawNotesTagsAndMatchedReversals",
+        "com.saldovault.core.RecordsSelectionTest#localizedOriginalSearchRetainsItsInPeriodReversal",
+        "com.saldovault.core.RecordsSelectionTest#monthAccountDateTagAndSearchIntersect",
+        "com.saldovault.core.RecordsSelectionTest#invalidBoundsAreRejectedAndDisjointValidBoundsStayEmpty",
+        "com.saldovault.core.RecordsSelectionTest#blankBoundsFollowMonthAndArabicDigitsUseExactDates"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.RecurrenceTest.xml",
+      "sha256": "13a1b84c1615f7a494ec3a806569ae6fc496a080c23049ae8462a70309e7ca29",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.RecurrenceTest#everySupportedNthWeekdayMatchesCalendarDates",
+        "com.saldovault.core.RecurrenceTest#countStartsAtFirstValidNthWeekdayAfterAnchor",
+        "com.saldovault.core.RecurrenceTest#periodsRespectIntervalEndCountAndWindow",
+        "com.saldovault.core.RecurrenceTest#selectedWeekdaysUseAnchorWeeksCountAndInclusiveEnd",
+        "com.saldovault.core.RecurrenceTest#localGapUsesFirstValidTimeAndRepeatedTimeUsesEarlierOffset",
+        "com.saldovault.core.RecurrenceTest#lastDayAndClampedAnchorsRecoverAcrossLeapYears"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.ReportsTest.xml",
+      "sha256": "be44c23d58ffd307b0ac6e64e116497acb464f7d4733bf9f4e1885cf3e493bb5",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.ReportsTest#missingHistoricalFxRemainsIncomplete",
+        "com.saldovault.core.ReportsTest#budgetScopesSplitPurchaseByAccountCategoryAndMonth",
+        "com.saldovault.core.ReportsTest#goalReservationsDoNotInventAvailableSavings",
+        "com.saldovault.core.ReportsTest#updatedWealthRateDoesNotRewriteHistoricalBudget",
+        "com.saldovault.core.ReportsTest#matchingEntriesShareTheExactScopeWithoutRoundingAwaySourceRecords",
+        "com.saldovault.core.ReportsTest#negativeGoalAllocationRejected",
+        "com.saldovault.core.ReportsTest#refundsAndReversalsReduceTheSameBudget"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.SecurityCaptureTest.xml",
+      "sha256": "d58fe4cc482bcc4111c951f04669c497990c017707809f55690252a78a091fb6",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.SecurityCaptureTest#malformedBackupRejected",
+        "com.saldovault.core.SecurityCaptureTest#backupEncryptionIsRandomized",
+        "com.saldovault.core.SecurityCaptureTest#arabicDigitsAndMixedWords",
+        "com.saldovault.core.SecurityCaptureTest#unknownMeaningIsNotInvented",
+        "com.saldovault.core.SecurityCaptureTest#untrustedOrDuplicateNeverAutoPost",
+        "com.saldovault.core.SecurityCaptureTest#correctionsLearnLocally",
+        "com.saldovault.core.SecurityCaptureTest#debitAndCreditRemainDistinct",
+        "com.saldovault.core.SecurityCaptureTest#encryptedBackupRoundTrip",
+        "com.saldovault.core.SecurityCaptureTest#aliasesWorkAcrossArabicEnglish",
+        "com.saldovault.core.SecurityCaptureTest#futureOrNegativeStatementsNeverAutoPost",
+        "com.saldovault.core.SecurityCaptureTest#tamperingRejected",
+        "com.saldovault.core.SecurityCaptureTest#wrongSecretRejected",
+        "com.saldovault.core.SecurityCaptureTest#aliasDoesNotMatchInsideAnotherWord",
+        "com.saldovault.core.SecurityCaptureTest#clearDebitMessageUsesMappedAccount",
+        "com.saldovault.core.SecurityCaptureTest#currentBalanceIsNotAnExpense",
+        "com.saldovault.core.SecurityCaptureTest#twoExplicitExpensesProduceTwoCandidates"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.SmsTemplateTest.xml",
+      "sha256": "b8f369c983b20e36ed0a46d51be71ee7d18fcef3386c01c85904f110aec85491",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.SmsTemplateTest#duplicateOrFutureIssuesRemainBlocked",
+        "com.saldovault.core.SmsTemplateTest#changedMerchantRequiresReview",
+        "com.saldovault.core.SmsTemplateTest#otherCardCannotReuseTemplate",
+        "com.saldovault.core.SmsTemplateTest#approvedTemplateAcceptsNewAmountOnly",
+        "com.saldovault.core.SmsTemplateTest#differentSenderCannotReuseTemplate",
+        "com.saldovault.core.SmsTemplateTest#arabicAndWesternDigitsShareShape",
+        "com.saldovault.core.SmsTemplateTest#directionAndCurrencyCannotFlip"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.SpeechWindowsTest.xml",
+      "sha256": "f14bafcd6a8c5a56d344867fa2309827a0df33d83a4f6f74072582b59041e563",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.SpeechWindowsTest#continuousSpeechKeepsHardBoundAndExactOneSecondOverlap",
+        "com.saldovault.core.SpeechWindowsTest#reconstructedSamplesMatchOriginalAcrossCutsAndFinalPartialFrame",
+        "com.saldovault.core.SpeechWindowsTest#quietAudioIsRetainedAndNeverSkipped",
+        "com.saldovault.core.SpeechWindowsTest#veryShortRecordingAndEmptyStopAreSafe",
+        "com.saldovault.core.SpeechWindowsTest#pauseCutsAfterFourSecondsAnd480MsOfSilence"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.TagReportTest.xml",
+      "sha256": "31eff0fe15c0cc01401fc6475c182e2a3155eec39908cd425aa5aacaa24306d2",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.TagReportTest#taggedCorrectionCancelsOriginalEvenWhenReplacementUsesDifferentTags"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.TransactionCsvTest.xml",
+      "sha256": "19758a837f7aec598f7930bd63d4f07c9497d5d132b724ea7d57497698f9756f",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.TransactionCsvTest#importIdentityStableForReopeningSameFile",
+        "com.saldovault.core.TransactionCsvTest#quotedMultilingualNotesAndDecimalAmountsStayExact",
+        "com.saldovault.core.TransactionCsvTest#malformedQuotesHeaderAndNegativeAmountAreRejected",
+        "com.saldovault.core.TransactionCsvTest#currencyMismatchAmbiguousAccountAndFutureDateStayOut",
+        "com.saldovault.core.TransactionCsvTest#incomeDoesNotNeedExpenseCategoryAndBadRowsRemainVisible"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.TranscriptJoinerTest.xml",
+      "sha256": "e0b95255722c61c221bacf39147f8875f11a3cb12fdb148a62755382590ef4d5",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.TranscriptJoinerTest#preservesDistinctEvents",
+        "com.saldovault.core.TranscriptJoinerTest#joinsCodeSwitchBoundary",
+        "com.saldovault.core.TranscriptJoinerTest#shortRepeatedWordIsPreserved",
+        "com.saldovault.core.TranscriptJoinerTest#emptySegmentsAreSafe"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f19-wealth01-ledger-green01/TEST-com.saldovault.core.TransferAmountsTest.xml",
+      "sha256": "1e55d5d55f9a419d164b46da0a8ac22a63426b2b1f6c26413ecfa9ae46fbcbad",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.core.TransferAmountsTest#foreignTransferFeeUsesItsSavedHistoricalSnapshotInReports",
+        "com.saldovault.core.TransferAmountsTest#crossCurrencyRequiresActualCreditAndFeeCannotExceedDebit",
+        "com.saldovault.core.TransferAmountsTest#total250WithFee5Debits250AndCredits245"
+      ]
+    }
+  ],
+  "sourcePinsUnchanged": {
+    "core/src/main/kotlin/com/saldovault/core/Ledger.kt": "b7be950c7c34ea4efd3c070c7246bc29316473f5811651f798689ff818ea67c3",
+    "core/src/test/kotlin/com/saldovault/core/JournalOperationsTest.kt": "67c3c2b3650ec0b24aec300bcbef533282fe2b2203ff4a90dd99c3352f648056"
+  },
+  "logSha256": "707e2d23e2a3a67afb77981ecbcef521d421dbaf026e559cc0b6cee20de35629"
+}

@@ -1,0 +1,148 @@
+"""Source05 observed Compose1.9.4 role-proxy controls; no Android execution."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Source controls require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+import copy
+import hashlib
+import importlib.util
+import json
+
+FOLDER = Path(__file__).parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+PACKET = ROOT / 'docs/evidence/compact-native/f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d'
+ORIGINAL = FOLDER / 'F18ReaderPhase04.kt'
+CANDIDATE = FOLDER / 'F18ReaderPhase05.kt'
+ORIGINAL_SHA = '3fde04bb0913df2e5f2cd503aedbf3671794c660bb7e7c6c9c775e050a2bd182'
+CHECKER04_SHA = '86937855a6825671781015bbf2dbef12c74a6f43174c05dc31c3d9cc28d1934a'
+MANIFEST_SHA = 'c6272ce8f54d1ac87afbf2c2f91ceb71f5804aec3120da116347395a6af15f45'
+
+
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def source_controls():
+    assert sha(ORIGINAL) == ORIGINAL_SHA
+    before = ORIGINAL.read_bytes();after = CANDIDATE.read_bytes()
+    start = after.index(b'    private fun buttonRole(');end = after.index(b'    private fun recreatedMenuTarget(', start)
+    helper = after[start:end].decode()
+    restored = after[:start] + after[end:]
+    for new, old in [(b'||!buttonRole(node))return false', b'||node.className?.toString()!="android.widget.Button")return false'), (b'check(prior.isEnabled&&prior.isClickable)', b'check(prior.className?.toString()=="android.widget.Button"&&prior.isEnabled&&prior.isClickable)'), ('val goals=label("Savings goals","أهداف الادخار");val routeOpener=seek(goals,true);check(buttonRole(routeOpener));key(KeyEvent.KEYCODE_ENTER);surface(goals,false)'.encode(), 'val routeOpener=click(label("Savings goals","أهداف الادخار"));val goals=label("Savings goals","أهداف الادخار");surface(goals,false)'.encode())]:
+        assert restored.count(new) == 1;restored = restored.replace(new, old)
+    assert restored == before, 'Delta exceeds one role observer, two former hard-class checks and preactivation relocation'
+    assert after.count(b'buttonRole(') == 3
+    assert 'if(node.className?.toString()=="android.widget.Button")return true' in helper
+    assert 'if(node.className?.toString()!="android.view.View")return false' in helper
+    assert 'children.size!=node.childCount' in helper and 'children.singleOrNull' in helper
+    assert all(token in helper for token in ['proxy.childCount!=0', '!proxy.text.isNullOrEmpty()', '!proxy.contentDescription.isNullOrEmpty()', '!proxy.hintText.isNullOrEmpty()', 'proxy.isClickable', 'proxy.isAccessibilityFocused', 'proxy.isFocused', 'proxy.isCheckable', 'proxy.isEditable', 'proxy.isHeading', 'proxy.isEnabled!=node.isEnabled', '!proxy.isVisibleToUser', 'proxy.packageName!=node.packageName', 'proxy.windowId!=node.windowId', 'children.any', '!bounds.isEmpty&&!roleBounds.isEmpty&&bounds.contains(roleBounds)'])
+    assert not any(token in helper for token in ['performAction', 'key(', 'write(', 'repo.', 'sendStatus', 'waitFor', 'setAccessibilityFocus'])
+    assert b'it==opener&&named(it,name)' in after
+    route_return = after[after.index(b'    private fun returnedRecreatedMenu('):after.index(b'    private fun launch(')]
+    assert b'getChild' not in route_return and b'buttonRole(prior)' not in route_return
+    assert b'private fun click(name:String):AccessibilityNodeInfo { val opener=seek(name,true);key(KeyEvent.KEYCODE_ENTER);return opener }' in after
+    path = FOLDER / 'f18-reader-sourcecheck04.py';assert sha(path) == CHECKER04_SHA
+    spec = importlib.util.spec_from_file_location('f18_source05_frozen04', path);prior = importlib.util.module_from_spec(spec);spec.loader.exec_module(prior)
+    return {'exactInverseByteCheck': True, 'onlyRoleObserverAndPreactivationRelocationChanged': True, 'sameSeekAndOneEnterOperations': True, 'noDisposedPriorChildQuery': True, 'mountedIdentityAndAllOtherSourceByteExact': True, 'source04Controls': prior.source_controls(), 'filesystemControls': prior.filesystem_controls()}
+
+
+def rect(value):
+    out = list(map(int, value.split()));assert len(out) == 4
+    return out
+
+
+def button_role(node):
+    """Projection of source05 native properties already present in state/subtree JSON."""
+    if node['class'] == 'android.widget.Button': return True
+    if node['class'] != 'android.view.View': return False
+    children = node['children'];buttons = [child for child in children if child['class'] == 'android.widget.Button']
+    if len(buttons) != 1: return False
+    proxy = buttons[0]
+    if proxy['children'] or any(proxy.get(key) for key in ('name', 'description', 'hint')): return False
+    if any(proxy[key] for key in ('clickable', 'accessibilityFocused', 'inputFocused', 'checkable', 'editable', 'heading')) or proxy['enabled'] != node['enabled'] or not proxy['visible']: return False
+    if proxy['windowId'] != node['windowId']: return False
+    # Native source additionally compares packageName, already emitted in each native raw string.
+    def package(n): return n['native'].split('packageName: ', 1)[1].split(';', 1)[0]
+    if package(proxy) != package(node): return False
+    if any(child is not proxy and any(child[key] for key in ('clickable', 'accessibilityFocused', 'inputFocused', 'checkable', 'editable')) for child in children): return False
+    a,b = rect(node['bounds']),rect(proxy['bounds'])
+    return a[0] < a[2] and a[1] < a[3] and b[0] < b[2] and b[1] < b[3] and a[0] <= b[0] <= b[2] <= a[2] and a[1] <= b[1] <= b[3] <= a[3]
+
+
+def observed_controls():
+    assert sha(PACKET / 'manifest.json') == MANIFEST_SHA
+    manifest = json.loads((PACKET / 'manifest.json').read_bytes());assert len(manifest) == 8
+    packet = {}
+    for item in manifest:
+        assert Path(item['path']).name == item['path']
+        path = PACKET / item['path'];assert sha(path) == item['sha256'] and path.stat().st_size == item['bytes'];packet[item['path']] = json.loads(path.read_bytes())
+    assert packet['preimage.json']['originalGoalIdAbsent'] is True
+    assert packet['guard.json']['originalRawRestored'] is True
+    final = packet['final-result.json'];assert final['passed'] is False and final['restorationVerified'] is True and final['activityClosed'] is True and final['writeSettlementRefused'] is False
+    assert 'Actual reader did not restore the original opener: Edit plan' in packet['failure.json']['failure']
+    found = {}
+    def visit(value):
+        if isinstance(value, dict):
+            ident = value.get('native', '').split(';')[0].split('@')[-1]
+            if ident in ('a0c8', 'a679', 'c3c7') and value.get('children'): found.setdefault(ident, value)
+            for child in value.values(): visit(child)
+        elif isinstance(value, list):
+            for child in value: visit(child)
+    visit(packet['failure.json']);visit(packet['events.json'])
+    assert set(found) == {'a0c8', 'a679', 'c3c7'} and all(button_role(node) for node in found.values())
+    assert found['a679']['windowId'] == found['c3c7']['windowId'] and found['a679']['native'].split(';')[0] != found['c3c7']['native'].split(';')[0]
+    # Actual Cancel and Save records provide additional independently labelled proxy shapes.
+    extra = {}
+    for row in packet['failure.json']['trace']:
+        node = row.get('focus')
+        if node and node.get('children') and button_role(node):
+            names = [c.get('name') for c in node['children']]
+            for label in ('Cancel', 'Save'):
+                if label in names: extra.setdefault(label, node)
+    assert set(extra) == {'Cancel', 'Save'}
+    base = found['a0c8'];cases = []
+    def bad(name, mutate):
+        n = copy.deepcopy(base);mutate(n);assert not button_role(n), name;cases.append(name)
+    def proxy(n): return next(c for c in n['children'] if c['class'] == 'android.widget.Button')
+    bad('wrong-parent-class', lambda n: n.update({'class': 'android.widget.TextView'}))
+    bad('wrong-role-checkbox', lambda n: proxy(n).update({'class': 'android.widget.CheckBox'}))
+    bad('label-only-without-role', lambda n: n['children'].remove(proxy(n)))
+    bad('wrong-window', lambda n: proxy(n).update({'windowId': -1}))
+    bad('foreign-package', lambda n: proxy(n).update({'native': proxy(n)['native'].replace('packageName: com.saldovault.app;', 'packageName: foreign.app;')}))
+    bad('empty-role-bounds', lambda n: proxy(n).update({'bounds': '0 0 0 0'}))
+    bad('outside-role-bounds', lambda n: proxy(n).update({'bounds': '0 0 999 999'}))
+    bad('inverted-role-bounds', lambda n: proxy(n).update({'bounds': '22 700 21 750'}))
+    for key in ('name', 'description', 'hint'): bad('labelled-proxy-' + key, lambda n,k=key: proxy(n).update({k: 'unexpected'}))
+    for key in ('clickable', 'accessibilityFocused', 'inputFocused', 'checkable', 'editable', 'heading'): bad('active-proxy-' + key, lambda n,k=key: proxy(n).update({k: True}))
+    for key in ('visible', 'enabled'): bad('proxy-' + key + '-false', lambda n,k=key: proxy(n).update({k: False}))
+    bad('proxy-has-child', lambda n: proxy(n)['children'].append(copy.deepcopy(n['children'][0])))
+    def nest(n):
+        p = proxy(n);n['children'].remove(p);wrapper = copy.deepcopy(n['children'][0]);wrapper['children'] = [p];n['children'].append(wrapper)
+    bad('nested-button-not-direct', nest)
+    bad('second-direct-button', lambda n: n['children'].append(copy.deepcopy(proxy(n))))
+    bad('extra-actionable-label', lambda n: n['children'][0].update({'clickable': True}))
+    def extra_button(n):
+        p = copy.deepcopy(proxy(n));p['clickable'] = True;n['children'].append(p)
+    bad('extra-actionable-button', extra_button)
+    direct = copy.deepcopy(base);direct['class'] = 'android.widget.Button';direct['children'] = [];assert button_role(direct)
+    # Existing seek/observe records the actual current opener before the one Enter.
+    row = next(row for row in reversed(packet['failure.json']['trace']) if row.get('focus', {}).get('native', '').split(';')[0].endswith('@a0c8'))
+    def bound(observation, expected):
+        n = observation['focus'];w = observation['window']
+        return (button_role(n) and n['native'].split(';')[0] == expected['native'] and n['windowId'] == w['id'] == expected['window'] and observation['sequence'] == expected['sequence'] and observation['mode'] == expected['mode'] and observation['stage'] == expected['stage'] and w['active'] and w['focused'] and all(n[k] for k in ('enabled', 'clickable', 'visible', 'accessibilityFocused')) and any(c.get('name') == 'Savings goals' for c in n['children']) and 'packageName: com.saldovault.app;' in n['native'])
+    expected = dict(native=base['native'].split(';')[0], window=row['window']['id'], sequence=row['sequence'], mode=row['mode'], stage=row['stage']);assert bound(row, expected)
+    bindings = []
+    def bad_binding(name, mutate):
+        observation = copy.deepcopy(row);mutate(observation);assert not bound(observation, expected), name;bindings.append(name)
+    bad_binding('wrong-opener-native', lambda r: r['focus'].update({'native': r['focus']['native'].replace('@a0c8;', '@ffff;')}))
+    bad_binding('stale-sequence', lambda r: r.update({'sequence': r['sequence'] - 1}))
+    bad_binding('wrong-mode', lambda r: r.update({'mode': 'ar-light'}))
+    bad_binding('wrong-window', lambda r: r['window'].update({'id': -1}))
+    bad_binding('foreign-opener-package', lambda r: r['focus'].update({'native': r['focus']['native'].replace('packageName: com.saldovault.app;', 'packageName: foreign.app;')}))
+    bad_binding('label-without-role', lambda r: r['focus']['children'].remove(next(c for c in r['focus']['children'] if c['class'] == 'android.widget.Button')))
+    bad_binding('not-actual-focused-opener', lambda r: r['focus'].update({'accessibilityFocused': False}))
+    return {'producerFilesValidated': 8, 'actualNativeProxyPositives': 5, 'directButtonModelPositive': 1, 'negativeControls': len(cases), 'refusals': cases, 'preactivationBindingPositive': 1, 'preactivationBindingNegatives': bindings, 'mountedIdentityFailureStillRejected': True, 'actualIdentities': list(found), 'scope': 'Actual retained JSON with pure native-property and recorded preactivation binding projection; no Kotlin compilation or native acceptance'}
+
+
+if __name__ == '__main__':
+    print(json.dumps({'sourceControls': source_controls(), 'observedRoleControls': observed_controls(), 'candidateSha256': sha(CANDIDATE), 'kotlinCompiled': False, 'nativeExecuted': False}, indent=2))

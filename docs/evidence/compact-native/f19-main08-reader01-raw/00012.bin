@@ -1,0 +1,3 @@
+def loopback_endpoint(serial):
+    match = re.fullmatch(r"127\.0\.0\.1:([0-9]+)", serial)
+    return match is not None and 1024 <= int(match[1]) <= 65535

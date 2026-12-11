@@ -1,0 +1,6 @@
+def restoration_verified(guard, preimage, run_id):
+    return (isinstance(guard, dict) and isinstance(preimage, dict)
+            and preimage.get("runId") == run_id and guard.get("walletUnchanged") is True
+            and isinstance(guard.get("before"), str)
+            and re.fullmatch(r"[0-9a-f]{64}", guard["before"]) is not None
+            and guard["before"] == guard.get("after") == preimage.get("fingerprint"))

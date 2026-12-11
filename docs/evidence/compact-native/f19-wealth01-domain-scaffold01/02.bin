@@ -1,0 +1,15 @@
+package com.saldovault.core
+
+import java.time.Instant
+
+enum class ManualAssetKind { PROPERTY, INVESTMENT, DEPOSIT, GOLD, OTHER }
+
+data class ManualAssetHeader(
+    val id:String,val name:String,val kind:ManualAssetKind,val currency:Currency,
+    val costBasisMinor:Long?=null,val units:String?=null,val unitLabel:String?=null
+)
+
+object ManualAssets {
+    // Temporary TDD scaffold: Root must observe assertion RED before replacing this no-op.
+    internal fun valuationEntry(header:ManualAssetHeader,currentMinor:Long,newMinor:Long,journalId:String,operationKey:String,effectiveAt:Instant,evidenceId:String?=null):JournalEntry? = null
+}

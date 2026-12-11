@@ -1,0 +1,31 @@
+def adb(*args, data=None, missing_ok=False):
+    began=stage_started=time.monotonic();stage="identity";identity_ms=None
+    try:
+        guard_boot_identity()
+        identity_ms=round((time.monotonic()-stage_started)*1000)
+        stage="command";stage_started=time.monotonic()
+        result = subprocess.run([str(ADB), "-s", SERIAL, *args], input=data,
+                                capture_output=True, timeout=30, env=ADB_ENV)
+        if missing_ok and result.returncode and b"No such file" in result.stderr + result.stdout:
+            return b""
+        if (missing_ok and result.returncode == 0 and len(args) == 5
+                and args[:4] == ("exec-out", "run-as", PACKAGE, "cat") and not result.stderr
+                and result.stdout.rstrip(b"\r\n") == f"cat: {args[4]}: No such file or directory".encode("utf-8")):
+            # exec-out can omit the remote exit status; confirm absence through shell.
+            try:
+                adb("shell", "run-as", PACKAGE, "ls", args[4])
+            except subprocess.CalledProcessError as error:
+                if (error.returncode == 1 and (error.stdout + error.stderr).rstrip(b"\r\n")
+                        == f"ls: {args[4]}: No such file or directory".encode("utf-8")):
+                    return b""
+                raise
+        result.check_returncode()
+        return result.stdout
+    except (subprocess.CalledProcessError,subprocess.TimeoutExpired) as error:
+        def output(value):
+            return (value.decode("utf-8",errors="replace") if isinstance(value,bytes) else str(value or ""))[:4000]
+        now=time.monotonic()
+        error.add_note(json.dumps({"stage":stage,"elapsedMs":round((now-stage_started)*1000),"totalElapsedMs":round((now-began)*1000),
+            "identityElapsedMs":identity_ms,"stdout":output(error.stdout),"stderr":output(error.stderr),"serial":SERIAL,
+            "adbServerSocket":(ADB_ENV or os.environ).get("ADB_SERVER_SOCKET","default")},ensure_ascii=False))
+        raise

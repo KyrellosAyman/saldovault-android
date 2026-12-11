@@ -1,0 +1,102 @@
+"""Combined F03 and FX five-profile presentation; only completed frozen artifacts may run."""
+from pathlib import Path
+import hashlib, io, json, re, subprocess, sys
+from PIL import Image
+
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+root = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev = root / 'docs/evidence/compact-native'
+prefix = [r'C:\Users\User\AppData\Local\Android\Sdk\platform-tools\adb.exe', '-P', '5071', '-s', '127.0.0.1:18711']
+
+def adb(*args):
+    return subprocess.check_output(prefix + list(args), timeout=40)
+
+def identity():
+    assert adb('shell', 'getprop', 'ro.boot.qemu.avd_name').strip() == b'SaldoVault_CompactEntry_API36'
+
+def export(remote_root, label, flat=False):
+    out = ev / label
+    out.mkdir(exist_ok=False)
+    records = []
+    paths = adb('exec-out', 'run-as', 'com.saldovault.app', 'find', remote_root, '-type', 'f').decode('utf-8').splitlines()
+    for remote in paths:
+        rel = Path(remote).relative_to(remote_root)
+        assert rel.parts and '..' not in rel.parts and not rel.is_absolute()
+        if flat and not (rel.parts[0] == label or rel.name.startswith(label + '-')):
+            continue
+        raw = adb('exec-out', 'run-as', 'com.saldovault.app', 'cat', remote)
+        dest = out / rel
+        if dest.suffix == '.json':
+            json.loads(raw)
+        elif dest.suffix == '.png':
+            with Image.open(io.BytesIO(raw)) as image:
+                image.verify()
+        elif dest.suffix in ('.txt', '.xml'):
+            raw.decode('utf-8')
+        else:
+            raise AssertionError('Unexpected original type: ' + str(rel))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(raw)
+        records.append({'path':str(dest.relative_to(root)).replace('\\','/'), 'sha256':hashlib.sha256(raw).hexdigest(), 'bytes':len(raw)})
+    assert records
+    (out/'manifest.json').write_text(json.dumps(records, indent=2)+'\n', encoding='utf-8')
+
+def run(label, classes, count, remote, args=(), flat=False):
+    identity()
+    assert re.fullmatch('[a-z0-9-]{1,24}', label)
+    log = ev / (label + '.log')
+    assert not log.exists()
+    with log.open('wb') as stream:
+        result = subprocess.run(prefix + ['shell','am','instrument','-w','-r','-e','evaluationLabel',label,*args,'-e','class',classes,'com.saldovault.app.test/com.saldovault.app.VaultTestRunner'], stdout=stream, stderr=subprocess.STDOUT)
+    if remote is not None:
+        export(remote if flat else remote+'/'+label, label, flat)
+    summary = ev / (label + '.json')
+    subprocess.run([sys.executable,'scripts/summarize_android.py',str(log),'--output',str(summary)],cwd=root,check=True)
+    record = json.loads(summary.read_text(encoding='utf-8'))
+    assert result.returncode == 0 and record['expected'] == count and record['completed_cases'] == count and record['all_passed'], record
+    print(label, 'PASS', count, flush=True)
+
+import datetime,shlex,time
+
+def mutate(*args):identity();return adb('shell',*args)
+def snapshot():
+    values=dict(x.split('=',1)for x in adb('shell','settings','list','system').decode().splitlines()if '='in x)
+    return {'wm':{x:adb('shell','wm',x).decode().strip()for x in ['size','density','user-rotation','fixed-to-user-rotation']},'system':{k:{'exists':k in values,'value':values.get(k)}for k in ['font_scale','accelerometer_rotation','user_rotation']},'reader':adb('shell','settings','get','secure','enabled_accessibility_services').decode().strip(),'uid':adb('shell','id').decode().strip()}
+def store(name,data):
+    p=ev/name;assert not p.exists();p.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
+def bindings():
+    identity()
+    for row in pins['files']:assert hashlib.sha256((root/row['path']).read_bytes()).hexdigest()==row['sha256'],row['path']
+    for package,artifact in [('com.saldovault.app','app/build/outputs/apk/debug/app-x86_64-debug.apk'),('com.saldovault.app.test','app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')]:
+        path=adb('shell','pm','path',package).decode().strip();assert path.startswith('package:/data/app/')and path.endswith('/base.apk')
+        assert adb('shell','sha256sum',path[8:]).decode().split()[0]==hashlib.sha256((root/artifact).read_bytes()).hexdigest()
+identity();pins=json.loads((ev/'f03-integration-pins01.json').read_text(encoding='utf-8'));bindings();before=snapshot()
+assert before['wm']=={'size':'Physical size: 540x1200','density':'Physical density: 210','user-rotation':'free','fixed-to-user-rotation':'default'},before
+assert before['system']['font_scale']=={'exists':True,'value':'1.0'} and before['reader']=='null'and before['uid'].startswith('uid=2000(')
+store('f03-layout-before01.json',before)
+primary=None;cleanup=[]
+try:
+    for font,label,size,density,land in [('1.0','f03-rates-normal01','540x1200','210',False),('2.0','f03-rates-large01','540x1200','210',False),('1.4','f03-rates-14001','540x1200','210',False),('1.4','f03-rates-compact01','480x1000','240',False),('1.4','f03-rates-land01','540x1200','210',True)]:
+        bindings();mutate('wm','size','reset'if size=='540x1200'else size);mutate('wm','density','reset'if density=='210'else density)
+        mutate('wm','fixed-to-user-rotation','enabled');mutate('wm','user-rotation','lock','1'if land else'0');mutate('settings','put','system','font_scale',font)
+        assert adb('shell','settings','get','system','font_scale').decode().strip()==font
+        assert adb('shell','wm','user-rotation').decode().strip()=='lock '+('1'if land else'0')
+        store(label+'-profile.json',snapshot())
+        run(label,'com.saldovault.app.F15NativeBaselinePhase#missingFreshStaleFallbackBusyAndCurrencyCancelPreserveCompactWallet',1,'files/qa-f15-baseline')
+        expected=(1200,540)if land else tuple(map(int,size.split('x')))
+        pngs=list((ev/label).rglob('*.png'));assert pngs
+        for image_path in pngs:
+            with Image.open(image_path)as image:assert image.size==expected,(image_path,image.size,expected)
+        obs=json.loads(next((ev/label).rglob('observations.json')).read_text(encoding='utf-8'));assert obs['fontScale']==float(font) and obs['cells']==16 and not obs['findings']
+        print(label,'dimensions',expected,'cells16 verified',flush=True)
+except BaseException as error:primary=repr(error);raise
+finally:
+    def attempt(name,fn):
+        try:fn()
+        except BaseException as error:cleanup.append({'action':name,'failure':repr(error)})
+    for command in [('wm','size','reset'),('wm','density','reset'),('wm','user-rotation','free'),('wm','fixed-to-user-rotation','default')]:attempt(' '.join(command),lambda c=command:mutate(*c))
+    for name,row in before['system'].items():
+        attempt('restore '+name,lambda n=name,r=row:mutate('settings '+('put system '+n+' '+shlex.quote(r['value'])if r['exists']else'delete system '+n)))
+    after=snapshot();store('f03-layout-restored01.json',{'before':before,'after':after,'matchesOriginal':before==after,'primaryFailure':primary,'cleanupErrors':cleanup})
+    if primary is None:assert before==after and not cleanup

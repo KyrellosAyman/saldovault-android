@@ -1,0 +1,55 @@
+{
+  "status": "RED_missing_database_witness_reproduced",
+  "controls": [
+    "direct-known-main-lf",
+    "direct-known-main-crlf",
+    "direct-known-main-with-sidecars"
+  ],
+  "red": [
+    {
+      "probe": "empty",
+      "acceptedFiles": [],
+      "claimedNoBudgetDbOrSidecars": true
+    },
+    {
+      "probe": "missing-main",
+      "acceptedFiles": [
+        "databases/foreign.db",
+        "databases/saldovault.db-wal"
+      ],
+      "claimedNoBudgetDbOrSidecars": true
+    },
+    {
+      "probe": "foreign-only",
+      "acceptedFiles": [
+        "databases/foreign.db"
+      ],
+      "claimedNoBudgetDbOrSidecars": true
+    },
+    {
+      "probe": "sidecar-only",
+      "acceptedFiles": [
+        "databases/saldovault.db-shm",
+        "databases/saldovault.db-wal"
+      ],
+      "claimedNoBudgetDbOrSidecars": true
+    },
+    {
+      "fullMain": "empty",
+      "consumedAllThreeActualProbes": true,
+      "actualAdmissionCalls": 12,
+      "files": [
+        [],
+        [],
+        []
+      ],
+      "databaseFileSetExactlyRestored": true,
+      "restorationStatus": "verified",
+      "passingPacket": true
+    }
+  ],
+  "actualBudgetFilesMainAdmissionAndRestore": true,
+  "allThreePositiveProbesConsumedAndExactlyEqual": true,
+  "lfAndCrlfMainWitnessPositives": true,
+  "rawRetainedBeforeDecodeAndRefusal": true
+}

@@ -1,5 +1,17 @@
 # Statistics hierarchy, UX-E27
 
+Compact integration from cdd0bcaf with d6e48781 now passes the native14 and
+reader14 producers on the original 09d wallet. Build14 changes tests only; the
+application APK remains byte-identical to the F03 checkpoint. Both font sizes
+cover four language/theme modes, exact totals, scope retention and actual
+TalkBack traversal. Independent native and reader reviews pass, with exact
+wallet and OS restoration. The [integration checkpoint15](evidence/compact-native/f03-statistics-integration-acceptance15.json)
+records 96 amount checks, 112 screenshots covered by 20 inspected unique pixel
+hashes, and 604 ordered hardware requests. Native13 remains failed; its precise
+IME race is unconfirmed. The owner’s acceptance53 and older checkpoints below
+retain their own source and fixture scopes. The user request continues the
+remaining 17 design passes, including UX-F20's separate CSV/PDF scope.
+
 ## 29 October 2026 continuation
 
 The separate `ux01-native-audit` worktree resumes from merged main `a8f74bb2`.
@@ -74,3 +86,21 @@ Final418 normal Maestro421 passes159 seconds. Current bilingual journeys exercis
 The first income-color ink moves upward280–432 pixels in all eight original overview comparisons against the baseline. This measures result position, not reading speed or general usability. Specific disabled-label core colors are present in all eight final invalid-date originals, with contrast at least5.506:1 against their backgrounds. This is a specific label check, not a whole-app contrast audit. See [position424](evidence/ux01-editors/statistics-position424.json), [disabled-label424](evidence/ux01-editors/statistics-disabled-contrast424.json), [pins418](evidence/ux01-editors/statistics-pins418.json) and [static418](evidence/ux01-editors/statistics-static418.json).
 
 Full UI/accessibility/keyboard/landscape/device and financial-report acceptance, the original306 ANR, speech/OAuth and independent final-release gates remain open. No owner-signed25 APK, tag or release is published. After this current check is recorded and committed, work will pause at the owner's explicit request; no next ticket will start.
+
+## Compact worktree checkpoint history
+
+Full UI/accessibility/keyboard/landscape/device and financial-report acceptance, the original306 ANR, speech/OAuth and independent final-release gates remain open. No owner-signed25 APK, tag or release is published.
+
+On 27 October the owner resumed the complete F01 feature in an isolated worktree.
+The archived418 product/test hashes were verified before installation on the fresh
+`SaldoVault_Compact_API36` AVD, serial18620, using the supported software renderer.
+The synthetic page survey passes1/1 in127.855s with116 originals. At200% text the
+owning Statistics method passes1/1 in51.779s, preserving its wallet fingerprint;
+the bilingual Maestro journey passes1/1 in391s. Six GUI and16 native originals
+are retained; four selected native originals have been inspected. This is clean
+bounded enlarged-runtime evidence on a different renderer/fixture, not a cause
+or repair claim for422/429/306. First-boot Bluetooth crashes are retained separately;
+the captured window contains no SaldoVault ANR/crash or system watchdog. No exact
+whole-wallet fingerprint was taken independently around that GUI run. See
+`evidence/compact-native/statistics-large.json`, the Maestro result and raw event
+and crash logs. Whole UX-01 remains open; UX-02 is selected next.

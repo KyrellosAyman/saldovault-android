@@ -1,0 +1,41 @@
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from datetime import datetime,timezone
+import argparse,types,hashlib,json,re,os
+
+args=argparse.ArgumentParser();args.add_argument('--phase',choices=['before','after'],required=True);args=args.parse_args()
+root=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation');ev=root/'docs/evidence/compact-native'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+source=Path('D:/_Personal_Apps/SaldoVault/artifacts/compact-statistics-native13.py');raw=source.read_bytes()
+assert sha(raw)=='27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2'
+c=types.ModuleType('f17_runtime_observe12');c.__file__=str(source);sys.modules[c.__name__]=c
+exec(compile(raw,str(source),'exec'),c.__dict__);q=c.q
+pinsraw=(ev/'f17-integration-pins12.json').read_bytes();assert sha(pinsraw)=='9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837'
+pins=json.loads(pinsraw);assert len(pins['files'])==305
+out=ev/('f17-runtime12-retry05-'+args.phase+'02');out.mkdir(exist_ok=False)
+def save(name,value):
+    data=value if isinstance(value,bytes) else (json.dumps(value,indent=2)+'\n').encode()
+    with (out/name).open('xb') as f:f.write(data);f.flush();os.fsync(f.fileno())
+    assert (out/name).read_bytes()==data
+q.bindings(pins)
+activity=q.adb('shell','dumpsys','activity');save('activity.txt',activity)
+idle=c.activity_state(activity);assert idle['inactive']
+os_snapshot=q.snapshot()
+historical=json.loads((ev/'f18-reader05-a5c6af43-021b-4010-bb6a-0fe93a3720a7/environment-restored.json').read_bytes())
+assert os_snapshot==historical['before']==historical['after']
+save('original-os.json',os_snapshot)
+package=q.adb('shell','dumpsys','package','com.saldovault.app');save('package.txt',package)
+uid_raw=q.adb('shell','run-as','com.saldovault.app','id','-u');save('app-uid.txt',uid_raw)
+assert re.fullmatch(rb'\d{4,6}\r?\n?',uid_raw)
+uid=uid_raw.strip().decode('ascii');assert int(uid)>=10000
+app_ids=re.findall(rb'(?m)^\s*appId=(\d+)\r?$',package);assert app_ids==[uid.encode('ascii')]
+help_=q.adb('shell','logcat','--help');save('logcat-help.txt',help_);assert b'--uid' in help_
+crash=q.adb('shell','logcat','-b','crash','-d','-v','threadtime','--uid='+uid);save('app-crash.txt',crash)
+exits=q.adb('shell','dumpsys','activity','exit-info','com.saldovault.app');save('app-exit-info.txt',exits)
+assert b'ACTIVITY MANAGER PROCESS EXIT INFO' in exits and b'Unknown command' not in exits
+epoch=q.adb('shell','date','+%s');save('device-epoch.txt',epoch);assert re.fullmatch(rb'\d{10}\r?\n?',epoch)
+save('observation.json',{'atUtc':datetime.now(timezone.utc).isoformat(),'phase':args.phase,'scope':'Read-only UID-filtered crash and package exit observations, complete native inactivity and exact historical OS; no log clearing or native test dispatch','appUid':int(uid),'deviceEpochSeconds':int(epoch.strip()),'all305LocalAndInstalledBindingsMatch':True,'historicalOriginalOSExact':True,'nativeInactive':idle,'appCrashSha256':sha(crash),'appExitInfoSha256':sha(exits),'selectedNativeDispatchedByObserver':False})
+print(json.dumps({'observation':args.phase,'appUid':int(uid),'crashBytes':len(crash),'exitInfoBytes':len(exits),'originalOS':'exact','nativeInactive':True}))

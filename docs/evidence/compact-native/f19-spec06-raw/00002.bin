@@ -1,0 +1,79 @@
+import hashlib
+import json
+from pathlib import Path
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT/'docs/evidence/compact-native'
+PREP = ART/'f19-baseline-controller06'
+def sha(raw): return hashlib.sha256(raw).hexdigest()
+def bound(path):
+    raw = path.read_bytes()
+    return {'path':str(path), 'bytes':len(raw), 'sha256':sha(raw)}
+result = json.loads((HOME/'results.json').read_bytes())
+assert result['status'] == 'pass' and len(result['freshActualMainCases']) == 4 and not result['forbiddenExternalCalls']
+assert result['currentLocalBindingsMatchedBefore'] == result['currentLocalBindingsMatchedAfter'] == 305
+positives = [r for r in result['freshActualMainCases'] if r['case'] == 'positive']
+negatives = [r for r in result['freshActualMainCases'] if r['case'] == 'resolver-header']
+assert len(positives) == len(negatives) == 2
+assert all(r['realExclusiveCreations'] == 111 and r['restoration']['restorationStatus'] == 'verified' for r in positives)
+assert all(r['nativeInvocations'] == ['wallet','wallet'] and r['restoration']['restorationStatus'] == 'verified' for r in negatives)
+protocol_path = EV/'f19-launcher-protocol02/readback.json'
+protocol = json.loads(protocol_path.read_bytes())
+assert sha(protocol_path.read_bytes()) == '9d2e092719dd503a42220c7c8b19c144fc646f7dc3d42b6481218aa6d9fd8705'
+assert protocol['argv'][5:] == ['shell','cmd','package','resolve-activity','--components','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','com.saldovault.app']
+raw = (protocol_path.parent/'resolve-components-launcher.stdout').read_bytes()
+assert raw == (PREP/'fixtures/components.stdout').read_bytes() == b'com.saldovault.app/.MainActivity\r\n'
+assert sha(raw) == protocol['stdoutSha256'] == 'a9d663da724c507ec054987ce78e0073d8c8e7b9d0061526113772d97d88a9cd'
+assert protocol['returncode'] == 0 and protocol['stderrBytes'] == 0
+assert (protocol_path.parent/'resolve-components-launcher.stderr').read_bytes() == b''
+assert protocol['controllerSha256'] == result['controllerSha256']
+source = ART/'compact-f19-baseline06.py'
+assert sha(source.read_bytes()) == result['controllerSha256']
+receipt = json.loads((PREP/'receipt.json').read_bytes())
+assert sha((PREP/'receipt.json').read_bytes()) == result['receiptSha256']
+postflight = EV/'f19-baseline05-root-after01/readback.json'
+assert sha(postflight.read_bytes()) == '23228cad54ebb27d90e1df03b0cfc35ad1adb4150a250826d700323ad24da2af'
+report = {
+    'review':'WEALTH-01 Task1 / UX-F19 external More baseline controller SPEC06',
+    'date':'2026-10-30', 'status':'pass', 'findings':[],
+    'controller':bound(source), 'library':bound(ART/'compact-f19-client-library05.py'),
+    'publishedPreparationReceipt':bound(PREP/'receipt.json'),
+    'plan':bound(ROOT/'docs/superpowers/plans/2026-10-29-wealth01-manual-valuations.md'),
+    'design':bound(ROOT/'docs/superpowers/specs/2026-10-29-wealth01-manual-valuations-design.md'),
+    'reviewedDelta':'Exact predecessor05 bytes with only --brief to --components and f19-baseline05- to f19-baseline06- replacements. Unchanged strict component allowlist and exact library05 bytes. No product/test/build-input change.',
+    'contractReview':[
+        'Task1 captures only the initial original EN/light/font1 More viewport. Source groups/dispatch/global F19 absence are pinned; selected route and ordered visible prefix are required separately. No entire-menu or full-paint claim.',
+        'Only w0/w8 read-only wallet jobs execute. Exact7165-byte raw equality, semantic equality, positive known-main database and equal file sets remain required. No financial replay.',
+        'Actual current run-as numeric user0 UID is retained before comparison to actual appId/debuggable/user0 package and focused native window. All305 local and installed identities are checked through qualified helpers; installed checks here use virtual external I/O.',
+        'Fresh owned enabled visible ancestor path, 48dp native target bounds, current matching focused window, IME absence and fresh tree precede the single route tap. Every capture retains raw tree/window/PNG and rejects unexpected dimensions.',
+        'Every launched client is registered before its first wait. Pending/unknown completion and incomplete/active target independently fence later native/OS actions. Exact first errors remain primary; no kill/terminate or timeout replay.',
+        'Restoration retains same-value font write, final wallet, OS/known-main/local/installed comparisons and final owned-client refresh; original error prevents packet success.'
+    ],
+    'protocolProvenance':{
+        'originalMismatchFound':'Protocol01 used package-only resolution; candidate also specifies MAIN/LAUNCHER. This was disclosed before publication.',
+        'resolution':'Root retained a new read-only exact-argv protocol02 query; independently verified argv, zero exit, empty stderr, controller binding and byte-exact equality to the existing34-byte fixture. Original preparation/protocol01 remain immutable.',
+        'exactArgvReceipt':bound(protocol_path),
+        'exactArgvRaw':bound(protocol_path.parent/'resolve-components-launcher.stdout'),
+        'failedActual05Header':bound(PREP/'fixtures/brief-failed.stdout'),
+        'supportedModeHelp':bound(PREP/'fixtures/package-help.stdout'),
+        'sourceScopes':'Current resolver/package/UID/wallet/DB/OS/inactivity originals are retained. Full focused-window, Activity launch, initial Records XML and PNG use same-image historical calibration. More XML in offline positives is synthetic. Current post-launch full-window/More XML/pixels remain pending Root retry.'
+    },
+    'freshVerification':{
+        k:result[k] for k in ['manifestEntriesRehashed','fixturePinsRehashed','producerClosureEntriesRehashed','historical05ManifestEntriesRehashed','currentLocalBindingsMatchedBefore','currentLocalBindingsMatchedAfter']
+    },
+    'focusedActualMainCases':[{'case':r['case'],'newline':r['newline'],'exclusiveRealFiles':r['realExclusiveCreations'],'nativeInvocations':r['nativeInvocations'],'restorationStatus':r['restoration']['restorationStatus'],'error':r['error']} for r in result['freshActualMainCases']],
+    'freshControlScope':'Four complete actual-main executions: current raw positive and original actual05 header refusal at LF/CRLF. Actual admit/wallet/restore/exclusive writers retained; only external SDK/process I/O virtual. All imported roots/store TempDir-fenced, real source/evidence scans forbidden and zero external calls. Positive APK bytes are synthetic within TempDir.',
+    'carriedVerification':{'notRerunByReviewer':True,'preparation06':receipt['freshVerification'],'predecessor05':receipt['carriedRehashedNotFresh'],'method':'Independently rehashed313 current manifest entries,17 fixture pins,12 retained producer snapshots and854 historical05 manifest entries. Full05 matrices and remaining06 bounded controls are retained evidence, not fresh SPEC06 execution.'},
+    'priorActual05Scope':{'rootPostflight':bound(postflight),'qualification':'Original05 resolver refusal occurred before launch/tap/pixels. Root postflight reports two successful exact raw/parsed wallets, verified OS/DB restoration, both clients naturally completed,305 local/installed matches and complete native inactivity. This failed More baseline remains failed.'},
+    'reviewHarnessCorrection':'First review attempt passed four cases then raised KeyError on optional bytes absent from BUILD12 pin rows. Original script and failure retained. Version02 requires SHA256 for every row and size where provided; all four cases reran and final305 rehash passed. A shell-quoted preparation refused at parse time before execution; saved Python preparation avoided nesting.',
+    'evidence':[bound(HOME/name) for name in ['results.json','review_controls.py','review_controls02.py','attempt01-failure.txt','prepare_retry02.py','publish_review.py']],
+    'nativeDispatchAllowed':False,'nativeAcceptance':False,'installedDeviceClaim':False,
+    'nextGate':'Fresh QUALITY06 of these exact bytes, then Root-only archive/admission and one actual baseline retry. Independently inspect original current full-window/XML/PNG before accepting Task1.',
+    'limits':'No reviewer SDK/UI/native/process/build/Git/source/HTML/producer mutation. No full-matrix rerun, full-list painting, scrolling, financial/editor/reader/persistence, hardware or release acceptance.'
+}
+path = ART/'f19-baseline-spec06.json'
+with path.open('xb') as stream: stream.write((json.dumps(report,indent=2)+'\n').encode())
+assert json.loads(path.read_bytes()) == report
+print(json.dumps({'path':str(path),'sha256':sha(path.read_bytes()),'status':report['status'],'findings':0}))

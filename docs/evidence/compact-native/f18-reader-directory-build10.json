@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-29T16:36:12.686558+00:00",
+  "scope": "Reviewed trusted files-base canonicalization and native directory diagnostic; test-only compilation; actual reader unverified",
+  "exitCode": 0,
+  "duration": "3m 59s",
+  "all300SourceInputsMatch": true,
+  "sourcePins": "f18-source-pins10.json",
+  "productionAPKUnchanged": true,
+  "tasks": [
+    ":app:assembleDebugAndroidTest",
+    ":app:lintDebug"
+  ],
+  "compilerExecutionStrategy": "in-process",
+  "log": {
+    "path": "docs/evidence/compact-native/f18-reader-directory-build10.log",
+    "sha256": "44cf2a2d3fc0f5af13ccf3516aad9c338dffdb27b5e9e7297c8a7e68240229f2"
+  },
+  "lint": {
+    "Warning": 21
+  },
+  "files": [
+    {
+      "path": "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+      "sha256": "c41924ebff214ee808167bcb42a35e23d43d29adbb612474e5410bb0a45b3266",
+      "bytes": 180549365
+    },
+    {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "sha256": "0d16e0f75b5b7f13f254675773993ef72273063ab64a0d8906c7e42f7e26b41c",
+      "bytes": 13508447
+    }
+  ],
+  "nativeExecuted": false,
+  "jvmExecuted": false
+}

@@ -1,0 +1,79 @@
+"""Changed BUILD18 admission/install refusal branches; no native or SDK calls."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from contextlib import ExitStack
+from unittest.mock import patch
+import builtins
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import subprocess
+import uuid
+
+HOME=Path(__file__).parent
+spec=importlib.util.spec_from_file_location('build18_virtual_base',HOME/'selfcheck18.py')
+s=importlib.util.module_from_spec(spec);spec.loader.exec_module(s)
+
+def fenced_fixture():
+    raise AssertionError('Use the bounded context below')
+
+def main():
+    def deny(*a,**k):raise AssertionError('Real subprocess forbidden')
+    checks=[]
+    with ExitStack() as processes:
+        for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):processes.enter_context(patch.object(subprocess,name,side_effect=deny))
+        for state in ('pending','unknown','completed'):s.scenario('installer','wait',operation='install',state=state)
+        s.scenario('json','wait',operation='native',state='pending',error_type=SystemExit)
+        with TemporaryDirectory(prefix='build18-admission-') as temp,ExitStack() as guards:
+            allowed=Path(temp).resolve();real_io=io.open;real_builtin=builtins.open;real_os=os.open;real_mkdir=Path.mkdir
+            def guarded(original,path,mode='r',*a,**k):
+                if not isinstance(path,int) and any(flag in mode for flag in 'wax+'):assert Path(path).resolve().is_relative_to(allowed)
+                return original(path,mode,*a,**k)
+            def opened_os(path,flags,*a,**k):
+                if flags & (os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_APPEND):assert Path(path).resolve().is_relative_to(allowed)
+                return real_os(path,flags,*a,**k)
+            def mkdir(path,*a,**k):assert path.resolve().is_relative_to(allowed);return real_mkdir(path,*a,**k)
+            guards.enter_context(patch.object(io,'open',lambda *a,**k:guarded(real_io,*a,**k)))
+            guards.enter_context(patch.object(builtins,'open',lambda *a,**k:guarded(real_builtin,*a,**k)))
+            guards.enter_context(patch.object(os,'open',opened_os));guards.enter_context(patch.object(Path,'mkdir',mkdir))
+            m=s.load('installer');root,art,p,_=s.fixture(m,allowed,'installer')
+            # These would touch the published area unless every write route is fenced before setup.
+            outside=HOME/'must-never-exist18'
+            routes=[lambda:outside.write_bytes(b'x'),lambda:outside.write_text('x'),lambda:builtins.open(outside,'w'),
+                lambda:io.open(str(outside),'a'),lambda:os.open(str(outside),os.O_CREAT|os.O_WRONLY)]
+            for action in routes:
+                try:action()
+                except AssertionError:checks.append('all-mode-write-route-refused')
+                else:raise AssertionError('Write fence bypass')
+            assert not outside.exists()
+            cases=[('f19-wealth01-strict-tests-adoption18.json','spec',lambda d:d.update(specAccepted=False)),
+                ('f19-wealth01-strict-tests-adoption18.json','quality',lambda d:d.update(qualityAccepted=False)),
+                ('f19-wealth01-strict-source-pins18.json','source-count',lambda d:d['files'].pop()),
+                ('f19-wealth01-strict-source-pins18.json','extra-production-delta',lambda d:next(row for row in d['files'] if row['path'].endswith('/VaultDatabase.kt')).update(sha256='0'*64)),
+                ('f19-wealth01-strict-build-validation18.json','fresh-jvm-credit',lambda d:d['jvmPriorReused']['app'].update(freshExecutedIn18=True)),
+                ('f19-wealth01-strict-build-validation18.json','failed-lint',lambda d:d['lintSeverities'].update(Error=1)),
+                ('f19-wealth01-strict-build18.json','failed-build',lambda d:d.update(returncode=1)),
+                ('f19-wealth01-strict-build18.json','production-rebuild-argv',lambda d:d['argv'].insert(4,':app:assembleDebug'))]
+            for name,label,edit in cases:
+                path=m.c.BASE_EV/name;original=path.read_bytes();data=json.loads(original);edit(data);s.write(path,data)
+                for row in p['metadata']:
+                    if row['path']=='docs/evidence/compact-native/'+name:row.update(bytes=path.stat().st_size,sha256=s.digest(path.read_bytes()))
+                s.write(m.PROFILE,p);m.PROFILE_SHA=s.digest(m.PROFILE.read_bytes())
+                try:m.profile18_data()
+                except AssertionError:checks.append(label)
+                else:raise AssertionError('Malformed profile accepted: '+label)
+                s.write(path,original)
+                for row in p['metadata']:
+                    if row['path']=='docs/evidence/compact-native/'+name:row.update(bytes=len(original),sha256=s.digest(original))
+                s.write(m.PROFILE,p);m.PROFILE_SHA=s.digest(m.PROFILE.read_bytes());assert m.profile18_data()==p
+    report=dict(status='pass',realSDKCalls=0,rootWrites=0,checks=checks,mainScenarios=s.RESULTS)
+    destination=HOME/('selfcheck18-extra02-'+str(uuid.uuid4())+'.json')
+    with destination.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',checks=len(checks),scenarios=len(s.RESULTS),report=str(destination),sha256=hashlib.sha256(destination.read_bytes()).hexdigest())))
+
+if __name__=='__main__':main()

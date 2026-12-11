@@ -1,0 +1,116 @@
+{
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T11:24:07.730274+00:00",
+  "phase": "independent_remediated_production_goal_card_spec_review",
+  "verdict": "source_spec_approved",
+  "blockingSourceSpecFindings": [],
+  "scope": "Source specification re-review only. Native red evidence remains red on predecessor6d1168. Current production49f369 has not been built, executed or visually accepted by this reviewer; no native-green claim.",
+  "reviewedEditorsSha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+  "sourcePins": {
+    "app/src/main/java/com/saldovault/app/Editors.kt": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "docs/evidence/compact-native/f18-editors-candidate02.kt.txt": "6d1168f77a21857e176b7b316945c7f6d48d666b9889227d0fdc0b2a67c87616",
+    "docs/evidence/compact-native/f18-editors-prechange01.kt.txt": "2a1ff84016aab58e37857e88d5e139e1a95dfd78881e3ed83e9c68e8e0956ce0",
+    "docs/evidence/compact-native/f18-goal-card-change02.json": "62f3ddc612afbb68ed32bad8f6a14ab6137ca873b533a98bf5ba15f891d5779e",
+    "docs/evidence/compact-native/f18-goal-card-spec-review01.json": "328b579a45c48f8aeeff89b79d23d230260c57effbfeff466b70f100fe939708",
+    "docs/evidence/compact-native/f18-goals-source03-review.json": "68519f67b66500ea82ff2693c0d0452fef9d5408270a462e90d65ab6efb49c97",
+    "docs/evidence/compact-native/f18-account-native01-followup-packet.json": "72c0f8d2a58f2f4d4e01254f2470b82231c5c06e7432676175efa61a20aa1c0e",
+    "docs/evidence/compact-native/f18-root-accountless-red-postflight02.json": "fd4f0b71006f482121192788a240b3edaa5cdab3030623a77fa3398f8648ac66",
+    "docs/evidence/compact-native/f18-integration-pins02.json": "9093ec1125be0f340a610a74629395ba665ff09cf0da9afd27ddbf730c42214a",
+    "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "app/src/main/java/com/saldovault/app/Ui.kt": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+    "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+    "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+    "docs/superpowers/plans/2026-10-29-ux-f18-goals-history.md": "ede2fe9c2db50c791ff898b5f7a7c76b8515b3b61e5b06b5a28ff23a4543c78c"
+  },
+  "findingResolution": {
+    "id": "F18-SPEC-01",
+    "priorVerdict": "request_changes",
+    "resolution": "resolved_at_source",
+    "line": 258,
+    "oldGuard": "reviewFunding",
+    "newGuard": "account==null||reviewFunding",
+    "reason": "For active goals, absent or JSON-null account produces account=null through existing JSONObject.optional and now selects exact localized Review funding before current<allowance/Completed branches. The current-supported null/absent restore input is handled in presentation; no restore policy was changed.",
+    "warningSeparation": "The existing reviewFunding predicate remains false for account=null; the fallen-balance warning at267 is still guarded only by reviewFunding. Missing backing does not falsely claim that savings fell.",
+    "archivedBehavior": "The existing !archived gate at257 surrounds all active status selection, so archived cards do not receive Partial, Completed or active Review funding from this status row."
+  },
+  "criteriaReview": [
+    {
+      "criterion": "Explicit exact target, allocated existing savings and remaining in account currency",
+      "result": "source_conforms",
+      "evidence": "Lines254-256 retain all three localized labels and existing isolated money(Long,Currency) formatter. Goal allowance remains target; current remains allocated; Math.subtractExact computes integer minor-unit remaining."
+    },
+    {
+      "criterion": "Partial/completed only with backing context; underfunding requires review",
+      "result": "source_conforms",
+      "evidence": "Account=null selects Review funding. Existing account-underfunded reservations predicate selects Review funding before any progress status. For valid allocated range0..positive target, backed allocated<target selects Partial and allocated==target selects Completed. Existing account caption and allocation explanation remain."
+    },
+    {
+      "criterion": "Archived goals retain history and controls",
+      "result": "source_conforms",
+      "evidence": "Archived history caption, exact historical amounts, progress, account caption when present, explanatory text, Show archived and Edit/Archive/Restore remain byte-identical to predecessor. Archived cards have no active completion labels."
+    },
+    {
+      "criterion": "Budget and surrounding behavior preserved",
+      "result": "source_conforms",
+      "evidence": "Current raw bytes equal candidate02 with exactly one guard replacement. Against original prechange2a1ff, everything outside PlansPage, PlansPage prefix before the hoisted predicate and complete budget branch tail/actions are exact. Budget ratio and shared progress remain."
+    },
+    {
+      "criterion": "Largest supported target and zero allocation",
+      "result": "source_conforms_static_only",
+      "evidence": "For positive target<=Long.MAX_VALUE and0<=allocated<=target, subtraction lies in0..Long.MAX_VALUE. Target9223372036854775807 minus zero remains9223372036854775807. Existing decimal formatter yields92233720368547758.07; unchanged toDouble use is only progress fraction, not amount display. A Python Decimal oracle checked that boundary; production code was not executed."
+    },
+    {
+      "criterion": "No schema, financial policy, helper, dependency, font or privacy change",
+      "result": "source_conforms",
+      "evidence": "All298 non-Editors entries from integration-pins02 match current physical SHA256. SavingsPlans, repository restore, domain, test source03 and Ui are unchanged. The Ui hidden-amount route gate still excludes goals from its allowlist and blocks its content through AmountPrivacyNotice; editor gate also remains."
+    }
+  ],
+  "freshStaticVerification": {
+    "sentinel": "F18_SPEC02_EXACT_REMEDIATION_AND_PRESERVATION_OK",
+    "exitCode": 0,
+    "exactOneLineReplacement": true,
+    "allOtherCandidate02BytesIdentical": true,
+    "outsidePlansPageByteIdenticalToOriginalPrechange": true,
+    "budgetTailActionsByteIdenticalToOriginalPrechange": true,
+    "otherIntegrationFilesVerified": 298,
+    "mismatches": [],
+    "source03Unchanged": true,
+    "method": "Python standard-library raw-byte assertions, manifest SHA256 validation, direct branch review and decimal boundary oracle; no Kotlin/product execution."
+  },
+  "predecessorNativeRedEvidence": {
+    "packet": "docs/evidence/compact-native/f18-account-native01-followup-packet.json",
+    "postflight": "docs/evidence/compact-native/f18-root-accountless-red-postflight02.json",
+    "classification": "expected_missing_accountless_funding_status_red",
+    "selected": "com.saldovault.app.F18GoalsPhase#accountlessGoalsRequireFundingReviewInFourModes",
+    "firstCase": "accountless-full-en-dark",
+    "missingExactStatus": "Review funding",
+    "nativePassed": false,
+    "scope": "Read and SHA-bound coordinator receipts only. These describe completed predecessor native failure, three exact raw-wallet readbacks, all299 pins and restored OS. This review did not replay native execution, independently re-read wallet/OS, or extend red evidence to current production."
+  },
+  "source03CoverageReference": {
+    "sha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "independentReview": "docs/evidence/compact-native/f18-goals-source03-review.json",
+    "scope": "Prior source-only protocol review remains bound to unchanged producer. Its planned focused8/main36/baseline28 states per font are not runtime pass counts."
+  },
+  "reviewerActions": {
+    "ownedNewReceiptOnly": true,
+    "sourceEdits": 0,
+    "builds": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "controllerActions": 0,
+    "htmlEdits": 0,
+    "productTestsExecuted": 0
+  },
+  "notQualified": {
+    "currentProductionCompilation": false,
+    "nativeGreen": false,
+    "currentPaintOrBounds": false,
+    "persistedGoalJourney": false,
+    "historyJourney": false,
+    "TalkBackOrKeyboard": false,
+    "release": false
+  },
+  "remaining": "Coordinator owns fresh quality review, exact-candidate build03 and subsequent native green/paint plus other outstanding F18 acceptance. Source specification approval does not close those gates."
+}

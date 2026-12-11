@@ -40,6 +40,7 @@ class CategoryJourneyTest {
     private lateinit var scenario:ActivityScenario<MainActivity>
     private lateinit var before:VaultState
     private lateinit var fingerprint:String
+    private lateinit var postingPreimage:List<PostingRow>
     private val prefix="f14-${UUID.randomUUID()}"
     private fun findNative(node:android.view.accessibility.AccessibilityNodeInfo?,predicate:(android.view.accessibility.AccessibilityNodeInfo)->Boolean):android.view.accessibility.AccessibilityNodeInfo? {
         if(node==null)return null
@@ -91,19 +92,23 @@ class CategoryJourneyTest {
         check(android.os.Build.HARDWARE in listOf("ranchu","goldfish"))
         check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val owned=InstrumentationRegistry.getArguments().getString("f14OwnedAvd")
-        check(owned in setOf("SaldoVault_Categories_API36","SaldoVault_Accessibility_API36"))
+        check(owned in setOf("SaldoVault_Categories_API36","SaldoVault_Accessibility_API36","SaldoVault_CompactEntry_API36"))
         val actual=android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("getprop ro.boot.qemu.avd_name")).bufferedReader().use { it.readText().trim() }
         check(actual==owned) { "Category audit device identity mismatch" }
         kotlinx.coroutines.withTimeout(20000) { (context.applicationContext as VaultApp).scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach { it.join() } }
         instrumentation.uiAutomation.serviceInfo=instrumentation.uiAutomation.serviceInfo.apply { flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+        if(owned=="SaldoVault_CompactEntry_API36")check(repo.fingerprint()=="09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d")
         repo.seed();before=repo.snapshot();fingerprint=repo.fingerprint()
+        postingPreimage=repo.dao.entries().flatMap { it.postings }.sortedBy { it.id }
         val run=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
         require(Regex("[a-z0-9-]{1,24}").matches(run))
         val checkpoint=File(context.filesDir,"qa-f14/$run/${testName.methodName}/baseline.json")
         check(!checkpoint.exists());check(checkpoint.parentFile!!.mkdirs())
-        checkpoint.writeText(org.json.JSONObject().put("ownerPrefix",prefix).put("fingerprint",fingerprint).put("documents",org.json.JSONArray(before.documents.map {
+        val original=org.json.JSONObject().put("ownerPrefix",prefix).put("fingerprint",fingerprint).put("rawPostings",postingJson(postingPreimage)).put("documents",org.json.JSONArray(before.documents.map {
             org.json.JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt)
-        })).put("financialPreimage",org.json.JSONObject(String(repo.exportJson())).let { org.json.JSONObject().put("accounts",it.getJSONArray("accounts")).put("entries",it.getJSONArray("entries")) }).toString())
+        })).put("financialPreimage",org.json.JSONObject(String(repo.exportJson(),Charsets.UTF_8)).let { org.json.JSONObject().put("accounts",it.getJSONArray("accounts")).put("entries",it.getJSONArray("entries")) }).toString()
+        java.io.FileOutputStream(checkpoint).use { it.write(original.toByteArray(Charsets.UTF_8));it.fd.sync() }
+        check(checkpoint.readText(Charsets.UTF_8)==original)
         repo.setting("appLock","false");repo.setting("privacyScreen","false")
         scenario=ActivityScenario.launch(MainActivity::class.java)
     }
@@ -115,6 +120,7 @@ class CategoryJourneyTest {
         val cleanup=runCatching {
             try { repo.db.withTransaction {
             val current=repo.snapshot()
+            assertEquals("Category journey changed raw posting rows",postingPreimage,repo.dao.entries().flatMap { it.postings }.sortedBy { it.id })
             assertEquals("Category journey changed journals",before.entries,current.entries)
             before.accounts.forEach { row->assertEquals(row,current.accounts.single { it.id==row.id }) }
             val added=current.categoryRows().filter { c->before.categoryRows().none { it.id==c.id } }.map { it.id }.toSet()
@@ -134,8 +140,11 @@ class CategoryJourneyTest {
                 }
             } }
             val after=repo.fingerprint()
+            val afterPostings=repo.dao.entries().flatMap { it.postings }.sortedBy { it.id }
+            File(evidenceFolder(),"guard.json").writeText(org.json.JSONObject().put("before",fingerprint).put("after",after).put("rawPostingRowsUnchanged",postingPreimage==afterPostings).put("rawPostings",postingJson(afterPostings)).toString(2),Charsets.UTF_8)
             val run=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
             File(context.filesDir,"qa-f14/$run/${testName.methodName}/cleanup.json").writeText(org.json.JSONObject().put("before",fingerprint).put("after",after).put("exactWalletRestored",fingerprint==after).toString())
+            assertEquals(postingPreimage,afterPostings)
             assertEquals(fingerprint,after)
         }
         val closing=runCatching {
@@ -147,6 +156,7 @@ class CategoryJourneyTest {
         cleanup.exceptionOrNull()?.let { failure->closing.exceptionOrNull()?.let(failure::addSuppressed);throw failure }
         closing.getOrThrow()
     }
+    private fun postingJson(rows:List<PostingRow>)=org.json.JSONArray(rows.map { p->org.json.JSONObject().put("id",p.id).put("entryId",p.entryId).put("accountId",p.accountId).put("signedMinor",p.signedMinor).put("currency",p.currency).put("categoryId",p.categoryId?:org.json.JSONObject.NULL) })
     private fun categories(ar:Boolean,dark:Boolean) {
         runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(dark)"dark"else"light") }
         scenario.recreate()

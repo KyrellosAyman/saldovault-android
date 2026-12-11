@@ -1,0 +1,739 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T08:21:18.131315+00:00",
+  "status": "verified_within_declared_integration_scope",
+  "scope": "Combined compact branch plus F03/FX main a8f74bb2, Development25 debug on owned API36 x86_64 software-rendered CompactEntry emulator. Selected preserved-wallet regressions, Rates layouts, actual Capture/Privacy/Rates TalkBack at normal/200%, read-only GUI and exact raw-wallet/OS restoration. Whole UX-01, other17 design passes and independent final gates remain open.",
+  "git": {
+    "rootHead": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+    "mergeIncoming": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+    "mergeNotYetCommitted": true,
+    "newStatisticsMainFetchedOnly": "d6e48781c0c26887925e7d283f3ba498ea6433f5"
+  },
+  "binding": {
+    "currentPins": "f03-integration-pins10.json",
+    "pinsSha256": "98577d78efd8620005675b2af49af4f96a79d6fe924c1c58ebcef2cc099a47f8",
+    "currentInputsVerified": 297,
+    "sourcePins": "f03-source-pins08.json",
+    "sourceInputs": 279,
+    "productApkSha256": "1cc37c36500f74c1262ce13fbc1f2da0063055aff7428e874aad4fee46ef2b07",
+    "currentTest08ApkSha256": "7f0dab198190d6c4f158843e8e48102dc4e66dd62c8eea1b3f46f339c1794154",
+    "productUnchangedSinceBuild02": true,
+    "ratesMethodBodyByteIdenticalToTest06": true,
+    "historicalProducers": "Native03 uses test03; followup/layout05 use test05; Rates normal06/enlarged07 and GUI07 use test06; Capture/Privacy10 use test08. Changes between these test/host producers are individually reviewed. All production bytes are identical."
+  },
+  "buildAndJvm": {
+    "combinedBuild02": "BUILD SUCCESSFUL in7m48s",
+    "finalTestBuild08": "BUILD SUCCESSFUL in3m41s",
+    "jvm": {
+      "appFresh02": 67,
+      "coreExecuted01ReusedUnchanged02": 171,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "finalLint": {
+      "errors": 0,
+      "warnings": 21
+    }
+  },
+  "native": {
+    "normal03SelectedPasses": 18,
+    "normal03Readbacks": 3,
+    "normal03LaterLedgerFailureRetained": true,
+    "followup05Completions": 22,
+    "followup05SelectedMethods": 20,
+    "followup05Readbacks": 2,
+    "fourCalendarCallersChecked": true,
+    "privateFxCasesIncludedInNormal03": 11,
+    "noLiveFx": true,
+    "limits": "Each native review retains its selected methods, exact mode coverage and sampled originals. No aggregate unique-method or simultaneous-all-page claim."
+  },
+  "ratesLayout": {
+    "totals": {
+      "nativeMethodExecutions": 5,
+      "cells": 80,
+      "textChecks": 820,
+      "busyDisabledCells": 20,
+      "currencyCancelCells": 20,
+      "manifestEntries": 1015,
+      "PNGsDecodedAndDimensionsChecked": 1000,
+      "originalsVisuallyInspected": 16,
+      "otherOriginalsNotVisuallyInspected": 984
+    },
+    "profiles": [
+      "normal100%540x1200@210",
+      "large200%540x1200@210",
+      "140%540x1200@210",
+      "compact140%480x1000@240",
+      "landscape140%1200x540@210"
+    ],
+    "busyContrast": {
+      "source": {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+        "bytes": 58049
+      },
+      "sourceContract": "RatesPage uses readableButtonColors: disabledContainerColor=surfaceContainerHighest; disabledContentColor=onSurfaceVariant. Explicit colors are opaque.",
+      "formula": "sRGB channels normalized to0..1, linearized c/12.92 for c<=0.04045 else((c+0.055)/1.055)^2.4; L=0.2126R+0.7152G+0.0722B; contrast=(Llighter+0.05)/(Ldarker+0.05).",
+      "dark": {
+        "foreground": "#A7ADBB",
+        "background": "#30343D",
+        "ratio": 5.544343434253689
+      },
+      "light": {
+        "foreground": "#5B6475",
+        "background": "#E1E5EC",
+        "ratio": 4.715601214199603
+      },
+      "all20OriginalButtonROIsContainBothExactSourceColors": true,
+      "all20RatiosAtLeast4_5": true,
+      "samples": [
+        {
+          "profile": "normal",
+          "case": "en-dark-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-normal05/1.0/en-dark-fresh-busy.png",
+            "sha256": "8077d90d8183fad728ac2330cba3b7dcce5f1a7d94ee1e8cc7c29fe08ea2577f",
+            "bytes": 40607
+          },
+          "measuredVisualROI": [
+            21,
+            422,
+            194,
+            485
+          ],
+          "foreground": "#A7ADBB",
+          "background": "#30343D",
+          "foregroundSolidPixels": 180,
+          "backgroundSolidPixels": 9163,
+          "contrastRatio": 5.544343434253689
+        },
+        {
+          "profile": "normal",
+          "case": "en-light-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-normal05/1.0/en-light-fresh-busy.png",
+            "sha256": "62c8d26e5a2f6888073560cef1b7c78ac883d845c289c5fc63cae743ef5e6e4a",
+            "bytes": 38301
+          },
+          "measuredVisualROI": [
+            21,
+            422,
+            194,
+            485
+          ],
+          "foreground": "#5B6475",
+          "background": "#E1E5EC",
+          "foregroundSolidPixels": 173,
+          "backgroundSolidPixels": 9169,
+          "contrastRatio": 4.715601214199603
+        },
+        {
+          "profile": "normal",
+          "case": "ar-dark-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-normal05/1.0/ar-dark-fresh-busy.png",
+            "sha256": "57e8d4d31f4fcd458f216164837dade0828825203cfea6db77d59e690b61788d",
+            "bytes": 43707
+          },
+          "measuredVisualROI": [
+            350,
+            479,
+            519,
+            542
+          ],
+          "foreground": "#A7ADBB",
+          "background": "#30343D",
+          "foregroundSolidPixels": 187,
+          "backgroundSolidPixels": 9021,
+          "contrastRatio": 5.544343434253689
+        },
+        {
+          "profile": "normal",
+          "case": "ar-light-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-normal05/1.0/ar-light-fresh-busy.png",
+            "sha256": "40846e21f903c4ab0117453860c795abca28b45388b67c4aa3f9e2bac51350ee",
+            "bytes": 39848
+          },
+          "measuredVisualROI": [
+            350,
+            479,
+            519,
+            542
+          ],
+          "foreground": "#5B6475",
+          "background": "#E1E5EC",
+          "foregroundSolidPixels": 181,
+          "backgroundSolidPixels": 9030,
+          "contrastRatio": 4.715601214199603
+        },
+        {
+          "profile": "large",
+          "case": "en-dark-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-large05/2.0/en-dark-fresh-busy.png",
+            "sha256": "c09e4655da9ab35e803f76d694b19ae6efd9abd3667618b6997a467a3bf41b63",
+            "bytes": 88073
+          },
+          "measuredVisualROI": [
+            21,
+            734,
+            290,
+            810
+          ],
+          "foreground": "#A7ADBB",
+          "background": "#30343D",
+          "foregroundSolidPixels": 1188,
+          "backgroundSolidPixels": 16732,
+          "contrastRatio": 5.544343434253689
+        },
+        {
+          "profile": "large",
+          "case": "en-light-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-large05/2.0/en-light-fresh-busy.png",
+            "sha256": "df2ecaf8a63359446c574879e19e70fd15da1aadaa2734b69cdbfa9e7dd9f510",
+            "bytes": 82616
+          },
+          "measuredVisualROI": [
+            21,
+            734,
+            290,
+            810
+          ],
+          "foreground": "#5B6475",
+          "background": "#E1E5EC",
+          "foregroundSolidPixels": 1180,
+          "backgroundSolidPixels": 16719,
+          "contrastRatio": 4.715601214199603
+        },
+        {
+          "profile": "large",
+          "case": "ar-dark-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-large05/2.0/ar-dark-fresh-busy.png",
+            "sha256": "8d62c7a35de23851e15eca7e58a5f6ff3ae0e9a34dabb610a94b9fd91a59fe0b",
+            "bytes": 90672
+          },
+          "measuredVisualROI": [
+            254,
+            790,
+            519,
+            882
+          ],
+          "foreground": "#A7ADBB",
+          "background": "#30343D",
+          "foregroundSolidPixels": 1024,
+          "backgroundSolidPixels": 20452,
+          "contrastRatio": 5.544343434253689
+        },
+        {
+          "profile": "large",
+          "case": "ar-light-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-large05/2.0/ar-light-fresh-busy.png",
+            "sha256": "d3886b9080005c3fe8a990c03678f006eb743050c8d814f13068a5ccc79450eb",
+            "bytes": 85057
+          },
+          "measuredVisualROI": [
+            254,
+            790,
+            519,
+            882
+          ],
+          "foreground": "#5B6475",
+          "background": "#E1E5EC",
+          "foregroundSolidPixels": 1018,
+          "backgroundSolidPixels": 20439,
+          "contrastRatio": 4.715601214199603
+        },
+        {
+          "profile": "140",
+          "case": "en-dark-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-14005/1.4/en-dark-fresh-busy.png",
+            "sha256": "87b0c296e8ab3db9419edc46d350d53321a2a575d53eb04f1cc80717581f2cf1",
+            "bytes": 59947
+          },
+          "measuredVisualROI": [
+            21,
+            550,
+            239,
+            613
+          ],
+          "foreground": "#A7ADBB",
+          "background": "#30343D",
+          "foregroundSolidPixels": 564,
+          "backgroundSolidPixels": 11322,
+          "contrastRatio": 5.544343434253689
+        },
+        {
+          "profile": "140",
+          "case": "en-light-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-14005/1.4/en-light-fresh-busy.png",
+            "sha256": "6e618cbabafaf767507454bdf5c63564ee382ba03f1e728d4d3aeb76bdb646e0",
+            "bytes": 57219
+          },
+          "measuredVisualROI": [
+            21,
+            550,
+            239,
+            613
+          ],
+          "foreground": "#5B6475",
+          "background": "#E1E5EC",
+          "foregroundSolidPixels": 561,
+          "backgroundSolidPixels": 11327,
+          "contrastRatio": 4.715601214199603
+        },
+        {
+          "profile": "140",
+          "case": "ar-dark-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-14005/1.4/ar-dark-fresh-busy.png",
+            "sha256": "dbaf70338ebea2aa544b9064c546898d16abcb6350c12ffb91287b686f089c67",
+            "bytes": 65627
+          },
+          "measuredVisualROI": [
+            306,
+            635,
+            519,
+            709
+          ],
+          "foreground": "#A7ADBB",
+          "background": "#30343D",
+          "foregroundSolidPixels": 490,
+          "backgroundSolidPixels": 13296,
+          "contrastRatio": 5.544343434253689
+        },
+        {
+          "profile": "140",
+          "case": "ar-light-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-14005/1.4/ar-light-fresh-busy.png",
+            "sha256": "5d047ce2e4eeaf3263fc5504785f2042ee8cb3fa36752bab8e0b94a06a050ae3",
+            "bytes": 60984
+          },
+          "measuredVisualROI": [
+            306,
+            635,
+            519,
+            709
+          ],
+          "foreground": "#5B6475",
+          "background": "#E1E5EC",
+          "foregroundSolidPixels": 481,
+          "backgroundSolidPixels": 13283,
+          "contrastRatio": 4.715601214199603
+        },
+        {
+          "profile": "compact",
+          "case": "en-dark-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-compact05/1.4/en-dark-fresh-busy.png",
+            "sha256": "7d1a48df4c9abee641b9455b17c13dda991c254984d851b63c603af6b16e9cb2",
+            "bytes": 70678
+          },
+          "measuredVisualROI": [
+            24,
+            673,
+            267,
+            745
+          ],
+          "foreground": "#A7ADBB",
+          "background": "#30343D",
+          "foregroundSolidPixels": 825,
+          "backgroundSolidPixels": 14460,
+          "contrastRatio": 5.544343434253689
+        },
+        {
+          "profile": "compact",
+          "case": "en-light-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-compact05/1.4/en-light-fresh-busy.png",
+            "sha256": "1c392f6e9584c6b5313c51d93171e442b93a6ad9450b27f1ed02ce67d63665a3",
+            "bytes": 65741
+          },
+          "measuredVisualROI": [
+            24,
+            673,
+            267,
+            745
+          ],
+          "foreground": "#5B6475",
+          "background": "#E1E5EC",
+          "foregroundSolidPixels": 818,
+          "backgroundSolidPixels": 14444,
+          "contrastRatio": 4.715601214199603
+        },
+        {
+          "profile": "compact",
+          "case": "ar-dark-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-compact05/1.4/ar-dark-fresh-busy.png",
+            "sha256": "a2c02be46820286d4cf9cf14dc705205de405e75996840ca02deb5f3cd028f78",
+            "bytes": 74455
+          },
+          "measuredVisualROI": [
+            214,
+            728,
+            456,
+            812
+          ],
+          "foreground": "#A7ADBB",
+          "background": "#30343D",
+          "foregroundSolidPixels": 713,
+          "backgroundSolidPixels": 17179,
+          "contrastRatio": 5.544343434253689
+        },
+        {
+          "profile": "compact",
+          "case": "ar-light-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-compact05/1.4/ar-light-fresh-busy.png",
+            "sha256": "b683175b7d2b6ba9a023e9b847c827f523eeb3a51fbf89134afd0d7a26b3fefb",
+            "bytes": 69232
+          },
+          "measuredVisualROI": [
+            214,
+            728,
+            456,
+            812
+          ],
+          "foreground": "#5B6475",
+          "background": "#E1E5EC",
+          "foregroundSolidPixels": 704,
+          "backgroundSolidPixels": 17171,
+          "contrastRatio": 4.715601214199603
+        },
+        {
+          "profile": "land",
+          "case": "en-dark-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-land05/1.4/en-dark-fresh-busy.png",
+            "sha256": "1380beb87609e8be4adbf04787ba0f0806ef7ddb9bf9447b26e13c249ac3b164",
+            "bytes": 46169
+          },
+          "measuredVisualROI": [
+            21,
+            445,
+            239,
+            508
+          ],
+          "foreground": "#A7ADBB",
+          "background": "#30343D",
+          "foregroundSolidPixels": 564,
+          "backgroundSolidPixels": 11322,
+          "contrastRatio": 5.544343434253689
+        },
+        {
+          "profile": "land",
+          "case": "en-light-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-land05/1.4/en-light-fresh-busy.png",
+            "sha256": "d7c4bdba2315aa546d9e859b7acdc690c59876f58a566a34440fe5361de2bcd8",
+            "bytes": 41799
+          },
+          "measuredVisualROI": [
+            21,
+            445,
+            239,
+            508
+          ],
+          "foreground": "#5B6475",
+          "background": "#E1E5EC",
+          "foregroundSolidPixels": 561,
+          "backgroundSolidPixels": 11327,
+          "contrastRatio": 4.715601214199603
+        },
+        {
+          "profile": "land",
+          "case": "ar-dark-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-land05/1.4/ar-dark-fresh-busy.png",
+            "sha256": "de14be4c4baa5272d36a97366732de1ccddf51bd16219514546ce4c146707183",
+            "bytes": 44295
+          },
+          "measuredVisualROI": [
+            966,
+            434,
+            1179,
+            508
+          ],
+          "foreground": "#A7ADBB",
+          "background": "#30343D",
+          "foregroundSolidPixels": 490,
+          "backgroundSolidPixels": 13296,
+          "contrastRatio": 5.544343434253689
+        },
+        {
+          "profile": "land",
+          "case": "ar-light-fresh-busy",
+          "original": {
+            "path": "docs/evidence/compact-native/f03-rates-land05/1.4/ar-light-fresh-busy.png",
+            "sha256": "ab98399f23570270fd36dfe8931237e00ad6579844e2bd1edaf0bb55cd859fbc",
+            "bytes": 40249
+          },
+          "measuredVisualROI": [
+            966,
+            434,
+            1179,
+            508
+          ],
+          "foreground": "#5B6475",
+          "background": "#E1E5EC",
+          "foregroundSolidPixels": 481,
+          "backgroundSolidPixels": 13283,
+          "contrastRatio": 4.715601214199603
+        }
+      ],
+      "initialProbeCorrection": "Initial read-only palette assertion incorrectly assumed light background #DFE4EC and refused. Corrected probe extracts actual source #E1E5EC and verifies both endpoint colors in all20 original ROIs. No native replay or product change.",
+      "limit": "Busy label/background pair only; not every-control contrast acceptance. Antialias edge blends are not treated as separate source colors."
+    }
+  },
+  "actualReaders": {
+    "nativePhaseFontRuns": 6,
+    "appearanceCells": 24,
+    "orderedRequests": 1808,
+    "originalsVisuallyReviewed": 56,
+    "ratesNormal06NativeQualified": true,
+    "ratesNormal06HostWrapperPassed": false,
+    "ratesLarge07NativeQualified": true,
+    "ratesLarge07HostPassed": true,
+    "ratesLarge07WholeWrapperFailedLaterCapture": true,
+    "capturePrivacyRuns": [
+      {
+        "phase": "capture",
+        "fontScale": 1,
+        "nativeCases": 1,
+        "appearanceModes": 4,
+        "seconds": 69.147,
+        "requests": 96,
+        "events": 1060,
+        "dropped": 0
+      },
+      {
+        "phase": "capture",
+        "fontScale": 2,
+        "nativeCases": 1,
+        "appearanceModes": 4,
+        "seconds": 68.171,
+        "requests": 96,
+        "events": 1109,
+        "dropped": 0
+      },
+      {
+        "phase": "privacy",
+        "fontScale": 1,
+        "nativeCases": 1,
+        "appearanceModes": 4,
+        "seconds": 110.428,
+        "requests": 152,
+        "events": 1410,
+        "dropped": 0
+      },
+      {
+        "phase": "privacy",
+        "fontScale": 2,
+        "nativeCases": 1,
+        "appearanceModes": 4,
+        "seconds": 111.495,
+        "requests": 152,
+        "events": 1373,
+        "dropped": 0
+      }
+    ],
+    "captureFinalPostflightConditionSatisfied": true,
+    "noMoneySaveQuoteRefreshOrCurrencyOptionActivated": true
+  },
+  "actualGui": {
+    "execution": {
+      "junitCases": 1,
+      "junitStatus": "SUCCESS",
+      "junitFailures": 0,
+      "seconds": 15.0,
+      "commandsCompleted": 24,
+      "commandKinds": {
+        "assertConditionCommand": 13,
+        "takeScreenshotCommand": 4,
+        "tapOnElement": 4,
+        "backPressCommand": 1,
+        "defineVariablesCommand": 1,
+        "applyConfigurationCommand": 1
+      },
+      "tapsInTimestampOrder": [
+        "Accounts",
+        "Rates",
+        "Main currency",
+        "Close"
+      ],
+      "nativeReadbackBefore": {
+        "cases": 1,
+        "passed": 1,
+        "seconds": 0.711
+      },
+      "lateNativeReadbackAfter": {
+        "cases": 1,
+        "passed": 1,
+        "seconds": 0.87
+      },
+      "nativeReadbackCase": "com.saldovault.app.LocalizationWalletPhase#captureCurrentWalletReadOnly",
+      "guiHost": "127.0.0.1",
+      "guiPort": 18711,
+      "adbServerPort": 5071,
+      "adbSerial": "127.0.0.1:18711",
+      "driverIdentity": "Pre-tap direct-endpoint hierarchy agrees with native unique Compact bank and both87.5 EGP bounds. Executed defineVariables reports MAESTRO_DEVICE_UDID127.0.0.1:18711."
+    },
+    "wrapperAndLateReadback": {
+      "reportedControllerExit": 1,
+      "exitProvenance": "Root reports exit1; retained immediate receipt records the idle failure, and archived final assertion refuses success for its cleanup error.",
+      "immediatePrimaryFailure": null,
+      "immediateCleanupErrors": [
+        {
+          "action": "idle before wallet; wallet readback skipped",
+          "failure": "AssertionError({'listeners7001': 1, 'maestroProcesses': 0})"
+        }
+      ],
+      "immediateHostIdleBeforeWalletReadback": false,
+      "immediateWalletBytesExactlyRestored": false,
+      "immediateWalletQualification": "No after-wallet was captured by the wrapper. False represents missing contemporaneous equality evidence, not an observed wallet mutation.",
+      "immediateCapturedOsExactlyOriginal": true,
+      "lateReceipt": "f03-gui07/late-postflight08.json",
+      "lateReceiptSha256": "128b6b20c0a831db4a642ea0fa92cb2b822297ee8c224de78327d2f8dbb72937",
+      "lateIdleBefore": {
+        "listeners7001": 0,
+        "maestroProcesses": 0
+      },
+      "lateIdleAfter": {
+        "listeners7001": 0,
+        "maestroProcesses": 0
+      },
+      "noProcessOrPortStoppedOrRemoved": true,
+      "listenerIdentityOrCauseNotEstablished": true,
+      "forwardList": "Root reports later empty forward list; no separate raw forward-list output is present in this reviewed packet.",
+      "lateWalletEqualityIndependentlyCheckedFromFiles": true,
+      "lateCapturedOsEqualityIndependentlyCheckedFromReceipts": true,
+      "noGuiOrFinancialReplay": true,
+      "interpretation": "Preserve the immediate failure and later successful guard/readback as separate observations. Do not attribute the transient listener to a particular process or cause, claim immediate release, or relabel the wrapper as exit0."
+    },
+    "originalsReviewed": 6,
+    "listenerIdentityAndCauseNotEstablished": true,
+    "noFinancialReplay": true
+  },
+  "restoration": {
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "rawWalletSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "accounts": 34,
+    "journals": 2,
+    "rawPostings": 4,
+    "documents": 14,
+    "bankMinor": 8750,
+    "allRawIdsPayloadsTimestampsExact": true,
+    "fullEnvironmentExactlyOriginal": true,
+    "readerRowsAbsenceValuesFontUIDExact": true,
+    "optionalPermissionFlagsExactAndDenied": true,
+    "cleanupErrors": []
+  },
+  "failuresRetained": [
+    "build01KotlinDaemonDisconnect",
+    "categoryProducer02SourceRefusalBeforeInstallation",
+    "native03Ledger200% and diagnostic04",
+    "reader05stateDescriptionOracle",
+    "reader06optionalFailurePngWrapper",
+    "reader07CaptureTrace1000plus50Dropped",
+    "reader09PreflightNamespaceCollision",
+    "GUI07ImmediateBusyListenerRefusal",
+    "earlierF15failurePackets"
+  ],
+  "limits": [
+    "Selected integration coverage, not whole UX-01/other17 design passes or final release acceptance.",
+    "No physical phone/ARM/minified/signed runtime/acoustic/live Google/human-study acceptance.",
+    "Earlier watchdog/daemon and transient-listener underlying causes remain unestablished.",
+    "No Docker used. Owned emulator and preview remain in use for remaining authorized work."
+  ],
+  "evidencePins": [
+    {
+      "path": "docs/evidence/compact-native/f03-reader-normal-native-review06.json",
+      "sha256": "c8f31d6a3dc47e13d0a3a6c49de03c35acde8c6db7d2716f5d15038d5bbd0971"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-large-native-review07.json",
+      "sha256": "24bcb3042fa8c91e47a65c80796cf2c26f402a3625115480d2d08058a6e0793c"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-capture-independent-review10.json",
+      "sha256": "a0eead846d60999e7c43a66d004920bd164bd002ffcb01dec8ddf5e11938c2e4"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-privacy-independent-review10.json",
+      "sha256": "3329a60f45e395b7d13c719976a4217baa2482e4d69c6756bd4c001317a2832e"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-layout-independent-review05.json",
+      "sha256": "66049befe0ca303f3821af945611646219aaa8c0e0fb2284c3fd9c11d85bfcf1"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-fixture-source-review08.json",
+      "sha256": "7d81a46d5b3040317cf76d3f259e16c5e1524d97142c4dc9be8d9f853ca5622b"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-orchestration-review10.json",
+      "sha256": "71a4f2f9742d3a6b51b2a794b78d4178fcde70b7cd870d0a1bd36578fe848f5f"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-ui-merge-review01.json",
+      "sha256": "491bf89bd520bc1f22a8d3220c095095248833f4efe9ba66239b774bf8f6dbb9"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-auto-merge-review01.json",
+      "sha256": "70c708395121ea260d387c46e710406827df309e0f056db72bd13e80bae05221"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-tracker-merge01.json",
+      "sha256": "c12f50c808ec841bcef2f763a1112e999b2b02d815d47d3b46f74a7e2e442a52"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-category-checkpoint-review03.json",
+      "sha256": "8c66e50d74980dc9a736e4266b3082f963b1d2e3a6856a6d9c8f1ad91af7e189"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-normal-native-independent-review03.json",
+      "sha256": "0d9583214cd0a4ff776a902bc87ec160f7ea4d52b203283798e97ae67011934a"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-followup-independent-review05.json",
+      "sha256": "20bcab01ac1298e458f9f242d888d2522bb29e7585b3cdf6755f21b94a3c8715"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-gui-independent-review08.json",
+      "sha256": "1b5f0289d16b2b4338b4141824770554cc7ca52e144220b208a657c57cd089c1"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-runtime-validation10.json",
+      "sha256": "6d5743a35bac5398f8d3b5ac1b9182c3cbfe6e3935251ccf02d2504a4ca2c49a"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-restored10.json",
+      "sha256": "1768f24a452a296263ff8ac8e0de229eecb96bb9cb798c9bee36628fe49e704a"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-build-validation08.json",
+      "sha256": "b090ebf779e37f0aadd0a55d7b0d16ba2e2d2f55ec2c08bff6b468666550794d"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-build-validation02.json",
+      "sha256": "529701121bf6d4dc636a94998278e8ab4cd8d7fae392c19d0940be68c5cb3c4a"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-host-validation08.json",
+      "sha256": "aaa84d478e2b3b2214b5f454d59b423418978da5ef2ebca70daac70a187cd9c8"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-release-gates-utf8-review11.json",
+      "sha256": "99327a01a3e8d52e29bc95523dba46aec272196e654e9a03a0d6bcf863b79ee3"
+    }
+  ],
+  "prewriteRefusal": "First acceptance metadata attempt had an invalid Path indexing expression; failed before any file write. Corrected checked Path join used here."
+}

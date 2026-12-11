@@ -1,0 +1,64 @@
+def verify_compact_statistics_reader(result, preimage, guard, font, run_id):
+    fingerprint = "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d"
+    assert type(font) in (int, float) and font in (1, 2)
+    assert preimage["phase"] == "accessibility-statistics" and preimage["qaFixture"] == "compact"
+    assert preimage["runId"] == run_id and preimage["fingerprint"] == fingerprint
+    assert preimage["dontSuppressAccessibilityServices"] is True and any(service.startswith("com.google.android.marvin.talkback/") for service in preimage["readerServices"])
+    assert type(preimage["fontScale"]) in (int, float) and preimage["fontScale"] == font
+    assert guard.get("runId") == run_id, "Compact Statistics guard run identity mismatch"
+    assert restoration_verified(guard, preimage, run_id) and guard["qaFixture"] == "compact" and guard["rawRowsUnchanged"] is True
+    raw = preimage["rawWallet"]
+    assert raw == guard["rawWallet"] and raw["fingerprint"] == fingerprint
+    assert len(raw["accounts"]) == 34 and len(raw["entries"]) == 2 and len(raw["documents"]) == 14
+    assert len({row["id"] for row in raw["accounts"]}) == 34 and len({row["id"] for row in raw["documents"]}) == 14
+    banks = [row for row in raw["accounts"] if row["type"] in ("ASSET", "LIABILITY")]
+    assert len(banks) == 1
+    bank = banks[0]
+    assert bank["name"] == "Compact bank" and bank["currency"] == "EGP" and bank["type"] == "ASSET" and bank["archived"] is False
+    accounts = {row["id"]: row for row in raw["accounts"]}
+    assert accounts["equity:EGP"]["type"] == "EQUITY" and accounts["food:EGP"]["type"] == "EXPENSE"
+    assert accounts["equity:EGP"]["currency"] == accounts["food:EGP"]["currency"] == "EGP"
+    entries = {row["journal"]["kind"]: row for row in raw["entries"]}
+    assert set(entries) == {"OPENING", "EXPENSE"}
+    posting_ids = set()
+    for kind, expected in (("OPENING", {(bank["id"], 10000, None), ("equity:EGP", -10000, None)}),
+                           ("EXPENSE", {(bank["id"], -1250, None), ("food:EGP", 1250, "food:EGP")})):
+        entry = entries[kind]
+        assert len(entry["postings"]) == 2
+        for row in entry["postings"]:
+            assert type(row["signedMinor"]) is int and row["currency"] == "EGP" and row["entryId"] == entry["journal"]["id"]
+            assert isinstance(row["id"], str) and row["id"] and row["id"] not in posting_ids
+            posting_ids.add(row["id"])
+        assert {(row["accountId"], row["signedMinor"], row["categoryId"]) for row in entry["postings"]} == expected
+        assert {(row["account"], row["minor"], row.get("category")) for row in entry["journal"]["postings"]} == expected
+    assert sum(row["signedMinor"] for entry in raw["entries"] for row in entry["postings"] if row["accountId"] == bank["id"]) == 8750
+    documents = {row["id"]: row for row in raw["documents"]}
+    assert all(documents.get("setting:" + key, {}).get("payload", default) == expected
+               for key, default, expected in (("currency", "EGP", "EGP"), ("appLock", "false", "false"), ("privacyScreen", "true", "false"), ("hideAmounts", "false", "false")))
+    assert {row["key"] for row in preimage["rows"]} == {"language", "theme"} and len(preimage["rows"]) == 2
+    for row in preimage["rows"]:
+        assert row["row"] == documents.get("setting:" + row["key"])
+    scope = preimage["statisticsScope"]
+    assert scope["homeZone"] == documents.get("setting:homeTimezone", {}).get("payload", "Africa/Cairo")
+    through = date.fromisoformat(scope["through"])
+    assert scope["from"] == through.replace(day=1).isoformat()
+    expense_at = entries["EXPENSE"]["journal"]["at"]
+    assert type(expense_at) is int
+    expense_day = datetime.fromtimestamp(expense_at // 1000, ZoneInfo(scope["homeZone"])).date()
+    assert scope["expenseDate"] == expense_day.isoformat() and date.fromisoformat(scope["from"]) <= expense_day <= through
+    assert scope["currency"] == "EGP" and all(type(scope[key]) is int and scope[key] == value
+           for key, value in (("incomeMinor", 0), ("expenseMinor", 1250), ("netMinor", -1250)))
+    assert len(result) == 4 and {(r["language"], r["theme"]) for r in result} == {(language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    amounts = [f"{Decimal(minor).scaleb(-2).normalize():f} EGP" for minor in (0, 1250, -1250)]
+    for mode in result:
+        assert type(mode["fontScale"]) in (int, float) and mode["fontScale"] == font and mode["qaFixture"] == "compact"
+        assert mode["statisticsScope"] == scope and mode["financialAndUnownedRowsUnchanged"] is True
+        assert mode["keyboardRoutes"] == 1 and not mode["pages"] and not mode["dialogs"] and not mode["secondaryDialogs"] and len(mode["primaryPages"]) == 1
+        page = mode["primaryPages"][0]
+        assert page["page"] == "Statistics" and all(page[field] is True for field in ("selectedTabObserved", "filterKeyboardRoundtrip", "defaultDateFieldsObserved", "freshActivityPerMode"))
+        labels = ("الدخل", "المصروفات بعد الاستردادات", "الدخل ناقص المصروفات") if mode["language"] == "ar" else ("Income", "Expenses after refunds", "Income less expenses")
+        heading = "المصروفات حسب الفئة" if mode["language"] == "ar" else "Spending by category"
+        trace = [re.sub("[\u2066-\u2069]", "", node["content"]) for node in page["readerTrace"]]
+        trace = trace[:next(i for i, node in enumerate(trace) if node.strip() == heading)]
+        for label, amount in zip(labels, amounts):
+            assert any(label in node and re.search(r"(?<![\d.\-])" + re.escape(amount) + r"(?![\d.])", node) for node in trace), (mode["language"], mode["theme"], label, amount)

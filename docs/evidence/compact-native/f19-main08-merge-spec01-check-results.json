@@ -1,0 +1,385 @@
+{
+  "createdAt": "2026-10-29T23:54:09.635384+00:00",
+  "checks": [
+    {
+      "name": "all_16_preimages_exact",
+      "passed": true
+    },
+    {
+      "name": "reader_receipt_and_all_audit_files_exact",
+      "passed": true
+    },
+    {
+      "name": "all_25_root_nonmain_functions_byte_exact",
+      "passed": true
+    },
+    {
+      "name": "disjoint_10_root_7_incoming_tickets_and_all_history_preserved",
+      "passed": true
+    },
+    {
+      "name": "all_6_doc_conflict_bodies_preserved_and_pinned",
+      "passed": true
+    }
+  ],
+  "counterexamples": [
+    {
+      "mode": "trace-poll-oserror",
+      "observed": {
+        "type": "OSError",
+        "message": "secondary trace poll unavailable",
+        "primaryPreserved": false
+      },
+      "controllerWritten": false,
+      "files": [
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log"
+      ],
+      "scope": "Real main/guards/writers; only external subprocess I/O virtualized; no guard or writer replaced"
+    },
+    {
+      "mode": "native-wait-interrupt",
+      "observed": {
+        "type": "KeyboardInterrupt",
+        "message": "secondary wait interrupted",
+        "primaryPreserved": false
+      },
+      "controllerWritten": false,
+      "files": [
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log"
+      ],
+      "scope": "Real main/guards/writers; only external subprocess I/O virtualized; no guard or writer replaced"
+    }
+  ],
+  "pins": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\manifest.json",
+      "bytes": 3611,
+      "sha256": "bae975c7f77f0a28b534915f76ae6dc0f1ca3882dd21c0a98c9b8b0ddc57286d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\00-base.bin",
+      "bytes": 42571,
+      "sha256": "47114ade280dc3f448a69507dfecbee4d8c884d96c781a99a09fab00d372ea1e"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\00-ours.bin",
+      "bytes": 49252,
+      "sha256": "a4946332469b887bd7a1619850cfcb93388e1c1df29f4087e6bf0eaa5c064c4a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\00-theirs.bin",
+      "bytes": 43287,
+      "sha256": "6ba9d0ea08560095f16fc1d21d9844e147745cd799d453db6282ce32af6de5e5"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\00-working-conflict.bin",
+      "bytes": 50295,
+      "sha256": "ce2d28d3b42e7507d4089322cc912592aef2aedfaadd6b5992a99f802a47c706"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\01-base.bin",
+      "bytes": 103898,
+      "sha256": "8717d9d1ee83f40ddb87cf4b057993d507f204a1d50dec54fc7f4b261c8dec69"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\01-ours.bin",
+      "bytes": 116506,
+      "sha256": "59187eb463726c227b5edefff75892d94eb1ecde830830e2eff69a6a2750036a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\01-theirs.bin",
+      "bytes": 109415,
+      "sha256": "cf71116c999af0b504fb17b7357ea48e2f3e0f4df662fcb1e7f64c3ded7a1d05"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\01-working-conflict.bin",
+      "bytes": 122690,
+      "sha256": "6dab2a89eaad5a8f5fe34acec7114cb0a856aaa02b15f0d609174df897ac1a53"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\02-base.bin",
+      "bytes": 471042,
+      "sha256": "97479d6bcd7bbff0bbe77d2ea3084f4ecaddaed24761c7e104c1785eb2ddfb8d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\02-ours.bin",
+      "bytes": 609390,
+      "sha256": "9b206d0888365f39682b1ce26c6c2dc9639836efd5bd9aa143375571a1847f08"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\02-theirs.bin",
+      "bytes": 491109,
+      "sha256": "35a60dfa7315c25272e5fad6f343f81da321b9386f796162abe3a527bde5cd79"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\02-working-conflict.bin",
+      "bytes": 639755,
+      "sha256": "7669371af96f643c8874ad216bdd581474ff58efe3f5dbaf955186cd38396764"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\03-base.bin",
+      "bytes": 37737,
+      "sha256": "96189bcc62fbc8ce9bfac73288fe7fae0601afa0945f819346671dfabd0433b3"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\03-ours.bin",
+      "bytes": 96817,
+      "sha256": "68ff084041e2153a85bf0217b429581b4798f35f0825351d564a9cae2ad0aaf9"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\03-theirs.bin",
+      "bytes": 68386,
+      "sha256": "b3f8f64b6c6b6e850a2258ce510e75510f45868c7fc75449fb47b0993d5333ab"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\03-working-conflict.bin",
+      "bytes": 132743,
+      "sha256": "90049e5ddee1b3f9a6cea1358a77b6aa65a52c18f8286d5285912d838512307a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-run-talkback-candidate01.py",
+      "bytes": 128443,
+      "sha256": "3d78b5b51cad10b247dd276b4de6c08806a0653919fb59ba58729fd4349a9920"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\receipt.json",
+      "bytes": 25375,
+      "sha256": "015af3d2a65c6872d138384751e9013543a79cf8d1b73950a45ca18e1c37d67c"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\base-to-candidate.diff",
+      "bytes": 119326,
+      "sha256": "e0a56453b05804ca181529e2e9e6dcabc27a6e4cdd5e83bfd51480f51223bce1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\conflict-decisions.json",
+      "bytes": 29801,
+      "sha256": "989a56ee65cdd28a21a3ad747aa19416fb1cf82949d62af1f0b9cce225f4906f"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\external-callers.json",
+      "bytes": 9461,
+      "sha256": "639ed0841da173b81f50603d5841f4e1fca2ff21536db40e2a62c1cd2f099fbc"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\function-caller-inventory.json",
+      "bytes": 70851,
+      "sha256": "a58463816f1bf25a5976b466bff01d821cae0675197387196c68872aec656b31"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\adb.py.txt",
+      "bytes": 1987,
+      "sha256": "6817bb2dbe84511762ef525733f98eab6ffbf4d578bede1c4660db0941dcfae3"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\adb_environment.py.txt",
+      "bytes": 595,
+      "sha256": "07acdd95c6bb7b13b0e810fbc2d289cb40449a01080b88e462ae35be0c39e1f3"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\attempt.py.txt",
+      "bytes": 211,
+      "sha256": "79ce80730c77a56193f1ad4aae98667ba9ab9b85ebe2e3c387e87cd1ffec82e7"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\compact_original_names.py.txt",
+      "bytes": 465,
+      "sha256": "ce2c8dff397a859961e18ecec091560b7159db8296d23eee299c9ec87b70cccf"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\device_event.py.txt",
+      "bytes": 198,
+      "sha256": "1ea35faeb63178ed7c3d0c705030cf0fd675f2b5dd44bca79f525bc7d3331d7d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\finish_instrumentation.py.txt",
+      "bytes": 957,
+      "sha256": "cbef7dc5b6575d6867e0a9b156b53fddfcf5b6e6aef14f87ba43680373a51c4d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\guard_boot_identity.py.txt",
+      "bytes": 492,
+      "sha256": "429c632d43681089b02d30840a9172feba9d11cd41d529007db92b75e40096b6"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\key.py.txt",
+      "bytes": 140,
+      "sha256": "b15292b428043ad84e21a576513b3ac92cfd3c98eabe7be4e482cec9c3aa37ae"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\loopback_endpoint.py.txt",
+      "bytes": 153,
+      "sha256": "68700760a6e0ad1e14cb50293172d53281cefdb6c432593d647b685cb74fbc56"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\phase_binding.py.txt",
+      "bytes": 514,
+      "sha256": "8a1f409557a8ddafedfa2744dbe56b53e665f8bebbd1fb38d74e49b4e60d9595"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\privacy_results_valid.py.txt",
+      "bytes": 1279,
+      "sha256": "2c021ec9f3212c9df26e9836c06c664a935437490004ea021ad0e79c04bb97a8"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\qa_serial.py.txt",
+      "bytes": 223,
+      "sha256": "3e1ae63763e0d8638226dbfb8b08e498afab6ab5c3f0cec8be51050f30d02213"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\rates_kernel_valid.py.txt",
+      "bytes": 1261,
+      "sha256": "555c20bd69353c8fe73fa0de288d31b9d6762ba333f2ad45bdeeb9204fe151c2"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\rates_results_valid.py.txt",
+      "bytes": 2911,
+      "sha256": "d46e422272973d5e1f40d2336a643116842763efd202a38fdf1107435dc7e6c2"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\rates_trace_valid.py.txt",
+      "bytes": 1550,
+      "sha256": "e703e464ae71d08345b1fa99c7315b86084fd7c91e73d1eb591fde1f81f296ee"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\request_key.py.txt",
+      "bytes": 541,
+      "sha256": "61b738a0e090e4f1eff31cabbcc8334a75f9f07faaff25c88dbe1dfa4b102ab8"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\restoration_verified.py.txt",
+      "bytes": 420,
+      "sha256": "f64b3b0d894a9fa9a5e8b6400cc5f1d8261d3e232f62979ee638fc29896fb835"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\server_environment.py.txt",
+      "bytes": 160,
+      "sha256": "163c771ad96952872a37de18f9c883ea59702ba176596f29dc4252ccd5963fa7"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\shortcut.py.txt",
+      "bytes": 793,
+      "sha256": "92261764fb1da3ef0213d20617d62a0a34da5e8b072aa451e4ecdf55f21098e6"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\shortcut_script.py.txt",
+      "bytes": 1057,
+      "sha256": "a41eaad22df0fe8ed048d38f4539de574cee0021db714094aecd7e2949b1cfbf"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\validate_png.py.txt",
+      "bytes": 480,
+      "sha256": "f526fc9f16fe06c96ae0e0d010f3c37dafe017cdf850a86f573fa09a3dce5ed4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\verify_compact_statistics_reader.py.txt",
+      "bytes": 5729,
+      "sha256": "32042309e56436a3f2069ad94cbbae0b275ff3cbb009e0e976220254e927a0fd"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\verify_device.py.txt",
+      "bytes": 375,
+      "sha256": "8d6bf9a4031146cb1a7a37ad32442ef87f6b7c2ed3416475dfe20c12cf28ea9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\verify_identity.py.txt",
+      "bytes": 142,
+      "sha256": "295c9ab8d13eb95c2858026e9abf2dfca29a96c60606fb6bfce434fab8953ab1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\ours\\verify_statistics_reader.py.txt",
+      "bytes": 1221,
+      "sha256": "22c484c7802e1a46e16ff9d3bc263b7e9dfe55d835a4ef0b277fe24ea151234a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\theirs\\export_failure_image.py.txt",
+      "bytes": 2837,
+      "sha256": "bf751e772bbb081b53d79c9d1d0530a204479020e5f79d7a42255cbcdad64623"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\theirs\\finish_recurring_instrumentation.py.txt",
+      "bytes": 401,
+      "sha256": "b37c21282d223f03cc33a61cb49bb1591974279962cbf90e07e9023c59e56ffb"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\theirs\\validate_focused_observation.py.txt",
+      "bytes": 1436,
+      "sha256": "a4c96e84cbcc387e8a12d55945071f12e18f589919b3d5ed3fce9b35d85bec3f"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\helper-preimages\\theirs\\validate_recurring_observations.py.txt",
+      "bytes": 3940,
+      "sha256": "6d782d7f05892a3acd3969fffdc5b2bb355866dce3c9fd83cab56c1dce26e460"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\offline-results.json",
+      "bytes": 23671,
+      "sha256": "1588b5c8a6410af698fdbde4bc419556fdda0d07374aec4d01a24e8dc4a4d921"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\offline_checks.py",
+      "bytes": 17723,
+      "sha256": "bbfff63b744b72eb2df2a009e60948e0387d8c1b2e41c313c9a1284c581c4dff"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\ours-to-candidate.diff",
+      "bytes": 46634,
+      "sha256": "601f28a8affb33582a29ebbb02b5ea9399568888d009a170d72c65839ece5b7a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\prepare_candidate.py",
+      "bytes": 8720,
+      "sha256": "0d4220ec4300b9cf3f3cc6ee30c8dea62d076446be592ea8a52ddf0f15a0b4a7"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\publish_receipt.py",
+      "bytes": 9815,
+      "sha256": "988afacb1bccc785ece97d8f397458b27183b97789720e64cfceada6bd84daa3"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\README.txt",
+      "bytes": 2781,
+      "sha256": "95db87689c11fa83c8eb140c00af4b10ecb192a96ba56576bbcdcd59bb2dd100"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\theirs-to-candidate.diff",
+      "bytes": 90705,
+      "sha256": "4109da4e255cb013d4fc62ac0f85054a5d727718c6366a03b945f12d6470894d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\features_progress.html",
+      "bytes": 629321,
+      "sha256": "90593dee22aa9aac6628ab33c24a8f39b7971d50569781ae7a05db57bf36c7ac"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-register-merge01.json",
+      "bytes": 2047,
+      "sha256": "188fe8fc9df7ace1e0896b449ad634d78035e5faf863f662527854b39a5bd3a7"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-doc-merge01.json",
+      "bytes": 742,
+      "sha256": "0fe922c391d10c28678502b7b531fb34f9fd14d9c30e7bfa7575cdb5bc6884be"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\FEATURE_PROGRESS.md",
+      "bytes": 50333,
+      "sha256": "d229cbf5e29f2669e525c5c7ac453d790a9f0803063d817911176fdbe700ea3c"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\RELEASE_GATES.md",
+      "bytes": 122388,
+      "sha256": "d05825b3705c2e6ba91e4fe346a734ecb30897333cad2e049f35d47c9d6e8be4"
+    }
+  ],
+  "limitations": [
+    "No SDK, native runtime, build, install, external child process, source/Git mutation or live acceptance",
+    "Counterexamples use the prior audit's virtual admission responses only to exercise host cleanup, not to establish new device wire acceptance"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T11:27:52.679212+00:00",
+  "phase": "independent_production_goal_card_quality_source_review",
+  "verdict": "source_quality_approved",
+  "actionableQualityFindings": [],
+  "scope": "Fresh review of actual held PlansPage implementation, complete original-to-current diff, direct callers, valid write/restore inputs, shared formatter and source03 presentation checks. No product runtime or native acceptance.",
+  "sourcePins": {
+    "app/src/main/java/com/saldovault/app/Editors.kt": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "docs/evidence/compact-native/f18-editors-prechange01.kt.txt": "2a1ff84016aab58e37857e88d5e139e1a95dfd78881e3ed83e9c68e8e0956ce0",
+    "docs/evidence/compact-native/f18-editors-candidate02.kt.txt": "6d1168f77a21857e176b7b316945c7f6d48d666b9889227d0fdc0b2a67c87616",
+    "docs/evidence/compact-native/f18-goal-card-spec-review02.json": "34820e51764dc0af8f3cef062df00210fb39dc9f452c7620cc95d1702b240bd7",
+    "docs/evidence/compact-native/f18-integration-pins02.json": "9093ec1125be0f340a610a74629395ba665ff09cf0da9afd27ddbf730c42214a",
+    "docs/evidence/compact-native/f18-root-accountless-red-postflight02.json": "fd4f0b71006f482121192788a240b3edaa5cdab3030623a77fa3398f8648ac66",
+    "app/src/main/java/com/saldovault/app/Ui.kt": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+    "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+    "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+    "core/src/main/kotlin/com/saldovault/core/Reports.kt": "60e6181f32cfe966bb01e9f93f2e40d941f146a06702f23bb8381f19c39f52a2"
+  },
+  "review": [
+    {
+      "area": "Minimality and style",
+      "evidence": "Editors235-278 follows the existing compact house style and components. It reuses money and the pre-existing exact reservation fold; no helper, dependency, schema, policy or new abstraction. The funding predicate is hoisted once for both status and original warning."
+    },
+    {
+      "area": "Valid money bounds",
+      "evidence": "SavingsPlans.goal39-43 and restore validation VaultRepository231 require target>0 and allocated in0..target. Therefore Math.subtractExact(target,allocated) is safe through Long.MAX_VALUE and returns nonnegative remaining. Money Ui93 formats integer minor units through BigDecimal, with isolation marks retained. Existing toDouble is used only for progress. Reservation-sum arithmetic and its behavior predate this change."
+    },
+    {
+      "area": "Truthful status and warning",
+      "evidence": "Editors257-261 excludes archived cards from active statuses. Missing or JSON-null account resolves to null through JSONObject.optional and selects Review funding before Partial/Completed. A real account with aggregate active reservations above balance also selects Review funding. Only the actual underfunding predicate emits the fallen-savings warning267, so absent backing does not falsely claim a balance decline. Valid backed current<target is Partial; equality is Completed."
+    },
+    {
+      "area": "History, budget and callers",
+      "evidence": "Archived caption and amounts, progress, account caption, explanation, Show archived, edit and archive/restore actions remain. Direct Ui175 caller is still behind hidden-amount route guard164; editor guard188 remains. Raw bytes outside PlansPage equal original prechange. Entire budget tail from Monthly target through shared actions and subsequent file is byte-exact, ratio is preserved in budget else, and shared progress/account-caption bytes match. New funding computation short-circuits for budgets."
+    },
+    {
+      "area": "Meaningful source checks",
+      "evidence": "Source03 renders actual PlansPage from copied VaultState with zero/partial/full/underfunded/archived/huge/empty plus absent-account/JSON-null-account cases across EN/AR and both themes. Explicit font argument binds context, Activity and text density. It asserts exact labels and independent statuses, absence of false accountless warnings, full glyph paint/native-window geometry and raw persisted-wallet equality before Activity close. The Long.MAX_VALUE fixture independently checks remaining; hypothetical underfunding uses copied balanced postings. These checks are relevant, but this review did not execute them."
+    }
+  ],
+  "freshStaticVerification": {
+    "sentinel": "F18_QUALITY_EXACT_SCOPE_AND_VALID_RANGE_OK",
+    "exitCode": 0,
+    "method": "Python standard-library SHA256, raw-byte assertions, complete diff and bounded integer oracle; direct source inspection.",
+    "heldEditorsSha256Matched": true,
+    "source03Sha256Matched": true,
+    "candidate02ExactlyOneStatusGuardReplacement": true,
+    "originalToCurrentDiffHunks": 1,
+    "outsidePlansPageByteExact": true,
+    "budgetTailByteExact": true,
+    "sharedProgressAndAccountCaptionByteExact": true,
+    "otherIntegrationPinsMatched": 298,
+    "validTargetAllocationBoundaryOracle": "target in1,5000,Long.MAX_VALUE; allocated in0,target/2,target; all remaining values in0..Long.MAX_VALUE. Static oracle only, not Kotlin execution."
+  },
+  "priorNativeEvidence": "Read and SHA-bound root accountless-red postflight02: predecessor candidate02 failed the intended missing Review funding assertion, with native failure retained, three exact full-wallet readbacks,299 matching bindings and restored OS. No inheritance of that runtime result to held49f369.",
+  "mutations": {
+    "ownedReceiptOnly": true,
+    "sourceWrites": 0,
+    "builds": 0,
+    "productTestsExecuted": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "htmlWrites": 0
+  },
+  "remaining": "Coordinator must build the exact held candidate and run native green/paint/bounds at both fonts. Real persisted metadata/history journey and reader/hardware-key acceptance remain separate future work. Source quality approval does not qualify those or release.",
+  "receiptWrite": "Exclusive create, UTF-8 LF JSON, file flush and fsync, exact byte and JSON readback. Source hashes reread after publication."
+}

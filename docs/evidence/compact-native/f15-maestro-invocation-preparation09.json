@@ -1,0 +1,238 @@
+{
+  "kind": "Read-only invocation preparation. No CLI, hierarchy, device or test execution.",
+  "recordedAtUtc": "2026-10-28T16:23:23.886399+00:00",
+  "onlyCreatedFile": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f15-maestro-invocation-preparation09.json",
+  "installedArtifacts": [
+    {
+      "path": "C:\\Users\\User\\.maestro\\lib\\maestro-cli-2.3.0.jar",
+      "bytes": 1173770,
+      "sha256": "7eca993696167723950d2aed61e9cd10d014dfdb790b503a435a1ccf36f59bc2"
+    },
+    {
+      "path": "C:\\Users\\User\\.maestro\\lib\\maestro-client.jar",
+      "bytes": 13032001,
+      "sha256": "f34725f892d9bb94469514e77b39091c1d3ac46b3a9e280e942edb4645a13c6f"
+    },
+    {
+      "path": "C:\\Users\\User\\.maestro\\lib\\dadb-1.2.10.jar",
+      "bytes": 103678,
+      "sha256": "5c46ff53c6d6c280cfc7d19fc00886df3517755dfd0c514a9f9c1cd4c641b8d7"
+    },
+    {
+      "path": "C:\\Users\\User\\.maestro\\bin\\maestro.bat",
+      "bytes": 3316,
+      "sha256": "e0739f4498b18abf99328edd87d1c4fd9fbe6b6973b941e22a69148608bae79d"
+    }
+  ],
+  "tool": "C:\\Program Files\\Microsoft\\jdk-21.0.10.7-hotspot\\bin\\javap.exe",
+  "invocation": {
+    "cwd": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation",
+    "powershellTemplate": "& 'C:\\Users\\User\\.maestro\\bin\\maestro.bat' --platform android --host 127.0.0.1 --port 18711 test -e 'ARTIFACT_DIR=<fresh absolute output directory>' '.maestro\\compact-rates-readonly.yaml'",
+    "globalArguments": [
+      "--platform",
+      "android",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18711"
+    ],
+    "testArguments": [
+      "test",
+      "-e",
+      "ARTIFACT_DIR=<fresh absolute output directory>",
+      ".maestro\\compact-rates-readonly.yaml"
+    ],
+    "deviceOption": "No --device is needed. Do not substitute --device alone: that selects the device-discovery route.",
+    "portMeaning": "18711 is the parent-owned direct device ADB endpoint, not ADB server5071. Driver gRPC remains localhost:7001.",
+    "qualification": "Syntax and endpoint routing verified through installed parser annotations and method bytecode only. Command was not executed."
+  },
+  "parserProof": {
+    "appFields": [
+      "private java.lang.String platform;\n    descriptor: Ljava/lang/String;\n    flags: (0x0002) ACC_PRIVATE\n    RuntimeVisibleAnnotations:\n      0: #78(#79=[s#86,s#87],#84=[s#88])\n        picocli.CommandLine$Option(\n          names=[\"-p\",\"--platform\"]\n          description=[\"(Optional) Select a platform to run on\"]\n        )\n    RuntimeInvisibleAnnotations:\n      0: #23()\n        org.jetbrains.annotations.Nullable",
+      "private java.lang.String host;\n    descriptor: Ljava/lang/String;\n    flags: (0x0002) ACC_PRIVATE\n    RuntimeVisibleAnnotations:\n      0: #78(#79=[s#89],#90=Z#83)\n        picocli.CommandLine$Option(\n          names=[\"--host\"]\n          hidden=true\n        )\n    RuntimeInvisibleAnnotations:\n      0: #23()\n        org.jetbrains.annotations.Nullable",
+      "private java.lang.Integer port;\n    descriptor: Ljava/lang/Integer;\n    flags: (0x0002) ACC_PRIVATE\n    RuntimeVisibleAnnotations:\n      0: #78(#79=[s#91],#90=Z#83)\n        picocli.CommandLine$Option(\n          names=[\"--port\"]\n          hidden=true\n        )\n    RuntimeInvisibleAnnotations:\n      0: #23()\n        org.jetbrains.annotations.Nullable",
+      "private java.lang.String deviceId;\n    descriptor: Ljava/lang/String;\n    flags: (0x0002) ACC_PRIVATE\n    RuntimeVisibleAnnotations:\n      0: #78(#79=[s#92,s#93],#84=[s#94])\n        picocli.CommandLine$Option(\n          names=[\"--device\",\"--udid\"]\n          description=[\"(Optional) Device ID to run on explicitly, can be a comma separated list of IDs: --device \\\"Emulator_1,Emulator_2\\\" \"]\n        )\n    RuntimeInvisibleAnnotations:\n      0: #23()\n        org.jetbrains.annotations.Nullable"
+    ],
+    "environmentOptionExcerpt": "bleAnnotations:\n      0: #1283(#1284=[s#1297,s#1298])\n        picocli.CommandLine$Option(\n          names=[\"-e\",\"--env\"]\n        )\n    RuntimeInvisibleAnnotations:\n      0: #146()\n        org.jetbrain",
+    "hierarchyCommandName": "hierarchy",
+    "launcherEntry": [
+      "\"%JAVA_EXE%\" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %MAESTRO_OPTS%  -classpath \"%CLASSPATH%\" maestro.cli.AppKt %*"
+    ],
+    "launcherContainsAdbCommandToken": false
+  },
+  "constructorAndBranchProof": [
+    {
+      "class": "maestro.cli.command.TestCommand",
+      "method": "private final java.util.List<java.lang.String> getDeviceIds(maestro.orchestra.workspace.WorkspaceExecutionPlanner$ExecutionPlan);",
+      "methodSha256": "b15ca587b9c01da99d8456886790e1b63b37b369c580f522f25a2f44c9d723ff",
+      "offsetRanges": [
+        [
+          0,
+          45
+        ]
+      ],
+      "meaning": "Initial enumeration passes App.host and App.port.",
+      "selectedDisassembly": "       0: aload_0\n       1: aload_1\n       2: invokevirtual #468                // Method executionPlanIncludesWebFlow$maestro_cli:(Lmaestro/orchestra/workspace/WorkspaceExecutionPlanner$ExecutionPlan;)Z\n       5: istore_2\n       6: getstatic     #473                // Field maestro/device/DeviceService.INSTANCE:Lmaestro/device/DeviceService;\n       9: iload_2\n      10: aload_0\n      11: getfield      #265                // Field parent:Lmaestro/cli/App;\n      14: dup\n      15: ifnull        24\n      18: invokevirtual #476                // Method maestro/cli/App.getHost:()Ljava/lang/String;\n      21: goto          26\n      24: pop\n      25: aconst_null\n      26: aload_0\n      27: getfield      #265                // Field parent:Lmaestro/cli/App;\n      30: dup\n      31: ifnull        40\n      34: invokevirtual #479                // Method maestro/cli/App.getPort:()Ljava/lang/Integer;\n      37: goto          42\n      40: pop\n      41: aconst_null\n      42: invokevirtual #483                // Method maestro/device/DeviceService.listConnectedDevices:(ZLjava/lang/String;Ljava/lang/Integer;)Ljava/util/List;\n      45: astore_3"
+    },
+    {
+      "class": "maestro.device.DeviceService",
+      "method": "public final java.util.List<maestro.device.Device> listAndroidDevices(java.lang.String, java.lang.Integer);",
+      "methodSha256": "f99ba07c422a3dfb26264c1925a1e29d470ded5c06632694d1ca77bb829926e4",
+      "offsetRanges": [
+        [
+          0,
+          60
+        ]
+      ],
+      "meaning": "Non-null port creates Dadb(host,port), returns a singleton, and bypasses default discovery.",
+      "selectedDisassembly": "       0: aload_1\n       1: dup\n       2: ifnonnull     9\n       5: pop\n       6: ldc_w         #444                // String localhost\n       9: astore_3\n      10: aload_2\n      11: ifnull        61\n      14: getstatic     #448                // Field dadb/Dadb.Companion:Ldadb/Dadb$Companion;\n      17: aload_3\n      18: aload_2\n      19: invokevirtual #451                // Method java/lang/Integer.intValue:()I\n      22: aconst_null\n      23: iconst_0\n      24: iconst_0\n      25: iconst_0\n      26: bipush        60\n      28: aconst_null\n      29: invokestatic  #457                // Method dadb/Dadb$Companion.create$default:(Ldadb/Dadb$Companion;Ljava/lang/String;ILdadb/AdbKeyPair;IIZILjava/lang/Object;)Ldadb/Dadb;\n      32: astore        4\n      34: new           #134                // class maestro/device/Device$Connected\n      37: dup\n      38: aload         4\n      40: invokevirtual #283                // Method java/lang/Object.toString:()Ljava/lang/String;\n      43: aload         4\n      45: invokevirtual #283                // Method java/lang/Object.toString:()Ljava/lang/String;\n      48: getstatic     #460                // Field maestro/device/Platform.ANDROID:Lmaestro/device/Platform;\n      51: getstatic     #463                // Field maestro/device/Device$DeviceType.EMULATOR:Lmaestro/device/Device$DeviceType;\n      54: invokespecial #144                // Method maestro/device/Device$Connected.\"<init>\":(Ljava/lang/String;Ljava/lang/String;Lmaestro/device/Platform;Lmaestro/device/Device$DeviceType;)V\n      57: invokestatic  #466                // Method kotlin/collections/CollectionsKt.listOf:(Ljava/lang/Object;)Ljava/util/List;\n      60: areturn"
+    },
+    {
+      "class": "maestro.cli.command.TestCommand",
+      "method": "private final kotlin.Triple<java.lang.Integer, java.lang.Integer, maestro.cli.model.TestExecutionSummary> runShardSuite(int, java.util.List<java.lang.String>, int, java.util.List<maestro.orchestra.workspace.WorkspaceExecutionPlanner$ExecutionPlan>, java.nio.file.Path, java.nio.file.Path);",
+      "methodSha256": "f1878823f75805865c88369d44e0f6a35f17fea5ac604fd72a6edcbc1f422d6b",
+      "offsetRanges": [
+        [
+          0,
+          5
+        ],
+        [
+          60,
+          94
+        ],
+        [
+          147,
+          194
+        ]
+      ],
+      "meaning": "App host/port and a separate selectPort driver port reach newSession.",
+      "selectedDisassembly": "       0: aload_0\n       1: iload_1\n       2: invokespecial #560                // Method selectPort:(I)I\n       5: istore        7\n      60: aload_0\n      61: getfield      #265                // Field parent:Lmaestro/cli/App;\n      64: dup\n      65: ifnull        74\n      68: invokevirtual #476                // Method maestro/cli/App.getHost:()Ljava/lang/String;\n      71: goto          76\n      74: pop\n      75: aconst_null\n      76: astore        11\n      78: aload_0\n      79: getfield      #265                // Field parent:Lmaestro/cli/App;\n      82: dup\n      83: ifnull        92\n      86: invokevirtual #479                // Method maestro/cli/App.getPort:()Ljava/lang/Integer;\n      89: goto          94\n      92: pop\n      93: aconst_null\n      94: astore        12\n     147: aload         10\n     149: aload         11\n     151: aload         12\n     153: iload         7\n     155: invokestatic  #439                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\n     158: aload         8\n     160: aload         13\n     162: aload         14\n     164: iconst_0\n     165: iload         15\n     167: aload         16\n     169: iload         17\n     171: aconst_null\n     172: aload         9\n     174: aload_0\n     175: iload_1\n     176: aload         6\n     178: aload         8\n     180: aload         5\n     182: aload         4\n     184: iload_3\n     185: invokedynamic #605,  0            // InvokeDynamic #2:invoke:(Lmaestro/cli/command/TestCommand;ILjava/nio/file/Path;Ljava/lang/String;Ljava/nio/file/Path;Ljava/util/List;I)Lkotlin/jvm/functions/Function1;\n     190: sipush        1088\n     193: aconst_null\n     194: invokestatic  #609                // Method maestro/cli/session/MaestroSessionManager.newSession$default:(Lmaestro/cli/session/MaestroSessionManager;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;ZLjava/lang/Integer;Lmaestro/orchestra/workspace/WorkspaceExecutionPlanner$ExecutionPlan;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/Object;"
+    },
+    {
+      "class": "maestro.cli.session.MaestroSessionManager",
+      "method": "private final maestro.cli.session.MaestroSessionManager$SelectedDevice selectDevice(java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.String, maestro.device.Platform, java.lang.String, java.lang.Integer);",
+      "methodSha256": "ffa03cee8ab391087531f5726c0606447665817a758331e52426d8596090a5bf",
+      "offsetRanges": [
+        [
+          39,
+          53
+        ],
+        [
+          166,
+          238
+        ]
+      ],
+      "meaning": "Non-null host bypasses PickDeviceInteractor; explicit endpoint is classified and retained.",
+      "selectedDisassembly": "      39: aload_1\n      40: ifnonnull     166\n      43: getstatic     #214                // Field maestro/cli/device/PickDeviceInteractor.INSTANCE:Lmaestro/cli/device/PickDeviceInteractor;\n      46: aload         4\n      48: aload_3\n      49: aload         5\n      51: aload         7\n      53: invokevirtual #218                // Method maestro/cli/device/PickDeviceInteractor.pickDevice:(Ljava/lang/String;Ljava/lang/Integer;Lmaestro/device/Platform;Ljava/lang/Integer;)Lmaestro/device/Device$Connected;\n     166: aload_0\n     167: aload_1\n     168: aload_2\n     169: invokespecial #276                // Method isAndroid:(Ljava/lang/String;Ljava/lang/Integer;)Z\n     172: ifeq          239\n     175: nop\n     176: aload         4\n     178: dup\n     179: ifnull        203\n     182: ldc_w         #278                // String emulator\n     185: iconst_0\n     186: iconst_2\n     187: aconst_null\n     188: invokestatic  #284                // Method kotlin/text/StringsKt.startsWith$default:(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z\n     191: iconst_1\n     192: if_icmpne     199\n     195: iconst_1\n     196: goto          205\n     199: iconst_0\n     200: goto          205\n     203: pop\n     204: iconst_0\n     205: ifeq          214\n     208: getstatic     #287                // Field maestro/device/Device$DeviceType.EMULATOR:Lmaestro/device/Device$DeviceType;\n     211: goto          217\n     214: getstatic     #227                // Field maestro/device/Device$DeviceType.REAL:Lmaestro/device/Device$DeviceType;\n     217: astore        8\n     219: new           #97                 // class maestro/cli/session/MaestroSessionManager$SelectedDevice\n     222: dup\n     223: getstatic     #290                // Field maestro/device/Platform.ANDROID:Lmaestro/device/Platform;\n     226: aconst_null\n     227: aload_1\n     228: aload_2\n     229: aload         4\n     231: aload         8\n     233: iconst_2\n     234: aconst_null\n     235: invokespecial #209                // Method maestro/cli/session/MaestroSessionManager$SelectedDevice.\"<init>\":(Lmaestro/device/Platform;Lmaestro/device/Device$Connected;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Lmaestro/device/Device$DeviceType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V\n     238: areturn"
+    },
+    {
+      "class": "maestro.cli.session.MaestroSessionManager",
+      "method": "private final boolean isAndroid(java.lang.String, java.lang.Integer);",
+      "methodSha256": "7af4e1aa57966f26e57b4476f985e4b00bc169f4f2e22dbc9cb0e1242f064600",
+      "offsetRanges": [
+        [
+          0,
+          33
+        ],
+        [
+          84,
+          101
+        ]
+      ],
+      "meaning": "Non-null port directly creates and closes Dadb for the explicit endpoint.",
+      "selectedDisassembly": "       0: nop\n       1: aload_2\n       2: ifnull        34\n       5: getstatic     #378                // Field dadb/Dadb.Companion:Ldadb/Dadb$Companion;\n       8: aload_1\n       9: dup\n      10: ifnonnull     17\n      13: pop\n      14: ldc_w         #380                // String localhost\n      17: aload_2\n      18: invokevirtual #353                // Method java/lang/Integer.intValue:()I\n      21: aconst_null\n      22: iconst_0\n      23: iconst_0\n      24: iconst_0\n      25: bipush        60\n      27: aconst_null\n      28: invokestatic  #386                // Method dadb/Dadb$Companion.create$default:(Ldadb/Dadb$Companion;Ljava/lang/String;ILdadb/AdbKeyPair;IIZILjava/lang/Object;)Ldadb/Dadb;\n      31: goto          84\n      84: astore_3\n      85: aload_3\n      86: invokeinterface #399,  1          // InterfaceMethod dadb/Dadb.close:()V\n      91: iconst_1\n      92: istore_3\n      93: goto          100\n      96: astore        4\n      98: iconst_0\n      99: istore_3\n     100: iload_3\n     101: ireturn"
+    },
+    {
+      "class": "maestro.cli.session.MaestroSessionManager",
+      "method": "private final maestro.Maestro pickAndroidDevice(java.lang.String, java.lang.Integer, java.lang.Integer, boolean, boolean, java.lang.String);",
+      "methodSha256": "7a4f56cc5595d7b06c9c26ede1f30017e79186cc1ae2592f1302858c37deb60c",
+      "offsetRanges": [
+        [
+          0,
+          30
+        ],
+        [
+          209,
+          234
+        ]
+      ],
+      "meaning": "Explicit host/port constructs Dadb; separate driver port constructs AndroidDriver.",
+      "selectedDisassembly": "       0: aload_2\n       1: ifnull        33\n       4: getstatic     #378                // Field dadb/Dadb.Companion:Ldadb/Dadb$Companion;\n       7: aload_1\n       8: dup\n       9: ifnonnull     16\n      12: pop\n      13: ldc_w         #380                // String localhost\n      16: aload_2\n      17: invokevirtual #353                // Method java/lang/Integer.intValue:()I\n      20: aconst_null\n      21: iconst_0\n      22: iconst_0\n      23: iconst_0\n      24: bipush        60\n      26: aconst_null\n      27: invokestatic  #386                // Method dadb/Dadb$Companion.create$default:(Ldadb/Dadb$Companion;Ljava/lang/String;ILdadb/AdbKeyPair;IIZILjava/lang/Object;)Ldadb/Dadb;\n      30: goto          207\n     209: getstatic     #430                // Field maestro/Maestro.Companion:Lmaestro/Maestro$Companion;\n     212: new           #432                // class maestro/drivers/AndroidDriver\n     215: dup\n     216: aload         7\n     218: aload_3\n     219: ldc_w         #434                // String\n     222: iload         5\n     224: aconst_null\n     225: bipush        16\n     227: aconst_null\n     228: invokespecial #437                // Method maestro/drivers/AndroidDriver.\"<init>\":(Ldadb/Dadb;Ljava/lang/Integer;Ljava/lang/String;ZLmaestro/utils/Metrics;ILkotlin/jvm/internal/DefaultConstructorMarker;)V\n     231: checkcast     #439                // class maestro/Driver\n     234: iload         4"
+    },
+    {
+      "class": "dadb.Dadb$Companion",
+      "method": "public final dadb.Dadb create(java.lang.String, int, dadb.AdbKeyPair, int, int, boolean);",
+      "methodSha256": "8988b18b124d1f08b45ace9c96551cb2c791eef994cec2dd4d11ce3e6c278646",
+      "offsetRanges": [
+        [
+          0,
+          25
+        ]
+      ],
+      "meaning": "Dadb.create passes host and port to DadbImpl.",
+      "selectedDisassembly": "       0: aload_1\n       1: ldc           #18                 // String host\n       3: invokestatic  #24                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V\n       6: new           #26                 // class dadb/DadbImpl\n       9: dup\n      10: aload_1\n      11: iload_2\n      12: aload_3\n      13: iload         4\n      15: iload         5\n      17: iload         6\n      19: invokespecial #29                 // Method dadb/DadbImpl.\"<init>\":(Ljava/lang/String;ILdadb/AdbKeyPair;IIZ)V\n      22: checkcast     #31                 // class dadb/Dadb\n      25: areturn"
+    },
+    {
+      "class": "dadb.DadbImpl",
+      "method": "private final kotlin.Pair<dadb.AdbConnection, java.net.Socket> newConnection();",
+      "methodSha256": "e6fdff0a7198f48445a3e297a7c7f934afcff57ef264326b6d5edefb60c2d75e",
+      "offsetRanges": [
+        [
+          0,
+          44
+        ]
+      ],
+      "meaning": "Socket.connect uses InetSocketAddress(stored host,stored port).",
+      "selectedDisassembly": "       0: new           #124                // class java/net/InetSocketAddress\n       3: dup\n       4: aload_0\n       5: getfield      #26                 // Field host:Ljava/lang/String;\n       8: aload_0\n       9: getfield      #30                 // Field port:I\n      12: invokespecial #127                // Method java/net/InetSocketAddress.\"<init>\":(Ljava/lang/String;I)V\n      15: astore_1\n      16: new           #112                // class java/net/Socket\n      19: dup\n      20: invokespecial #128                // Method java/net/Socket.\"<init>\":()V\n      23: astore_2\n      24: aload_2\n      25: aload_0\n      26: getfield      #40                 // Field socketTimeout:I\n      29: invokevirtual #132                // Method java/net/Socket.setSoTimeout:(I)V\n      32: aload_2\n      33: aload_1\n      34: checkcast     #134                // class java/net/SocketAddress\n      37: aload_0\n      38: getfield      #37                 // Field connectTimeout:I\n      41: invokevirtual #138                // Method java/net/Socket.connect:(Ljava/net/SocketAddress;I)V\n      44: aload_0"
+    },
+    {
+      "class": "maestro.cli.command.TestCommand",
+      "method": "private final int selectPort(int);",
+      "methodSha256": "fc66dfcb33618820f3b1dc5adc7fc534d69c53d37dcd7fea7d437b0f09cdb5f9",
+      "offsetRanges": [
+        [
+          0,
+          21
+        ],
+        [
+          71,
+          95
+        ]
+      ],
+      "meaning": "Single shard remains fixed at7001; multi-shard uses process-local reservations.",
+      "selectedDisassembly": "       0: iload_1\n       1: iconst_1\n       2: if_icmpne     11\n       5: sipush        7001\n       8: goto          132\n      11: new           #617                // class kotlin/ranges/IntRange\n      14: dup\n      15: sipush        7001\n      18: sipush        7128\n      21: invokespecial #620                // Method kotlin/ranges/IntRange.\"<init>\":(II)V\n      71: aload_0\n      72: getfield      #98                 // Field usedPorts:Ljava/util/concurrent/ConcurrentHashMap;\n      75: iload         5\n      77: invokestatic  #439                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\n      80: iconst_1\n      81: invokestatic  #628                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;\n      84: invokevirtual #632                // Method java/util/concurrent/ConcurrentHashMap.putIfAbsent:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;\n      87: ifnonnull     94\n      90: iconst_1\n      91: goto          95\n      94: iconst_0\n      95: ifeq          41"
+    }
+  ],
+  "transportConclusion": "The traced explicit-host/non-null-port Android enumeration, classification and session branches open 127.0.0.1:18711 directly through Dadb. They bypass default ADB-server/discovery alternatives and do not issue adb connect/start-server/kill-server. This is static path evidence, not a runtime network trace or universal guarantee about arbitrary plugins, inherited JVM options or other versions.",
+  "exclusiveWindow": "Parent must wait for reader09 completion and coordinated exclusive Maestro/device ownership. A fresh unused localhost:7001 listener preflight cannot reserve the port or exclude a racing independent user. Owned ADB server 5071 does not isolate gRPC 7001. Do not stop other users or patch dependencies.",
+  "flow": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\.maestro\\compact-rates-readonly.yaml",
+    "sha256": "ff469938183d54040ab56beac73f92c68f7763d1d8f496b70240e79a4671fb28",
+    "firstCommand": "- assertVisible: Compact bank",
+    "forbiddenCommandsPresent": {
+      "launchApp": false,
+      "setPermissions": false,
+      "clearState": false
+    },
+    "limit": "Current flow taps Accounts before identity assertions. This review does not edit it."
+  },
+  "preActionIdentity": {
+    "nativeSetup": "Parent establishes actual Accounts using the owned OS route. Retain a fresh unique active/focused native app window, package com.saldovault.app, Compact bank, exact8750-minor EGP balance and complete current bounds; retain exact raw wallet and permission guards. appId in YAML alone does not establish foreground ownership.",
+    "hierarchyTemplate": "& 'C:\\Users\\User\\.maestro\\bin\\maestro.bat' --platform android --host 127.0.0.1 --port 18711 hierarchy",
+    "hierarchyLimit": "Hierarchy starts a Maestro driver/session and shares gRPC7001. Query it only AFTER exclusive ownership, never as a lock-free transport preflight. Maestro setup may install/start its instrumentation although hierarchy does not write wallet data.",
+    "comparison": "Before the first tap, compare hierarchy with the independently retained native Accounts identity. Require Compact bank plus formatted8750-minor EGP balance and no external dialog/window mismatch. Reject mismatches before action.",
+    "proposedFirstFlowCommands": [
+      "- assertVisible: Compact bank",
+      "- assertVisible: '.*87[.]5 EGP.*'"
+    ],
+    "format": "Literal decimal is [.] rather than a regex wildcard; surrounding wildcards permit existing bidi isolate controls. Expected minor amount8750 remains independent of post-navigation UI.",
+    "existingTap": "Original Accounts tap may remain after these assertions. Root may deliberately remove it if actual OS setup already establishes the selected Accounts route; this artifact makes no flow change."
+  },
+  "permissions": "Installed Orchestra.launchAppCommand defaults null permissions to all:allow, pinned in f15-maestro-isolation-preparation01.json. Current flow avoids launchApp/setPermissions/clearState; use owned external Activity launch.",
+  "notClaimed": [
+    "Endpoint availability or authorization was not queried.",
+    "No listener freedom, device identity or cross-user exclusivity was verified.",
+    "No shared Maestro criterion or F15 GUI acceptance is established.",
+    "No source, config, JAR, server, permission, preference, flow or wallet was changed."
+  ]
+}

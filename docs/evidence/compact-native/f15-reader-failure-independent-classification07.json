@@ -1,0 +1,371 @@
+{
+  "reviewedAtUtc": "2026-10-28T12:14:58.771322+00:00",
+  "status": "failed_reader07_retained_transition_oracle_diagnosed",
+  "acceptance": false,
+  "findings": [],
+  "scope": "Completed normal-font reader07 failure only, plus raw/kernel/environment checks and all13 exported original PNGs. No source/device/build/Git/tracker change. Current reader08/candidate product changes are excluded.",
+  "result": {
+    "nativeTestsRun": 1,
+    "nativeFailures": 1,
+    "nativeSeconds": 423.592,
+    "exportedCompletedModeRecords": [
+      [
+        "en",
+        "dark"
+      ],
+      [
+        "en",
+        "light"
+      ]
+    ],
+    "requiredModeRecords": 4,
+    "fourModeHostValidatorCorrectlyRejectsPartialResult": true,
+    "classification": "Transition observation race in the test; no permanent product focus-loss defect established. Neither two completed English records nor cleanup converts the failed test to a pass."
+  },
+  "producerBinding": {
+    "pins07": {
+      "path": "docs\\evidence\\compact-native\\f15-reader-pins07.json",
+      "sha256": "9b427c81f0b74da7c202e01b7e3c588bf2a77c36608981221de061f036e66a72"
+    },
+    "archivedNative07": {
+      "path": "docs\\evidence\\compact-native\\F15TalkBack-producer07.kt.txt",
+      "sha256": "c904347cb3680b4b947174f5024dd0fd24de2b7f08006ea98038cfb13fc350d3",
+      "matchesProducerPin": true
+    },
+    "controller07Sha256": "612588cefffcf4998b24eed1336ded8547b59274c763bdac4fb75564ca8f7c14",
+    "productApkSha256": "cc15c038befb3e3afb40092e041cda4df02dc2349e06536a5a5a1c27746401a7",
+    "test07ApkSha256": "471fdb30d77c17ad94ad737daf4ee80c95406ed7fa5f2b4925c22fceef1fe75a",
+    "priorSourceReview": "docs\\evidence\\compact-native\\f15-reader-source-independent-review07.json",
+    "qualification": "The working native source has since changed for the proposed08 settlement guard; historical07 interpretation uses the matching archived07 source. No current-byte requalification or candidate08 native claim."
+  },
+  "failure": {
+    "exception": "IllegalArgumentException: Required value was null",
+    "observer": "TalkBackKeyboardPhase.kt:951 observe requireNotNull(current())",
+    "caller": "TalkBackKeyboardPhase.kt:1000 immediately after toolbar Back and selected Accounts tab wait",
+    "stage": "ar-dark-actual-missing",
+    "sequence": 380,
+    "catchFocus": {
+      "text": "الحسابات",
+      "class": "android.widget.TextView",
+      "enabled": true,
+      "clickable": false,
+      "selected": false,
+      "checkable": false,
+      "visible": true,
+      "checked": false,
+      "bounds": "[423,44][519,93]",
+      "actions": [
+        128,
+        131072,
+        256,
+        512
+      ],
+      "children": []
+    },
+    "reason": "Selected-tab readiness does not establish that TalkBack accessibility focus has completed its asynchronous page transition."
+  },
+  "orderedTimeline": {
+    "lastHardwareRequest": {
+      "runId": "ad7803d1-dccf-4d43-b456-9b0677048d84",
+      "sequence": 380,
+      "key": 66,
+      "control": false
+    },
+    "clickEventTimeMs": 55168580,
+    "accountsContentUpdateTimeMs": 55168728,
+    "focusClearTimeMs": 55169367,
+    "naturalHeaderFocusEventTimeMs": 55169369,
+    "clickToNaturalFocusMs": 789,
+    "naturalFocusSource": "android.view.accessibility.AccessibilityNodeInfo@2b5ba; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(423, 44 - 519, 93); boundsInWindow: Rect(423, 44 - 519, 93); packageName: com.saldovault.app; className: android.widget.TextView; text: الحسابات; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_CLEAR_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null]; isTextSelectable: false",
+    "laterHardwareRequestCount": 0,
+    "interpretation": "The real toolbar click is followed by Accounts content, then native focus on the visible Arabic Accounts header. The failure catch and failure original observe that header naturally, without another first-item shortcut or any programmatic focus action. This is page focus, not return to the Rates opener."
+  },
+  "recommendation": {
+    "minimalGuard": "After each actual toolbar-Back selected-tab return predicate, call automation.waitForIdle(200,5000), then use existing bounded waitFor to require the expected returned tab still selected AND current()?.isVisibleToUser==true, then retain the existing strict observe(accounts-return/more-return). Do not insert a first-item shortcut before this return observation.",
+    "whySupported": "The retained07 native event timeline contains the required natural focus within789ms of the click, after the tab/content became ready. Waiting for that separate readiness condition addresses the demonstrated observer failure.",
+    "claimsAllowedOnlyAfterNewRun": "Record actual returned focus name/class/window and label it natural page focus observed or toolbar route return observed. Preserve exact originFocusRestored assertions for currency-dialog Close separately. Do not claim automatic restoration to the originating Rates/menu control.",
+    "remainingObserverDetail": "The minimal wait plus observe still re-queries focus. If that small gap recurs, have the successful bounded probe retain and emit the validated focus/window snapshot, with current identity rechecked, instead of querying a new nullable node afterward. Preserve native ownership, full bounds/IME, finite timeout and all data guards. No retry or injected key may manufacture a natural-focus result.",
+    "scope": "New producer required; failed07 remains failed. This recommendation does not qualify the independent disabled-button color change."
+  },
+  "integrity": {
+    "requests": 380,
+    "orderedWholeKernelMatches": true,
+    "nativeEvents": 1947,
+    "droppedEvents": 0,
+    "nativeFocusWindowTraceEntries": 414,
+    "allRecordedTraceEntriesValidate": true,
+    "pendingHardwareRequest": null,
+    "hostCleanupErrors": [],
+    "forcedStopFallback": false,
+    "nativeRestorationStatus": "verified_native_guard",
+    "exactRawWalletBeforeAfter": true,
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "accounts": 34,
+    "journals": 2,
+    "documents": 14,
+    "rawPostingRows": 4,
+    "environmentOriginalSettingsFontUidEqual": true,
+    "environmentCleanupErrors": []
+  },
+  "visualReview": {
+    "individuallyInspectedPngs": 13,
+    "allExportedPngsDecodedAnd540x1200": true,
+    "failureOriginal": "Real Arabic Accounts page shows the green reader focus on the Accounts header with8750minor bank balance. No focus injection or missing-page failure is indicated.",
+    "partialEnglishOriginals": "Both English palettes show real missing-state Rates and currency Close focus; their copied fresh/stale/fallback frames show final rate-date/Saved copy, correct provider and primary-only credit. These are partial within the failed run.",
+    "disabledRefreshLimit": "Copied fresh PNGs are captured after Refresh has been reenabled; they do not establish disabled-state pixel contrast. Busy native state lives in the partial result/trace. Root owns the separate disabled-color finding/candidate.",
+    "actuallyInspectedOriginals": [
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\ar-dark-actual-currency.png",
+        "sha256": "67ed51ff6e1085344db107622281f7693358fd03f0458d2176e4d50fa8adeb21"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\ar-dark-actual-missing.png",
+        "sha256": "4852680a100925d58c4bfdd2cc984c56a0ecc9ba0e2fbd0095ad81ca719566d0"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-dark-actual-currency.png",
+        "sha256": "3792d857ad0e8ebea5e08aa17df432147c0d5a9de94f4b4a7ab911404ad10072"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-dark-actual-missing.png",
+        "sha256": "537163bb6a01ac3398a7ed6054f5737944542f4bdf6035aabe0e1533cccfb0a3"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-dark-copied-fallback.png",
+        "sha256": "11a7353b9a30bd00930ade3e1f462b88ab69383769251c95e2f199ce7de84af9"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-dark-copied-fresh.png",
+        "sha256": "c8c9764cf4e903bc94e97111bd72d3f96c914c47c35ff5b224d4bbe65067c9bf"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-dark-copied-stale.png",
+        "sha256": "169a19fd49c808bf949bc072cc82308048f7760b75af6529d0727210a803d3d1"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-light-actual-currency.png",
+        "sha256": "80a65f2e70e174326852ac4397fe2525450828264f86ef429fc3d7c08efb0a69"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-light-actual-missing.png",
+        "sha256": "617d36295ceea631a05a97972fc1a16fc7bb2514b2395dee46d14bf0e27e3cc8"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-light-copied-fallback.png",
+        "sha256": "c43aac776f780fba08a5f6a9a23fab07345ed42c9ed3aac514cc454937d19c1f"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-light-copied-fresh.png",
+        "sha256": "c913464dbd194946cf6324b64cbe6268c649405386adf9dc4032980bccd784f4"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-light-copied-stale.png",
+        "sha256": "d86683fd46ed07dfa588f23999d33a633da153eef568460bb02ad1a93f031918"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\failure.png",
+        "sha256": "e416cd9702e38419db800d9b0b840735bc3f66b0239237399e771f5abfa74e4e"
+      }
+    ]
+  },
+  "reviewSnapshotHashes": {
+    "qualification": "Reviewer-generated inventory of the37 preserved exported run files, not a pre-existing producer manifest. Originals are untouched.",
+    "files": [
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\controller.json",
+        "bytes": 380,
+        "sha256": "7d394edd88c6c78ff916eefae8d949254f8826545edb48713e23e4528caf2b50"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\events.json",
+        "bytes": 2035912,
+        "sha256": "1d8de7800ee4753144568273d1802ed6ee61014f643e50c61b061e88db66af5b"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\failure.json",
+        "bytes": 3300,
+        "sha256": "843c410084a3021da4bdfa366645689bfb2adc5ad4e819f3d3ed37772e05f7c6"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\focus.json",
+        "bytes": 733921,
+        "sha256": "5866ed335c679ee4f49d0d3a94f6e8acb5b614892e20fa8332f07f22e1de5b18"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\font.json",
+        "bytes": 20,
+        "sha256": "1ff44b30e2653df3306b83e2533f1cee57e24de51a7ce9808caf662cbacbc29c"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\guard.json",
+        "bytes": 12583,
+        "sha256": "35773feea9960e5cd3a6a2debee3bf7bafd456b3a1a69b23cf25040082680348"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\identity.json",
+        "bytes": 335,
+        "sha256": "797a452ad452837193dbafb117e14749b802ed8b719b4ecd9f67bd941d31f263"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\instrumentation.txt",
+        "bytes": 2261,
+        "sha256": "d642507edf81216749662b6b5dc56b4559ddb683f85370b2d1210c46ea3be82f"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\kernel-events.txt",
+        "bytes": 239464,
+        "sha256": "1adeb44a07296579f271278ab7edc0b292b397bc1b5eb96a2f26ed66f511c73b"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\keyboard.json",
+        "bytes": 52015,
+        "sha256": "b91d244dd804e1fc175f485534a64bf70e1c9e49d4e141677e558678e258e597"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\ar-dark-actual-currency.png",
+        "bytes": 44026,
+        "sha256": "67ed51ff6e1085344db107622281f7693358fd03f0458d2176e4d50fa8adeb21"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\ar-dark-actual-missing.png",
+        "bytes": 41656,
+        "sha256": "4852680a100925d58c4bfdd2cc984c56a0ecc9ba0e2fbd0095ad81ca719566d0"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-dark-actual-currency.png",
+        "bytes": 45494,
+        "sha256": "3792d857ad0e8ebea5e08aa17df432147c0d5a9de94f4b4a7ab911404ad10072"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-dark-actual-missing.png",
+        "bytes": 38902,
+        "sha256": "537163bb6a01ac3398a7ed6054f5737944542f4bdf6035aabe0e1533cccfb0a3"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-dark-copied-fallback.png",
+        "bytes": 31942,
+        "sha256": "11a7353b9a30bd00930ade3e1f462b88ab69383769251c95e2f199ce7de84af9"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-dark-copied-fresh.png",
+        "bytes": 35638,
+        "sha256": "c8c9764cf4e903bc94e97111bd72d3f96c914c47c35ff5b224d4bbe65067c9bf"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-dark-copied-stale.png",
+        "bytes": 38235,
+        "sha256": "169a19fd49c808bf949bc072cc82308048f7760b75af6529d0727210a803d3d1"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-light-actual-currency.png",
+        "bytes": 45582,
+        "sha256": "80a65f2e70e174326852ac4397fe2525450828264f86ef429fc3d7c08efb0a69"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-light-actual-missing.png",
+        "bytes": 38626,
+        "sha256": "617d36295ceea631a05a97972fc1a16fc7bb2514b2395dee46d14bf0e27e3cc8"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-light-copied-fallback.png",
+        "bytes": 30506,
+        "sha256": "c43aac776f780fba08a5f6a9a23fab07345ed42c9ed3aac514cc454937d19c1f"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-light-copied-fresh.png",
+        "bytes": 34390,
+        "sha256": "c913464dbd194946cf6324b64cbe6268c649405386adf9dc4032980bccd784f4"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\en-light-copied-stale.png",
+        "bytes": 36962,
+        "sha256": "d86683fd46ed07dfa588f23999d33a633da153eef568460bb02ad1a93f031918"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\originals\\failure.png",
+        "bytes": 43028,
+        "sha256": "e416cd9702e38419db800d9b0b840735bc3f66b0239237399e771f5abfa74e4e"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\preimage.json",
+        "bytes": 13044,
+        "sha256": "90bc9f45060d3113a35f3ed9a786cb8522551b0eeea259db6035c2f072b75228"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\result.json",
+        "bytes": 10138,
+        "sha256": "589dcf625eee695f401a2de97c27f13cfb3db11901f0f6fafff61e91dfe771c6"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\ar-dark-actual-currency.json",
+        "bytes": 18487,
+        "sha256": "7102712e1be87d3dedf3ff21aaa7688b2127a0fa75aa7d982f9481427c3bf0c0"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\ar-dark-actual-missing.json",
+        "bytes": 46693,
+        "sha256": "3d940c9e5e1605119d14fc8301b08efeb40ebd9591ebb18349e5c41d9cf212e6"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\en-dark-actual-currency.json",
+        "bytes": 18467,
+        "sha256": "c209fc2eba8bfd08f4c303838d388ab1e196927eccc2f9b57e59c61d0a0de95d"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\en-dark-actual-missing.json",
+        "bytes": 46449,
+        "sha256": "b1b30e569d58fa2903dad0d6afe386de0ec0461a7c6903063b8083b1d733bca1"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\en-dark-copied-fallback.json",
+        "bytes": 18617,
+        "sha256": "f368d8e3e930a3141ae63f258f3ea57904c566536984a5ae525bc327b0768a26"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\en-dark-copied-fresh.json",
+        "bytes": 18769,
+        "sha256": "ccf159c67fdf134adf3c54c391e8125043d09c34dcfaead82813eb7b418e1235"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\en-dark-copied-stale.json",
+        "bytes": 20475,
+        "sha256": "80c397c24fd9166ace7e34611e715698f1e22c308d9b68a6a57056e35f0c888b"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\en-light-actual-currency.json",
+        "bytes": 18470,
+        "sha256": "0e283ebe75a95aa1e117bbad5751cb11daf3fdba8679bcb4a317faf0ddc0ebca"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\en-light-actual-missing.json",
+        "bytes": 46452,
+        "sha256": "15bf47edfb2720cb970cb2c3809a2b1c1663d20f10dca47963f49b73e7b338a0"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\en-light-copied-fallback.json",
+        "bytes": 18619,
+        "sha256": "09a870379307026633cc72bc9c5fd0c3352edb5f462c534e630649fa0939ab5c"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\en-light-copied-fresh.json",
+        "bytes": 18771,
+        "sha256": "ce0723bf44d956f39a04dd98eb8356e3e891b07b3208f6a9400d336e9d60cda0"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates07-normal\\trees\\en-light-copied-stale.json",
+        "bytes": 20477,
+        "sha256": "146436a5b31acd0f6db9beb2a3eb9ca02e6fa1cafc29a471cc8c832b3cd0f4fb"
+      }
+    ],
+    "additional": {
+      "docs\\evidence\\compact-native\\f15-reader-environment-restored07.json": "f7b428d4b9973f76fb4334064b6fea2b837e2443a683de3cb479d1bae79c250c",
+      "docs\\evidence\\compact-native\\f15-reader-environment-before07.json": "f057724d78990f5105d53802be3cd60d2adb09ba9c2c8a7bb62a28bda4157ff7",
+      "docs\\evidence\\compact-native\\f15-reader-source-independent-review07.json": "545112f09088daffc5d3aa3dabab9e6165f4f5f25fabb513d398d12c1ca32333"
+    }
+  },
+  "limits": [
+    "No reader07 native pass, Arabic-complete matrix,200percent result, source08/product08 acceptance, whole UX-F15 or release claim.",
+    "Natural header focus is distinguished from original-control focus restoration. Actual toolbar Back is distinguished from Android system Back.",
+    "Copied quote presentation does not qualify real shell attribution links, live provider/network/scheduler behavior, physical phones, spoken-audio quality or human study."
+  ]
+}

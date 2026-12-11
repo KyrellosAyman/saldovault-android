@@ -1,0 +1,44 @@
+def export_failure_image(run_id, output_dir):
+    name = f"qa03-{run_id}-failure.png"
+    remote = f"files/{name}"
+    command = [str(ADB), "-s", SERIAL, "shell", "-T", "run-as", PACKAGE, "ls", "-ld", remote]
+    guard_boot_identity()
+    try:
+        probe = subprocess.run(command, capture_output=True, timeout=30, env=ADB_ENV)
+    except subprocess.TimeoutExpired as error:
+        (output_dir / "failure-image-probe.json").write_text(json.dumps({"command": command, "serverSocket": (ADB_ENV or {}).get("ADB_SERVER_SOCKET"), "exitCode": None,
+            "timedOut": True, "stdoutHex": (error.stdout or b"").hex(), "stderrHex": (error.stderr or b"").hex()}, indent=2) + "\n", encoding="utf-8")
+        raise
+    (output_dir / "failure-image-probe.json").write_text(json.dumps({"command": command, "serverSocket": (ADB_ENV or {}).get("ADB_SERVER_SOCKET"), "exitCode": probe.returncode,
+        "stdoutHex": probe.stdout.hex(), "stderrHex": probe.stderr.hex()}, indent=2) + "\n", encoding="utf-8")
+    missing = f"ls: {remote}: No such file or directory".encode()
+    if probe.returncode == 1 and (probe.stdout + probe.stderr).rstrip(b"\r\n") == missing:
+        return False
+    try:
+        probe.check_returncode()
+    except subprocess.CalledProcessError as error:
+        error.add_note((probe.stdout + probe.stderr).decode("utf-8", errors="backslashreplace"))
+        raise
+    fields = probe.stdout.split()
+    if probe.stderr or len(probe.stdout.splitlines()) != 1 or len(fields) < 8 or fields[-1] != remote.encode() or not re.fullmatch(br"-[rwxstST-]{9}", fields[0]):
+        raise ValueError("Failure screenshot probe did not identify the exact regular file")
+    raw = adb("exec-out", "run-as", PACKAGE, "cat", remote)
+    # Preserve the original even when transfer validation fails.
+    (output_dir / name).write_bytes(raw)
+    if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("Failure screenshot is not a PNG")
+    position, kinds = 8, []
+    while position + 12 <= len(raw):
+        size, kind = struct.unpack(">I4s", raw[position:position + 8])
+        end = position + size + 12
+        if end > len(raw) or zlib.crc32(raw[position + 4:end - 4]) != struct.unpack(">I", raw[end - 4:end])[0]:
+            raise ValueError("Failure screenshot has an incomplete or corrupt PNG chunk")
+        kinds.append(kind)
+        if len(kinds) == 1 and (kind != b"IHDR" or size != 13 or min(struct.unpack(">II", raw[position + 8:position + 16])) == 0):
+            raise ValueError("Failure screenshot has an invalid PNG header")
+        position = end
+        if kind == b"IEND":
+            if size or position != len(raw) or b"IDAT" not in kinds:
+                raise ValueError("Failure screenshot has an invalid PNG end")
+            return True
+    raise ValueError("Failure screenshot PNG end is missing")

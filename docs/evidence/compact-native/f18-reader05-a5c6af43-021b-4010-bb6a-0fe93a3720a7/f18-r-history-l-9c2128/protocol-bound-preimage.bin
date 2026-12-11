@@ -1,0 +1,124 @@
+{
+  "runId": "9c212888-753b-42ec-957a-f306a66d1b8b",
+  "journey": "actual-bank-history-reader",
+  "expectedFontScale": 2,
+  "originalRaw": {
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "financialRows": "[{\"table\":\"accounts\",\"columns\":[\"id\",\"name\",\"currency\",\"type\",\"archived\"],\"rows\":[[\"equity:EGP\",\"Opening equity\",\"EGP\",\"EQUITY\",\"0\"],[\"equity:EUR\",\"Opening equity\",\"EUR\",\"EQUITY\",\"0\"],[\"equity:USD\",\"Opening equity\",\"USD\",\"EQUITY\",\"0\"],[\"fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb\",\"Compact bank\",\"EGP\",\"ASSET\",\"0\"],[\"food:EGP\",\"Food & dining\",\"EGP\",\"EXPENSE\",\"0\"],[\"food:EUR\",\"Food & dining\",\"EUR\",\"EXPENSE\",\"0\"],[\"food:USD\",\"Food & dining\",\"USD\",\"EXPENSE\",\"0\"],[\"groceries:EGP\",\"Groceries\",\"EGP\",\"EXPENSE\",\"0\"],[\"groceries:EUR\",\"Groceries\",\"EUR\",\"EXPENSE\",\"0\"],[\"groceries:USD\",\"Groceries\",\"USD\",\"EXPENSE\",\"0\"],[\"health:EGP\",\"Health\",\"EGP\",\"EXPENSE\",\"0\"],[\"health:EUR\",\"Health\",\"EUR\",\"EXPENSE\",\"0\"],[\"health:USD\",\"Health\",\"USD\",\"EXPENSE\",\"0\"],[\"housing:EGP\",\"Housing & mortgage\",\"EGP\",\"EXPENSE\",\"0\"],[\"housing:EUR\",\"Housing & mortgage\",\"EUR\",\"EXPENSE\",\"0\"],[\"housing:USD\",\"Housing & mortgage\",\"USD\",\"EXPENSE\",\"0\"],[\"income:EGP\",\"Income\",\"EGP\",\"INCOME\",\"0\"],[\"income:EUR\",\"Income\",\"EUR\",\"INCOME\",\"0\"],[\"income:USD\",\"Income\",\"USD\",\"INCOME\",\"0\"],[\"interest:EGP\",\"Interest & fees\",\"EGP\",\"EXPENSE\",\"0\"],[\"interest:EUR\",\"Interest & fees\",\"EUR\",\"EXPENSE\",\"0\"],[\"interest:USD\",\"Interest & fees\",\"USD\",\"EXPENSE\",\"0\"],[\"subscriptions:EGP\",\"Subscriptions\",\"EGP\",\"EXPENSE\",\"0\"],[\"subscriptions:EUR\",\"Subscriptions\",\"EUR\",\"EXPENSE\",\"0\"],[\"subscriptions:USD\",\"Subscriptions\",\"USD\",\"EXPENSE\",\"0\"],[\"system:fx:EGP\",\"FX clearing\",\"EGP\",\"CLEARING\",\"0\"],[\"system:fx:EUR\",\"FX clearing\",\"EUR\",\"CLEARING\",\"0\"],[\"system:fx:USD\",\"FX clearing\",\"USD\",\"CLEARING\",\"0\"],[\"transport:EGP\",\"Transport\",\"EGP\",\"EXPENSE\",\"0\"],[\"transport:EUR\",\"Transport\",\"EUR\",\"EXPENSE\",\"0\"],[\"transport:USD\",\"Transport\",\"USD\",\"EXPENSE\",\"0\"],[\"utilities:EGP\",\"Bills & utilities\",\"EGP\",\"EXPENSE\",\"0\"],[\"utilities:EUR\",\"Bills & utilities\",\"EUR\",\"EXPENSE\",\"0\"],[\"utilities:USD\",\"Bills & utilities\",\"USD\",\"EXPENSE\",\"0\"]]},{\"table\":\"entries\",\"columns\":[\"id\",\"idempotencyKey\",\"kind\",\"occurredAt\",\"note\",\"fxId\",\"evidenceId\",\"reversesId\"],\"rows\":[[\"3fdb18d7-c7fa-4936-a0a0-20650c90d2b7\",\"opening:fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb\",\"OPENING\",\"1793141059146\",\"Opening balance\",null,null,null],[\"6d5eafc2-6377-4915-8736-be1cd3368779\",\"6cac01fe-fde2-4221-8823-1499c522578b\",\"EXPENSE\",\"1793141061210\",\"Food & dining\",null,null,null]]},{\"table\":\"postings\",\"columns\":[\"id\",\"entryId\",\"accountId\",\"signedMinor\",\"currency\",\"categoryId\"],\"rows\":[[\"3fdb18d7-c7fa-4936-a0a0-20650c90d2b7:0\",\"3fdb18d7-c7fa-4936-a0a0-20650c90d2b7\",\"fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb\",\"10000\",\"EGP\",null],[\"3fdb18d7-c7fa-4936-a0a0-20650c90d2b7:1\",\"3fdb18d7-c7fa-4936-a0a0-20650c90d2b7\",\"equity:EGP\",\"-10000\",\"EGP\",null],[\"6d5eafc2-6377-4915-8736-be1cd3368779:0\",\"6d5eafc2-6377-4915-8736-be1cd3368779\",\"fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb\",\"-1250\",\"EGP\",null],[\"6d5eafc2-6377-4915-8736-be1cd3368779:1\",\"6d5eafc2-6377-4915-8736-be1cd3368779\",\"food:EGP\",\"1250\",\"EGP\",\"food:EGP\"]]}]",
+    "documents": [
+      {
+        "id": "device:restoreEpoch",
+        "kind": "device",
+        "payload": "a2a6b051-6e4d-4771-af3e-965b7a811448",
+        "updatedAt": 1793141053786
+      },
+      {
+        "id": "food",
+        "kind": "category",
+        "payload": "{\"en\":\"Food & dining\",\"ar\":\"الطعام والمطاعم\",\"icon\":\"🍽\",\"accent\":\"#D9B76A\",\"aliases\":[\"coffee\",\"dinner\",\"lunch\",\"restaurant\",\"مطعم\",\"قهوة\",\"غداء\",\"عشاء\"],\"notes\":\"\",\"revision\":1}",
+        "updatedAt": 1793141053743
+      },
+      {
+        "id": "groceries",
+        "kind": "category",
+        "payload": "{\"en\":\"Groceries\",\"ar\":\"البقالة\",\"icon\":\"🛒\",\"accent\":\"#66D0AE\",\"aliases\":[\"supermarket\",\"groceries\",\"carrefour\",\"بقالة\",\"سوبر ماركت\",\"كارفور\"],\"notes\":\"\",\"revision\":1}",
+        "updatedAt": 1793141053749
+      },
+      {
+        "id": "health",
+        "kind": "category",
+        "payload": "{\"en\":\"Health\",\"ar\":\"الصحة\",\"icon\":\"♥\",\"accent\":\"#E69BB5\",\"aliases\":[\"pharmacy\",\"doctor\",\"clinic\",\"صيدلية\",\"دكتور\",\"عيادة\"],\"notes\":\"\",\"revision\":1}",
+        "updatedAt": 1793141053759
+      },
+      {
+        "id": "housing",
+        "kind": "category",
+        "payload": "{\"en\":\"Housing & mortgage\",\"ar\":\"السكن والقسط العقاري\",\"icon\":\"⌂\",\"accent\":\"#D9B76A\",\"aliases\":[\"mortgage\",\"rent\",\"قسط\",\"ايجار\",\"إيجار\"],\"notes\":\"\",\"revision\":1}",
+        "updatedAt": 1793141053763
+      },
+      {
+        "id": "instrument:fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb",
+        "kind": "instrument",
+        "payload": "{\"account\":\"fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb\",\"method\":\"DEBIT\",\"aliases\":[]}",
+        "updatedAt": 1793141059145
+      },
+      {
+        "id": "interest",
+        "kind": "category",
+        "payload": "{\"en\":\"Interest & fees\",\"ar\":\"الفوائد والرسوم\",\"icon\":\"%\",\"accent\":\"#E7A36D\",\"aliases\":[\"interest\",\"fee\",\"فوائد\",\"رسوم\"],\"notes\":\"\",\"revision\":1}",
+        "updatedAt": 1793141053771
+      },
+      {
+        "id": "setting:initialized",
+        "kind": "setting",
+        "payload": "true",
+        "updatedAt": 1793141053773
+      },
+      {
+        "id": "setting:language",
+        "kind": "setting",
+        "payload": "en",
+        "updatedAt": 1793142389981
+      },
+      {
+        "id": "setting:privacyScreen",
+        "kind": "setting",
+        "payload": "false",
+        "updatedAt": 1793141053820
+      },
+      {
+        "id": "setting:theme",
+        "kind": "setting",
+        "payload": "light",
+        "updatedAt": 1793142096346
+      },
+      {
+        "id": "subscriptions",
+        "kind": "category",
+        "payload": "{\"en\":\"Subscriptions\",\"ar\":\"الاشتراكات\",\"icon\":\"↻\",\"accent\":\"#BAA1E4\",\"aliases\":[\"subscription\",\"netflix\",\"اشتراك\"],\"notes\":\"\",\"revision\":1}",
+        "updatedAt": 1793141053766
+      },
+      {
+        "id": "transport",
+        "kind": "category",
+        "payload": "{\"en\":\"Transport\",\"ar\":\"المواصلات\",\"icon\":\"🚗\",\"accent\":\"#8DB7F2\",\"aliases\":[\"taxi\",\"uber\",\"fuel\",\"transport\",\"تاكسي\",\"اوبر\",\"بنزين\",\"مواصلات\"],\"notes\":\"\",\"revision\":1}",
+        "updatedAt": 1793141053753
+      },
+      {
+        "id": "utilities",
+        "kind": "category",
+        "payload": "{\"en\":\"Bills & utilities\",\"ar\":\"الفواتير والخدمات\",\"icon\":\"⚡\",\"accent\":\"#E7A36D\",\"aliases\":[\"electricity\",\"internet\",\"water bill\",\"كهرباء\",\"انترنت\",\"إنترنت\",\"فاتورة\"],\"notes\":\"\",\"revision\":1}",
+        "updatedAt": 1793141053756
+      }
+    ]
+  },
+  "goalId": null,
+  "goalName": null,
+  "originalGoalIdAbsent": true,
+  "appearance": [
+    {
+      "key": "language",
+      "row": {
+        "id": "setting:language",
+        "kind": "setting",
+        "payload": "en",
+        "updatedAt": 1793142389981
+      },
+      "absent": false
+    },
+    {
+      "key": "theme",
+      "row": {
+        "id": "setting:theme",
+        "kind": "setting",
+        "payload": "light",
+        "updatedAt": 1793142096346
+      },
+      "absent": false
+    }
+  ],
+  "dontSuppressAccessibilityServices": true,
+  "retrieveInteractiveWindows": true,
+  "runnerAndStartupLimit": "VaultTestRunner writes completed setup preference; normal VaultApp startup jobs run; host must compare nonwallet\/OS state",
+  "activityCloseLimit": "Synchronous ActivityScenario.close; external invocation deadline required, no timeout-cancellation claim"
+}

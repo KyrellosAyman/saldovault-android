@@ -1,0 +1,230 @@
+{
+  "createdUtc": "2026-10-27T23:35:51.545040+00:00",
+  "status": "failed_partial_2_of_4",
+  "scope": "Independent read-only review of actual reader-compact01. Only this review JSON authored; no emulator, build, controller execution, product change or alteration of historical failed artifacts.",
+  "nativeOutcome": "One test executed and failed at105.468seconds; Host keyboard acknowledgement missing:60. Only English dark/light modes completed. Arabic modes not accepted.",
+  "completedModes": [
+    {
+      "language": "en",
+      "theme": "dark",
+      "readerEnabled": true,
+      "titleRead": true,
+      "namedFieldRead": true,
+      "saveReachedWithoutActivation": true,
+      "cancelActivatedByKeyboard": true,
+      "originFocusRestored": true,
+      "walletUnchanged": true,
+      "focusMoves": 24
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "readerEnabled": true,
+      "titleRead": true,
+      "namedFieldRead": true,
+      "saveReachedWithoutActivation": true,
+      "cancelActivatedByKeyboard": true,
+      "originFocusRestored": true,
+      "walletUnchanged": true,
+      "focusMoves": 24
+    }
+  ],
+  "hostOutcome": {
+    "primaryFailure": "Command '['C:\\\\Users\\\\User\\\\AppData\\\\Local\\\\Android\\\\Sdk\\\\platform-tools\\\\adb.exe', '-s', 'emulator-18710', 'shell', 'sendevent', '/dev/input/event13', '0', '0', '0']' returned non-zero exit status 1.",
+    "primaryNotes": [],
+    "cleanupFailures": [],
+    "forcedStopFallback": false,
+    "restorationStatus": "verified_native_guard"
+  },
+  "restoration": {
+    "nativeGuard": {
+      "before": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+      "after": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+      "walletUnchanged": true
+    },
+    "preimageMatchesRun": true,
+    "authenticPriorRows": [
+      {
+        "key": "language",
+        "row": {
+          "id": "setting:language",
+          "kind": "setting",
+          "payload": "en",
+          "updatedAt": 1793142389981
+        }
+      },
+      {
+        "key": "theme",
+        "row": {
+          "id": "setting:theme",
+          "kind": "setting",
+          "payload": "light",
+          "updatedAt": 1793142096346
+        }
+      }
+    ],
+    "scope": "Native full-wallet fingerprint before/after/preimage exactly equal. Host waited for natural native finally; no forced-stop fallback and no cleanup failures. This is restoration acceptance, not reader test success."
+  },
+  "inputEvidence": {
+    "acknowledgedRequests": 59,
+    "missingRequest": 60,
+    "keyPairs": [
+      [
+        21,
+        true
+      ],
+      [
+        22,
+        false
+      ],
+      [
+        66,
+        false
+      ]
+    ],
+    "scope": "Real evdev/kernel trace and completed mode results support actual traversal/Cancel for ENdark/light. A failed SYN_REPORT command and missing acknowledgement stop whole test acceptance."
+  },
+  "actuallyInspectedOriginals": [
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/originals/en-dark-save.png",
+      "sha256": "cabd09f9990dd433c23ae791146e532dc5d52e739f53017ee7b82a3b91723832"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/originals/en-light-save.png",
+      "sha256": "140fa6d5dbd809c5af40d5d899ccb861831cd6fff93d95883db1fa38a0aa9ad7"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/originals/failure.png",
+      "sha256": "a1d90f2c139d5862dd78ca73e3cb60024030f8e118f8174afffc6e904c3ce58e"
+    }
+  ],
+  "invalidOriginalFiles": [
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/originals/ar-dark-save.png",
+      "bytes": 112,
+      "sha256": "4e19c0cf8a142d5616c62f8603ea13c6c73efaf9f8b65e6cfec965f08e1f0721",
+      "classification": "Not PNG; literal cat missing-file message. Retained as historical failure artifact, excluded from screenshot evidence."
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/originals/ar-light-save.png",
+      "bytes": 113,
+      "sha256": "c59c57ee0f8787f275be9d7a4e02b8d8049c2f36d30a3fd62ae1f157887ba870",
+      "classification": "Not PNG; literal cat missing-file message. Retained as historical failure artifact, excluded from screenshot evidence."
+    }
+  ],
+  "visualObservations": [
+    "ENdark/light actual originals show green TalkBack focus rectangle around Save above keyboard.",
+    "failure.png shows launcher and Android Accessibility Suite notification request; this is observed system state, not a proven causal explanation for the failed sendevent."
+  ],
+  "findings": [
+    {
+      "priority": "P2",
+      "title": "Reject missing-file stdout before treating exported originals as PNG",
+      "source": "scripts/run_talkback_qa.py adb missing_ok handling and compact originals export",
+      "evidence": "Arabic originals are112/113byte cat error messages with .png extensions. missing_ok tests nonzero returncode, but this exec-out/run-as response can contain missing-file stdout with zero status.",
+      "correction": "Treat exact missing-file output as absent regardless of returncode or validate PNG signature/decode before exporting as image. Preserve these original failed files; do not relabel them valid screenshots."
+    }
+  ],
+  "saveRoleAnalysis": {
+    "finding": "Generic focused Save parent is not a proven role/name defect. Current receipt records generic parent only; native role child evidence is incomplete.",
+    "observed": "saveState parent is android.view.View, null own text/contentDescription, ACTION_CLICK available. Existing named traversal searches descendants.",
+    "pinnedComposeBehavior": "Delegate applies a role-derived class only to fake or leaf nodes. SemanticsNode emits a role fake child for merging role nodes with children; Role.Button maps that child to android.widget.Button.",
+    "officialSource": {
+      "url": "https://dl.google.com/android/maven2/androidx/compose/ui/ui-android/1.9.4/ui-android-1.9.4-sources.jar",
+      "archiveSha256": "37d5c6618beb1df4a6256824dd47b6b88cd149acb1e445e3d0cc7222d02151d3",
+      "entries": [
+        {
+          "path": "androidMain/androidx/compose/ui/platform/AndroidComposeViewAccessibilityDelegateCompat.android.kt",
+          "sha256": "0c05fdc2f191f64c956fd9adb07381a0c6eab143cd0bc740676293da153f0946",
+          "lines": "584-603"
+        },
+        {
+          "path": "commonMain/androidx/compose/ui/semantics/SemanticsNode.kt",
+          "sha256": "ae6ca59704ea1c717058e63e5055b700f2725431cc38ab968f0f9baf3169f3a3",
+          "lines": "450-458"
+        },
+        {
+          "path": "androidMain/androidx/compose/ui/platform/SemanticsUtils.android.kt",
+          "sha256": "eff1d77520456308d85121ead69b96a920f521385972c066f2b7e96d907a0346",
+          "lines": "109-117"
+        }
+      ]
+    },
+    "minimalRecommendation": "Record the focused Save subtree recursively with name/class/role/action fields; require exact Save name and android.widget.Button somewhere in that subtree, while keeping the clickable parent and actual reader focus. No product role patch without contradictory native evidence."
+  },
+  "runtime": {
+    "postflightEventLines": 7580,
+    "amAnrOrWatchdogMarkers": 0,
+    "postflightCrashLines": 167,
+    "appMentionedInCrashBuffer": false,
+    "scope": "Inspected retained postflight buffers only; no universal or whole-release crash-free claim."
+  },
+  "evidenceHashes": [
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/controller.json",
+      "sha256": "1925dcf54a8adae70369cd1b3f51cd79d7678c09872943488721ac9ab58213e5"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/guard.json",
+      "sha256": "4b26cb1422f8578e5a54791591a7a3ff62510e3f09cb1b2b4139d60a6b07cf72"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/preimage.json",
+      "sha256": "84e092312153d115d6831f12688e0bcd13eeb03e486cd15c522de5c338456637"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/result.json",
+      "sha256": "3b3591945c72010aeaa6aba40aaf39df849dc1a586ad42024a474ce203426bf1"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/focus.json",
+      "sha256": "9d39aacb29af97a93d1ba67ed512d52893dc7ac2ad86cc2758c517bf385377bf"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/keyboard.json",
+      "sha256": "679166650b1d62d6580cf2805ca57476f5ac12350852ede7424aa15cbc2b003a"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/kernel-events.txt",
+      "sha256": "149cdaa950985801602c88b0d7ab1a5cf1430b7d5b33bd2205ae5c5cca9c8c8d"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/instrumentation.txt",
+      "sha256": "c65aff553a9f49815392524f23cbf18476efb686618f08653a11feea50c26860"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/failure.json",
+      "sha256": "3013647e620087dd7dad6f82de6edd87edaad7259b42a946b4f0917ca0ba866f"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/events.json",
+      "sha256": "745468d54bbdbef4746012e13aa7522add43829d159120586b3b0437df47a653"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/postflight-events.txt",
+      "sha256": "4ebac78985ae050136262050b4d0e4c770bb5476df2b5f2c6e8af586e06c3120"
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-compact01/postflight-crash.txt",
+      "sha256": "a5e94cacca086167a80d3ebd6c2fc388468904432cb0cf0a3ac4dd99d2ca9cd0"
+    }
+  ],
+  "limits": [
+    "Actual4/4 reader and strict descendant role evidence remain open.",
+    "Failure/success status and malformed original files were preserved.",
+    "No human/physical-phone study, enlarged-font reader or final release acceptance."
+  ],
+  "subsequentIsolatedAttempt": {
+    "receipt": "docs/evidence/compact-native/reader-partial02.json",
+    "sha256": "641194382363a94e1469b5939e0a9d21a375a74102096313684a452ba4e217e0",
+    "status": "controller_failed",
+    "completedModes": 0,
+    "lastAcknowledgedSequence": 2,
+    "missingAcknowledgementSequence": 3,
+    "nativeRestorationReported": true,
+    "forcedStopFallback": false,
+    "observedFailure": "OwnedADBserver tcp127.0.0.1:5071 acknowledgement connection failed with10060 after21063ms. Cause remains unknown; no blind key replay.",
+    "roleScope": "Subtree/native-button assertion added for next producer, but this early host failure supplies no product role observation.",
+    "reviewLimit": "This addition reviews only the isolated summary receipt, not a new set of originals/raw native logs."
+  }
+}

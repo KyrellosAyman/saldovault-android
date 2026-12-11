@@ -32,7 +32,7 @@ data class Funding(val row:DocumentRow,val installment:Installment,val shortfall
 class PlanningService(private val repo:VaultRepository) {
     suspend fun create(name:String,account:String,category:String,amount:Long,r:Recurrence,lead:Int=7,auto:Boolean=false,loanAccount:String?=null)=repo.db.withTransaction {
         require(name.isNotBlank()&&amount>0&&lead in 0..90)
-        val a=repo.dao.accounts().first { it.id==account };require(a.type in listOf("ASSET","LIABILITY")&&!a.archived)
+        val a=repo.dao.accounts().first { it.id==account };require(Ledger.isFundingAccount(a.domain()))
         require(repo.metadata(listOf("category")).categoryRows().any { it.id==category&&it.archivedAt==null }) { "Choose an active category" }
         if(loanAccount!=null){val loan=repo.dao.accounts().first { it.id==loanAccount };require(loan.id!=a.id&&loan.currency==a.currency&&loan.type=="LIABILITY"&&!loan.archived)}
         val previous=repo.dao.document(r.id);require(previous==null||previous.kind=="recurring")

@@ -1,0 +1,11 @@
+def adb_environment(port):
+    environment = os.environ.copy()
+    if port is not None:
+        if not 1024 <= port <= 65535 or port == 5037:
+            raise ValueError("Use an owned non-default localhost ADB server port")
+        environment["ADB_SERVER_SOCKET"] = f"tcp:127.0.0.1:{port}"
+    socket = environment.get("ADB_SERVER_SOCKET")
+    if socket is not None:
+        if not socket.startswith("tcp:127.0.0.1:") or not qa_serial(socket[4:]) or socket == "tcp:127.0.0.1:5037":
+            raise ValueError("Refusing a remote or default inherited ADB server socket")
+    return environment

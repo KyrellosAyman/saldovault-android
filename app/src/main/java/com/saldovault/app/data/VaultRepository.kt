@@ -2,6 +2,7 @@ package com.saldovault.app.data
 
 import androidx.room.withTransaction
 import com.saldovault.core.*
+import com.saldovault.core.ManualAssets as AssetLedger
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
@@ -32,13 +33,14 @@ internal suspend fun <T> VaultRepository.ledgerTransaction(block:suspend ()->T):
 }
 
 data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:List<JournalEntry> = emptyList(),val documents:List<DocumentRow> = emptyList()) {
+    private val documentsById by lazy(LazyThreadSafetyMode.PUBLICATION) { documents.associateBy { it.id } }
     fun docs(kind:String)=documents.filter { it.kind==kind }
-    fun setting(id:String,default:String)=documents.firstOrNull { it.id=="setting:$id" }?.payload?:default
+    fun setting(id:String,default:String)=documentsById["setting:$id"]?.payload?:default
     fun homeZone():java.time.ZoneId=java.time.ZoneId.of(setting("homeTimezone","Africa/Cairo"))
     fun fxSnapshots()=docs("fx").mapNotNull { runCatching { JsonCodec.readFx(JSONObject(it.payload)) }.getOrNull() }
     fun latestFx()=fxSnapshots().maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
     fun fxAt(at:Instant)=fxSnapshots().filter { it.effectiveAt<=at&&!it.refreshDueAt(at) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
-    fun tags(id:String):List<String> = documents.firstOrNull { it.id=="entrymeta:$id" }?.let { row->val a=JSONObject(row.payload).getJSONArray("tags");(0 until a.length()).map(a::getString) }?:emptyList()
+    fun tags(id:String):List<String> = documentsById["entrymeta:$id"]?.let { row->val a=JSONObject(row.payload).getJSONArray("tags");(0 until a.length()).map(a::getString) }?:emptyList()
     fun balance(id:String)=Ledger.balance(id,entries)
     fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf("ASSET","LIABILITY") }.map { Money(balance(it.id),Currency.valueOf(it.currency)) },target,latestFx())
     fun categoryRows():List<Category> = docs("category").map { val j=JSONObject(it.payload);Category(it.id,j.getString("en"),j.getString("ar"),j.getString("icon"),j.getString("accent"),(0 until j.getJSONArray("aliases").length()).map { n->j.getJSONArray("aliases").getString(n) },j.optional("parent"),j.optString("notes"),if(j.has("archivedAt")&&!j.isNull("archivedAt"))j.getLong("archivedAt")else null,j.optInt("revision",1)) }
@@ -52,10 +54,11 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     internal fun recheckFunding() { onFinancialChange?.invoke() }
     val dao=db.dao()
     val state=combine(dao.observeAccounts(),dao.observeEntries(),dao.observeDocuments()) { a,e,d -> VaultState(a,e.map { it.domain() },d) }
-    suspend fun snapshot()=VaultState(dao.accounts(),dao.entries().map { it.domain() },dao.documents())
-    suspend fun metadata(kinds:List<String>)=VaultState(dao.accounts(),emptyList(),dao.documentsOfKinds(kinds))
+    suspend fun snapshot()=db.withTransaction { VaultState(dao.accounts(),dao.entries().map { it.domain() },dao.documents()) }
+    suspend fun metadata(kinds:List<String>)=db.withTransaction { VaultState(dao.accounts(),emptyList(),dao.documentsOfKinds(kinds)) }
     suspend fun setting(id:String,value:String) {
         if(id in setOf("homeTimezone","backupZone"))java.time.ZoneId.of(value)
+        require(id!="hideAmounts"||value in listOf("true","false"))
         dao.document(DocumentRow("setting:$id","setting",value))
     }
     suspend fun possiblePayments(account:String,amount:Money,kind:EntryKind,at:Instant)=RecordMatcher.possible(dao.activePayments(account,kind.name,at.minusSeconds(86400).toEpochMilli(),at.plusSeconds(86400).toEpochMilli()).map { it.domain() },account,amount,kind,at)
@@ -104,7 +107,7 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     }
     suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=ledgerTransaction {
         require(name.isNotBlank()&&name.length<=80) { "Use an account name from 1 to 80 characters." }
-        require(id.isNotBlank()&&type in Ledger.userTypes)
+        require(id.isNotBlank()&&type in Ledger.userTypes&&!ManualAssets.ownsAccount(id))
         val cleanSuffix=suffix?.let(Digits::normalize)?.trim()?.ifBlank { null }
         require(cleanSuffix==null||Regex("\\d{4}").matches(cleanSuffix)) { "Use only the last four card digits." }
         val row=AccountRow(id,name.trim(),currency.name,type.name)
@@ -129,13 +132,18 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         val existing=dao.document(id)
         require(existing==null||existing.kind=="instrument"&&JSONObject(existing.payload).getString("account")==instrument.accountId)
         val account=requireNotNull(dao.accounts().firstOrNull { it.id==instrument.accountId })
-        require(!account.archived) { "Restore the account before editing its payment methods." }
+        require(Ledger.isFundingAccount(account.domain())) { "Choose an active payment account." }
         val saved=instrument.copy(suffix=instrument.suffix?.let(Digits::normalize)?.trim()?.ifBlank { null },aliases=instrument.aliases.map(String::trim).filter(String::isNotBlank).distinct())
         saved.validate(account.domain())
         val payload=JSONObject().put("account",saved.accountId).put("method",saved.method.name).put("suffix",saved.suffix).put("aliases",JSONArray(saved.aliases)).toString()
         if(existing?.payload!=payload)dao.document(DocumentRow(id,"instrument",payload))
     }
-    private suspend fun postInside(entry:JournalEntry) {
+    private suspend fun postInside(entry:JournalEntry,managed:Boolean=false) {
+        if(!managed)require(!entry.idempotencyKey.startsWith("manual-asset:")&&
+            entry.postings.none { ManualAssets.ownsAccount(it.accountId) }&&
+            entry.reversesId?.let { dao.entryById(it)?.idempotencyKey?.startsWith("manual-asset:") }!=true) {
+            "Use the holding's original correction workflow."
+        }
         if(dao.countKey(entry.idempotencyKey)>0)return
         entry.validate(dao.accounts().map { it.domain() }.associateBy { it.id })
         requireNotNull(currentCoroutineContext()[LedgerWrite]).accounts.addAll(entry.postings.map { it.accountId })
@@ -143,6 +151,35 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         dao.postings(entry.postings.mapIndexed { index,p -> PostingRow("${entry.id}:$index",entry.id,p.accountId,p.signedMinor,p.currency.name,p.categoryId) })
     }
     suspend fun post(entry:JournalEntry)=ledgerTransaction { postInside(entry) }
+
+    suspend fun applyManualAsset(header:ManualAssetHeader,request:ManualAssetRequest):ManualAssetChange=ledgerTransaction {
+        val normalized=AssetLedger.normalize(header)
+        val before=snapshot()
+        ManualAssets.validate(before)
+        val stored=before.docs("manualAsset").singleOrNull { it.id=="manualAsset:${normalized.id}" }
+        if(stored==null) {
+            require(request.action is ManualAssetAction.Create&&request.expectedRevision==0)
+            val holding=AssetLedger.account(normalized)
+            dao.account(AccountRow(holding.id,holding.name,holding.currency.name,holding.type.name))
+            val equity=AssetLedger.equity(normalized.currency)
+            if(before.accounts.none { it.id==equity.id })dao.account(AccountRow(equity.id,equity.name,equity.currency.name,equity.type.name))
+        }else require(ManualAssets.header(stored)==normalized) { "Holding details have changed." }
+        require(request.evidenceId?.let { id->before.docs("source").any { it.id==id } }!=false)
+        val history=before.docs("manualAssetEvent").map(ManualAssets::event).filter { it.assetId==normalized.id }
+        val change=AssetLedger.prepare(normalized,history,request,dao.accounts().map { it.domain() },before.entries)
+        if(change.replayed)return@ledgerTransaction change
+        val eventRow=ManualAssets.eventRow(change.event)
+        require(dao.document(eventRow.id)==null) { "Holding event identity is already in use." }
+        if(stored==null) {
+            val headerRow=ManualAssets.headerRow(normalized,request.recordedAt)
+            require(dao.document(headerRow.id)==null)
+            dao.document(headerRow)
+        }
+        dao.document(eventRow)
+        change.journal?.let { postInside(it,managed=true) }
+        ManualAssets.validate(snapshot())
+        change
+    }
     suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=ledgerTransaction {
         val s=metadata(listOf("fx","category"));val account=s.accounts.first { it.id==accountId }.domain()
         require(parts.all { part->s.categoryRows().any { it.id==part.first&&it.archivedAt==null } }) { "Choose an active category" }
@@ -164,11 +201,11 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     }
     suspend fun renameAccount(id:String,name:String)=db.withTransaction {
         require(name.isNotBlank()&&name.length<=80) { "Use an account name from 1 to 80 characters." }
-        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY"))
+        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY")&&!ManualAssets.ownsAccount(a.id))
         dao.updateAccount(a.copy(name=name.trim()))
     }
     suspend fun archiveAccount(id:String,archived:Boolean)=db.withTransaction {
-        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY"))
+        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY")&&!ManualAssets.ownsAccount(a.id))
         require(!archived||snapshot().docs("recurring").none { JSONObject(it.payload).getString("account")==id&&JSONObject(it.payload).optBoolean("active",true) }){"Pause recurring expenses before archiving their account"}
         dao.updateAccount(a.copy(archived=archived))
     }
@@ -198,21 +235,23 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     suspend fun restoreEpoch():String=db.withTransaction {
         dao.document("device:restoreEpoch")?.payload?:UUID.randomUUID().toString().also { dao.document(DocumentRow("device:restoreEpoch","device",it)) }
     }
-    suspend fun exportJson():ByteArray=db.withTransaction { val s=snapshot();JSONObject().put("schema",1).put("package","com.saldovault.app").put("created",System.currentTimeMillis()).put("audioIncluded",false)
+    suspend fun exportJson():ByteArray=db.withTransaction { val s=snapshot();JSONObject().put("schema",if(s.documents.any(ManualAssets::ownsDocument))2 else 1).put("package","com.saldovault.app").put("created",System.currentTimeMillis()).put("audioIncluded",false)
         .put("accounts",JSONArray(s.accounts.map { JSONObject().put("id",it.id).put("name",it.name).put("currency",it.currency).put("type",it.type).put("archived",it.archived) }))
         .put("entries",JSONArray(s.entries.map(JsonCodec::entry)))
         .put("documents",JSONArray(s.documents.filter { it.kind!="voicechunk"&&it.kind!="device"&& !it.id.startsWith("device:") }.map { row->val payload=if(row.kind=="voice")JSONObject(row.payload).put("status","restored").put("audioIncluded",false).toString()else row.payload;JSONObject().put("id",row.id).put("kind",row.kind).put("payload",payload).put("updatedAt",row.updatedAt) })).toString().toByteArray() }
     suspend fun restoreJson(bytes:ByteArray,expectedFingerprint:String?=null)=db.withTransaction {
         if(expectedFingerprint!=null)require(fingerprint()==expectedFingerprint) { "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." }
-        val j=JSONObject(String(bytes,Charsets.UTF_8));require(j.getInt("schema")==1&&j.getString("package")=="com.saldovault.app")
-        val accounts=j.getJSONArray("accounts").objects().map { AccountRow(it.getString("id"),it.getString("name"),Currency.valueOf(it.getString("currency")).name,AccountType.valueOf(it.getString("type")).name,it.getBoolean("archived")) }
+        val j=JSONObject(String(bytes,Charsets.UTF_8))
+        val schema=j.strictLong("schema")
+        require(schema in 1L..2L&&j.strictString("package")=="com.saldovault.app")
+        val accounts=j.getJSONArray("accounts").objects().map { AccountRow(it.strictString("id"),it.strictString("name"),Currency.valueOf(it.strictString("currency")).name,AccountType.valueOf(it.strictString("type")).name,it.get("archived") as Boolean) }
         val entries=j.getJSONArray("entries").objects().map(JsonCodec::readEntry)
         require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)
         val map=accounts.map { it.domain() }.associateBy { it.id };entries.forEach { it.validate(map.mapValues { (_,a)->a.copy(archived=false) }) }
         val balances=mutableMapOf<String,BigInteger>()
         entries.forEach { e->e.postings.forEach { p->balances[p.accountId]=(balances[p.accountId]?:BigInteger.ZERO)+BigInteger.valueOf(p.signedMinor) } }
         require(balances.values.all { it.bitLength()<=63 }) { "Balance exceeds supported integer range" }
-        val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.getString("id"),it.getString("kind"),it.getString("payload"),it.getLong("updatedAt")) }
+        val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.strictString("id"),it.strictString("kind"),it.strictString("payload"),it.strictLong("updatedAt")) }
         require(docs.map { it.id }.distinct().size==docs.size&&docs.none { it.kind=="device"||it.id.startsWith("device:") })
         val restored=VaultState(accounts,entries,docs)
         val fxIds=restored.fxSnapshots().map { it.id }.toSet()
@@ -227,6 +266,7 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         }.map { it.id }.toSet()
         require(restored.setting("currency","EGP") in Currency.entries.map { it.name }&&restored.setting("language","en") in listOf("en","ar")&&restored.setting("theme","dark") in listOf("dark","light","system"))
         restored.homeZone();java.time.ZoneId.of(restored.setting("backupZone","Africa/Cairo"))
+        require(restored.setting("hideAmounts","false") in listOf("true","false"))
         docs.forEach { row->require(row.id.isNotBlank()&&row.kind.isNotBlank());when(row.kind){
             "fx"->JsonCodec.readFx(JSONObject(row.payload))
             "instrument"->{val instrument=JsonCodec.readInstrument(JSONObject(row.payload));instrument.validate(requireNotNull(map[instrument.accountId]))}
@@ -259,6 +299,9 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
             "correction"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("original") }&&entries.any { it.id==p.getString("corrected") })}
             "voicechunk"->error("Device-specific audio paths are not a portable backup")
         } }
+        require(schema==2L||docs.none(ManualAssets::ownsDocument)) { "This backup requires the holdings format." }
+        ManualAssets.validate(restored)
+        restored.docs("splitTemplate").forEach { SplitTemplates.validate(restored,SplitTemplates.read(it)) }
         com.saldovault.app.integration.CardStatements.validate(restored)
         restored.docs("budgets").forEach { com.saldovault.app.integration.BudgetPlans.validate(it) }
         dao.clearPostings();dao.clearEntries();dao.clearAccounts();dao.clearDocuments()

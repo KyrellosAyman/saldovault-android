@@ -1,0 +1,164 @@
+{
+  "status": "pass",
+  "scope": "actual receipt/source/APK readback and private parser/diff/CLI only",
+  "nativeExecuted": false,
+  "profiles": {
+    "installer": {
+      "controller": "install-controller17-04.py",
+      "controllerSha256": "f56ff25d718c943694eb6eed024d63a31ba022b723054d0ee0462fc63effa45f",
+      "profile": "install-profile17-04.json",
+      "profileSha256": "13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87",
+      "actualMetadataValidation": true,
+      "actualSDKCalls": 0,
+      "CLI": [
+        {
+          "argv": [
+            "C:\\Program Files\\Python311\\python.exe",
+            "-B",
+            "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\install-controller17-04.py",
+            "--help"
+          ],
+          "returncode": 0,
+          "stdoutSha256": "50d9fc17b195f43104d1eba185089c67189ea19fb2650a81e753e5bb895cf817",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:\\Program Files\\Python311\\python.exe",
+            "-B",
+            "-O",
+            "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\install-controller17-04.py",
+            "--help"
+          ],
+          "returncode": 1,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "cbf45f32a47f2250c36ac01ffa4079708c4e6d0af5b3681e1878711a4f438a01"
+        }
+      ],
+      "hostEvidencePrefix": "wealth01-install17-",
+      "evidencePathExpression": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\wealth01-install17-<run-uuid>",
+      "remoteLabelExpression": "i + UUID.hex[:20] + -b/-a/-f",
+      "invocation": [
+        "C:\\Program Files\\Python311\\python.exe",
+        "-B",
+        "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\install-controller17-04.py",
+        "--run-uuid",
+        "<fresh-full-uuid>"
+      ]
+    },
+    "json": {
+      "controller": "json-controller17-05.py",
+      "controllerSha256": "61b305e10cd05827cf881e5d8f5d992f85b61bb6c63fb642d64794fd21ec8ad2",
+      "profile": "profile17-04.json",
+      "profileSha256": "13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87",
+      "actualMetadataValidation": true,
+      "actualSDKCalls": 0,
+      "CLI": [
+        {
+          "argv": [
+            "C:\\Program Files\\Python311\\python.exe",
+            "-B",
+            "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\json-controller17-05.py",
+            "--help"
+          ],
+          "returncode": 0,
+          "stdoutSha256": "51398f91c4e087606d5bab8ea018c00b5644389b40757dec5c57e25e91477b86",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:\\Program Files\\Python311\\python.exe",
+            "-B",
+            "-O",
+            "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\json-controller17-05.py",
+            "--help"
+          ],
+          "returncode": 1,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "cbf45f32a47f2250c36ac01ffa4079708c4e6d0af5b3681e1878711a4f438a01"
+        }
+      ],
+      "hostEvidencePrefix": "wealth01-json17-",
+      "evidencePathExpression": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\wealth01-json17-<run-uuid>",
+      "remoteLabelExpression": "j + UUID.hex[:20] + -b/-j/-a",
+      "invocation": [
+        "C:\\Program Files\\Python311\\python.exe",
+        "-B",
+        "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\json-controller17-05.py",
+        "--run-uuid",
+        "<fresh-full-uuid>"
+      ]
+    }
+  },
+  "parserChecks": [
+    "LF valid synthetic12",
+    "LF late refusal b'extra'",
+    "LF late refusal b'\\nCaused by: java.lang.RuntimeException\\n'",
+    "LF late refusal b'\\nSuppressed: java.lang.AssertionError\\n'",
+    "LF late refusal b'\\nINSTRUMENTATION_CODE: -1\\n'",
+    "CRLF valid synthetic12",
+    "CRLF late refusal b'extra'",
+    "CRLF late refusal b'\\nCaused by: java.lang.RuntimeException\\n'",
+    "CRLF late refusal b'\\nSuppressed: java.lang.AssertionError\\n'",
+    "CRLF late refusal b'\\nINSTRUMENTATION_CODE: -1\\n'",
+    "field refusal 0",
+    "field refusal 1",
+    "field refusal 2",
+    "field refusal 3",
+    "field refusal 4",
+    "field refusal 5",
+    "field refusal 6",
+    "field refusal 7",
+    "field refusal 8",
+    "truncated refusal",
+    "native RED12 refusal"
+  ],
+  "parserFixture": "Explicitly adapted synthetic GREEN12, no native proof",
+  "operationalDiff": {
+    "installer": {
+      "changedFunctions": [
+        "configure",
+        "databases",
+        "install",
+        "main",
+        "profile17"
+      ],
+      "unchangedFunctions": [
+        "admit",
+        "checked",
+        "clean_wallet_native",
+        "installed",
+        "invoke",
+        "pair",
+        "safe_adb",
+        "uid_matches",
+        "wallet"
+      ],
+      "originalSha256": "4fd3836468a7fca930f8276c957270378bb1c0412fddb0f0a33dcb6aef0b324d",
+      "candidateSha256": "f56ff25d718c943694eb6eed024d63a31ba022b723054d0ee0462fc63effa45f"
+    },
+    "json": {
+      "changedFunctions": [
+        "checked",
+        "databases",
+        "profile17",
+        "profile17_data",
+        "strict_green"
+      ],
+      "unchangedFunctions": [
+        "admit",
+        "application_uid",
+        "clean_wallet_native",
+        "configure",
+        "dispatch",
+        "main",
+        "safe_adb",
+        "wallet"
+      ],
+      "originalSha256": "d55595f2e6e5a9132ef9e63ab50ff474cd84cf30b27770c398679de3b0b5d0dd",
+      "candidateSha256": "61b305e10cd05827cf881e5d8f5d992f85b61bb6c63fb642d64794fd21ec8ad2"
+    }
+  },
+  "sharedProfileContractASTExact": true,
+  "RootSDKAuthorized": false
+}

@@ -1,0 +1,616 @@
+{
+  "schema": 1,
+  "at": "2026-10-29T16:50:04.799Z",
+  "review": "Independent bounded actual-reader04 failure and recovery review",
+  "verdict": "FAILED_MOUNTED_OPENER_IDENTITY_RECOVERY_EVIDENCE_VERIFIED",
+  "scope": "Saved frozen source/controller, closed first-call bundle and separate root recovery04 evidence only. No ADB, device/native actions, process execution, build, Git, HTML, controller imports/main/selftest, source edits or whole evidence-set validation. Only this failure receipt is written.",
+  "skills": [
+    "ponytail-review",
+    "code-review-excellence",
+    "android-talkback-keyboard-qa",
+    "verification-before-completion"
+  ],
+  "acceptance": {
+    "readerAccepted": false,
+    "attemptedReaderCalls": 1,
+    "passedReaderCalls": 0,
+    "requiredReaderCalls": 4,
+    "requiredModesPerCall": 4,
+    "completedModes": 0,
+    "partialModesObserved": [
+      "en-dark/font1"
+    ],
+    "completedReaderMatrix": false,
+    "hardwareInputObserved": true,
+    "acousticOutputVerified": false,
+    "physicalPhoneVerified": false,
+    "paintClippingVerified": false,
+    "releaseAuthorized": false
+  },
+  "historicalFrozenLocalSnapshot": {
+    "at": "2026-10-29T16:41:56.538Z",
+    "count": 302,
+    "matches": 302,
+    "mismatches": []
+  },
+  "inputs": {
+    "host": {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-reader04.py",
+      "sha256": "068e0de6c9198727657744fc8325f246c3c9da2324d615b3be8b8d8452eb977b"
+    },
+    "source": {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/androidTest/java/com/saldovault/app/F18ReaderPhase01.kt",
+      "sha256": "3fde04bb0913df2e5f2cd503aedbf3671794c660bb7e7c6c9c775e050a2bd182"
+    },
+    "build10ReceiptSha256": "ac46f27f0d53fa1d2407ea525095c4f95d8676c2e8ec4d4a3c7e7573624fa544",
+    "pins10Sha256": "1a3c7e95970b804d777fdd635b0f70feed50af2aba106bd187a2e5fd8e6b6967",
+    "sourcePins10Sha256": "2b7bc3668c1378fa05720d9b564a02cdcc53e673353e380dc84f26bb661d80bf"
+  },
+  "failure": {
+    "runDirectory": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767",
+    "evaluationLabel": "f18-r-goals-n-016c3d",
+    "runId": "016c3d44-3ffe-4fcf-b738-4cdc6dd7846d",
+    "method": "actualGoalsAndEditorUseReaderInFourModes",
+    "font": 1,
+    "nativeDurationSeconds": 75.173,
+    "expectedCases": 1,
+    "completedCases": 1,
+    "failedCases": 1,
+    "passedCases": 0,
+    "sourceBoundary": "waitFor117, returned278, body386, guarded347",
+    "message": "Actual reader did not restore the original opener: Edit plan",
+    "initialFilesystemGuardPassed": true,
+    "source03JavaAliasCauseNowEstablished": true,
+    "calibration": {
+      "path": "f18-reader-directory-calibration04.json",
+      "originalLineByteOffset": 1111,
+      "lineBytes": 512,
+      "lineSha256": "880459a999275bff5b2102d46349ad401f041f0215b3e5d9857f30ac944fe238",
+      "independentlyCheckedAgainstOriginalClosedStream": true,
+      "filesAbsolute": "/data/user/0/com.saldovault.app/files",
+      "filesCanonical": "/data/data/com.saldovault.app/files"
+    },
+    "completedObservationsAbsent": true,
+    "perModeBeforeCloseGuardAbsent": true,
+    "partialContent": {
+      "goal1250OrderedMatches": 7,
+      "editorOrderedMatches": 4,
+      "saveReachableUnactivated": true,
+      "goal5000NotReached": true,
+      "routeReturnNotReached": true
+    },
+    "partialFocusChecks": {
+      "at": "2026-10-29T16:46:54.098Z",
+      "focusObservations": 177,
+      "matchingMoves": 81,
+      "orderedGoals": 7,
+      "orderedEditor": 4
+    }
+  },
+  "hardware": {
+    "requests": 92,
+    "keyEdges": 382,
+    "synReports": 382,
+    "kernelRecords": 764,
+    "runIdAndMonotonicAllowlistedSequencesVerified": true,
+    "exactOrderedDownUpAndSynVerified": true,
+    "pendingRequest": null,
+    "keyboardPrimaryFailure": null,
+    "keyboardCleanupErrors": [],
+    "nativeEvents": 99,
+    "droppedEvents": 0,
+    "protocolBoundPreimageExactlyMatchesExportedPreimage": true,
+    "lastRequest": {
+      "runId": "016c3d44-3ffe-4fcf-b738-4cdc6dd7846d",
+      "sequence": 92,
+      "key": 66,
+      "control": false
+    }
+  },
+  "focusDiagnosis": {
+    "originalOpener": {
+      "sequence": 72,
+      "node": {
+        "id": "a679",
+        "window": 1418,
+        "class": "android.view.View",
+        "heading": false,
+        "enabled": true,
+        "clickable": true,
+        "checkable": false,
+        "checked": false,
+        "selected": false,
+        "editable": false,
+        "focused": true,
+        "input": false,
+        "bounds": "37 558 139 621",
+        "visible": true,
+        "children": [
+          "Edit plan"
+        ]
+      }
+    },
+    "cancel": {
+      "sequence": 91,
+      "node": {
+        "id": "cf2a",
+        "window": 1419,
+        "class": "android.view.View",
+        "heading": false,
+        "enabled": true,
+        "clickable": true,
+        "checkable": false,
+        "checked": false,
+        "selected": false,
+        "editable": false,
+        "focused": true,
+        "input": false,
+        "bounds": "272 796 361 859",
+        "visible": true,
+        "children": [
+          "Cancel"
+        ]
+      }
+    },
+    "actualReturn": {
+      "sequence": 92,
+      "eventTime": 37899619,
+      "node": {
+        "id": "c3c7",
+        "window": 1418,
+        "class": "android.view.View",
+        "heading": false,
+        "enabled": true,
+        "clickable": true,
+        "checkable": false,
+        "checked": false,
+        "selected": false,
+        "editable": false,
+        "focused": true,
+        "input": false,
+        "bounds": "37 558 139 621",
+        "visible": true,
+        "children": [
+          "Edit plan"
+        ]
+      }
+    },
+    "returnedLogicalControlMatched": true,
+    "returnedSavedNativeIdentityMatched": false,
+    "strictNativeEqualityNeverQualified": true,
+    "sourceLifecycle": "Ui.kt175 continues to select PlansPage and Ui.kt201 appends PlanEditor, but route selection alone does not establish retained composition/native-node ownership.",
+    "candidate": {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/budgets-historical-rollover/app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "70b0f49c085bd7e9a5af2dcac6dc6e46a9a37251e1ef7d0b3893d89462651460",
+      "lines": "146-147",
+      "candidateOnly": true
+    },
+    "candidateReason": "Frozen Ui.kt151 short-circuits LocalConfiguration and inset composition reads with editor==null. Existing F17 Ui.kt146-147 reads configuration/insets unconditionally before the same pure layout predicate. Reuse only that hunk for a separately reviewed candidate and qualify actual owner/identity behavior.",
+    "mechanismProven": false,
+    "strictMountedIdentityMustRemain": true,
+    "noProgrammaticReturnFocusOrPostReturnKeys": true,
+    "lastBackEvent": {
+      "time": 37914538,
+      "sequence": 92,
+      "node": "ba36",
+      "scope": "Recorded during later cleanup; failure.json was serialized before finally. It is not evidence that the immediate Cancel return focused Back."
+    }
+  },
+  "roleEvidence": {
+    "directFocusedParentClasses": [
+      "android.view.View",
+      "android.view.View",
+      "android.view.View",
+      "android.view.View"
+    ],
+    "directNativeButtonChildren": [
+      {
+        "target": "original Edit plan",
+        "parentNativeId": "a679",
+        "parentWindowId": 1418,
+        "parentBounds": "37 558 139 621",
+        "proxy": {
+          "native": "android.view.accessibility.AccessibilityNodeInfo@37bf1c79; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(37, 563 - 139, 616); boundsInWindow: Rect(37, 563 - 139, 616); packageName: com.saldovault.app; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false",
+          "class": "android.widget.Button",
+          "heading": false,
+          "enabled": true,
+          "clickable": false,
+          "checkable": false,
+          "checked": false,
+          "selected": false,
+          "editable": false,
+          "visible": true,
+          "accessibilityFocused": false,
+          "inputFocused": false,
+          "windowId": 1418,
+          "bounds": "37 563 139 616",
+          "children": []
+        }
+      },
+      {
+        "target": "returned Edit plan",
+        "parentNativeId": "c3c7",
+        "parentWindowId": 1418,
+        "parentBounds": "37 558 139 621",
+        "proxy": {
+          "native": "android.view.accessibility.AccessibilityNodeInfo@37bf39c7; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(37, 563 - 139, 616); boundsInWindow: Rect(37, 563 - 139, 616); packageName: com.saldovault.app; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false",
+          "class": "android.widget.Button",
+          "heading": false,
+          "enabled": true,
+          "clickable": false,
+          "checkable": false,
+          "checked": false,
+          "selected": false,
+          "editable": false,
+          "visible": true,
+          "accessibilityFocused": false,
+          "inputFocused": false,
+          "windowId": 1418,
+          "bounds": "37 563 139 616",
+          "children": []
+        }
+      },
+      {
+        "target": "Cancel",
+        "parentNativeId": "cf2a",
+        "parentWindowId": 1419,
+        "parentBounds": "272 796 361 859",
+        "proxy": {
+          "native": "android.view.accessibility.AccessibilityNodeInfo@37bf452a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(272, 801 - 361, 854); boundsInWindow: Rect(272, 801 - 361, 854); packageName: com.saldovault.app; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false",
+          "class": "android.widget.Button",
+          "heading": false,
+          "enabled": true,
+          "clickable": false,
+          "checkable": false,
+          "checked": false,
+          "selected": false,
+          "editable": false,
+          "visible": true,
+          "accessibilityFocused": false,
+          "inputFocused": false,
+          "windowId": 1419,
+          "bounds": "272 801 361 854",
+          "children": []
+        }
+      },
+      {
+        "target": "Save",
+        "parentNativeId": "cf87",
+        "parentWindowId": 1419,
+        "parentBounds": "372 796 476 859",
+        "proxy": {
+          "native": "android.view.accessibility.AccessibilityNodeInfo@37bf4587; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(372, 801 - 476, 854); boundsInWindow: Rect(372, 801 - 476, 854); packageName: com.saldovault.app; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null]; isTextSelectable: false",
+          "class": "android.widget.Button",
+          "heading": false,
+          "enabled": true,
+          "clickable": false,
+          "checkable": false,
+          "checked": false,
+          "selected": false,
+          "editable": false,
+          "visible": true,
+          "accessibilityFocused": false,
+          "inputFocused": false,
+          "windowId": 1419,
+          "bounds": "372 801 476 854",
+          "children": []
+        }
+      }
+    ],
+    "narrowObservedProxyChecksPassed": true,
+    "labelOnlyNegativeRefused": true,
+    "foreignWindowProxyNegativeRefused": true,
+    "material3": {
+      "jar": "D:/_Personal_Apps/SaldoVault/artifacts/material3-android-1.4.0-sources.jar",
+      "jarSha256": "3e3209422a382566a780e2c1410edd866e4474498098fdbcf942c690ade1ddaa",
+      "buttonEntry": "commonMain/androidx/compose/material3/Button.kt",
+      "buttonEntrySha256": "c379b30a478b84c2b16669f0a7f7e1f48292886c88b70f9bd4569d8221c06355",
+      "sourceProof": "Editors.kt276 uses imported Material3 TextButton; official cached TextButton418-441 delegates Button; Button130 sets Role.Button."
+    },
+    "nativeSubtreeButtonRoleObserved": true,
+    "exactCompose194DelegateMappingInspected": false,
+    "correction": "Initial condensed child display omitted nameless role children. Complete direct-child inspection establishes native Button role evidence; absent parent roleDescription does not make the button role unproven.",
+    "followUpConsumers": [
+      "F18ReaderPhase01.kt:283",
+      "F18ReaderPhase01.kt:296",
+      "compact-f18-reader04.py:373",
+      "compact-f18-reader04.py:380"
+    ],
+    "requiredObserverChange": "Recognize direct native Button or the exact observed contained direct nameless Button role child within the actually focused actionable named parent. Keep package/window/state/focus/action/bounds and strict mounted identity checks; never accept arbitrary View or label-only nodes."
+  },
+  "nativeRestoration": {
+    "all8ExportedManifestHashesVerified": true,
+    "guardBeforeClose": true,
+    "originalRawExactlyRestored": true,
+    "financialStringExactlyRestored": true,
+    "tables": [
+      {
+        "table": "accounts",
+        "rows": 34
+      },
+      {
+        "table": "entries",
+        "rows": 2
+      },
+      {
+        "table": "postings",
+        "rows": 4
+      }
+    ],
+    "documents": 14,
+    "originalDocumentPayloadsAndTimestampsExact": true,
+    "ownedGoalId": "9e2df6d5-b928-49aa-bbc9-4095617ea70b",
+    "ownedGoalAbsent": true,
+    "originalLanguageThemeRowsExact": true,
+    "final": {
+      "passed": false,
+      "restorationVerified": true,
+      "writeSettlementRefused": false,
+      "activityClosed": true,
+      "nextProducerAdmission": "Requires independent controller readback"
+    },
+    "fullNativeFailureLogInspected": true,
+    "unexpectedSuppressedOrCauseOrCrashMarkers": false
+  },
+  "originalControllerFence": {
+    "beforeAfterOSExactlyEqual": true,
+    "matchesOriginal": false,
+    "allFurtherNativeFenced": true,
+    "postWalletAbsent": true,
+    "primaryNativeFailurePreserved": true,
+    "cleanupErrors": [
+      {
+        "action": "bounded full raw post-wallet",
+        "failure": "AssertionError('ALL further native invocations fenced: reader settlement/restoration uncertain')"
+      },
+      {
+        "action": "full wallet and OS restoration",
+        "failure": "Exact readbacks incomplete or different; no financial replay attempted"
+      }
+    ],
+    "meaning": "Conservative original controller fence remains failed. Separate exact root recovery does not rewrite the failed invocation or generally waive admission."
+  },
+  "historicalCustody": {
+    "exactNamedHashesFreshlyVerified": 44,
+    "reader01OriginalSettled": true,
+    "recovery02And03OnlyExactPinnedExceptions": true,
+    "failed01Through03Retained": true,
+    "arbitraryFenceWaiver": false
+  },
+  "independentRecovery": {
+    "rootReceipt": "f18-reader-root-recovery04.json",
+    "rootReceiptSha256": "37ccd6abe5908436a5db85b9021837f2eb90ae33c81fddeb33c4c30e4e831c05",
+    "admissionReceiptSha256": "1692bb0b92d0a4d29088f69e3537b9e4cf24dd986fcf46855e41c9a351684588",
+    "fullRawWalletByteEquality": true,
+    "walletBytes": 7165,
+    "walletSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "recoveryMethod": "LocalizationWalletPhase#captureCurrentWalletReadOnly",
+    "recoveryCasesPassed": 1,
+    "completeRawRecoveryLogClean": true,
+    "rawInactiveSnapshots": [
+      {
+        "path": "f18-reader-root-recovery04-admission-idle.txt",
+        "sha256": "2d01dcab14a0c39d619021b985afd055e925b26adf06b3d5d98f54fd288810c1",
+        "bytes": 820926,
+        "inactive": true
+      },
+      {
+        "path": "f18-reader-root-recovery04-final-idle.txt",
+        "sha256": "9fa01df591dcc995d04294788f84d1a500b0e0b88d1497aaaa6ea1bfa96d5371",
+        "bytes": 820908,
+        "inactive": true
+      },
+      {
+        "path": "f18-rrecover-wallet04-idle-before.txt",
+        "sha256": "445adb000e7daaffdb61659a0467fc2200debf1ebe86816c83b423dc068b987c",
+        "bytes": 820948,
+        "inactive": true
+      },
+      {
+        "path": "f18-rrecover-wallet04-idle-after.txt",
+        "sha256": "8dceb4221a608f1e065a9af07e310015a1b573bad05d568521cb1d46587d4b64",
+        "bytes": 820932,
+        "inactive": true
+      }
+    ],
+    "rootReportsExactOSAnd302LocalInstalledBindings": true,
+    "reviewerPerformedDeviceReadback": false
+  },
+  "findings": [
+    {
+      "priority": "P1",
+      "title": "Mounted opener identity still fails after real Cancel",
+      "source": "F18ReaderPhase01.kt:278; Ui.kt:151",
+      "concreteCase": "First goals/font1 EN-dark call returns actual focused Edit plan with the same logical attributes but a different native identity, so strict mounted-opener acceptance times out.",
+      "smallestNextStep": "Independently review and qualify the existing F17 unconditional configuration/inset read hunk before adding focus machinery or changing the identity requirement.",
+      "limit": "The saved trace establishes identity disagreement, not the exact Compose disposal mechanism."
+    },
+    {
+      "priority": "P2",
+      "title": "Parent-only native Button checks reject the observed role proxy",
+      "source": "F18ReaderPhase01.kt:283,296; compact-f18-reader04.py:373,380",
+      "concreteCase": "Original More Savings goals, original/returned Edit plan and editor actions expose focused actionable View parents with direct native Button role children; hard parent class equality rejects this valid observed representation.",
+      "smallestNextStep": "Bind a narrow source-closed and actual-subtree Button-role predicate with label-only, foreign-window, nested/ambiguous proxy and wrong-state negatives. Preserve all existing action/focus/identity/window/bounds requirements."
+    }
+  ],
+  "limits": [
+    "Partial native reader navigation and accessible content are supported; no full method, mode or matrix pass is claimed.",
+    "Language/theme metadata, owned goals, period text and IME hide are explicitly programmatic preparation; they are not OS selection, typing or reader-dismissal proof.",
+    "Directory calibration resolves the old initial app-domain alias hypothesis only.",
+    "Exact current installed-device and OS readback belongs to the separate root receipts. This reviewer inspected saved evidence only.",
+    "Acoustic output, physical phone, full painted clipping, human and release acceptance remain unverified."
+  ],
+  "notChecked": "No new native run, source fix, build, process execution, installed-device readback, speech output or full matrix was performed.",
+  "evidenceHashes": [
+    {
+      "path": "f18-reader-spec-review04.json",
+      "sha256": "0f366fbb9332a2230566456c80702374a68ed58d409a61b8a88c2d7d380cae92",
+      "bytes": 10941
+    },
+    {
+      "path": "f18-reader-quality-review04.json",
+      "sha256": "99d284f65f2ca99eafb7fb6df9043a2c115b126b6a4b04159dbaa02d4da865ae",
+      "bytes": 11675
+    },
+    {
+      "path": "f18-reader-controller-spec04.json",
+      "sha256": "f33ec97a09a3ac206974fa99ebd4f4e0cc897c74a338b225ef512caf34882e28",
+      "bytes": 5647
+    },
+    {
+      "path": "f18-reader-controller-quality04.json",
+      "sha256": "26d9753439b6993073d80b1ea9deb321a4f2a220d36bf1ee5e52401f03305504",
+      "bytes": 10564
+    },
+    {
+      "path": "f18-reader-directory-calibration04.json",
+      "sha256": "c6116c2f73288d2a40da069e78c97d012a3ab661d397bfd1eb8f7cb9fd3cb900",
+      "bytes": 1324
+    },
+    {
+      "path": "f18-reader-directory-build10.json",
+      "sha256": "ac46f27f0d53fa1d2407ea525095c4f95d8676c2e8ec4d4a3c7e7573624fa544",
+      "bytes": 1129
+    },
+    {
+      "path": "f18-integration-pins10.json",
+      "sha256": "1a3c7e95970b804d777fdd635b0f70feed50af2aba106bd187a2e5fd8e6b6967",
+      "bytes": 51918
+    },
+    {
+      "path": "f18-source-pins10.json",
+      "sha256": "2b7bc3668c1378fa05720d9b564a02cdcc53e673353e380dc84f26bb661d80bf",
+      "bytes": 51596
+    },
+    {
+      "path": "f18-reader-install10.json",
+      "sha256": "4916d3beaab759a9db8b03b970a480f45d1d2f92c85521ca4b2880fa1239cfb3",
+      "bytes": 650
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/environment-before.json",
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742",
+      "bytes": 1960
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/environment-restored.json",
+      "sha256": "7f591e6a6f7cbe91e1ad8b7453e5567e4b41be0da0ec77abb99754fed087b992",
+      "bytes": 11170
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d-invocation.json",
+      "sha256": "139f0383ae2bd2abe3dc98c87550695c4c40f503fdc31d7c49fec0c8979ea349",
+      "bytes": 222
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d-keyboard.json",
+      "sha256": "00424565f0b73d376a27bab95dcdb3b1190c530265616503b9c36460da85c76e",
+      "bytes": 12139
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d-native-status.json",
+      "sha256": "6fedbb6aceedd481b5fb7ec86083c15a92d16eabfbcb333de0b258db2a3fc1a2",
+      "bytes": 6336
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d/instrumentation.txt",
+      "sha256": "799639029ce704c6b1c71cdebb5816fa71c6e854ac838cdbb3acedcb12ac8198",
+      "bytes": 5031
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d/instrumentation.summary.json",
+      "sha256": "4dae1a009d771c707a17b293ec24be51836040951fceca761c6c23a2365c4723",
+      "bytes": 568
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d/kernel-keys.log",
+      "sha256": "97b5b380c8e0ec6872957b3fbfcb0721dcc3295fd55cdbc461effcd4374fd006",
+      "bytes": 56536
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d/preimage.json",
+      "sha256": "d7b84a45a55d08afffdc771f3e76342574313281e12b67224065769c660c9ee3",
+      "bytes": 8429
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d/protocol-bound-preimage.bin",
+      "sha256": "d7b84a45a55d08afffdc771f3e76342574313281e12b67224065769c660c9ee3",
+      "bytes": 8429
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d/failure.json",
+      "sha256": "d476fee1b6a97669cee59a222dab5b536fc051de0adc387e3dac699d913719ff",
+      "bytes": 756504
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d/guard.json",
+      "sha256": "ceb86381fafd690454dd0e512df16e4c24064d20e2abcb132cfec8b793a11a4c",
+      "bytes": 7427
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d/events.json",
+      "sha256": "4b8bab115229dd202d531730f7598747c7bf0aabc2b083eda954e545ef2e6600",
+      "bytes": 646151
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d/final-result.json",
+      "sha256": "7a85e3510e6b35dfb9312f714a1538621bbdd486acdb699a85d06ffd58d9005d",
+      "bytes": 3538
+    },
+    {
+      "path": "f18-reader04-3b5cb4b9-ce23-4d13-a50d-0810d1172767/f18-r-goals-n-016c3d/manifest.json",
+      "sha256": "c6272ce8f54d1ac87afbf2c2f91ceb71f5804aec3120da116347395a6af15f45",
+      "bytes": 1133
+    },
+    {
+      "path": "f18-reader-root-recovery04-admission.json",
+      "sha256": "1692bb0b92d0a4d29088f69e3537b9e4cf24dd986fcf46855e41c9a351684588",
+      "bytes": 937
+    },
+    {
+      "path": "f18-reader-root-recovery04.json",
+      "sha256": "37ccd6abe5908436a5db85b9021837f2eb90ae33c81fddeb33c4c30e4e831c05",
+      "bytes": 897
+    },
+    {
+      "path": "f18-reader-root-recovery04-admission-idle.txt",
+      "sha256": "2d01dcab14a0c39d619021b985afd055e925b26adf06b3d5d98f54fd288810c1",
+      "bytes": 820926
+    },
+    {
+      "path": "f18-reader-root-recovery04-final-idle.txt",
+      "sha256": "9fa01df591dcc995d04294788f84d1a500b0e0b88d1497aaaa6ea1bfa96d5371",
+      "bytes": 820908
+    },
+    {
+      "path": "f18-rrecover-wallet04-idle-before.txt",
+      "sha256": "445adb000e7daaffdb61659a0467fc2200debf1ebe86816c83b423dc068b987c",
+      "bytes": 820948
+    },
+    {
+      "path": "f18-rrecover-wallet04-idle-after.txt",
+      "sha256": "8dceb4221a608f1e065a9af07e310015a1b573bad05d568521cb1d46587d4b64",
+      "bytes": 820932
+    },
+    {
+      "path": "f18-rrecover-wallet04.log",
+      "sha256": "620c68b3c3d121dd5e81e63a740a7a2f5b8d892ce96ad1827ef5434e34eb2340",
+      "bytes": 771
+    },
+    {
+      "path": "f18-rrecover-wallet04.json",
+      "sha256": "fd93f91d4114d7abf7a61fcda899624d23389b7991c3a3969c76d7a45e0e89f6",
+      "bytes": 493
+    },
+    {
+      "path": "f18-rrecover-wallet04-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    {
+      "path": "f18-rrecover-wallet04-duration.json",
+      "sha256": "fe5dec21d24e57f629fa2dc0cb51b7030f7d845482857d04d6442cfc7a3bcf59",
+      "bytes": 90
+    }
+  ]
+}

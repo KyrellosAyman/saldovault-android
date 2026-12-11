@@ -1,0 +1,231 @@
+{
+  "schema": 1,
+  "createdUtc": "2026-10-29T14:16:03.650052+00:00",
+  "reviewer": "Independent source SPEC review",
+  "verdict": "PASS_SOURCE_SPEC_ONLY",
+  "source": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase04.kt",
+    "sha256": "393b4a3fef028bb0d61a4e56a67e0a4d97a08063739bf96d0fea94538cdb1a69",
+    "bytes": 26643,
+    "lines": 231,
+    "className": "F18ColdGoalPhase01"
+  },
+  "preparation": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-preparation04.json",
+    "sha256": "a02655d4eedce4fe32fd9378cb781d68ce549ca182615047521a11db8990b11e",
+    "bytes": 3418
+  },
+  "immutablePredecessor": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase03.kt",
+    "sha256": "6a2d4c1a240664e5f7f42d8305c21efc01bef6d4bc836305a1bde8f92305361e",
+    "bytes": 26611
+  },
+  "preservedNegativeReview": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-checkpoint-spec-review03.json",
+    "sha256": "6b71b8bc625901c44dfb1654eb38c371d741f1fc494cd027eda5a132e002b080",
+    "verdict": "REQUEST_CHANGES_SOURCE_SPEC_ONLY",
+    "preserved": true
+  },
+  "skills": [
+    "ponytail full",
+    "code-review-excellence",
+    "coding-workflow",
+    "verification-before-completion"
+  ],
+  "scope": {
+    "sourceOnly": true,
+    "singleReplacementSuccessor": true,
+    "appOrCoreWrites": false,
+    "sourceWrites": false,
+    "adb": false,
+    "builds": false,
+    "git": false,
+    "htmlEdits": false,
+    "adoption": false,
+    "ownedOutput": "docs/evidence/compact-native/f18-cold-checkpoint-spec-review04.json"
+  },
+  "findingClosure": {
+    "id": "F18-COLD-CHECKPOINT-SPEC-03-01",
+    "status": "CLOSED_SOURCE_ONLY",
+    "sourceLine": 92,
+    "resolution": "The sole blocked /proc/uptime read and uptimeBase64 field are removed. The replacement directly emits JSONObject numeric elapsedRealtimeNanos from android.os.SystemClock.elapsedRealtimeNanos(). It truthfully names native nanoseconds since boot, including deep sleep; no native raw /proc/uptime representation or privileged read is claimed. Source04 contains neither /proc/uptime nor uptimeBase64. Original negative03 source/preparation/review remain unchanged."
+  },
+  "findings": [],
+  "successorVerification": {
+    "exactSingleLineReplacement": true,
+    "changesZeroBased": [
+      [
+        "replace",
+        91,
+        92,
+        91,
+        92
+      ]
+    ],
+    "exactForwardByteReplacement": true,
+    "exactInverseByteReplacement": true,
+    "reconstructsSource02AfterInverseReplacementAndOriginalTwoInsertionRemoval": true,
+    "source02Sha256": "0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f",
+    "outsideReplacementBytesIdentical": true,
+    "noLineEndingNormalization": true,
+    "existingHelperPlacementAndWriterUnchanged": true,
+    "originalAndOwnershipRefusalGuardsUnchanged": true,
+    "source03AndNegativeReceiptPreserved": true
+  },
+  "apiEvidence": {
+    "android36JarPath": "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\platforms\\android-36\\android.jar",
+    "freshReadOnlyJavap": "public static native long elapsedRealtimeNanos();",
+    "documentation": "https://developer.android.com/reference/kotlin/android/os/SystemClock#elapsedrealtimenanos",
+    "publicSinceApi": 17,
+    "projectMinSdk": 28,
+    "meaning": "Long nanoseconds since boot including sleep; JSON stores this as a numeric integer. This is neither uptimeMillis excluding sleep nor raw proc uptime text.",
+    "compilationVerified": false
+  },
+  "clockEvidence": [
+    {
+      "url": "https://android.googlesource.com/platform/system/core/+/refs/heads/android16-release/libutils/SystemClock.cpp",
+      "sha256": "2e4d1d550d9bcabf52ea11a3aef4bb05928cdc0875266fdb715afb23e7803da7",
+      "lines": "64-76",
+      "assessment": "Fresh official source hash reverified. elapsedRealtimeNano calls clock_gettime(CLOCK_BOOTTIME) and produces integer nanoseconds."
+    },
+    {
+      "url": "https://android.googlesource.com/kernel/common/+/refs/heads/android16-6.12/fs/proc/uptime.c",
+      "sha256": "48a1428efa61f27fde01c6a125ab52d749cb2987f14b2dc82acab7977a772fc4",
+      "lines": "28-37",
+      "assessment": "Fresh official source hash reverified. Host proc uptime first column comes from ktime_get_boottime_ts64 with timens_add_boottime, displayed at hundredths of a second. It shares boot elapsed time semantics with CLOCK_BOOTTIME when observations share the boot-time namespace."
+    }
+  ],
+  "timeNamespaceQualification": "Host02 explicitly assumes normal Android app and private ADB host observation share a boot-time namespace. That assumption is disclosed and was not independently probed or qualified; no extra namespace probe was added. Source approval does not imply independent namespace proof.",
+  "retainedPermissionEvidence": [
+    {
+      "paths": [
+        "/proc/sys/kernel/random/boot_id"
+      ],
+      "assessment": "Android16 genfs_contexts maps /sys/kernel/random to proc_random with no boot_id-specific override; domain.te explicitly permits proc_random directory/file reads. This is affirmative source-policy support for the normal app domain, independent of run-as success.",
+      "references": [
+        {
+          "url": "https://android.googlesource.com/platform/system/sepolicy/+/refs/heads/android16-release/private/genfs_contexts",
+          "sha256": "8631ad087da5e4e2e81ce3a179b9d9ddf31532e9f4d3b6de32bd6d177512f3f1",
+          "lines": "67"
+        },
+        {
+          "url": "https://android.googlesource.com/platform/system/sepolicy/+/refs/heads/android16-release/private/domain.te",
+          "sha256": "23ac08d9d898ec028a6c424f6b016699c14b21308c4de2ba73c56e53afca3d01",
+          "lines": "105-106"
+        }
+      ]
+    },
+    {
+      "paths": [
+        "/proc/self/stat",
+        "/proc/self/status",
+        "/proc/self/cmdline"
+      ],
+      "assessment": "Own proc inodes receive the task SID. Android16 domain.te r_dir_file(domain,self) grants own-domain directory/file/link reads, and the macro explicitly expands to those permissions. Kernel self resolves to the reading process. These are source-policy-supported own-process reads. Actual device SELinux state/domain and native reads remain unexecuted.",
+      "references": [
+        {
+          "url": "https://android.googlesource.com/kernel/common/+/refs/heads/android16-6.12/fs/proc/base.c",
+          "sha256": "c60b5dea4017b7a92fb49ef7e0e36073826d441b258480a0981194b6bf40d7f2",
+          "lines": "1991-1992"
+        },
+        {
+          "url": "https://android.googlesource.com/kernel/common/+/refs/heads/android16-6.12/security/selinux/hooks.c",
+          "sha256": "daf75d60f5c2780ef3c5f4c3ca037703744c44304da62afdcb632b8ca21d4318",
+          "lines": "4296-4305"
+        },
+        {
+          "url": "https://android.googlesource.com/platform/system/sepolicy/+/refs/heads/android16-release/private/domain.te",
+          "sha256": "23ac08d9d898ec028a6c424f6b016699c14b21308c4de2ba73c56e53afca3d01",
+          "lines": "27-28"
+        },
+        {
+          "url": "https://android.googlesource.com/platform/system/sepolicy/+/refs/heads/android16-release/public/te_macros",
+          "sha256": "39876a485ea1fe6cf76418268bc058dde7ae50690fd2901051e32125c5678243",
+          "lines": "65-71"
+        }
+      ]
+    }
+  ],
+  "inheritedSourceReview": {
+    "basis": "Except the exact clock replacement, every03 byte is identical, and inverse replacement plus removal of the original two additions exactly reconstructs accepted02. All accepted original financial, ownership, refusal, cleanup, writer and startup disclosure controls remain in force.",
+    "durability": "Exclusive createNewFile, UTF8 serialization, file fsync, exact full-byte readback and parent-directory fsync remain unchanged.",
+    "beforeFinishCustody": "process.json still follows reopened.json inside guarded transaction after exact handoff/original/reopened/owned-row checks and before existing restoration/result return. It binds actual PID/UID, checked handoff digest, HZ, raw boot/stat/status/cmdline and native boot elapsed time. Host independently validates source/APK identity, old-process absence, distinct PID and start-tick lower bound. No post-finish liveness requirement is introduced.",
+    "failureCustody": "Clock/read/encoding/write/fsync failure remains primary; existing strictly authorized exact-owned cleanup is attempted and cannot erase primary; nativeChecksPassed remains false on checkpoint failure. Failed/partial/missing checkpoints remain unusable for host acceptance.",
+    "rawBytes": "Retained boot/stat/status/cmdline still flow directly File.readBytes to Base64.NO_WRAP. No NUL trimming, shell conversion or decoded-text normalization was introduced."
+  },
+  "hostConsumerSpotRead": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-cold02.py",
+    "sha256AtRead": "26c0e04847a8f4f6417262e59df07dbc3771d54cbb63a81fbe3871b9d2bc1374",
+    "frozen": false,
+    "fullHostReview": false,
+    "scope": "Only verify_new_process lines317-344 and fractional-time assertion were read for source/schema coherence; final host freeze and independent host review are separate.",
+    "assessment": "Consumer expects exact elapsedRealtimeNanos key, requires positive actual int bounded to Long, derives boot elapsed seconds/ticks using Decimal and HZ, retains UID/boot/HZ/birth checks and labels output derived. The normal shared boot-time namespace assumption is explicit. No host source was imported or executed by this reviewer."
+  },
+  "preservedCalibrationEvidencePins": {
+    "f18-cold-goal-spec-review02.json": {
+      "sha256": "68af57821bd60c0c09dccde2360cff2829f6ec8ec02d0a319b9956037296017d",
+      "bytes": 6877
+    },
+    "f18-cold-goal-quality-review01.json": {
+      "sha256": "d0ced39ea95b3577cac4ea9bd2e73db98c8ad25f98781bde12a77822d6739444",
+      "bytes": 11673
+    },
+    "f18-cold-root-warmup06.txt": {
+      "sha256": "dfcd9b2aae4b563f09cead1be8d4aab92ee91d8aaef122089927ae378cd59e14",
+      "bytes": 183
+    },
+    "f18-cold-root-live-process06.bin": {
+      "sha256": "6e3e0736471073c2836bffb0e3c754bb3bd63bb5d83c60ba69ded2f80f5ab4f9",
+      "bytes": 1667
+    },
+    "f18-cold-root-warmup-failure06.json": {
+      "sha256": "ba7eed272e4436dcb3af96fd515490af2e506221e8f0b11837ed1e1232bd93bd",
+      "bytes": 860
+    },
+    "f18-cold-root-absent-probe06.bin": {
+      "sha256": "9b09af69794abccd3c881318c679034093141137174f04ec5ea631135fd5a68f",
+      "bytes": 109
+    },
+    "f18-cold-root-absent-probe06.json": {
+      "sha256": "9645318feada54d93a13155664828aeee6fb1415f30b385a2fb2e793b10cf3c5",
+      "bytes": 259
+    },
+    "f18-cold-root-execout-probe06.bin": {
+      "sha256": "a9a08ae4a664156703fad648bfaf4deeee57788fd9f6593c47f82e2e5328a2f9",
+      "bytes": 98
+    },
+    "f18-cold-root-execout-probe06.json": {
+      "sha256": "b18d8a6e90a31a88e0f8fe440d8c386afbaac8f5f1e83a16e817027897edaed4",
+      "bytes": 381
+    }
+  },
+  "qualifications": {
+    "compilationVerified": false,
+    "nativeExecutionVerified": false,
+    "appDomainProcReadsRuntimeVerified": false,
+    "directoryFsyncRuntimeVerified": false,
+    "actualFailureBranchesVerified": false,
+    "independentTimeNamespaceQualification": false,
+    "hostProcessColdAcceptance": false,
+    "finalWalletRestorationVerified": false,
+    "osAndSetupPreferenceEqualityVerified": false,
+    "wholeColdAcceptance": false,
+    "uiAcceptance": false,
+    "releaseAcceptance": false
+  },
+  "remaining": [
+    "Independent fresh quality review of checkpoint04 helper/source/cleanup.",
+    "Root source adoption, exact input and installed APK admission, test-only build07.",
+    "Actual bounded native checkpoint compatibility, process-cold proof, independent original-wallet restoration and OS/setup-preference comparison."
+  ],
+  "reviewerActions": {
+    "newReceiptOnly": true,
+    "sourceEdits": 0,
+    "productTestsExecuted": 0,
+    "adbOrDeviceActions": 0,
+    "builds": 0,
+    "gitActions": 0,
+    "htmlEdits": 0
+  },
+  "receiptWriteContract": "Exclusive binary creation, flush, local fsync, exact byte readback and JSON parse. This verifies only this local review receipt."
+}

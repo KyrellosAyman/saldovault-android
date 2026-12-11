@@ -1,0 +1,36 @@
+
+    private val managed=Account("managed:wealth:10000000-0000-4000-8000-000000000001","Manual gold",Currency.EUR,AccountType.ASSET)
+    private val credit=Account("credit","Credit",Currency.EUR,AccountType.LIABILITY)
+    private fun refusesManagedFunding(block:()->Unit) { assertTrue("Managed bookkeeping account must not be funding",runCatching(block).exceptionOrNull() is IllegalArgumentException) }
+    @Test fun paymentRejectsManagedFundingForEverySupportedKind() {
+        val salary=Account("salary","Salary",Currency.EUR,AccountType.INCOME)
+        for(kind in listOf(EntryKind.EXPENSE,EntryKind.REFUND,EntryKind.INCOME,EntryKind.OPENING)) {
+            val counterpart=when(kind){EntryKind.INCOME->salary;EntryKind.OPENING->equity;else->food}
+            refusesManagedFunding { Ledger.payment("managed-payment","managed-payment",managed,counterpart,Money(10,Currency.EUR),kind,"",at) }
+        }
+    }
+    @Test fun transferRejectsManagedSource() { refusesManagedFunding { Ledger.transfer("managed-transfer","managed-transfer",managed,bank,Money(10,Currency.EUR),Money(10,Currency.EUR),at,"") } }
+    @Test fun transferRejectsManagedDestination() { refusesManagedFunding { Ledger.transfer("managed-transfer","managed-transfer",bank,managed,Money(10,Currency.EUR),Money(10,Currency.EUR),at,"") } }
+    @Test fun splitRejectsManagedFunding() { refusesManagedFunding { Ledger.splitPayment("managed-split","managed-split",managed,listOf(food to Money(10,Currency.EUR)),at,"") } }
+    @Test fun installmentRejectsManagedFunding() { refusesManagedFunding { Ledger.installment("managed-installment","managed-installment",managed,credit,food,10,0,at,"",null) } }
+    @Test fun reconciliationRejectsManagedFundingEvenForNoDifference() {
+        for(actual in listOf(0L,10L))refusesManagedFunding { Ledger.reconcile("managed-reconcile","managed-reconcile",managed,equity,0,Money(actual,Currency.EUR),at,"") }
+    }
+    @Test fun futureManagedNamespaceCannotBypassFundingGuards() {
+        val reserved=managed.copy(id="managed:receivable:10000000-0000-4000-8000-000000000001")
+        refusesManagedFunding { Ledger.payment("future","future",reserved,food,Money(10,Currency.EUR),EntryKind.EXPENSE,"",at) }
+    }
+    @Test fun ordinaryBankAndCreditKeepAllFiveFundingBehaviors() {
+        for(source in listOf(bank,credit)) {
+            assertEquals(-10L,Ledger.payment("ordinary","ordinary",source,food,Money(10,Currency.EUR),EntryKind.EXPENSE,"",at).postings.first().signedMinor)
+            assertEquals(-10L,Ledger.splitPayment("ordinary","ordinary",source,listOf(food to Money(10,Currency.EUR)),at,"").postings.first().signedMinor)
+            assertEquals(-10L,Ledger.installment("ordinary","ordinary",source,food,travel,10,0,at,"",null).postings.first().signedMinor)
+            assertEquals(10L,Ledger.reconcile("ordinary","ordinary",source,equity,0,Money(10,Currency.EUR),at,"")!!.postings.first().signedMinor)
+        }
+        assertEquals(listOf(-10L,10L),Ledger.transfer("ordinary","ordinary",bank,credit,Money(10,Currency.EUR),Money(10,Currency.EUR),at,"").postings.map { it.signedMinor })
+        assertEquals(setOf(AccountType.ASSET,AccountType.LIABILITY),Ledger.userTypes)
+    }
+    @Test fun genericReversalStillAcceptsAnArchivedOrdinaryAccount() {
+        val original=Ledger.payment("original","original",bank,food,Money(10,Currency.EUR),EntryKind.EXPENSE,"",at)
+        original.reversal("ordinary-undo",at).validate(listOf(bank.copy(archived=true),food).associateBy { it.id })
+    }

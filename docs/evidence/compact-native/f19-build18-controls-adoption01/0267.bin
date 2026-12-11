@@ -1,0 +1,93 @@
+import ast
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+OLD = ART / 'wealth01-build17-qualification01'
+FROZEN = ART / 'wealth01-restore-types-tdd05'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+pins = {'install-controller17-04.py': 'f56ff25d718c943694eb6eed024d63a31ba022b723054d0ee0462fc63effa45f',
+    'json-controller17-05.py': '61b305e10cd05827cf881e5d8f5d992f85b61bb6c63fb642d64794fd21ec8ad2'}
+for name, digest in pins.items(): assert sha((OLD/name).read_bytes()) == digest
+assert sha((ART/'compact-f19-client-library05.py').read_bytes()) == 'aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7'
+assert sha((FROZEN/'freeze05.json').read_bytes()) == 'b6cae361fbed288ecad06c6eabc29dd22f959ac63d23a1d9e7b35c42d1f3d6c5'
+
+def save(path, raw):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('xb') as stream: stream.write(raw if isinstance(raw, bytes) else raw.encode())
+
+for name in pins: save(HOME/'preimages'/name, (OLD/name).read_bytes())
+save(HOME/'preimages/profile17-04.json', (OLD/'profile17-04.json').read_bytes())
+baseline = json.loads((OLD/'profile17-04.json').read_bytes())
+for row in baseline['preimages'] + baseline['walletProducers']:
+    target=HOME/'preimages'/row['archive']
+    if not target.exists(): save(target, (OLD/'preimages'/row['archive']).read_bytes())
+
+def replace_function(text, old_name, replacement):
+    node = next(n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == old_name)
+    lines = text.splitlines(keepends=True)
+    return ''.join(lines[:node.lineno-1])+replacement.rstrip()+'\n'+''.join(lines[node.end_lineno:])
+
+profile = (HOME/'profile-contract18.txt').read_text()
+methods={}
+for name,count in [('JsonCodecStrictTypesTest',12),('RestoreJsonStrictTypesTest',11),('JsonCodecReferencesAndFxTest',10)]:
+    raw=(FROZEN/(name+'.kt')).read_bytes()
+    methods[name]=set(re.findall(r'@Test\s+fun\s+(\w+)\(',raw.decode()))
+    assert len(methods[name])==count
+failures={name:set() for name in methods}
+failures['RestoreJsonStrictTypesTest']={'stringArchivedFlagIsRejectedBeforeClears','numericAccountNameIsRejectedBeforeClears',
+    'numericDocumentPayloadIsRejectedBeforeClears','stringDocumentTimestampIsRejectedBeforeClears','stringSchemaVersionIsRejectedBeforeClears'}
+assertions={'fractionalFxTimesAreRejected':(45,'effective'),'numericStringFxTimesAreRejected':(54,'effective'),
+    'oversizedFxTimesOnTheWireAreRejected':(73,'effective'),'numericJournalReferencesAreRejected':(106,'fx'),
+    'booleanJournalReferencesAreRejected':(114,'fx'),'requiredJournalAndPostingStringsRequireActualStrings':(139,'id'),
+    'fxIdentityProviderAndQuotesRequireActualStrings':(158,'id')}
+failures['JsonCodecReferencesAndFxTest']=set(assertions)
+constants='METHODS = '+repr(methods)+'\nEXPECTED_FAILURES = '+repr(failures)+'\nASSERTIONS = '+repr(assertions)+'\n'
+for kind, predecessor in [('install','install-controller17-04.py'),('json','json-controller17-05.py')]:
+    text=(OLD/predecessor).read_text()
+    text=text.replace("PROFILE_SHA = '13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87'",'PROFILE_SHA = None')
+    text=text.replace('install-profile17-04.json','profile18.json').replace('profile17-04.json','profile18.json')
+    text=text.replace('wealth01-install17-','wealth01-install18-').replace('wealth01-json17-','wealth01-strict18-')
+    text=replace_function(text,'profile17' if kind=='install' else 'profile17_data',profile)
+    text=text.replace('profile17()', 'profile18_data()')
+    if kind=='install':
+        text=text.replace("('app',)","('test',)").replace("('install-app',)","('install-test',)")
+        text=text.replace("index == 0 and kind == 'app'", "index == 1 and kind == 'test'")
+        text=text.replace('Only the changed production APK may be installed','Only the changed test APK may be installed')
+        text=text.replace("install(0, 'app')", "install(1, 'test')")
+        text=text.replace('Exact BUILD17 installed pair only; no JSON12 dispatch or release claim','Exact BUILD18 test-only installed pair; no native33 dispatch or release claim')
+        text=text.replace("'sourceFiles': 326", "'sourceFiles': 328")
+        text=text.replace('Private exact production15/test16 -> BUILD17 APK transition; installer only.', 'Private exact production17/test17 -> production17/test18 APK transition; installer only.')
+    else:
+        text=replace_function(text,'profile17', '''def profile18():
+    p = profile18_data()
+    source = json.loads((c.BASE_EV / 'f19-wealth01-strict-source-pins18.json').read_bytes())
+    for selected, methods in METHODS.items():
+        text = c.checked_file('app/src/androidTest/java/com/saldovault/app/' + selected + '.kt').read_text(encoding='utf-8')
+        assert set(re.findall(r'@Test\\s+fun\\s+(\\w+)\\(', text)) == methods
+        assert 'VaultApp' not in text and 'ActivityScenario' not in text
+    return {'files': [*source['files'], {'path': c.APP_APK, 'sha256': p['pairs']['new'][0]['sha256']},
+                      {'path': c.TEST_APK, 'sha256': p['pairs']['new'][1]['sha256']}]}
+''')
+        # The predecessor admission now calls current source/APK bindings, not profile data.
+        text=text.replace('pins = profile18_data();','pins = profile18();').replace('    profile18_data()\n    c.EV.mkdir()', '    profile18()\n    c.EV.mkdir()')
+        start=text.index('TEST_CLASS = ');end=text.index('RUN_UUID = None',start)
+        text=text[:start]+constants+text[end:]
+        text=text.replace("c.JOBS = {token + '-b': c.WALLET, token + '-j': 'JsonCodecStrictTypesTest', token + '-a': c.WALLET}","c.JOBS = {token + '-b': c.WALLET, token + '-i': 'JsonCodecStrictTypesTest', token + '-r': 'RestoreJsonStrictTypesTest', token + '-c': 'JsonCodecReferencesAndFxTest', token + '-a': c.WALLET}")
+        text=replace_function(text,'strict_green',(HOME/'strict-parser18.txt').read_text())
+        text=text.replace("strict_green(raw) if selected == 'JsonCodecStrictTypesTest'", "strict_red(raw, selected) if selected in METHODS")
+        text=text.replace("result = dispatch(list(c.JOBS)[1])", "result = {c.JOBS[label]: dispatch(label) for label in list(c.JOBS)[1:-1]}\n        assert sum(row['completed'] for row in result.values()) == 33\n        assert sum(len(row['failed']) for row in result.values()) == 12")
+        text=text.replace("final_wallet = wallet(list(c.JOBS)[2])", "final_wallet = wallet(list(c.JOBS)[-1])")
+        text=text.replace("'json12': result, 'sourceBindings': 326, 'pairedBindings': 328", "'native33': result, 'sourceBindings': 328, 'pairedBindings': 330")
+        text=text.replace('Android JSON12 only; no release or physical-device qualification', 'Existing-API native33 predicted baseline only; no release or physical-device qualification')
+        text=text.replace("'primary': repr(primary) if primary else None, 'cleanupErrors'", "'primary': repr(primary) if primary else None, 'notes': getattr(primary, '__notes__', []), 'cleanupErrors'")
+        text=text.replace("'nativeScope':", "'runnerQualification': 'Existing runner same-value onboarding preference commit; wallet capture retains original financial export files',\n        'nativeScope':")
+        text=text.replace('Private BUILD17 JSON12 GREEN controller. Root alone may dispatch the current APK pair.', 'Private BUILD18 strict native33 expected-baseline controller. Root alone may dispatch.')
+    ast.parse(text)
+    save(HOME/(kind+'-controller18-candidate01.py'),text)
+save(HOME/'expected-methods18.json',json.dumps({'methods':{k:sorted(v) for k,v in methods.items()},'failures':{k:sorted(v) for k,v in failures.items()},'assertionSites':assertions},indent=2)+'\n')
+print('Prepared unsealed BUILD18 operational candidates; no SDK/native/build calls')

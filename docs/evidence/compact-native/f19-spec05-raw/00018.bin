@@ -1,0 +1,72 @@
+"""Seal independently reviewed SPEC05 scope and fresh evidence."""
+from pathlib import Path
+import hashlib
+import json
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+def entry(path):
+    raw = path.read_bytes()
+    return {'path':str(path),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+def checked(path, expected):
+    row = entry(path)
+    assert row['sha256'] == expected
+    return row
+r = json.loads((HOME/'results.json').read_bytes())
+assert r['status'] == 'pass' and len(r['freshActualMainCases']) == 8 and not r['forbiddenCalls']
+pins = json.loads((ROOT/'docs/evidence/compact-native/f17-integration-pins12.json').read_bytes())
+for row in pins['files']: checked(ROOT/row['path'], row['sha256'])
+assert len(pins['files']) == 305
+for case in r['freshActualMainCases']:
+    proof = case['result'].get('initialWaitEvidence')
+    if proof:
+        assert proof['firstExceptionIdentityPreserved'] and proof['failureObservation']['registryOwnedBeforeWait']
+        for name, item in proof['files'].items():
+            actual = checked(Path(proof['path'])/name,item['sha256'])
+            assert actual['bytes'] == item['bytes']
+        if proof['state'] in (None,'unknown'):
+            assert proof['callsAfterFailure'] == proof['nativeDispatchesAfterFailure'] == proof['fontWritesAfterFailure'] == 0
+controller = checked(ART/'compact-f19-baseline05.py',r['controllerSha256'])
+library = checked(ART/'compact-f19-client-library05.py',r['librarySha256'])
+receipt = checked(ART/'f19-baseline-controller05/receipt.json',r['receiptSha256'])
+report = {
+    'review':'WEALTH-01 Task1 / UX-F19 external More baseline controller SPEC05',
+    'date':'2026-10-30','status':'pass','findings':[],
+    'controller':controller,'library':library,'publishedPreparationReceipt':receipt,
+    'originalFrozenLibrary':checked(ART/'compact-f17-combined-native05.py','1209751ae4adf90f2a662e92f0060b2a4e4134b8d9cd5b6080e6797752a076d5'),
+    'plan':entry(ROOT/'docs/superpowers/plans/2026-10-29-wealth01-manual-valuations.md'),
+    'design':entry(ROOT/'docs/superpowers/specs/2026-10-29-wealth01-manual-valuations-design.md'),
+    'context':'Root reports HEAD9a6753767 and incoming main8ae2acf; review independently validates the actual303 source/305 total BUILD12 input bytes before and after focused controls. No Git command or merge by this reviewer.',
+    'deltaReview':'Complete04-to05 controller diff and original combined05-to-private-library05 diff inspected. Namespace/version pins, immediate successful-Popen registration at UI and wallet launch sites, final owned-client completion refresh, first cleanup exception preservation and accurate owned-client report labels are the complete bounded change. The derivation receipt matches an independently generated full library diff. Historical combined05 remains byte-exact and its matrix main is not called.',
+    'contractReview':[
+        'The exact BUILD12 source/build/APK receipts,303 source bindings and305 total inputs are validated at initial, per-dispatch and final admissions. Actual installed APK hashes are checked through retained qualified binding functions; this review executes that path only against virtual external I/O.',
+        'Baseline selects only w0/w8 read-only wallet jobs. Both parsed state and original7165-byte raw packet equality are required. Known saldovault.db and full equal database file sets are required; no financial replay.',
+        'Raw owned run-as UID is retained before numeric user0 validation against current package appId/debuggable/user0-installed authority and actual focused-window owner. More target derives from fresh single owned enabled/visible ancestor path, usable native bounds and calibrated navigation.',
+        'The baseline preserves original EN/light/font1 appearance, launches MainActivity, performs one route tap and requires a stable selected More with ordered visible initial source prefix. Observed labels/bounds, unobserved source rows and source/viewport absence are separate; no full-text-paint or entire-menu acceptance.',
+        'Every successfully launched UI/wallet client is owned before first wait. Pending/poll-error completion fences later SDK/native/font actions; complete target inactivity remains independently required. No kill/terminate or timeout replay; exact first exceptions remain primary.',
+        'Final restoration discloses its same-value font write, captures w8, compares raw wallet/DB/OS/local and installed pins, refreshes every owned-client completion after that last dispatch, retains explicit failed/unverified custody and emits no passing packet after any primary failure.'
+    ],
+    'freshVerification':{
+        'manifestEntriesRehashed':854,'fixturePinsRehashed':17,'producerClosureEntriesRehashed':11,
+        'currentLocalBindingsMatchedBefore':305,'currentLocalBindingsMatchedAfter':305,
+        'actualMainFocusedCases':8,'ordinaryPositiveRealExclusiveWrites':111,
+        'cases':[{'name':case['name'],'restorationStatus':case['result']['restoration']['restorationStatus'],'exclusiveWrites':case['result']['realExclusiveCreations']} for case in r['freshActualMainCases']],
+        'unresolvedInitialWaitCases':4,'unresolvedInitialWaitSubsequentSdkNativeFontActions':0,
+        'firstExceptionIdentity':'All six fresh initial-wait failures preserve the exact original object; the fresh tap timeout also preserves its exact first TimeoutExpired through secondary KeyboardInterrupt.',
+        'completedErrorCases':'A naturally completed nonzero tap retains the original SystemExit and prevents passing packet while custody restoration can verify. A naturally completed final-wallet OSError retains that cleanup exception and reports failed_or_unverified.',
+        'positiveCustody':'Seven naturally completed owned clients recorded, exactly2 wallets and1 tap,111 collision-free real exclusive files; output-readback matches every actual emitted file.'
+    },
+    'carriedVerification':{'notRerunByThisReviewer':True,'retainedPreparationRefusals':259,'retainedPreparationTimeoutOrchestrations':38,'retainedInitialWaitOrchestrations':60,'retainedPositiveOrchestrations':4,'method':'Independently rehashed complete854-file preparation manifest,17 fixture pins,11 retained producer snapshots and checked the exact current local305 bindings. These retained matrix counts are historical preparation evidence, not fresh SPEC05 execution counts.'},
+    'priorQualityFinding':{'id':'F19-QUALITY04-01','status':'fixed_in_reviewed_bytes','predecessor':checked(ART/'f19-baseline-controller05/predecessor04/f19-baseline-quality04.json','103e31c131071c5c1688b2220aaad1197716689c44baec0c246a0c731736e343'),'freshRegression':'Actual main tap first-wait KeyboardInterrupt with pending client allows no subsequent SDK/native/font action and reports unverified host custody.'},
+    'controlBoundary':r['boundary'],
+    'reviewHarnessCorrection':'First audit attempt stopped before candidate import or focused orchestration because difflib header line terminators differed from the retained JSON formatting. Retried with lineterm empty; candidate and retained evidence were untouched.',
+    'evidence':[entry(HOME/'results.json'),entry(HOME/'review_controls.py'),entry(HOME/'publish_review.py')],
+    'nativeDispatchAllowed':False,'nativeAcceptance':False,'installedDeviceClaim':False,
+    'nextGate':'Fresh QUALITY review of these exact hashes, then Root-only archive/admission and one actual native baseline dispatch. Independently inspect original native XML/PNG before accepting Task1.',
+    'limits':'No real SDK/device or external child-process call inside controls, build, Git, source/HTML/producer mutation. No repeat of full259-refusal/38-timeout matrix. This SPEC review establishes bounded offline preparation, not observed current native layout, full-list painting, scrolling, financial/editor/reader/persistence, physical-device or release acceptance.'
+}
+path = ART/'f19-baseline-spec05.json'
+with path.open('xb') as stream: stream.write((json.dumps(report,indent=2)+'\n').encode())
+assert json.loads(path.read_bytes()) == report
+print(json.dumps(entry(path)))

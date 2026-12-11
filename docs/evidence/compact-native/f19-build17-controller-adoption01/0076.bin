@@ -1,0 +1,55 @@
+"""Preserve -04; add its existing installer UUID guard to JSON in a new immutable file."""
+import sys
+sys.dont_write_bytecode=True
+from pathlib import Path
+import ast
+import hashlib
+import json
+HOME=Path(__file__).parent
+installer=(HOME/'install-controller17-04.py').read_text()
+guard=next(line for line in installer.splitlines(keepends=True) if "'UUID test DB remains'" in line)
+text=(HOME/'json-controller17-04.py').read_text()
+needle="    c.store(name + '.json', sorted(files))\n"
+assert text.count(needle)==1 and 'UUID test DB remains' not in text
+text=text.replace(needle,guard+needle)
+with (HOME/'json-controller17-05.py').open('xb') as stream:stream.write(text.encode())
+old_tree=ast.parse((HOME/'json-controller17-04.py').read_bytes());new_tree=ast.parse(text)
+old=next(n for n in old_tree.body if isinstance(n,ast.FunctionDef) and n.name=='databases')
+new=next(n for n in new_tree.body if isinstance(n,ast.FunctionDef) and n.name=='databases')
+added=next(n for n in new.body if isinstance(n,ast.Assert) and isinstance(n.msg,ast.Constant) and n.msg.value=='UUID test DB remains')
+new.body.remove(added)
+assert ast.dump(old_tree,include_attributes=False)==ast.dump(new_tree,include_attributes=False)
+checker=(HOME/'selfcheck17-05.py').read_text()
+old="path = HOME / (('install' if kind == 'installer' else 'json') + '-controller17-04.py')"
+assert checker.count(old)==1
+checker=checker.replace(old,"path = HOME / ('install-controller17-04.py' if kind == 'installer' else 'json-controller17-05.py')")
+checker=checker.replace("initial=initial,newline=newline,operation=operation", "initial=selected_initial,newline=newline,operation=operation")
+tree=ast.parse(checker);node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='main')
+lines=checker.splitlines(keepends=True)
+newmain='''def main():
+    def deny(*args,**kwargs):FORBIDDEN.append(repr(args));raise AssertionError('Real process forbidden')
+    with ExitStack() as stack:
+        for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):stack.enter_context(patch.object(subprocess,name,side_effect=deny))
+        for name in ('system','popen','startfile','kill'):
+            if hasattr(os,name):stack.enter_context(patch.object(os,name,side_effect=deny))
+        for newline in ('LF','CRLF'):scenario('json',newline=newline)
+        for case in ('uuid-db','wealth-db'):scenario('json',case)
+    assert not FORBIDDEN
+    report=dict(status='pass',realSDKCalls=0,rootWrites=0,realNativeExecuted=False,checks=RESULTS,
+        inputs=[dict(path=str(HOME/name),sha256=digest((HOME/name).read_bytes())) for name in ('json-controller17-05.py','profile17-04.json')],
+        actualFunctionsUnmocked=['main','configure','profile17','profile17_data','admit','wallet','dispatch','databases','safe_adb','strict_green','clean_wallet_native','c.inactive','c.require_clients_completed','c.ORIGINAL_BINDINGS','c.q.snapshot','c.q.identity','c.raw_store','c.store'],
+        carry='Full61 scenarios of unchanged -04 operational custody/profile remain retained, not rerun; only new UUID branch and complete success/prefix are fresh',
+        syntheticFixture='Explicitly adapted GREEN12 bytes only; no org.json simulation, no native proof')
+    destination=HOME/('selfcheck17-06-'+str(uuid.uuid4())+'.json')
+    with destination.open('xb') as stream:stream.write((json.dumps(report,indent=2)+'\\n').encode())
+    print(json.dumps(dict(status='pass',scenarios=len(RESULTS),report=str(destination),sha256=digest(destination.read_bytes()))))
+'''
+checker=''.join(lines[:node.lineno-1])+newmain+'\n'+''.join(lines[node.end_lineno:])
+with (HOME/'selfcheck17-06.py').open('xb') as stream:stream.write(checker.encode())
+runner=(HOME/'run-local-check06.py').read_text().replace('checker-run06','checker-run07').replace('selfcheck17-05.py','selfcheck17-06.py')
+with (HOME/'run-local-check07.py').open('xb') as stream:stream.write(runner.encode())
+row=dict(status='candidate-created',JSON05OnlyChange='exact existing installer UUID assertion added to databases',
+    controller=str(HOME/'json-controller17-05.py'),sha256=hashlib.sha256(text.encode()).hexdigest(),
+    original04Unchanged=True,ASTEqualAfterRemovingAddedAssertion=True)
+with (HOME/'uuid-adaptation05.json').open('xb') as stream:stream.write((json.dumps(row,indent=2)+'\n').encode())
+print(json.dumps(row))

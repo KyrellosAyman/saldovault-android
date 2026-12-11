@@ -1,0 +1,29 @@
+appId: com.saldovault.app
+name: Budget historical spending opens its original EUR source
+---
+- tapOn: 'More|المزيد'
+- scrollUntilVisible:
+    element: 'Budgets|الميزانيات'
+    direction: DOWN
+- tapOn: 'Budgets|الميزانيات'
+- scrollUntilVisible:
+    element: ${BUDGET_ACTION}
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: ${BUDGET_ACTION}
+- assertVisible: '(Net spending:|صافي الإنفاق:) [\u2066-\u2069]*1250 EGP[\u2066-\u2069]*'
+- assertVisible: '(Over budget by|تجاوز الميزانية بـ) [\u2066-\u2069]*250 EGP[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/overview
+- tapOn: 'Matching entries|المعاملات المطابقة'
+- scrollUntilVisible:
+    element: '(?s).*Budget dinner.*'
+    direction: DOWN
+- tapOn: '(?s).*Budget dinner.*'
+- assertVisible: 'Transaction details|تفاصيل المعاملة'
+- assertVisible: '[\u2066-\u2069]*-25 EUR[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/original-source
+- tapOn: 'Done|تم'
+- tapOn: 'Back|رجوع'
+- assertVisible: '(Net spending:|صافي الإنفاق:) [\u2066-\u2069]*1250 EGP[\u2066-\u2069]*'
+- tapOn: 'Done|تم'

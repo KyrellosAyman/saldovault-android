@@ -1,0 +1,196 @@
+{
+  "at": "2026-10-29T15:09:54.005395+00:00",
+  "reviewType": "Independent future-green HOST SOURCE SPEC review",
+  "scope": "Frozen controller source, producer serialization, imported helper closures and closed future receipt admission only. No future build08 or native qualification.",
+  "verdict": "reject",
+  "controller": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-goal-green01.py",
+    "sha256": "b7f9a62ec6b16b8a54a3f8eadd6110a6a27b1beef6069709c5cdb125a2451667",
+    "bytes": 36289
+  },
+  "archive": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-green-controller01.py.txt",
+    "sha256": "b7f9a62ec6b16b8a54a3f8eadd6110a6a27b1beef6069709c5cdb125a2451667",
+    "bytes": 36289
+  },
+  "preparationReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-green-controller01.json",
+    "sha256": "b3dc522a0c948ec267e339026145900bd45520c0f7a1411dba6c2e75d4164713",
+    "bytes": 5799
+  },
+  "helperChain": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-history02.py",
+      "sha256": "b2cda424b7f106e232f1df07f9fa88a98392e9500f1af7228c9f18067bb79b45",
+      "bytes": 34459
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup04.py",
+      "sha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+      "bytes": 43603
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline02.py",
+      "sha256": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+      "bytes": 51518
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f03-native03.py",
+      "sha256": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6",
+      "bytes": 14432
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-statistics-native13.py",
+      "sha256": "27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2",
+      "bytes": 19258
+    }
+  ],
+  "producer": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18GoalsPhase.kt",
+    "sha256": "73bf80f067593000b4f02786a17226622826f7e6f5121ef8ba9ef86390644528",
+    "bytes": 39755
+  },
+  "dataSources": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt",
+      "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+      "bytes": 25750
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultDatabase.kt",
+      "sha256": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+      "bytes": 8715
+    }
+  ],
+  "findings": [
+    {
+      "id": "SPEC01",
+      "priority": 1,
+      "blocking": true,
+      "title": "Aggregate copied entries are compared in raw-wallet order instead of producer snapshot order",
+      "controllerLine": 211,
+      "syntheticFixtureLine": 341,
+      "cause": "F18GoalsPhase.rawWallet sorts entries by ID. VaultRepository.snapshot uses VaultDao.entries ordered by occurredAt DESC. The aggregate producer copies wallet.entries without reordering, but aggregate_rows directly compares copiedEntries with the ID-ordered before journals. Both retained ordinary native bundles demonstrate the differing order with identical entry/posting values.",
+      "impact": "A valid future aggregate export from the frozen producer is rejected at aggregate_rows before the four-journey packet can complete. The aggregate selftest fixture constructs the same incorrect ID order, so its positive fixture does not detect this serializer mismatch.",
+      "producerLocations": [
+        "F18GoalsPhase.kt:82",
+        "F18GoalsPhase.kt:117",
+        "F18GoalsPhase.kt:311",
+        "F18GoalsPhase.kt:316",
+        "VaultRepository.kt:49",
+        "VaultDatabase.kt:32"
+      ],
+      "existingPattern": "compact-f18-baseline02.py:262-264 normalizes entry ID and posting account order while comparing full values.",
+      "requestedCorrection": "Compare the aggregate copied entry values independent of serializer ordering, retaining unique entry identities and exact money/posting fields, using the existing baseline pattern. Derive aggregate schema fixtures from actual ordinary copiedEntries and include the observed reversed-order positive before a new frozen revision is reviewed.",
+      "evidence": [
+        {
+          "label": "f18-green-normal02",
+          "before": {
+            "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-green-normal02\\before.json",
+            "sha256": "a8b9945f9f1f41cb5e07dc8fd4aaaa143e4bc740adce3a911387e9aafc167ac3",
+            "bytes": 11725
+          },
+          "observations": {
+            "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-green-normal02\\observations.json",
+            "sha256": "022d357bed28669c25c716eef3e2502fb95b05c46ccc00f08b895432394c76fd",
+            "bytes": 934212
+          },
+          "rawBeforeEntryOrder": [
+            "3fdb18d7-c7fa-4936-a0a0-20650c90d2b7",
+            "6d5eafc2-6377-4915-8736-be1cd3368779"
+          ],
+          "producerCopiedEntryOrder": [
+            "6d5eafc2-6377-4915-8736-be1cd3368779",
+            "3fdb18d7-c7fa-4936-a0a0-20650c90d2b7"
+          ],
+          "directListEquality": false,
+          "sameEntryAndPostingValuesAfterExistingBaselineNormalization": true
+        },
+        {
+          "label": "f18-green-large02",
+          "before": {
+            "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-green-large02\\before.json",
+            "sha256": "a8b9945f9f1f41cb5e07dc8fd4aaaa143e4bc740adce3a911387e9aafc167ac3",
+            "bytes": 11725
+          },
+          "observations": {
+            "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-green-large02\\observations.json",
+            "sha256": "8a75c04f10096bb88335c863fce73fca8de2604056ce4c1e4c269d5e8cc09467",
+            "bytes": 957572
+          },
+          "rawBeforeEntryOrder": [
+            "3fdb18d7-c7fa-4936-a0a0-20650c90d2b7",
+            "6d5eafc2-6377-4915-8736-be1cd3368779"
+          ],
+          "producerCopiedEntryOrder": [
+            "6d5eafc2-6377-4915-8736-be1cd3368779",
+            "3fdb18d7-c7fa-4936-a0a0-20650c90d2b7"
+          ],
+          "directListEquality": false,
+          "sameEntryAndPostingValuesAfterExistingBaselineNormalization": true
+        }
+      ]
+    }
+  ],
+  "sourceReviewChecks": {
+    "runtimeArchiveAndAssignedPreparationHashesMatch": true,
+    "frozenHelperHashChainMatches": true,
+    "future300SourceMapOnlyChangesEditorsToApprovedBE11": true,
+    "future302ManifestClosedOverSourcesAndReceiptAppTestHashes": true,
+    "explicitRootReceiptAndManifestShaRequiredByRunCli": true,
+    "receiptRequiresExit0ExactTasksInProcessCompilerMatchingLogArtifactHashesAndNoBuildNativeClaim": true,
+    "physicalSourcesAndInstalledAppTestHashesCheckedBeforeDispatch": true,
+    "actualBindingsReceivesContainingManifestNotFilesList": true,
+    "greenRedAliasDoesNotClassifyOrdinaryMethodAsExpectedRed": true,
+    "supportedCompleteActivityInactivityRequiredBeforeDispatchFontExportAndRecovery": true,
+    "fourGoalJourneysPlan72OrdinaryAnd8AggregateCases": true,
+    "ordinaryExactLabelsStatusForbiddenAccountlessArchiveAndWholePaintChecksPresent": true,
+    "aggregateTwoMaxFixturesExactLabelsCountsForbiddenAndWholePaintChecksPresent": true,
+    "originalPngManifestContainmentHashesSignatureDecodeAnd540x1200Checked": true,
+    "rawWalletReferenceF0712IncludesPostingIds14DocumentsAnd8750BankBalance": true,
+    "fullRawWalletBeforeBetweenAndIndependentFinalLabelsAreDistinct": true,
+    "ordinaryAndAggregate600SecondAndWallet120SecondWaits": true,
+    "completeRawLogsCheckedForLateCausesForAllMethodsIncludingWallet": true,
+    "nativeOrExportFailureStopsRemainingGoalJourneysAndPreservesPrimary": true,
+    "nativeTimeoutNotKilledAndActiveOrUnknownRecoveryCannotMutateFontOrStartWallet": true,
+    "beforeGuardSerializationBoundaryAccuratelyRepresentedAsBeforeActivityCloseOnly": true,
+    "selftestStoreClosuresSourceFencedThroughActualModuleGlobals": true,
+    "optimizedExecutionRefusalPrecedesAssertions": true
+  },
+  "preparationSelftest": {
+    "existingResult": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-goal-green01-selftest.json",
+      "sha256": "0c1dccbb1b83cda0421a7998f392cfd9f49e37e9bd33b14b8acc5ee41f50295d",
+      "bytes": 3279
+    },
+    "reportedStatus": "pass",
+    "reported42NegativeAnd12BoundedControls": true,
+    "independentlyRerun": false,
+    "reason": "Concurrent HISTORY session95965 is writing EV; no whole-EV-file-set selftest was run without a root quiet window. Source finding established through read-only source and existing native serialization comparison."
+  },
+  "futureArtifactsObservedAbsent": [
+    "f18-source-pins08.json",
+    "f18-integration-pins08.json",
+    "f18-reservation-fix-build08.json"
+  ],
+  "reviewerActions": {
+    "adbInvocations": 0,
+    "nativeExecuted": false,
+    "buildExecuted": false,
+    "gitExecuted": false,
+    "controllerEdited": false,
+    "productionSourceEdited": false,
+    "htmlEdited": false,
+    "wholeEvidenceFileSetSelftestExecuted": false
+  },
+  "acceptance": {
+    "controllerSourceApproved": false,
+    "futureReceiptApproved": false,
+    "build08ExecutedOrAccepted": false,
+    "futureNativeExecutedOrAccepted": false
+  },
+  "remaining": [
+    "Successor controller must correct aggregate entry ordering and qualify a producer-shaped fixture.",
+    "Fresh successor source SPEC and QUALITY review, then explicit root build08 and pins08 receipt admission plus actual native execution remain separate."
+  ]
+}

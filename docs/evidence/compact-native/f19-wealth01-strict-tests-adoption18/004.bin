@@ -1,0 +1,82 @@
+package com.saldovault.app
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.saldovault.app.data.JsonCodec
+import com.saldovault.core.*
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.math.BigDecimal
+import java.time.Instant
+
+/** Separate later existing-API proposal. Read-only, no context/database/application fixtures. */
+@RunWith(AndroidJUnit4::class)
+class JsonCodecReferencesAndFxTest {
+    private val at=Instant.parse("2026-08-15T09:00:00Z")
+    private fun fx()=FxSnapshot("fx:strict-decimal","Synthetic fractional quotes",at,at.plusSeconds(1),at.plusSeconds(86400),
+        mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal("0.925"),Currency.EGP to BigDecimal("50.125")))
+    private fun entry()=JsonCodec.entry(JournalEntry("entry","key",EntryKind.ADJUSTMENT,at,"Synthetic refs",
+        listOf(Posting("asset",1,Currency.EGP),Posting("equity",-1,Currency.EGP))))
+
+    @Test fun writerProducedFxRetainsFractionalDecimalQuotesExactly() {
+        val expected=fx();val j=JsonCodec.fx(expected)
+        assertEquals("50.125",j.getJSONObject("quotes").getString("EGP"))
+        assertEquals("0.925",j.getJSONObject("quotes").getString("EUR"))
+        assertEquals(expected,JsonCodec.readFx(JSONObject(j.toString())))
+    }
+
+    @Test fun fractionalFxTimesAreRejected() {
+        for(field in listOf("effective","fetched","next"))assertThrows(field,Exception::class.java) {
+            val j=JsonCodec.fx(fx())
+            JsonCodec.readFx(j.put(field,j.getLong(field).toDouble()+0.5))
+        }
+    }
+
+    @Test fun numericStringFxTimesAreRejected() {
+        for(field in listOf("effective","fetched","next"))assertThrows(field,Exception::class.java) {
+            val j=JsonCodec.fx(fx())
+            JsonCodec.readFx(j.put(field,j.getLong(field).toString()))
+        }
+    }
+
+    @Test fun oversizedFxTimesOnTheWireAreRejected() {
+        for(field in listOf("effective","fetched","next")) {
+            // Keep ordinary FX time-order constraints valid after today's coercion.
+            val fixture=if(field=="effective")fx().copy(effectiveAt=Instant.ofEpochMilli(Long.MAX_VALUE-1),fetchedAt=Instant.ofEpochMilli(Long.MAX_VALUE),nextUpdateAt=null)else fx()
+            val wire=JsonCodec.fx(fixture).put(field,"OVERSIZED").toString().replace("\"OVERSIZED\"","9223372036854775808")
+            assertEquals(1,Regex("9223372036854775808").findAll(wire).count())
+            assertThrows(field,Exception::class.java) { JsonCodec.readFx(JSONObject(wire)) }
+        }
+    }
+
+    @Test fun absentOrNullNextFxTimeRemainsSupported() {
+        val expected=fx().copy(nextUpdateAt=null)
+        val omitted=JsonCodec.fx(expected);omitted.remove("next")
+        assertEquals(expected,JsonCodec.readFx(omitted))
+        assertEquals(expected,JsonCodec.readFx(omitted.put("next",JSONObject.NULL)))
+    }
+
+    @Test fun optionalJournalReferencesSupportNullOmissionAndStrings() {
+        for(field in listOf("fx","evidence","reverses")) {
+            val j=entry();j.remove(field)
+            val absent=JsonCodec.readEntry(j)
+            assertEquals(absent,JsonCodec.readEntry(j.put(field,JSONObject.NULL)))
+            val value="synthetic-reference"
+            val present=JsonCodec.readEntry(j.put(field,value))
+            assertEquals(value,when(field){"fx"->present.fxSnapshotId;"evidence"->present.evidenceId;else->present.reversesId})
+        }
+    }
+
+    @Test fun numericJournalReferencesAreRejected() {
+        for(field in listOf("fx","evidence","reverses"))assertThrows(field,Exception::class.java) {
+            JsonCodec.readEntry(entry().put(field,123))
+        }
+    }
+
+    @Test fun booleanJournalReferencesAreRejected() {
+        for(field in listOf("fx","evidence","reverses"))assertThrows(field,Exception::class.java) {
+            JsonCodec.readEntry(entry().put(field,true))
+        }
+    }
+}

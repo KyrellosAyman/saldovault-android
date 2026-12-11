@@ -1,0 +1,131 @@
+"""Only changed BUILD19 branches; complete virtual mains and retained truncation refusal."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import ast
+import hashlib
+import importlib.util
+import json
+import subprocess
+import types
+import uuid
+
+HOME=Path(__file__).parent
+ART=HOME.parent
+OLD18=ART/'wealth01-build18-controls01'
+ROOT=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+spec=importlib.util.spec_from_file_location('b18_accepted_virtual',OLD18/'selfcheck18.py')
+t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
+PATH_CHECKS=[]
+
+def load(kind):
+    path=HOME/(('install' if kind=='installer' else 'json')+'-controller19-candidate01.py')
+    spec=importlib.util.spec_from_file_location(kind+uuid.uuid4().hex,path)
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+fixture_source=ast.get_source_segment((OLD18/'selfcheck18.py').read_text(),next(node for node in ast.parse((OLD18/'selfcheck18.py').read_text()).body if isinstance(node,ast.FunctionDef) and node.name=='fixture'))
+fixture_source=fixture_source.replace("OLD/'profile17-04.json'", "OLD/'profile18-sealed01.json'")
+fixture_source=fixture_source.replace("get('f19-wealth01-json-source-pins17.json')", "get('f19-wealth01-strict-source-pins18.json')")
+fixture_source=fixture_source.replace('preimages/profile17-04.json','preimages/profile18-sealed01.json')
+fixture_source=fixture_source.replace("'wealth01-build18-v1'", "'wealth01-build19-v1'")
+fixture_source=fixture_source.replace("'37ead32e0d0e6c140c934a6caca61f288f5c5a728084ee1d56a4e80f421ea98c'", "'77f50a33dadd5dc3754cbdaca4716b90f407f4f6854f81aaf1725ac716920555'")
+fixture_source=fixture_source.replace("'wealth01-restore-types-tdd05'", "'wealth01-restore-types-tdd06'")
+fixture_source=fixture_source.replace("delta.append(path)", "\n        if filename=='RestoreJsonStrictTypesTest.kt':delta.append(path)")
+fixture_source=fixture_source.replace('sourceDeltaFrom17','sourceDeltaFrom18')
+fixture_source=fixture_source.replace('b6cae361fbed288ecad06c6eabc29dd22f959ac63d23a1d9e7b35c42d1f3d6c5','a29a6ee1908f9929513b0b9c0abec43c34dbc1105683d94b2985f9865f134011')
+fixture_source=fixture_source.replace("files=[files[key] for key in sorted(delta)]", "files=[files['app/src/androidTest/java/com/saldovault/app/'+name] for name in ('JsonCodecStrictTypesTest.kt','RestoreJsonStrictTypesTest.kt','JsonCodecReferencesAndFxTest.kt')]")
+for part in ('source-pins','tests-adoption','build','build-validation','apk-preservation'):
+    fixture_source=fixture_source.replace('f19-wealth01-strict-'+part+'18.', 'f19-wealth01-strict-'+part+'19.')
+fixture_source=fixture_source.replace('freshExecutedIn18','freshExecutedIn19').replace('m.profile18_data()','m.profile19_data()')
+fixture_namespace=dict(Path=Path,ROOT=ROOT,ART=ART,OLD=OLD18,HOME=HOME,json=json,digest=t.digest,write=t.write)
+exec(compile(fixture_source,str(HOME/'adapted-fixture19'),'exec'),fixture_namespace)
+
+def preflight(m,allowed):
+    root=allowed/'root';art=allowed/'art'
+    def mapped(path):
+        if path.is_relative_to(ROOT):return root/path.relative_to(ROOT)
+        if path.is_relative_to(ART):return art/path.relative_to(ART)
+        if path.is_relative_to(allowed):return path
+        return allowed/'external'/sha(str(path).encode())[:16]/path.name
+    baseline=json.loads((OLD18/'profile18-sealed01.json').read_bytes())
+    prior=json.loads((ROOT/'docs/evidence/compact-native/f19-wealth01-strict-source-pins18.json').read_bytes())
+    planned=[root/row['path'] for row in baseline['metadata']+prior['files']]
+    mapped_home=mapped(m.HOME)
+    planned += [mapped_home/'preimages'/row['archive'] for row in baseline['preimages']+baseline['walletProducers']]
+    planned += [mapped(Path(row['source'])) for row in baseline['preimages']]
+    planned += [mapped_home/'preimages/profile18-sealed01.json',mapped(m.PROFILE),mapped(Path(m.__file__))]
+    planned += [art/name for name in ('prod17.apk','test17.apk','test18.apk','arm17.apk')]
+    planned += [root/baseline['reference']['path']]
+    for part in ('source-pins','tests-adoption','build','build-validation','apk-preservation'):
+        planned.append(root/'docs/evidence/compact-native'/('f19-wealth01-strict-'+part+'19.json'))
+    planned.append(root/'docs/evidence/compact-native/f19-wealth01-strict-build19.log')
+    m.configure('01234567-1234-1234-1234-0123456789ab')
+    planned += [mapped(m.c.EV)/name for name in m.c.RESERVED]
+    longest=max(planned,key=lambda path:len(str(path)))
+    assert len(str(longest))<=240,('Composed fixture path too long before setup',str(longest))
+    assert not root.exists() and not art.exists(),'Preflight must precede fixture mkdir'
+    PATH_CHECKS.append(dict(maxComposedCharacters=len(str(longest)),beforeFixtureMkdir=True,shortPrivateRoot=str(allowed)))
+
+scenario_source=t.scenario_source.replace("TemporaryDirectory(prefix='build18-actual-main-')", "TemporaryDirectory(prefix='b19-',dir=str(ART))")
+scenario_source=scenario_source.replace('        root,art,p,repin=fixture(m,allowed,kind)', '        preflight(m,allowed)\n        root,art,p,repin=fixture(m,allowed,kind)')
+old_protocol=t.protocol
+def protocol(m,selected,reverse=False):
+    if selected=='RestoreJsonStrictTypesTest':return (HOME/'fixtures/adapted-synthetic-restore11-bounded.log').read_bytes()
+    if selected=='JsonCodecStrictTypesTest':return (HOME/'fixtures/actual18-integer12-green.log').read_bytes()
+    return old_protocol(m,selected,reverse)
+t.HOME=HOME;t.ART=ART;t.load=load;t.fixture=fixture_namespace['fixture'];t.preflight=preflight;t.protocol=protocol
+exec(compile(scenario_source,str(HOME/'inherited-scenario19'),'exec'),t.__dict__)
+
+def main():
+    ast_checks=[]
+    for kind in ('install','json'):
+        prior=ast.parse((OLD18/(kind+'-controller18-sealed01.py')).read_text())
+        after=ast.parse((HOME/(kind+'-controller19-candidate01.py')).read_text())
+        before={node.name:node for node in prior.body if isinstance(node,ast.FunctionDef)}
+        current={node.name:node for node in after.body if isinstance(node,ast.FunctionDef)}
+        # Every operational custody function is retained, with only build-labelled strings/profile call names changing.
+        for name in before.keys() & current.keys() - {'strict_red'}:
+            def normalized(node):
+                text=ast.unparse(node).replace('profile18_data','profile19_data').replace('profile18()','profile19()')
+                return ast.dump(ast.parse(text.replace('BUILD18','BUILD19').replace('wealth01-install18-','wealth01-install19-').replace('wealth01-strict18-','wealth01-strict19-').replace('profile18.json','profile19.json')),include_attributes=False)
+            assert normalized(before[name])==normalized(current[name]),(kind,name)
+            ast_checks.append(kind+':'+name)
+    with ExitStack() as processes:
+        def deny(*a,**k):raise AssertionError('Real subprocess forbidden')
+        for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):processes.enter_context(patch.object(subprocess,name,side_effect=deny))
+        t.scenario('installer');t.scenario('json')
+        m=load('json')
+        actual=(HOME/'fixtures/actual18-restore-truncated.log').read_bytes()
+        assert sha(actual)=='b970f36945249c4005a6c1c068b97e770a8a8fe5160f552c06eff2d1b2579d7a'
+        try:m.strict_red(actual,'RestoreJsonStrictTypesTest')
+        except AssertionError:pass
+        else:raise AssertionError('Original truncated native18 log accepted')
+        adapted=(HOME/'fixtures/adapted-synthetic-restore11-bounded.log').read_bytes()
+        assert m.strict_red(adapted,'RestoreJsonStrictTypesTest')['completed']==11
+        status=adapted.split(b'INSTRUMENTATION_RESULT: stream=')[0]
+        original_tail=actual.split(b'INSTRUMENTATION_RESULT: stream=')[1]
+        bads=[status+b'INSTRUMENTATION_RESULT: stream='+original_tail,adapted+b'late failure\n',
+            adapted.replace(b'RestoreJsonStrictTypesTest.kt:87)',b'RestoreJsonStrictTypesTest.kt:88)'),
+            adapted.replace(b'java.lang.AssertionError:',b'java.lang.IllegalStateException:'),
+            adapted.replace(b'Rejected restore changed rows or timestamps',b'Mutation changed a neighboring field'),
+            adapted.replace(b'\n\tat ',b'\nSuppressed: cleanup failure\n\tat ',1)]
+        for bad in bads:
+            try:m.strict_red(bad,'RestoreJsonStrictTypesTest')
+            except AssertionError:pass
+            else:raise AssertionError('Malformed bounded Restore protocol accepted')
+    for kind in ('install','json'):
+        result=subprocess.run([sys.executable,'-O','-B',str(HOME/(kind+'-controller19-candidate01.py'))],capture_output=True)
+        assert result.returncode and result.stdout==b'' and result.stderr.strip()==b'QA assertions require normal Python'
+    report=dict(status='pass',realSDKCalls=0,rootWrites=0,nativeExecuted=False,astUnchangedOperationalFunctions=ast_checks,
+        virtualMainScenarios=t.RESULTS,pathPreflight=PATH_CHECKS,parserChecks=8,optimizedRefusals=2,
+        actualTruncatedNative18Refused=True,adaptedBoundedFixture='ADAPTED_SYNTHETIC_NOT_NATIVE',
+        carry='Pending/unknown/all old custody matrices retained from accepted18; unchanged guards proven by AST equality, not rerun')
+    destination=HOME/('selfcheck19-01-'+str(uuid.uuid4())+'.json')
+    with destination.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',report=str(destination),sha256=sha(destination.read_bytes()))))
+
+if __name__=='__main__':main()

@@ -1,0 +1,6 @@
+def validate_png(raw):
+    if len(raw)<45 or raw[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR":
+        raise ValueError(f"Refusing non-PNG original: {len(raw)} bytes, prefix={raw[:32]!r}")
+    width,height=struct.unpack(">II",raw[16:24])
+    if not width or not height or zlib.crc32(raw[12:29]) != int.from_bytes(raw[29:33],"big") or not raw.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82"):
+        raise ValueError("Refusing original with invalid IHDR or incomplete PNG ending")

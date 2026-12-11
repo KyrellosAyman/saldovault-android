@@ -1,0 +1,65 @@
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from unittest.mock import patch
+import hashlib
+import importlib.util
+import json
+import re
+import subprocess
+
+HOME=Path(__file__).parent
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def reverse_protocol(methods,selected):
+    test_class='com.saldovault.app.'+selected
+    chunks=[]
+    for index,method in enumerate(sorted(methods,reverse=True)):
+        fields='INSTRUMENTATION_STATUS: class='+test_class+'\nINSTRUMENTATION_STATUS: current='+str(index+1)+'\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests='+str(len(methods))+'\nINSTRUMENTATION_STATUS: stream='
+        tail='INSTRUMENTATION_STATUS: test='+method+'\nINSTRUMENTATION_STATUS_CODE: '
+        chunks.append(fields+('\n'+test_class+':\n' if index==0 else '\n')+tail+'1\n'+fields+'.\n'+tail+'0\n')
+    return (''.join(chunks)+'INSTRUMENTATION_RESULT: stream=\n\nTime: 0.123\n\nOK ('+str(len(methods))+' tests)\n\n\nINSTRUMENTATION_CODE: -1\n').encode()
+
+def main():
+    def deny(*a,**k):raise AssertionError('SDK/native subprocess forbidden')
+    results=[]
+    with patch.object(subprocess,'Popen',side_effect=deny),patch.object(subprocess,'run',side_effect=deny):
+        old=HOME.parent/'wealth01-build19-controls01/json-controller19-sealed01.py'
+        spec=importlib.util.spec_from_file_location('b19_methods_for_green',old)
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        namespace=dict(METHODS=m.METHODS,PACKAGE=m.PACKAGE,re=re)
+        exec(compile((HOME/'green-parser20.txt').read_text(),str(HOME/'green-parser20.txt'),'exec'),namespace)
+        green=namespace['strict_green']
+        for selected,methods in m.METHODS.items():
+            actual=(HOME/'fixtures'/('actual19-'+selected+'.log')).read_bytes()
+            adapted=(HOME/'fixtures'/('adapted-synthetic-green-'+selected+'.log')).read_bytes()
+            positives=[adapted,adapted.replace(b'\n',b'\r\n'),reverse_protocol(methods,selected)]
+            for raw in positives:
+                result=green(raw,selected)
+                assert result['allPassed'] is True and result['completed']==len(methods) and result['failed']==[]
+                results.append(dict(selected=selected,positive=True))
+            bads=[adapted+b'Suppressed: cleanup failure\n',adapted+b'Caused by: parser failure\n',
+                adapted.replace(b'INSTRUMENTATION_STATUS_CODE: 0',b'INSTRUMENTATION_STATUS_CODE: -2',1),
+                adapted.replace(b'INSTRUMENTATION_STATUS_CODE: 1',b'INSTRUMENTATION_STATUS_CODE: 0',1),
+                adapted.replace(b'INSTRUMENTATION_STATUS: numtests=',b'INSTRUMENTATION_STATUS: unknown=',1),
+                adapted.replace(b'INSTRUMENTATION_STATUS: stream=.',b'INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: fixture\nINSTRUMENTATION_STATUS: stream=.',1),
+                adapted.replace(b'INSTRUMENTATION_CODE: -1',b'INSTRUMENTATION_CODE: 0'),
+                adapted.replace(('OK ('+str(len(methods))+' tests)').encode(),b'OK (1 test)'),
+                adapted[:adapted.index(b'INSTRUMENTATION_RESULT: stream=')],
+                adapted.replace(b'INSTRUMENTATION_STATUS: current=1\n',b'INSTRUMENTATION_STATUS: current=2\n',1),
+                adapted.replace(b'INSTRUMENTATION_STATUS: class=com.saldovault.app.',b'INSTRUMENTATION_STATUS: class=foreign.',1)]
+            names=sorted(methods)
+            bads.append(adapted.replace(('test='+names[0]+'\n').encode(),('test='+names[1]+'\n').encode()))
+            if m.EXPECTED_FAILURES[selected]:bads.append(actual)
+            for raw in bads:
+                try:green(raw,selected)
+                except (AssertionError,ValueError):results.append(dict(selected=selected,refused=True))
+                else:raise AssertionError('Non-GREEN protocol accepted')
+    report=dict(status='pass',rootWrites=0,sdkCalls=0,nativeExecuted=False,checks=results,
+        native19RedRestoreAndCodecRefused=True,fixtureScope='Synthetic protocol acceptance only; grouped branch credit remains pending actual GREEN33')
+    path=HOME/'green-parser-verification20-01.json'
+    with path.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',checks=len(results),path=str(path),sha256=sha(path.read_bytes()))))
+
+if __name__=='__main__':main()

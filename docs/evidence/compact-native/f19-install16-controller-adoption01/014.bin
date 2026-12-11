@@ -1,0 +1,53 @@
+"""Preserve installer dependencies; no process or SDK execution."""
+from pathlib import Path
+import hashlib
+import json
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+
+def preserve(source, name):
+    raw = source.read_bytes()
+    path = HOME / 'preimages' / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('xb') as stream: stream.write(raw)
+    assert path.read_bytes() == raw
+    return {'source': str(source), 'archive': name, 'bytes': len(raw), 'sha256': sha(raw)}
+
+profile_raw = (ART / 'wealth01-json-controller01/profile16.json').read_bytes()
+assert sha(profile_raw) == '22a552e80c2365ad2af333b998e8c24e0b39569ee26898a308e5335d6976f96f'
+profile = json.loads(profile_raw)
+closure = ['compact-f19-client-library05.py', 'compact-f18-goal-green02.py', 'compact-f18-history03.py',
+           'compact-f18-history02.py', 'compact-f18-followup04.py', 'compact-f18-baseline02.py',
+           'compact-statistics-native13.py', 'compact-f03-native03.py', 'f17-install12.py']
+profile['preimages'] = [preserve(ART / name, name) for name in closure]
+for name in ['f17-integration-source-pins12.json', 'f17-integration-build12.json', 'f17-integration-build12.log',
+             'f17-integration-pins12.json', 'f17-integration-install12.json', 'f19-main08-build12-apk-preservation01.json',
+             'f17-install12-a8d436bb-9c95-477b-a6dc-c3347cbc2319/environment-before.json']:
+    path = EV / name;raw = path.read_bytes()
+    profile['metadata'].append({'path': path.relative_to(ROOT).as_posix(), 'bytes': len(raw), 'sha256': sha(raw)})
+profile['walletProducers'] = []
+old = {row['path']: row for row in json.loads((EV / 'f17-integration-source-pins12.json').read_bytes())['files']}
+for name in ['LocalizationWalletPhase.kt', 'VaultTestRunner.kt']:
+    relative = 'app/src/androidTest/java/com/saldovault/app/' + name
+    row = preserve(ROOT / relative, name)
+    assert row['sha256'] == old[relative]['sha256']
+    row['path'] = relative
+    row['provenance'] = 'Current exact raw bytes recovered against independently pinned BUILD12 source manifest; no Git normalization assumption'
+    profile['walletProducers'].append(row)
+profile['reference'] = {'path': 'docs/evidence/compact-native/f03-read-wallet-post10-wallet.json',
+    'bytes': 7165, 'sha256': 'f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a'}
+profile['pairs'] = {
+    'old': [{'path': str(ART / 'f19-main08-build12-apks01' / name), 'bytes': size, 'sha256': digest}
+            for name, size, digest in [('app-x86_64-debug.apk', 180622497, '6617977b92d45309decc8c0aa2839bcb9091f1f15964a53f9fe2d5d42e7e98ee'),
+                                     ('app-debug-androidTest.apk', 13719831, '90d2d8498319a9dfc01f4bd45f9ed66533c28484d0af396948c9848faea3cf6b')]],
+    'new': [{'path': str(ART / folder / name), 'bytes': size, 'sha256': digest}
+            for folder, name, size, digest in [('f19-main09-build15-apks01', 'app-x86_64-debug.apk', 180758229, 'cf7fa8aa074a2a6c71640641dff1942644e3a5c52ac983615955085577a2386c'),
+                ('f19-wealth01-json-build16-apks01', 'app-debug-androidTest.apk', 14847563, 'aaa47f041a1d703655e7653d44d0c84482e790b85fbd83738ca34013f98a1aaf')]]}
+raw = (json.dumps(profile, indent=2) + '\n').encode()
+with (HOME / 'install-profile16.json').open('xb') as stream: stream.write(raw)
+assert (HOME / 'install-profile16.json').read_bytes() == raw
+print(json.dumps({'profileSha256': sha(raw), 'preimages': len(profile['preimages']) + len(profile['walletProducers'])}))

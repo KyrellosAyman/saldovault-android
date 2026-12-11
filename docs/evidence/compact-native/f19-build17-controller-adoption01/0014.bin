@@ -1,0 +1,120 @@
+"""Bind actual BUILD17 receipts and produce private, versioned qualification candidates."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+import ast
+import hashlib
+import json
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+
+
+def digest(raw): return hashlib.sha256(raw).hexdigest()
+
+
+def put(name, raw):
+    path = HOME / name;assert path.resolve().is_relative_to(HOME.resolve())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('xb') as stream: stream.write(raw)
+    assert path.read_bytes() == raw
+
+
+def replace_function(text, name, new):
+    node = next(n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == name)
+    lines = text.splitlines(keepends=True)
+    return ''.join(lines[:node.lineno-1]) + new.rstrip() + '\n' + ''.join(lines[node.end_lineno:])
+
+
+old = json.loads((HOME / 'preimages/wealth01-install16-controller01/install-profile16.json').read_bytes())
+p = json.loads(json.dumps(old));p['version'] = 'wealth01-build17-v1'
+for row in p['preimages'] + p['walletProducers']: row['archive'] = 'installer16-archive/' + row['archive']
+p['pairs']['old'] = old['pairs']['new']
+validation = json.loads((EV / 'f19-wealth01-json-build-validation17.json').read_bytes())
+assert digest((EV / 'f19-wealth01-json-build-validation17.json').read_bytes()) == '549be1578ff88875cb305b515b42cc8e195297c001a5b9e4bf958d3e66d07cbd'
+apks = {row['source']:row for row in validation['apks']}
+app = 'app/build/outputs/apk/debug/app-x86_64-debug.apk';test = 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
+p['pairs']['new'] = [dict(path=apks[name]['preserved'], bytes=apks[name]['bytes'], sha256=apks[name]['sha256']) for name in (app,test)]
+names = ['f19-wealth01-json-source-pins17.json', 'f19-wealth01-json-build17.json', 'f19-wealth01-json-build17.log',
+    'f19-wealth01-json-build-validation17.json', 'f19-wealth01-json-apk-preservation17.json']
+paths = ['docs/evidence/compact-native/' + name for name in names] + [row['path'] for row in validation['jvmReports'] + validation['lintReports']]
+for relative in paths:
+    raw = (ROOT / relative).read_bytes()
+    p['metadata'].append(dict(path=relative, bytes=len(raw), sha256=digest(raw)))
+assert len(p['metadata']) == len({row['path'] for row in p['metadata']})
+assert p['pairs']['old'][1]['sha256'] == p['pairs']['new'][1]['sha256']
+profile_raw = (json.dumps(p, indent=2)+'\n').encode()
+put('install-profile17.json', profile_raw);put('profile17.json', profile_raw)
+for name in names: put('preimages/final17/' + name, (EV / name).read_bytes())
+
+contract = (HOME / 'profile17-contract-draft01.py').read_text().split('\n\ndef profile17():',1)[1]
+contract = 'def profile17():' + contract
+contract = contract.replace("    # Actual JVM report field names/count association must be bound after Root's receipt exists.\n    assert p['freshAppJvm73Validated'] is True", '''    assert build['nativeExecuted'] is False and build['sourceDeltaFrom16'] == validation['sourceDeltaFrom16'] == [vault]
+    assert validation['jvmTests'] == {'app': 73} and validation['app73CaseIdentitiesExactFrom15'] is True
+    cases = []
+    for row in validation['jvmReports']:
+        report_raw = c.checked_file(row['path']).read_bytes()
+        assert c.digest(report_raw) == row['sha256'] and row['modifiedAfterBuildStarted'] is True
+        suite = ET.fromstring(report_raw)
+        assert suite.tag == 'testsuite' and int(suite.attrib['tests']) == row['tests']
+        assert all(int(suite.attrib[key]) == row[key] == 0 for key in ('failures', 'errors', 'skipped'))
+        actual = [node.attrib['classname'] + '#' + node.attrib['name'] for node in suite.findall('testcase')]
+        assert len(actual) == row['tests'] and actual == row['cases']
+        assert all(not any(node.find(tag) is not None for tag in ('failure', 'error', 'skipped')) for node in suite.findall('testcase'))
+        cases += actual
+    assert len(cases) == len(set(cases)) == 73
+    prior_validation = load('f19-main09-build-validation15.json')
+    assert prior_validation['jvmTests'] == {'core': 224, 'app': 73} and prior_validation['core224CaseIdentitiesExact'] is True
+    prior_app = [case for row in prior_validation['jvmReports'] if Path(row['path']).name.startswith('app-TEST-') for case in row['cases']]
+    assert set(cases) == set(prior_app) and len(prior_app) == 73
+    assert validation['corePrior224Reused'] == {'tests': 224, 'freshExecutedIn17': False, 'all60InputsUnchanged': True,
+        'sourcePinsSha256': '423926bf78c74f683dd86032b36f5177041b3249819e8bbdbec016fc8e752bed', 'acceptedBuild': 'BUILD15'}
+    prior_sources = c.file_map(load('f19-main09-source-pins15.json'), 325)
+    core = {name: value for name, value in sources.items() if name.startswith('core/')}
+    assert len(core) == 60 and core == {name: value for name, value in prior_sources.items() if name.startswith('core/')}
+    assert validation['lintUnchangedFrom15'] is True and validation['lintSeverities'] == prior_validation['lintSeverities']
+    for row in validation['lintReports']: assert c.digest(c.checked_file(row['path']).read_bytes()) == row['sha256']''')
+contract = contract.replace("    for row in validation['lintReports']: checked(c.checked_file(row['path']), row)\n", '')
+start = contract.index("    assert [(row['sha256'], row['bytes']) for row in p['pairs']['old']]")
+end = contract.index('    for index, relative in enumerate', start)
+contract = contract[:start] + contract[end:]
+needle = "    for index, relative in enumerate((c.APP_APK, c.TEST_APK)):"
+contract = contract.replace(needle, "    assert p['pairs']['old'][1]['sha256'] == p['pairs']['new'][1]['sha256'] and p['pairs']['old'][1]['bytes'] == p['pairs']['new'][1]['bytes'], 'Fixed BUILD17 transition must preserve test APK'\n" + needle)
+contract = contract.replace("    for row in apks.values():", "    assert load('f19-wealth01-json-apk-preservation17.json')['files'] == validation['apks']\n    for row in apks.values():")
+put('profile17-contract03.py.txt', contract.encode())
+
+install = (HOME / 'install-controller17-draft02.py').read_text()
+install = replace_function(install,'profile17',contract)
+install = install.replace('import uuid\n','import uuid\nimport xml.etree.ElementTree as ET\n')
+install = install.replace('PROFILE_SHA = None  # Pending actual BUILD17 profile; never an admission bypass.', 'PROFILE_SHA = ' + repr(digest(profile_raw)))
+install = install.replace("for kind in ('app', 'test')", "for kind in ('app',)").replace("for name in ('install-app', 'install-test')", "for name in ('install-app',)")
+install = install.replace("    assert EXPECTED == (pair('old') if index == 0 else [pair('new')[0], pair('old')[1]])", "    assert index == 0 and kind == 'app' and EXPECTED == pair('old'), 'Only the changed production APK may be installed'")
+install = install.replace("install(0, 'app');install(1, 'test')", "install(0, 'app')")
+put('install-controller17-03.py', install.encode())
+
+controller = (HOME / 'json-controller17-draft01.py').read_text()
+controller = controller.replace('import uuid\n','import uuid\nimport xml.etree.ElementTree as ET\n')
+controller = controller.replace("PROFILE = Path(__file__).with_name('profile17.json')", "HOME = Path(__file__).parent\nPROFILE = HOME / 'profile17.json'\nWALLET_SOURCE = 'app/src/androidTest/java/com/saldovault/app/LocalizationWalletPhase.kt'\nRUNNER_SOURCE = 'app/src/androidTest/java/com/saldovault/app/VaultTestRunner.kt'")
+controller = controller.replace('PROFILE_SHA = None  # Pending actual BUILD17 profile; never an admission bypass.', 'PROFILE_SHA = ' + repr(digest(profile_raw)))
+checked = '''def checked(path, row):
+    assert path.is_file() and not path.is_symlink(), str(path)
+    raw = path.read_bytes()
+    assert len(raw) == row['bytes'] and c.digest(raw) == row['sha256'], str(path)
+    return raw
+'''
+profile = '''def profile17():
+    p = profile17_data()
+    source = json.loads((c.BASE_EV / 'f19-wealth01-json-source-pins17.json').read_bytes())
+    text = c.checked_file(TEST_SOURCE).read_text(encoding='utf-8')
+    assert set(re.findall(r'@Test\\s+fun\\s+(\\w+)\\(', text)) == FAILURES | PASSES
+    assert not any(word in text for word in ('VaultApp', 'ActivityScenario', 'Room.', 'targetContext', '@Before', '@After'))
+    return {'files': [*source['files'], {'path': c.APP_APK, 'sha256': p['pairs']['new'][0]['sha256']},
+                      {'path': c.TEST_APK, 'sha256': p['pairs']['new'][1]['sha256']}]}
+'''
+controller = replace_function(controller,'profile17',checked + '\n\n' + contract.replace('def profile17():','def profile17_data():',1) + '\n\n' + profile)
+put('json-controller17-03.py', controller.encode())
+for name in ('install-controller17-03.py','json-controller17-03.py'): ast.parse((HOME / name).read_bytes())
+print(json.dumps(dict(status='candidates-created', profileSha256=digest(profile_raw), finalSDKDispatchAuthorized=False)))

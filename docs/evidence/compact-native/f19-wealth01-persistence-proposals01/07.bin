@@ -1,0 +1,136 @@
+package com.saldovault.app
+
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.DocumentRow
+import com.saldovault.app.data.VaultDatabase
+import com.saldovault.app.data.VaultRepository
+import com.saldovault.app.data.fingerprint
+import com.saldovault.core.AccountType
+import com.saldovault.core.Currency
+import kotlinx.coroutines.runBlocking
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.UUID
+
+/** Every test owns only this UUID database; it never uses VaultApp.repository. */
+@RunWith(AndroidJUnit4::class)
+class RestoreJsonStrictTypesTest {
+    private val context=InstrumentationRegistry.getInstrumentation().targetContext
+    private val name="wealth-json-${UUID.randomUUID()}.db"
+    private lateinit var db:VaultDatabase
+    private lateinit var repo:VaultRepository
+
+    @Before fun setup()=runBlocking {
+        System.loadLibrary("sqlcipher")
+        db=Room.databaseBuilder(context,VaultDatabase::class.java,name)
+            .openHelperFactory(SupportOpenHelperFactory(ByteArray(32){71})).build()
+        repo=VaultRepository(db)
+        repo.seed()
+        repo.createAccount("Synthetic strict bank",Currency.EGP,AccountType.ASSET,1,null,null,"strict-bank")
+        repo.dao.document(DocumentRow("strict-sentinel","strictFixture","keep",1234))
+    }
+
+    @After fun cleanup() {
+        if(::db.isInitialized)db.close()
+        context.deleteDatabase(name)
+        assertFalse(context.getDatabasePath(name).exists())
+    }
+
+    private suspend fun backup()=JSONObject(String(repo.exportJson(),Charsets.UTF_8))
+    private fun bank(j:JSONObject)=j.getJSONArray("accounts").let { a->
+        (0 until a.length()).map(a::getJSONObject).single { it.getString("id")=="strict-bank" }
+    }
+    private fun sentinel(j:JSONObject)=j.getJSONArray("documents").let { a->
+        (0 until a.length()).map(a::getJSONObject).single { it.getString("id")=="strict-sentinel" }
+    }
+
+    private suspend fun rejects(raw:String) {
+        val before=repo.snapshot()
+        val rawBefore=Triple(repo.dao.accounts().sortedBy { it.id },
+            repo.dao.entries().map { it.copy(postings=it.postings.sortedBy { p->p.id }) }.sortedBy { it.entry.id },
+            repo.dao.documents().sortedBy { it.id })
+        val fingerprint=repo.fingerprint()
+        val failure=runCatching { repo.restoreJson(raw.toByteArray(Charsets.UTF_8)) }.exceptionOrNull()
+        assertEquals("Rejected restore changed rows or timestamps",before,repo.snapshot())
+        assertEquals("Rejected restore changed raw rows or posting identities",rawBefore,Triple(
+            repo.dao.accounts().sortedBy { it.id },
+            repo.dao.entries().map { it.copy(postings=it.postings.sortedBy { p->p.id }) }.sortedBy { it.entry.id },
+            repo.dao.documents().sortedBy { it.id }))
+        assertEquals("Rejected restore changed the complete isolated wallet",fingerprint,repo.fingerprint())
+        assertTrue("Malformed raw JSON was accepted",failure is Exception)
+    }
+
+    @Test fun fractionalMoneyCannotBecomeAnIntegerBeforeValidation()=runBlocking {
+        val j=backup()
+        val postings=j.getJSONArray("entries").getJSONObject(0).getJSONArray("postings")
+        postings.getJSONObject(0).put("minor",1.5)
+        postings.getJSONObject(1).put("minor",-1.5)
+        rejects(j.toString())
+    }
+
+    @Test fun numericStringMoneyCannotBecomeAnIntegerBeforeValidation()=runBlocking {
+        val j=backup()
+        val postings=j.getJSONArray("entries").getJSONObject(0).getJSONArray("postings")
+        postings.getJSONObject(0).put("minor","1")
+        postings.getJSONObject(1).put("minor","-1")
+        rejects(j.toString())
+    }
+
+    @Test fun oversizedMoneyCannotSaturateToLongLimitsBeforeValidation()=runBlocking {
+        val j=backup()
+        val postings=j.getJSONArray("entries").getJSONObject(0).getJSONArray("postings")
+        postings.getJSONObject(0).put("minor","OVER_POS")
+        postings.getJSONObject(1).put("minor","OVER_NEG")
+        val wire=j.toString().replace("\"OVER_POS\"","9223372036854775808")
+            .replace("\"OVER_NEG\"","-9223372036854775807")
+        assertEquals(1,Regex("9223372036854775808").findAll(wire).count())
+        assertEquals(1,Regex("-9223372036854775807").findAll(wire).count())
+        rejects(wire)
+    }
+
+    @Test fun fractionalJournalTimeIsRejectedBeforeClears()=runBlocking {
+        rejects(backup().also { it.getJSONArray("entries").getJSONObject(0).put("at",1.5) }.toString())
+    }
+
+    @Test fun numericStringJournalTimeIsRejectedBeforeClears()=runBlocking {
+        rejects(backup().also { it.getJSONArray("entries").getJSONObject(0).put("at","1") }.toString())
+    }
+
+    @Test fun stringArchivedFlagIsRejectedBeforeClears()=runBlocking {
+        rejects(backup().also { bank(it).put("archived","false") }.toString())
+    }
+
+    @Test fun numericAccountNameIsRejectedBeforeClears()=runBlocking {
+        rejects(backup().also { bank(it).put("name",123) }.toString())
+    }
+
+    @Test fun numericDocumentPayloadIsRejectedBeforeClears()=runBlocking {
+        rejects(backup().also { sentinel(it).put("payload",123) }.toString())
+    }
+
+    @Test fun stringDocumentTimestampIsRejectedBeforeClears()=runBlocking {
+        rejects(backup().also { sentinel(it).put("updatedAt","1234") }.toString())
+    }
+
+    @Test fun stringSchemaVersionIsRejectedBeforeClears()=runBlocking {
+        rejects(backup().put("schema","1").toString())
+    }
+
+    @Test fun writerProducedSchemaOneBackupRemainsSupported()=runBlocking {
+        val before=repo.snapshot()
+        repo.restoreJson(repo.exportJson())
+        val after=repo.snapshot()
+        assertEquals(before.accounts,after.accounts)
+        assertEquals(before.entries,after.entries)
+        assertEquals(before.documents,after.documents.filter { it.kind!="device" })
+    }
+}

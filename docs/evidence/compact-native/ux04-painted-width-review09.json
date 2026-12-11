@@ -1,0 +1,31 @@
+{
+  "scope": "Test-only paint-width oracle correction; no runtime pass claimed",
+  "composeVersion": "1.9.4",
+  "priorSourceProof": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\ux04-resolved-layout-review.json",
+    "sha256": "8077ca933e5c93d4f9045c8636710367f8d083d6c1cff2219221cab48f403899"
+  },
+  "foundationBinary": {
+    "path": "C:\\Users\\User\\.gradle\\caches\\8.13\\transforms\\9fcffdab2417e1f3c27868e5f2766319\\transformed\\foundation-release\\jars\\classes.jar",
+    "sha256": "be1333960a145cc2ecb812e6d3f87f6fda623828cc7599eada3122f196b9717f"
+  },
+  "pinnedMethods": [
+    "  public static final long finalConstraints-tfFHcEY(long, boolean, int, float);\n    Code:\n       0: getstatic     #12                 // Field androidx/compose/ui/unit/Constraints.Companion:Landroidx/compose/ui/unit/Constraints$Companion;\n       3: iconst_0\n       4: lload_0\n       5: iload_2\n       6: iload_3\n       7: fload         4\n       9: invokestatic  #16                 // Method \"finalMaxWidth-tfFHcEY\":(JZIF)I\n      12: iconst_0\n      13: lload_0\n      14: invokestatic  #20                 // Method androidx/compose/ui/unit/Constraints.\"getMaxHeight-impl\":(J)I\n      17: invokevirtual #26                 // Method androidx/compose/ui/unit/Constraints$Companion.\"fitPrioritizingWidth-Zbe2FdA\":(IIII)J\n      20: lreturn\n",
+    "  public static final int finalMaxWidth-tfFHcEY(long, boolean, int, float);\n    Code:\n       0: iload_2\n       1: ifne          11\n       4: iload_3\n       5: invokestatic  #38                 // Method \"isEllipsis-MW5-ApA\":(I)Z\n       8: ifeq          15\n      11: iconst_1\n      12: goto          16\n      15: iconst_0\n      16: istore        5\n      18: iload         5\n      20: ifeq          37\n      23: lload_0\n      24: invokestatic  #42                 // Method androidx/compose/ui/unit/Constraints.\"getHasBoundedWidth-impl\":(J)Z\n      27: ifeq          37\n      30: lload_0\n      31: invokestatic  #45                 // Method androidx/compose/ui/unit/Constraints.\"getMaxWidth-impl\":(J)I\n      34: goto          39\n      37: ldc           #46                 // int 2147483647\n      39: istore        6\n      41: lload_0\n      42: invokestatic  #49                 // Method androidx/compose/ui/unit/Constraints.\"getMinWidth-impl\":(J)I\n      45: iload         6\n      47: if_icmpne     55\n      50: iload         6\n      52: goto          69\n      55: fload         4\n      57: invokestatic  #55                 // Method androidx/compose/foundation/text/TextDelegateKt.ceilToIntPx:(F)I\n      60: lload_0\n      61: invokestatic  #49                 // Method androidx/compose/ui/unit/Constraints.\"getMinWidth-impl\":(J)I\n      64: iload         6\n      66: invokestatic  #61                 // Method kotlin/ranges/RangesKt.coerceIn:(III)I\n      69: ireturn\n"
+  ],
+  "counterexample08": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\ux04-large-resolved08-text-layout.json",
+    "sha256": "81b674eb9ae5356d00699cc719020fa7fef047b32a1e2bb7514b9d16ac9baa29",
+    "parentMaxWidth": 466,
+    "rawAndResolvedParagraphWidth": 466,
+    "measuredTextWidth": 251,
+    "glyphRight": 250.27344,
+    "height": 32,
+    "visibleAndLogicalEnd": 22,
+    "expectedLength": 22,
+    "ellipsis": false,
+    "result": "Resolving defaults alone did not reproduce actual paint width; raw strict overflow assertion correctly retained as failed history."
+  },
+  "correction": "Require softWrap=true. Resolve intrinsics, then reproduce finalMaxWidth: ceil(maxIntrinsicWidth) clamped to original minWidth/maxWidth. Require this computed paint width equals actual measured raw.size.width. Rebuild with minWidth=0 and that maxWidth, retaining original height constraints/maxLines/overflow/raw.size. Retain every strict overflow/text/line/clipping predicate. Reject unsupported nonwrapping nodes and width mismatch; retain raw/parent/resolved/paint metrics.",
+  "PDITheory": "Rejected; neither character stripping nor visibleEnd relaxation used."
+}

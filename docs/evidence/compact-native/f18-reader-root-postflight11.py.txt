@@ -1,0 +1,111 @@
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+sys.dont_write_bytecode = True
+from pathlib import Path
+from datetime import datetime, timezone
+import hashlib, json, os, types
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+OUTPUT = EV / 'f18-reader05-a5c6af43-021b-4010-bb6a-0fe93a3720a7'
+HOST = Path('D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-reader05.py')
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+
+
+def save(name, value):
+    raw = value if isinstance(value, bytes) else (json.dumps(value, indent=2) + '\n').encode()
+    with (EV / name).open('xb') as stream:
+        stream.write(raw);stream.flush();os.fsync(stream.fileno())
+    assert (EV / name).read_bytes() == raw
+
+
+def main():
+    raw = HOST.read_bytes()
+    assert sha(raw) == '9ade1ca41df08638554641c85b8f47944a1e49b4e49ef2d8ebf4951b7d9e6e6c'
+    assert raw == (EV / 'f18-reader-controller05.py.txt').read_bytes()
+    restored = json.loads((OUTPUT / 'environment-restored.json').read_bytes())
+    assert restored['matchesOriginal'] is True and restored['restorationStatus'] == 'verified'
+    assert restored['cleanupErrors'] == [] and restored['primaryFailure'] is None
+    assert restored['primaryNotes'] == [] and restored['allFurtherNativeFenced'] is False
+    assert restored['nativeStopped'] is False and restored['timedOutHostPids'] == restored['timedOutWalletAdbPids'] == []
+    before = json.loads((OUTPUT / 'environment-before.json').read_bytes())
+    assert restored['before'] == restored['after'] == before
+    g = types.ModuleType('root_reader_readback11');g.__file__ = str(HOST)
+    exec(compile(raw, str(HOST), 'exec'), g.__dict__)
+    g.PIN_SHA = '7b5dd5f3ba252df586fe0bd2065df18167a24b0de5800a5fd8d2121ea4b42bba'
+    g.BUILD_RECEIPT_SHA = '3a0109c84f66dfae47f92b612a767a17e4c8b6b49e21f860b6ee261f376b2b99'
+    g.PINS = g.validate_pins(g.PINFILE, g.PIN_SHA)
+    g.configure(OUTPUT)
+    results = [];seen = set();hashes = {}
+    def load(path):
+        raw_ = path.read_bytes();hashes[str(path.relative_to(EV)).replace('\\', '/')] = sha(raw_)
+        return json.loads(raw_)
+    invocations = sorted(OUTPUT.glob('*-invocation.json'))
+    assert len(invocations) == 4
+    for path in invocations:
+        invocation = load(path);label = invocation['evaluationLabel'];folder = OUTPUT / label
+        assert path.name == label + '-invocation.json'
+        kinds = [kind for kind, method in g.METHODS.items() if invocation['method'] == method]
+        assert len(kinds) == 1
+        kind = kinds[0];font = invocation['font'];assert font in ('1.0', '2.0')
+        assert (kind, font) not in seen;seen.add((kind, font))
+        manifest = load(folder / 'manifest.json');assert manifest
+        names = [row['path'] for row in manifest]
+        assert len(set(names)) == len(names)
+        assert set(p.name for p in folder.glob('*.json')) == set(names) | {'manifest.json', 'instrumentation.summary.json'}
+        data = {}
+        for row in manifest:
+            name = row['path'];assert Path(name).name == name and name.endswith('.json')
+            original = (folder / name).read_bytes()
+            assert len(original) == row['bytes'] and sha(original) == row['sha256']
+            data[name] = load(folder / name)
+        keyboard = load(OUTPUT / (label + '-keyboard.json'))
+        assert keyboard['runId'] == invocation['runId'] and keyboard['pendingRequest'] is None
+        assert keyboard['primaryFailure'] is None and keyboard['primaryNotes'] == [] and keyboard['cleanupErrors'] == []
+        assert keyboard['nativeStopped'] is False
+        status = load(OUTPUT / (label + '-native-status.json'))
+        assert status == {'primaryFailure': None, 'primaryNotes': [], 'summaryBeforeExport': True, 'nativeReturnCode': 0}
+        summary = load(folder / 'instrumentation.summary.json')
+        assert summary['expected'] == summary['completed_cases'] == summary['passed'] == 1
+        assert summary['failed'] == summary['skipped'] == 0 and summary['runner_completed'] is True and summary['all_passed'] is True
+        assert summary['cases'] == [{'test': g.APP + '.F18ReaderPhase01#' + invocation['method'], 'status_code': 0, 'passed': True}]
+        native = (folder / 'instrumentation.txt').read_bytes();g.clean_native_log(native)
+        kernel = (folder / 'kernel-keys.log').read_bytes()
+        for name, bytes_ in [('instrumentation.txt', native), ('kernel-keys.log', kernel)]:
+            hashes[str((folder / name).relative_to(EV)).replace('\\', '/')] = sha(bytes_)
+        g.restoration_valid(data, invocation['runId'], kind, font)
+        g.verify(data, invocation['runId'], kind, font, keyboard['events'], kernel.decode('utf-8'))
+        results.append({'label': label, 'kind': kind, 'font': font, 'nativeExports': len(manifest),
+                        'hardwareRequests': len(keyboard['events']), 'kernelLines': len(kernel.splitlines()),
+                        'nativeAllPassed': True, 'guardAndFullOriginalWalletRestored': True})
+    assert seen == {(kind, font) for kind in g.METHODS for font in ('1.0', '2.0')}
+    reference = g.s.REFERENCE.read_bytes();assert sha(reference) == g.s.REFERENCE_SHA
+    for label in g.s.LABELS:
+        assert (OUTPUT / (label + '-wallet.json')).read_bytes() == reference
+        summary = load(OUTPUT / (label + '.json'))
+        assert summary['expected'] == summary['completed_cases'] == summary['passed'] == 1
+        assert summary['failed'] == summary['skipped'] == 0 and summary['runner_completed'] is True and summary['all_passed'] is True
+        walletlog = (OUTPUT / (label + '.log')).read_bytes();g.clean_native_log(walletlog)
+        hashes[str((OUTPUT / (label + '-wallet.json')).relative_to(EV)).replace('\\', '/')] = sha(reference)
+        hashes[str((OUTPUT / (label + '.log')).relative_to(EV)).replace('\\', '/')] = sha(walletlog)
+    g.bindings(g.PINS)
+    assert g.q.snapshot() == before
+    activity = g.s.adb('shell', 'dumpsys', 'activity')
+    idle = g.c.activity_state(activity);assert idle['inactive']
+    save('f18-reader-root-idle11.txt', activity)
+    save('f18-reader-root-postflight11.json', {
+        'atUtc': datetime.now(timezone.utc).isoformat(), 'scope': 'Closed reader05 matrix root revalidation without journey replay',
+        'results': results, 'allFourNativeCallsPassed': True, 'all302LocalAndInstalledBindingsMatch': True,
+        'twoExternalFullRawWalletReadbacksByteExact': True, 'walletSha256': sha(reference),
+        'originalOSRestored': True, 'nativeInactive': idle, 'controllerSha256': sha(raw),
+        'pinsSha256': g.PIN_SHA, 'buildReceiptSha256': g.BUILD_RECEIPT_SHA, 'originalHashes': hashes,
+        'acousticOutputVerified': False, 'realUserStudyVerified': False, 'releaseAuthorized': False,
+    })
+    print(json.dumps({'rootPostflight': 'pass', 'nativeCalls': 4, 'appearances': 16,
+                      'hardwareRequests': sum(r['hardwareRequests'] for r in results), 'bindings': 302,
+                      'walletReadbacks': 2, 'originalOS': 'exact', 'nativeInactive': True}))
+
+
+if __name__ == '__main__':
+    main()

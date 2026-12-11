@@ -1,0 +1,92 @@
+"""Publish immutable06 bounded preparation; full05 matrices are carried, not rerun."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import importlib.util
+import json
+import subprocess
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+
+
+def deny(*args, **kwargs): raise AssertionError('No SDK/process calls during publication')
+
+
+with ExitStack() as fence:
+    for name in ('Popen', 'run', 'call', 'check_call', 'check_output', 'getoutput', 'getstatusoutput'): fence.enter_context(patch.object(subprocess, name, side_effect=deny))
+    source = ART / 'compact-f19-baseline06.py'
+    spec = importlib.util.spec_from_file_location('f19_publish_target06', source);m = importlib.util.module_from_spec(spec);spec.loader.exec_module(m);c = m.c
+    c.PIN_SHA, c.BUILD_SHA, c.SOURCE_SHA = m.PIN_SHA, m.BUILD_SHA, m.SOURCE_SHA
+    assert len(c.validate_profile()['files']) == 305
+    source_sha = c.digest(source.read_bytes());report_path = HOME / 'bounded-controls06.json';report = json.loads(report_path.read_bytes())
+    assert report['status'] == 'pass' and report['controllerSha256'] == source_sha and report['librarySha256'] == m.LIBRARY_SHA
+    assert m.LIBRARY_SHA == c.digest(m.LIBRARY.read_bytes()) == 'aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7'
+    original = (HOME / 'predecessor05/compact-f19-baseline05.py').read_bytes()
+    assert source.read_bytes() == original.replace(b'f19-baseline05-', b'f19-baseline06-').replace(b"'--brief'", b"'--components'")
+    assert report['externalSdkOrProcessCalls'] == 0 and not report['nativeExecuted']
+    assert len(report['positiveOrchestrations']) == 2 and all(row['realExclusiveCreations'] == 111 for row in report['positiveOrchestrations'])
+    assert {row['newline'] for row in report['positiveOrchestrations']} == {'LF', 'CRLF'}
+    assert len(report['resolverRefusals']) == 6 and all('launch' not in row['nativeInvocations'] and 'tap' not in row['nativeInvocations'] for row in report['resolverRefusals'])
+    assert len(report['criticalGuardRefusals']) == 9 and len(report['criticalWaitRefusals']) == 6 and len(report['criticalTimeoutRefusals']) == 2
+    assert (HOME / 'bounded-controls06.stderr.log').read_bytes() == b''
+    assert '--run-uuid' in (HOME / 'help.stdout.log').read_text(encoding='utf-8') and (HOME / 'help.stderr.log').read_bytes() == b''
+    assert (HOME / 'optimized.stdout.log').read_bytes() == b'' and (HOME / 'optimized.stderr.log').read_text(encoding='utf-8').strip() == 'QA assertions require normal Python'
+    old_receipt_path = HOME / 'predecessor05/receipt.json';old = json.loads(old_receipt_path.read_bytes())
+    for entry in old['manifest']:
+        raw = Path(entry['path']).read_bytes();assert len(raw) == entry['bytes'] and c.digest(raw) == entry['sha256']
+    assert old['negativeChecks'] == 259 and old['initialWaitOrchestrations'] == 60 and old['timeoutOrchestrations'] == 38
+    fixtures = json.loads((HOME / 'fixtures/manifest.json').read_bytes())
+    for row in fixtures:
+        raw = Path(row['path']).read_bytes();assert len(raw) == row['bytes'] and c.digest(raw) == row['sha256'] and Path(row['source']).read_bytes() == raw
+    closure_path = HOME / 'producer-closure/manifest.json';assert json.loads(closure_path.read_bytes()) == report['producerClosure']
+    closure_files = [closure_path]
+    for entry in report['producerClosure']:
+        path = closure_path.parent / entry['path'];assert path.stat().st_size == entry['bytes'] and c.digest(path.read_bytes()) == entry['sha256'];closure_files.append(path)
+    fresh_evidence = []
+    for row in report['criticalGuardRefusals']:
+        retained = row['retainedSyntheticEvidence']
+        if retained:
+            for name, data in retained['files'].items():
+                path = Path(retained['path']) / name;assert path.stat().st_size == data['bytes'] and c.digest(path.read_bytes()) == data['sha256'];fresh_evidence.append(path)
+    for row in report['criticalWaitRefusals']:
+        proof = row['initialWaitEvidence'];assert proof['firstExceptionIdentityPreserved']
+        if proof['state'] in (None, 'unknown'): assert proof['callsAfterFailure'] == proof['nativeDispatchesAfterFailure'] == proof['fontWritesAfterFailure'] == 0
+        for name, data in proof['files'].items():
+            path = Path(proof['path']) / name;assert path.stat().st_size == data['bytes'] and c.digest(path.read_bytes()) == data['sha256'];fresh_evidence.append(path)
+    archive = HOME / 'compact-f19-baseline06.py.txt'
+    with archive.open('xb') as stream: stream.write(source.read_bytes())
+    assert archive.read_bytes() == source.read_bytes()
+    files = [source, archive, m.LIBRARY, Path(__file__), HOME / 'bounded_controls.py', HOME / 'orchestration_controls.py', report_path,
+        HOME / 'protocol-audit.json', HOME / 'bounded-controls06.stdout.log', HOME / 'bounded-controls06.stderr.log',
+        HOME / 'help.stdout.log', HOME / 'help.stderr.log', HOME / 'optimized.stdout.log', HOME / 'optimized.stderr.log',
+        HOME / 'fixtures/manifest.json', *[Path(row['path']) for row in fixtures], *closure_files, *fresh_evidence,
+        HOME / 'predecessor05/source-map.json', *[path for path in (HOME / 'predecessor05').iterdir() if path.is_file() and path.name != 'source-map.json'],
+        HOME / 'predecessor05/producer-closure/manifest.json',
+        *[HOME / 'predecessor05/producer-closure' / row['path'] for row in json.loads((HOME / 'predecessor05/producer-closure/manifest.json').read_bytes())]]
+    assert len(files) == len(set(files))
+    manifest = [{'path': str(path), 'bytes': path.stat().st_size, 'sha256': c.digest(path.read_bytes())} for path in files]
+    receipt = {'status': 'bounded_offline_preparation_passed_native_retry_not_executed', 'controller': str(source), 'controllerSha256': source_sha,
+        'library': str(m.LIBRARY), 'librarySha256': m.LIBRARY_SHA, 'libraryUnchangedFrom05': True,
+        'productionDelta': 'Only supported resolver query --brief to --components and fresh06 host/native namespaces. Strict component allowlist and all other controller/library guards unchanged.',
+        'sourcePinsSha256': m.SOURCE_SHA, 'pinsSha256': m.PIN_SHA, 'buildReceiptSha256': m.BUILD_SHA, 'sourceBindings': 303, 'freshLocalBindingsMatched': 305,
+        'freshVerification': {'realMainPositives': 2, 'exclusiveRealFilesEach': 111, 'refusalChecksIncludingWriterCollisions': report['freshRefusalCount'],
+            'resolverWrongDuplicateActualHeaderRefusals': 6, 'rawDbUidSourceAncestryRefusals': 9, 'criticalWaitCases': 6, 'criticalTimeoutAndActiveTargetCases': 2,
+            'helpExitCode': 0, 'optimizedRefusalExitCode': 1, 'externalSdkOrProcessCalls': 0},
+        'carriedRehashedNotFresh': {'receipt': str(old_receipt_path), 'receiptSha256': c.digest(old_receipt_path.read_bytes()), 'manifestEntriesRehashed': len(old['manifest']),
+            'full05Refusals': 259, 'full05TimeoutCases': 38, 'full05InitialWaitCases': 60, 'full05PositiveOrchestrations': 4, 'exclusiveRealFilesEach': 111,
+            'reason': 'Exact source-delta recipe and unchanged client library; no reason to repeat full matrices for one query argument and namespaces.'},
+        'protocolAudit': report['protocolAudit'], 'currentFixturePins': fixtures,
+        'priorSdkAttemptScope': 'Baseline05 failed on actual --brief priority-header output before launch/tap. Two read-only wallets and original OS/DB restoration passed; Root postflight confirmed305local/installed bindings, UID10236, inactivity and empty crash output. This remains a failed More-baseline scope.',
+        'nativeRetryExecuted': False, 'nativeMoreAcceptance': False, 'installedDeviceClaimByThisPreparation': False,
+        'scope': 'Initial EN/light/font1 More viewport only; one future OS navigation tap, no financial/settings/privacy actions, scrolling or all-rows-visible/full-paint/editor/reader/persistence/release claim.',
+        'nextGate': 'Root fresh SPEC06 then QUALITY06 before one native More-baseline retry and independent original XML/PNG review.',
+        'controlEntry': str(HOME / 'bounded_controls.py'), 'fixtureOrchestrationHelper': str(HOME / 'orchestration_controls.py'),
+        'producerClosureManifest': {'path': str(closure_path), 'sha256': c.digest(closure_path.read_bytes())}, 'producerClosure': report['producerClosure'], 'manifest': manifest}
+    path = HOME / 'receipt.json'
+    with path.open('xb') as stream: stream.write((json.dumps(receipt, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+    assert json.loads(path.read_bytes()) == receipt
+    print(json.dumps({'receipt': str(path), 'receiptSha256': c.digest(path.read_bytes()), 'controllerSha256': source_sha, 'freshRefusals': report['freshRefusalCount'], 'freshPositives': 2, 'status': receipt['status']}))

@@ -1,0 +1,84 @@
+"""Bind the corrective SPEC decision to verified immutable inputs and receipts."""
+from pathlib import Path
+import hashlib
+import json
+
+HOME = Path(__file__).parent
+CANDIDATE = HOME.parent / 'wealth01-json-controller01'
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def read(path): return json.loads(path.read_bytes())
+assert sha(CANDIDATE / 'report04.json') == 'ced20ecf89a24cfc28a5eb3a5564642b5e514e48d5994d5b3261df1301c2dcd3'
+assert sha(CANDIDATE / 'selfcheck04-receipt.json') == '54f2447354ae18b3b8c91480ca827c645f4b5f4e5e61e888863c3cffc94fd1b7'
+report = read(CANDIDATE / 'report04.json')
+for row in report['files']:
+    path = Path(row['path'])
+    assert path.stat().st_size == row['bytes'] and sha(path) == row['sha256']
+for folder, key, count in (('preimages', 'path', 10), ('corrective04-preimages', 'archive', 5)):
+    rows = read(CANDIDATE / folder / 'manifest.json')
+    assert len(rows) == count
+    for row in rows:
+        for path in (Path(row['source']), CANDIDATE / folder / row[key]):
+            assert path.stat().st_size == row['bytes'] and sha(path) == row['sha256']
+receipt = read(CANDIDATE / 'selfcheck04-receipt.json')
+rows = receipt['scenarios']
+assert receipt['status'] == 'pass' and receipt['realSDKCalls'] == 0 and receipt['realNativeExecuted'] is False
+assert len(rows) == 60 and all(row['realSDK'] is False for row in rows)
+positive = [row for row in rows if row['case'] == 'pass']
+negative = [row for row in rows if row['case'] != 'pass']
+drifts = [row for row in rows if row['case'].startswith('drift-')]
+assert len(positive) == 2 and {row['newline'] for row in positive} == {'LF', 'CRLF'}
+assert all(row['exclusiveWrites'] == 87 and row['nativeDispatches'] == 3 and row['caught'] == 'None' for row in positive)
+assert len(negative) == 58 and all(row['caught'] != 'None' for row in negative)
+assert len(drifts) == 6 and all(row['nativeDispatches'] == 0 and row['firstAdmissionFailurePreserved'] for row in drifts)
+own = read(HOME / 'json04/spec-controls04.json')
+assert own['checks'][:2] == positive and own['checks'][2:] == drifts
+assert own['setupAudited'] and not own['writeEscapes'] and own['actualLocalBindings'] == 328
+assert len(read(HOME / 'json04/all-write-events04.json')) == 9822
+assert sha(HOME / 'json-spec02.json') == '0e56d0457518d92ab104e0532992ca9f602b44f01135af765a68391b95755d14'
+assert sha(HOME / 'verification03.json') == 'e37711c914c94129fc6d74e8fc7a0d2b4bd49f046f701d2eef20e905bf81c09e'
+decision = {
+    'role': 'Fresh independent SPEC corrective re-review',
+    'decision': 'SPEC compliant for exact JSON03/profile02/selfcheck04 candidate; fresh QUALITY review and Root native admission/dispatch still required',
+    'candidate': own['candidatePins'],
+    'findings': [],
+    'resolvedFinding': 'json-spec02 P1: complete historical OS/permission/network profile is now hash-pinned and compared at every admission before initial baseline assignment; sole original user_rotation0-to1 mutation now refuses before any native work and preserves exact first failure',
+    'sourceDiffScope': 'Only historical profile pin/equality, historical baseline assignment, versioned profile evidence name and fresh JSON03 namespace; JSON12 parser, wallet, client custody, DB witness, source/APK binding, dispatch and cleanup logic unchanged',
+    'independentCurrentVerification': {
+        'actualLocalBindings': 328,
+        'sourceFiles': 326,
+        'controls': 8,
+        'positiveLFCRLFExclusiveWrites': [87, 87],
+        'driftRefusals': 6,
+        'zeroNativeDispatchesForEveryDrift': True,
+        'exactFirstAdmissionFailurePreservedForEveryDrift': True,
+        'allWriteAuditInstalledBeforeSetup': True,
+        'auditedMutationEventsIncludingReceiptWrites': 9822,
+        'writeEscapes': 0,
+        'receipt': 'json04/spec-controls04.json',
+        'receiptSha256': sha(HOME / 'json04/spec-controls04.json'),
+        'allWriteEvents': 'json04/all-write-events04.json',
+        'allWriteEventsSha256': sha(HOME / 'json04/all-write-events04.json'),
+        'verifier': 'verify_json04.py',
+        'verifierSha256': sha(HOME / 'verify_json04.py'),
+        'optimizedController': 'Fresh python -B -O exited1 before imports/dispatch with QA assertions require normal Python'
+    },
+    'workerCompleteCurrentMatrixVerified': {
+        'reportSha256': sha(CANDIDATE / 'report04.json'),
+        'receiptSha256': sha(CANDIDATE / 'selfcheck04-receipt.json'),
+        'actualMainScenarios': 60,
+        'positive': 2,
+        'refusalCases': 58,
+        'reportFilesRehashed': len(report['files']),
+        'exactSourceAndArchivedHelperPreimages': 10,
+        'exactPredecessorSourceAndArchivePairs': 5,
+        'independentReplayScope': 'Current two positives and six added historical drift cases rerun; unchanged prior54 logic previously independently replayed. Complete new60 receipt and checker source inspected rather than rerunning unchanged controls again.'
+    },
+    'historicalEnvironmentSha256': '1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742',
+    'predecessors': 'json-spec02.json and verification03.json remain exact immutable historical rejection and verification records; controller02 remains unqualified for historical-state admission',
+    'externalSDKExecuted': False,
+    'nativeExecuted': False,
+    'sourceAdoptionGitBuildOrProductWrites': False,
+    'remainingRisk': 'Host controls cannot establish native JSON semantics or future emulator inactivity. Expected8fail/4pass remains unobserved by this reviewer; Root must complete fresh QUALITY and actual guarded native dispatch.'
+}
+with (HOME / 'json-spec03.json').open('xb') as output: output.write((json.dumps(decision, indent=2) + '\n').encode())
+print(json.dumps({'decision': decision['decision'], 'report': str(HOME / 'json-spec03.json'), 'sha256': sha(HOME / 'json-spec03.json')}))

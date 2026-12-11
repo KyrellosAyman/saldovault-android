@@ -1,0 +1,591 @@
+"""Prepared copied-reservation RED only. Root owns build, review and live admission."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+
+from pathlib import Path
+import hashlib
+import io
+import json
+import os
+import re
+import subprocess
+import time
+import traceback
+import types
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+HELPER = Path('D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-baseline02.py')
+HELPER_SHA = '3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020'
+ARCHIVE = EV / 'f18-reservation-controller01.py.txt'
+PINFILE = EV / 'f18-integration-pins06.json'
+OLD_PINS = EV / 'f18-integration-pins05.json'
+OLD_PINS_SHA = '0022da0cd1a3bd82c195ecc644d09c681b1794953231a4488bcdd1c3f97a33eb'
+PRODUCER = 'app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt'
+PRODUCER_SHA = '2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970'
+COLD = 'app/src/androidTest/java/com/saldovault/app/F18ColdGoalPhase01.kt'
+COLD_SHA = '0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f'
+PRODUCTION_SHA = 'b7c6221c49de9c9730e05756c787ba891935f6031692a99003ef580b047c3099'
+EDITORS_SHA = '49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf'
+TEST_APK = 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
+METHOD = 'F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes'
+LABEL = 'f18-res-red01'
+WALLETS = ['f18-resw-pre01', 'f18-resw-final01']
+META = 'f18-reservation-native01'
+REMOTE = 'files/qa-f18-goals'
+FIRST_CASE = 'reservation-overflow-en-dark'
+MAX = 9223372036854775807
+PIN_SHA = None
+PINS = None
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+raw = HELPER.read_bytes()
+assert digest(raw) == HELPER_SHA, 'Frozen baseline helper changed'
+b = types.ModuleType('f18_reservation_frozen_baseline02')
+b.__file__ = str(HELPER)
+sys.modules[b.__name__] = b
+exec(compile(raw, str(HELPER), 'exec'), b.__dict__)
+q = b.q
+original_bindings = q.bindings
+
+
+def store(name, value):
+    path = EV / name
+    raw = (json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+    with path.open('xb') as stream:
+        stream.write(raw);stream.flush();os.fsync(stream.fileno())
+    assert path.read_bytes() == raw
+
+
+def configure():
+    b.ROOT, b.EV, q.root, q.ev = ROOT, EV, ROOT, EV
+    b.GOALS, b.FONTS = {LABEL: METHOD}, {LABEL: '1.0'}
+    # Frozen restore uses index4; these aliases never cause additional reads.
+    b.WALLETS = [WALLETS[0]] * 4 + [WALLETS[1]]
+    b.LABELS, b.META, b.REMOTE = [LABEL, *WALLETS], META, REMOTE
+    q.store, q.bindings, q.run = store, bindings, run
+
+
+def validate_pins():
+    assert Path(__file__).read_bytes() == ARCHIVE.read_bytes(), 'Controller differs from immutable archive'
+    assert digest(OLD_PINS.read_bytes()) == OLD_PINS_SHA, 'Previous pinfile changed'
+    assert re.fullmatch('[0-9a-f]{64}', PIN_SHA or '') and digest(PINFILE.read_bytes()) == PIN_SHA, 'Immutable pinfile changed'
+    pins = json.loads(PINFILE.read_text(encoding='utf-8'))
+    previous_rows = json.loads(OLD_PINS.read_text(encoding='utf-8'))['files']
+    files = validate_manifest(pins, previous_rows)
+    for relative, sha in files.items():
+        path = (ROOT / relative).resolve()
+        assert path.is_relative_to(ROOT.resolve()) and path.is_file()
+        assert digest(path.read_bytes()) == sha, ('Frozen input changed', relative)
+    return pins
+
+
+def validate_manifest(pins, previous_rows):
+    rows = pins['files'];files = {row['path']: row['sha256'] for row in rows}
+    previous = {row['path']: row['sha256'] for row in previous_rows}
+    assert len(previous_rows) == len(previous) == 300
+    assert len(rows) == len(files) == 301 and set(files) == set(previous) | {COLD}, 'Incomplete or foreign frozen input population'
+    assert files[PRODUCER] == PRODUCER_SHA and files[COLD] == COLD_SHA, 'Wrong copied or cold producer'
+    assert files[b.PRODUCTION_APK] == PRODUCTION_SHA and files[b.EDITORS] == EDITORS_SHA, 'Production changed before reservation RED'
+    assert {key for key in previous if files[key] != previous[key]} == {PRODUCER, TEST_APK}, 'Unexpected changed source or artifact'
+    assert all(re.fullmatch('[0-9a-f]{64}', sha) for sha in files.values()), 'Malformed source or APK digest'
+    return files
+
+
+def bindings(pins):
+    assert validate_pins() == pins == PINS, 'Invocation pins differ from admitted immutable pins'
+    original_bindings(pins)
+
+
+def namespaces():
+    return b.namespaces() | {LABEL + '-crash-before.txt', LABEL + '-crash-after.txt',
+        LABEL + '-native-outcome.json', META + '-packet.json', META + '-controller-failure.json'}
+
+
+def require_clean_wallet_log(text):
+    assert not re.search(r'Suppressed:|Caused by:|(?:Exception|Error):|timed out|Process crash|INSTRUMENTATION_(?:FAILED|ABORTED)', text, re.I), 'Unexpected native failure or cleanup cause'
+
+
+def crash_dump(name):
+    b.identity()
+    raw = q.adb('logcat', '-b', 'crash', '-d', '-v', 'raw')
+    with (EV / name).open('xb') as stream:
+        stream.write(raw)
+    return raw
+
+
+def run(label, selected, remote=None, flat=False, args=()):
+    expected = METHOD if label == LABEL else b.WALLET if label in WALLETS else None
+    assert expected is not None and selected == [expected], 'Unknown selected reservation or wallet method'
+    assert not flat and not args and remote == (REMOTE if label == LABEL else None), 'Closed invocation arguments changed'
+    if label in WALLETS:
+        from contextlib import redirect_stdout
+        with redirect_stdout(io.StringIO()):
+            record = b.bounded_run(label, selected, remote, flat, args)
+        require_clean_wallet_log((EV / (label + '.log')).read_text(encoding='utf-8'))
+        print(label, 'PASS', 1, flush=True)
+        return record
+    b.require_inactive(label + '-idle-before');q.bindings(PINS)
+    admission = q.offline();q.store(label + '-admission.json', admission)
+    log, summary = EV / (label + '.log'), EV / (label + '.json')
+    assert not log.exists() and not summary.exists() and not (EV / label).exists(), 'Refuse reused evidence namespace'
+    crash_before = crash_dump(label + '-crash-before.txt')
+    command = q.prefix + ['shell', 'am', 'instrument', '-w', '-r', '-e', 'evaluationLabel', label,
+        '-e', 'qaExpectedFontScale', '1.0', '-e', 'class', q.package + METHOD,
+        'com.saldovault.app.test/com.saldovault.app.VaultTestRunner']
+    started, errors, code, record, timed_out = time.monotonic(), [], None, None, False
+    try:
+        with log.open('xb') as stream:
+            process = subprocess.Popen(command, stdout=stream, stderr=subprocess.STDOUT)
+            try:
+                code = process.wait(timeout=600)
+            except subprocess.TimeoutExpired as error:
+                timed_out = True;b.TIMED_OUT.append(process)
+                try: b.timeout_diagnostics(label, process.pid, 600, time.monotonic() - started)
+                except BaseException as diagnostic_error: error.add_note('Timeout diagnostics: ' + repr(diagnostic_error))
+                raise
+    except BaseException as error:
+        errors.append(error)
+    try:
+        q.store(label + '-duration.json', {'budgetSeconds': 600, 'elapsedSeconds': time.monotonic() - started,
+            'returncode': code, 'timedOut': timed_out, 'nativeStopped': False})
+    except BaseException as error: errors.append(error)
+    # A timeout remains the primary even if later inactivity permits read-only custody.
+    released = False
+    try: b.require_inactive(label + '-idle-after');released = True
+    except BaseException as error: errors.append(error)
+    if released:
+        try:
+            subprocess.run([sys.executable, '-B', 'scripts/summarize_android.py', str(log), '--output', str(summary)],
+                cwd=ROOT, check=True, timeout=30)
+            record = json.loads(summary.read_text(encoding='utf-8'))
+        except BaseException as error: errors.append(error)
+        try: crash_dump(label + '-crash-after.txt')
+        except BaseException as error: errors.append(error)
+        try:
+            b.require_inactive(label + '-idle-export');q.bindings(PINS)
+            q.export(REMOTE + '/' + label, label)
+        except BaseException as error: errors.append(error)
+    try:
+        q.store(label + '-native-outcome.json', {'returncode': code, 'summary': record, 'timedOut': timed_out,
+            'postInvocationInactive': released, 'nativeStopped': False, 'errors': [repr(error) for error in errors],
+            'crashBeforeSha256': digest(crash_before)})
+    except BaseException as error: errors.append(error)
+    if errors:
+        for secondary in errors[1:]: errors[0].add_note('Evidence custody or inactivity failure: ' + repr(secondary))
+        raise errors[0]
+    assert record is not None and code == 0, ('Native invocation transport did not complete cleanly', code)
+    return record
+
+
+FORBIDDEN = re.compile(r'Suppressed:|TimeoutException|timed out|ActivityScenario\.close|cleanup|tearDown|unsafe native geometry|clipped text', re.I)
+HEADER = re.compile(r'^(?P<cause>Caused by: )?(?P<type>(?:[\w$]+\.)+[\w$]*(?:Exception|Error))(?:: (?P<message>.*))?$')
+WRAPPERS = {'java.lang.RuntimeException', 'java.lang.IllegalStateException', 'java.lang.AssertionError'}
+
+
+def arithmetic_chains(text):
+    """Allow a primary wrapper's terminal cause, never an extra cleanup cause."""
+    assert not FORBIDDEN.search(text), 'Unexpected native failure or cleanup cause'
+    lines = text.replace('INSTRUMENTATION_STATUS: stack=', '').splitlines()
+    headers = []
+    for index, line in enumerate(lines):
+        matched = HEADER.fullmatch(line.strip())
+        if matched: headers.append((index, matched))
+        elif 'Caused by:' in line or re.search(r'\b(?:java|android|androidx|kotlin|kotlinx)\.[\w.$]*(?:Exception|Error):', line):
+            raise AssertionError('Unparsed or additional native failure cause')
+    assert headers, 'Missing ArithmeticException stack'
+    chains, pending = [], None
+    for position, (index, header) in enumerate(headers):
+        kind, message, cause = header['type'], header['message'], bool(header['cause'])
+        end = headers[position + 1][0] if position + 1 < len(headers) else len(lines)
+        segment = '\n'.join(lines[index + 1:end])
+        if kind == 'java.lang.ArithmeticException':
+            assert message == 'long overflow', 'Wrong arithmetic failure'
+            assert re.search(r'(?m)^\s*at java\.lang\.Math\.addExact\(Math\.java:\d+\)\s*$', segment), 'Missing Math.addExact frame'
+            assert re.search(r'(?m)^\s*at com\.saldovault\.app\.EditorsKt\.PlansPage[^\s(]*\(Editors\.kt:248\)\s*$', segment), 'Missing pinned PlansPage Editors.kt overflow frame'
+            assert cause is (pending is not None), 'Unowned or additional primary cause'
+            chains.append(pending or ('java.lang.ArithmeticException', 'long overflow'));pending = None
+        else:
+            assert not cause and pending is None and kind in WRAPPERS, 'Unexpected additional native failure cause'
+            assert message and not FORBIDDEN.search(message), 'Unexpected primary wrapper'
+            assert re.search(r'(?m)^\s*at (?:androidx\.test\.|org\.junit\.|java\.lang\.reflect\.)', segment) and not re.search(r'(?m)^\s*at com\.saldovault\.', segment), 'Unqualified primary wrapper provenance'
+            pending = (kind, message)
+    assert pending is None and len(set(chains)) == 1, 'Mixed or incomplete native failure chains'
+    return {'primaryWrapper': None if chains[0][0] == 'java.lang.ArithmeticException' else ': '.join(chains[0]),
+        'terminalCause': 'java.lang.ArithmeticException: long overflow', 'stackCopies': len(chains)}
+
+
+def verify_copied_observation(rows, original):
+    assert len(rows) == 1 and rows[0]['case'] == FIRST_CASE, 'Wrong or additional copied reservation case'
+    row = rows[0]
+    for key in ['expectedFontScale', 'actualContextFontScale', 'actualActivityFontScale']:
+        assert row[key] == 1.0, 'Wrong reservation font'
+    assert row['sourcePhase'] == 'copied presentation, no persistence claim'
+    assert row['copiedBankBalance'] == row['actualOriginalBankBalance'] == 8750
+    bank = next(account['id'] for account in original['accounts'] if account['name'] == 'Compact bank')
+    assert row['copiedGoals'] == [{'name': 'F18 reservation overflow ' + str(index), 'target': MAX,
+        'allocated': MAX, 'currency': 'EGP', 'account': bank, 'archived': False} for index in [1, 2]], 'Wrong copied MAX reservations'
+    def normalized(entries):
+        return {entry['id']: dict(entry, postings=sorted(entry['postings'], key=lambda posting: posting['account'])) for entry in entries}
+    assert len(row['copiedEntries']) == 2 and normalized(row['copiedEntries']) == normalized([row['journal'] for row in original['entries']]), 'Copied original entries changed'
+
+
+def read_exports():
+    folder = EV / LABEL
+    manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
+    files = {path.name: path for path in folder.iterdir() if path.is_file() and path.name != 'manifest.json'}
+    assert not any(path.is_dir() for path in folder.iterdir()), 'Unexpected nested native evidence'
+    assert len(files) == len(manifest) == len({row['path'] for row in manifest}) and files, 'Missing or duplicate native originals'
+    assert {(ROOT / row['path']).resolve() for row in manifest} == {path.resolve() for path in files.values()}
+    data = {}
+    for row in manifest:
+        assert not Path(row['path']).is_absolute() and '..' not in Path(row['path']).parts, 'Unsafe export manifest path'
+        path = (ROOT / row['path']).resolve();assert path.parent == folder.resolve()
+        raw = path.read_bytes();assert digest(raw) == row['sha256'] and len(raw) == row['bytes'], 'Original export hash changed'
+        if path.suffix == '.png':
+            assert path.name == 'failure.png' or path.name.startswith(FIRST_CASE + '-'), 'Foreign native frame'
+            assert raw.startswith(b'\x89PNG\r\n\x1a\n')
+            with q.Image.open(io.BytesIO(raw)) as image:
+                assert image.format == 'PNG' and image.size == (540, 1200);image.verify()
+        else:
+            assert path.suffix == '.json';data[path.name] = json.loads(raw)
+    return data
+
+
+def classify(record, log, crash_before, crash_after, data):
+    assert {'before.json', 'preimage.json'} <= data.keys(), 'Missing native preimage'
+    assert set(data) <= {'before.json', 'preimage.json', 'failure.json', 'guard.json', 'observations.json'}, 'Unexpected native records'
+    original, preimage = data['before.json'], data['preimage.json'];b.verify_raw(original)
+    assert preimage['evaluationLabel'] == LABEL and preimage['rawWallet'] == original, 'Stale native preimage'
+    for key in ['fontScale', 'expectedFontScale', 'actualContextFontScale']:
+        assert preimage[key] == 1.0, 'Wrong reservation font'
+    assert preimage['redContract'] is True and preimage['appearanceMutation'] is False and preimage['financialMutation'] is False
+    assert preimage['sourcePhase'] == 'copied presentation, no persistence claim' and preimage['originalBankBalance'] == 8750
+    assert record['all_passed'] is False and record['passed'] == record['skipped'] == 0, 'Native pass is not expected RED'
+    assert record['expected'] == 1, 'Wrong native selection count'
+    identities = re.findall(r'(?m)^INSTRUMENTATION_STATUS: class=(.+)\s*$', log)
+    tests = re.findall(r'(?m)^INSTRUMENTATION_STATUS: test=(.+)\s*$', log)
+    phase, method = (q.package + METHOD).split('#')
+    assert identities and set(identities) == {phase} and tests and set(tests) == {method}, 'Foreign native method log'
+    assert len(re.findall(r'(?m)^INSTRUMENTATION_STATUS_CODE: 1\s*$', log)) == 1, 'Wrong native start count'
+    assert not FORBIDDEN.search(log), 'Unexpected native failure or cleanup cause'
+    assert crash_after.startswith(crash_before), 'Crash buffer changed or rotated; freshness unverified'
+    fresh_crash = crash_after[len(crash_before):].decode('utf-8', errors='strict')
+    guard_status = 'unknown_missing_native_finally_guard'
+    if 'guard.json' in data:
+        guard = data['guard.json']
+        assert guard == {'rawRowsUnchanged': True, 'beforeFingerprint': original['fingerprint'], 'after': original, 'checkedBeforeActivityClose': True}, 'Native original-wallet guard failed'
+        guard_status = 'verified_before_activity_close_only'
+    rows = None
+    if 'failure.json' in data:
+        rows = data['failure.json']['observations']
+    if 'observations.json' in data:
+        other = data['observations.json']['observations']
+        assert rows is None or rows == other, 'Native observations disagree'
+        rows = other
+    if rows is not None: verify_copied_observation(rows, original)
+    if record['runner_completed'] is True:
+        assert record['completed_cases'] == record['failed'] == 1 and len(record['cases']) == 1
+        assert record['cases'][0] in [{'test': q.package + METHOD, 'status_code': status, 'passed': False} for status in [-1, -2]], 'Foreign or incomplete native failure'
+        assert 'failure.json' in data and 'guard.json' in data, 'Completed JUnit failure lacks saved primary or guard'
+        assert re.search(r'Tests run: 1,\s+Failures: 1', log)
+        assert re.findall(r'(?m)^INSTRUMENTATION_CODE: (-?\d+)\s*$', log) == ['-1']
+        assert not re.search(r'Process crash|shortMsg=|INSTRUMENTATION_(?:FAILED|ABORTED)', log, re.I)
+        chain = arithmetic_chains(data['failure.json']['failure']);emitted = arithmetic_chains(log)
+        assert chain['primaryWrapper'] == emitted['primaryWrapper'], 'Saved and emitted primary differ'
+        assert not fresh_crash.strip(), 'Unexpected fatal log in completed JUnit path'
+        outcome, closure = 'completed_failed_junit_method', 'completed_runner_without_reported_cleanup_failure; no direct closure record'
+    else:
+        assert record['completed_cases'] == record['failed'] == 0 and record['cases'] == [], 'Mixed fatal and JUnit result'
+        assert re.search(r'(?m)^INSTRUMENTATION_RESULT: shortMsg=Process crashed\.?\s*$', log), 'Missing explicit native process-crash result'
+        assert re.findall(r'(?m)^INSTRUMENTATION_CODE: (-?\d+)\s*$', log) == ['0'], 'Unexpected fatal instrumentation completion'
+        assert len(re.findall(r'(?m)^FATAL EXCEPTION: .+$', fresh_crash)) == 1, 'Missing or multiple fresh fatal crashes'
+        assert re.findall(r'(?m)^Process: ([^,]+), PID: [1-9][0-9]*\s*$', fresh_crash) == ['com.saldovault.app'], 'Foreign fatal process'
+        chain = arithmetic_chains(fresh_crash)
+        if re.search(r'\b(?:Exception|Error):', log):
+            emitted = arithmetic_chains(log);assert emitted['primaryWrapper'] == chain['primaryWrapper']
+        if 'failure.json' in data:
+            saved = arithmetic_chains(data['failure.json']['failure']);assert saved['primaryWrapper'] == chain['primaryWrapper']
+        outcome, closure = 'fatal_process_crash_incomplete_runner', 'unknown; fatal termination does not prove ActivityScenario.close or finally'
+    return {'classification': 'observed_aggregate_reservation_long_overflow_red', 'nativePassed': False,
+        'selected': q.package + METHOD, 'nativeOutcome': outcome, 'runnerCompleted': record['runner_completed'],
+        'firstCase': FIRST_CASE if rows is not None else None, 'firstCaseObservationAvailable': rows is not None,
+        'firstCaseSourceOrderOnlyWhenMissing': FIRST_CASE, 'primary': chain, 'nativeGuardStatus': guard_status,
+        'nativeActivityClosure': closure, 'financialReadbackRequiredIndependently': True,
+        'copiedOnlyNoPersistenceAcceptance': True, 'greenQualified': False}
+
+
+def main(pin_sha):
+    global PIN_SHA, PINS
+    assert re.fullmatch('[0-9a-f]{64}', pin_sha), 'Supply exact future integration pins06 SHA'
+    PIN_SHA = pin_sha;configure();PINS = validate_pins();b.PINS = PINS
+    assert digest(b.REFERENCE.read_bytes()) == b.REFERENCE_SHA
+    assert digest(b.IDLE_ORIGINAL.read_bytes()) == b.IDLE_SHA and b.activity_state(b.IDLE_ORIGINAL.read_bytes())['inactive']
+    for name in namespaces(): assert not (EV / name).exists(), ('Refuse reused evidence namespace', name)
+    b.require_inactive(META + '-admission-idle');q.bindings(PINS);before = q.snapshot()
+    assert before['wm'] == {'size': 'Physical size: 540x1200', 'density': 'Physical density: 210', 'user-rotation': 'free', 'fixed-to-user-rotation': 'default'}
+    assert before['system']['font_scale'] == {'exists': True, 'value': '1.0'}
+    for key, values in [('enabled_accessibility_services', (None, '', 'null')), ('accessibility_enabled', (None, '0')), ('touch_exploration_enabled', (None, '0'))]: assert before['secure'][key]['value'] in values
+    b.require_inactive(META + '-remote-idle')
+    q.adb('shell', 'run-as', 'com.saldovault.app', 'test', '!', '-e', REMOTE + '/' + LABEL)
+    for label in WALLETS: q.adb('shell', 'run-as', 'com.saldovault.app', 'test', '!', '-e', 'files/qa-f02-' + label + '-wallet.json')
+    q.store(META + '-environment-before.json', before)
+    reference = json.loads(b.REFERENCE.read_text(encoding='utf-8'));original, primary, result, restoration = None, None, None, None
+    try:
+        original = q.wallet(WALLETS[0]);assert original == reference
+        b.change_font(LABEL, '1.0', before, 'red')
+        record = run(LABEL, [METHOD], REMOTE)
+        result = classify(record, (EV / (LABEL + '.log')).read_text(encoding='utf-8'),
+            (EV / (LABEL + '-crash-before.txt')).read_bytes(), (EV / (LABEL + '-crash-after.txt')).read_bytes(), read_exports())
+    except BaseException as error:
+        primary = error
+        try: q.store(META + '-controller-failure.json', {'failure': traceback.format_exc(), 'nativePassClaimed': False})
+        except BaseException as receipt_error: primary.add_note('Failure receipt: ' + repr(receipt_error))
+    finally:
+        restoration = b.restore(before, original, reference, primary)
+        restoration['nativeFinallyOrActivityClosureInferredFromIndependentWallet'] = False
+        restoration['nativeGuardStatus'] = result['nativeGuardStatus'] if result else 'unknown_or_rejected'
+        try: q.store(META + '-environment-restored.json', restoration)
+        except BaseException as receipt_error:
+            if primary is None: primary = receipt_error
+            else: primary.add_note('Restoration receipt: ' + repr(receipt_error))
+    if primary is not None:
+        for error in restoration['cleanupErrors']: primary.add_note(str(error))
+        raise primary
+    assert result and restoration['restorationStatus'] == 'verified' and not restoration['cleanupErrors'], restoration
+    q.store(META + '-packet.json', {'scope': 'Expected native RED observation only, never a native test pass',
+        'result': result, 'nativeSummaryRetainedFailedOrIncomplete': True, 'fullRawWalletReadbacks': 2,
+        'independentOriginalWalletAndOsVerified': True, 'controllerSha256': digest(Path(__file__).read_bytes()),
+        'sourcePinsSha256': PIN_SHA, 'productionApkSha256': PRODUCTION_SHA,
+        'sourceSha256': PRODUCER_SHA, 'readerAcceptance': False, 'greenAcceptance': False})
+
+
+def selftest():
+    from contextlib import ExitStack, redirect_stdout
+    from copy import deepcopy
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+    from unittest.mock import Mock
+    import runpy
+    configure()
+    original = json.loads((EV / 'f18-goal-normal02/before.json').read_text(encoding='utf-8'))
+    preimage = {'evaluationLabel': LABEL, 'fontScale': 1.0, 'expectedFontScale': 1.0, 'actualContextFontScale': 1.0,
+        'redContract': True, 'sourcePhase': 'copied presentation, no persistence claim', 'rawWallet': original,
+        'originalBankBalance': 8750, 'appearanceMutation': False, 'financialMutation': False,
+        'activityCloseLimit': 'ActivityScenario.close is synchronous and may block; the external controller must bound the invocation, with no fake cancellation claim.'}
+    bank = next(account['id'] for account in original['accounts'] if account['name'] == 'Compact bank')
+    observation = {'case': FIRST_CASE, 'expectedFontScale': 1.0, 'actualContextFontScale': 1.0, 'actualActivityFontScale': 1.0,
+        'sourcePhase': preimage['sourcePhase'], 'copiedBankBalance': 8750, 'actualOriginalBankBalance': 8750,
+        'copiedGoals': [{'name': 'F18 reservation overflow ' + str(index), 'target': MAX, 'allocated': MAX,
+            'currency': 'EGP', 'account': bank, 'archived': False} for index in [1, 2]],
+        'copiedEntries': [row['journal'] for row in original['entries']]}
+    stack = 'java.lang.ArithmeticException: long overflow\n\tat java.lang.Math.addExact(Math.java:942)\n\tat com.saldovault.app.EditorsKt.PlansPage(Editors.kt:248)\n\tat com.saldovault.app.F18GoalsPhase.render(F18GoalsPhase.kt:220)\n'
+    fields = 'INSTRUMENTATION_STATUS: class=' + q.package + 'F18GoalsPhase\nINSTRUMENTATION_STATUS: test=' + METHOD.split('#')[1] + '\nINSTRUMENTATION_STATUS: numtests=1\n'
+    start = fields + 'INSTRUMENTATION_STATUS_CODE: 1\n'
+    junit = start + fields + 'INSTRUMENTATION_STATUS: stack=' + stack + 'INSTRUMENTATION_STATUS_CODE: -2\nTests run: 1, Failures: 1\nINSTRUMENTATION_CODE: -1\n'
+    fatal = start + 'INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nINSTRUMENTATION_CODE: 0\n'
+    crash = ('FATAL EXCEPTION: main\nProcess: com.saldovault.app, PID: 1234\n' + stack).encode()
+    data = {name: json.loads(json.dumps(value)) for name, value in {'before.json': original, 'preimage.json': preimage,
+        'failure.json': {'failure': stack, 'observations': [observation]},
+        'guard.json': {'rawRowsUnchanged': True, 'beforeFingerprint': original['fingerprint'], 'after': original, 'checkedBeforeActivityClose': True}}.items()}
+    fatal_data = {name: deepcopy(data[name]) for name in ['before.json', 'preimage.json']}
+    def rejects(action, reason):
+        try: action()
+        except (AssertionError, KeyError) as error: assert reason in str(error), (reason, repr(error))
+        else: raise AssertionError('Negative control admitted: ' + reason)
+    with patch.object(q, 'adb', side_effect=AssertionError('Selftest must never use ADB')) as adb, TemporaryDirectory() as temp:
+        folder = Path(temp)
+        records = []
+        for index, text in enumerate([junit, fatal]):
+            log = folder / (str(index) + '.log');summary = folder / (str(index) + '.json');log.write_text(text, encoding='utf-8')
+            with redirect_stdout(io.StringIO()):
+                subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/summarize_android.py'), str(log), '--output', str(summary)], check=True, capture_output=True, timeout=20)
+            records.append(json.loads(summary.read_bytes()))
+        assert classify(records[0], junit, b'', b'', data)['nativeOutcome'] == 'completed_failed_junit_method'
+        accepted = classify(records[1], fatal, b'', crash, fatal_data)
+        assert accepted['nativePassed'] is False and accepted['nativeGuardStatus'] == 'unknown_missing_native_finally_guard' and accepted['firstCase'] is None
+        wrapper = 'java.lang.RuntimeException: Instrumented invocation failed\n\tat androidx.test.runner.AndroidJUnitRunner.run(AndroidJUnitRunner.java:1)\nCaused by: ' + stack
+        wrapped = deepcopy(data);wrapped['failure.json']['failure'] = wrapper
+        assert classify(records[0], junit.replace(stack, wrapper), b'', b'', wrapped)['primary']['primaryWrapper']
+        rejects(lambda: arithmetic_chains(wrapper.replace('androidx.test.runner.AndroidJUnitRunner.run', 'com.saldovault.app.F18GoalsPhase.guardClose')), 'Unqualified primary wrapper provenance')
+        for emitted in ['\tSuppressed: java.lang.RuntimeException: ActivityScenario.close failed',
+                        '\tCaused by: java.lang.IllegalStateException: cleanup failed',
+                        '\tSuppressed: java.util.concurrent.TimeoutException: operation timed out']:
+            rejects(lambda: classify(records[0], junit + emitted, b'', b'', data), 'Unexpected native failure or cleanup cause')
+            rejects(lambda: classify(records[1], fatal, b'', crash + emitted.encode(), fatal_data), 'Unexpected native failure or cleanup cause')
+        for old, new, reason in [('long overflow', 'integer overflow', 'Wrong arithmetic failure'),
+                ('Math.addExact', 'Math.subtractExact', 'Missing Math.addExact'),
+                ('Editors.kt:248', 'Other.kt:248', 'Missing pinned PlansPage')]:
+            bad = deepcopy(data);bad['failure.json']['failure'] = stack.replace(old, new)
+            rejects(lambda: classify(records[0], junit.replace(old, new), b'', b'', bad), reason)
+        wrong = deepcopy(data);wrong['failure.json']['observations'][0]['copiedGoals'][1]['allocated'] = 0
+        rejects(lambda: classify(records[0], junit, b'', b'', wrong), 'Wrong copied MAX')
+        wrong = deepcopy(data);wrong['failure.json']['observations'][0]['case'] = 'reservation-overflow-en-light'
+        rejects(lambda: classify(records[0], junit, b'', b'', wrong), 'Wrong or additional copied')
+        wrong = deepcopy(data);wrong.pop('guard.json')
+        rejects(lambda: classify(records[0], junit, b'', b'', wrong), 'Completed JUnit failure lacks')
+        rejects(lambda: classify(records[1], fatal, crash, crash, fatal_data), 'Missing or multiple fresh fatal')
+        rejects(lambda: classify(records[1], fatal, b'old', crash, fatal_data), 'Crash buffer changed')
+        rejects(lambda: classify(records[1], fatal, b'', crash.replace(b'com.saldovault.app,', b'foreign.app,'), fatal_data), 'Foreign fatal process')
+        rejects(lambda: classify(records[0], fatal, b'', crash, data), '')
+        rejects(lambda: run(LABEL, [METHOD], REMOTE, args=('-e', 'ignored', '1')), 'Closed invocation')
+        rejects(lambda: run('foreign', [METHOD], REMOTE), 'Unknown selected')
+        previous_rows = json.loads(OLD_PINS.read_bytes())['files']
+        future = {'files': deepcopy(previous_rows)}
+        for row in future['files']:
+            if row['path'] == PRODUCER: row['sha256'] = PRODUCER_SHA
+            if row['path'] == TEST_APK: row['sha256'] = '1' * 64
+        future['files'].append({'path': COLD, 'sha256': COLD_SHA})
+        assert len(validate_manifest(future, previous_rows)) == 301
+        for mutation, reason in [('missing', 'Incomplete or foreign'), ('foreign', 'Incomplete or foreign'),
+                ('duplicate', 'Incomplete or foreign'), ('producer', 'Wrong copied or cold'),
+                ('cold', 'Wrong copied or cold'), ('production', 'Production changed'),
+                ('unrelated', 'Unexpected changed source')]:
+            bad = deepcopy(future)
+            if mutation == 'missing': bad['files'].pop()
+            if mutation == 'foreign': bad['files'][-1]['path'] = 'app/src/foreign.kt'
+            if mutation == 'duplicate': bad['files'].append(deepcopy(bad['files'][0]))
+            if mutation in ['producer', 'cold', 'production', 'unrelated']:
+                key = {'producer': PRODUCER, 'cold': COLD, 'production': b.PRODUCTION_APK, 'unrelated': previous_rows[0]['path']}[mutation]
+                next(row for row in bad['files'] if row['path'] == key)['sha256'] = '2' * 64
+            rejects(lambda: validate_manifest(bad, previous_rows), reason)
+        adb.assert_not_called()
+
+    with TemporaryDirectory() as temp, patch(__name__ + '.ROOT', Path(temp)), patch(__name__ + '.EV', Path(temp) / 'evidence'):
+        folder = EV / LABEL;folder.mkdir(parents=True)
+        def originals(values, include_png=False):
+            for path in folder.iterdir(): path.unlink()
+            manifest = []
+            for name, value in values.items():
+                path = folder / name;raw = json.dumps(value).encode();path.write_bytes(raw)
+                manifest.append({'path': str(path.relative_to(ROOT)), 'sha256': digest(raw), 'bytes': len(raw)})
+            if include_png:
+                stream = io.BytesIO();q.Image.new('RGB', (540, 1200)).save(stream, format='PNG');raw = stream.getvalue()
+                path = folder / 'failure.png';path.write_bytes(raw)
+                manifest.append({'path': str(path.relative_to(ROOT)), 'sha256': digest(raw), 'bytes': len(raw)})
+            (folder / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+        originals(data, True);assert read_exports() == data
+        originals(fatal_data);assert read_exports() == fatal_data
+        originals(data);(folder / 'before.json').write_text('{}')
+        rejects(read_exports, 'Original export hash changed')
+        originals(data);manifest = json.loads((folder / 'manifest.json').read_bytes());manifest.append(manifest[0]);(folder / 'manifest.json').write_text(json.dumps(manifest))
+        rejects(read_exports, 'Missing or duplicate native originals')
+        originals(data);manifest = json.loads((folder / 'manifest.json').read_bytes());manifest[0]['path'] = str((ROOT / manifest[0]['path']).resolve());(folder / 'manifest.json').write_text(json.dumps(manifest))
+        rejects(read_exports, 'Unsafe export manifest path')
+
+    def summarizer(command, **kwargs):
+        assert command[:3] == [sys.executable, '-B', 'scripts/summarize_android.py']
+        assert kwargs['timeout'] == 30
+        with patch.object(sys, 'argv', command[2:]), redirect_stdout(io.StringIO()):
+            runpy.run_path(str(ROOT / 'scripts/summarize_android.py'), run_name='__main__')
+        return types.SimpleNamespace(returncode=0)
+
+    run_controls = []
+    for kind in ['junit', 'fatal', 'timeout-inactive', 'timeout-active', 'timeout-unknown', 'duration-store-error', 'nonzero-transport']:
+        with TemporaryDirectory() as temp, ExitStack() as patches:
+            out = Path(temp);patches.enter_context(patch(__name__ + '.EV', out))
+            patches.enter_context(patch.object(b, 'EV', out));patches.enter_context(patch.object(q, 'ev', out))
+            adb = patches.enter_context(patch.object(q, 'adb', side_effect=AssertionError('Selftest must never use ADB')))
+            inactive = patches.enter_context(patch.object(b, 'require_inactive', return_value={'inactive': True}))
+            patches.enter_context(patch.object(q, 'bindings'));patches.enter_context(patch.object(q, 'offline', return_value={'offline': True}))
+            dumps = []
+            def dump(name):
+                content = b'' if name.endswith('-before.txt') or kind != 'fatal' else crash
+                (out / name).write_bytes(content);dumps.append(name);return content
+            patches.enter_context(patch(__name__ + '.crash_dump', side_effect=dump))
+            process = types.SimpleNamespace(pid=1234, wait=Mock(return_value=0))
+            if kind == 'nonzero-transport': process.wait.return_value = 1
+            primary = subprocess.TimeoutExpired('closed command', 600)
+            if kind.startswith('timeout'): process.wait.side_effect = primary
+            if kind in ['timeout-active', 'timeout-unknown']:
+                state_error = AssertionError('active') if kind.endswith('active') else RuntimeError('unknown')
+                inactive.side_effect = [{'inactive': True}, state_error]
+            def spawn(command, stdout, stderr):
+                assert command[:len(q.prefix)] == q.prefix and command[command.index('class') + 1] == q.package + METHOD
+                assert command[command.index('qaExpectedFontScale') + 1] == '1.0'
+                stdout.write((fatal if kind == 'fatal' else junit).encode());stdout.flush();return process
+            patches.enter_context(patch.object(subprocess, 'Popen', side_effect=spawn))
+            patches.enter_context(patch.object(subprocess, 'run', side_effect=summarizer))
+            diagnostics = patches.enter_context(patch.object(b, 'timeout_diagnostics'))
+            def export(remote, label):
+                assert remote == REMOTE + '/' + LABEL and label == LABEL
+                destination = out / label;destination.mkdir()
+                (destination / 'before.json').write_text(json.dumps(original), encoding='utf-8')
+            exports = patches.enter_context(patch.object(q, 'export', side_effect=export))
+            if kind == 'duration-store-error':
+                def failed_store(name, value):
+                    if name.endswith('-duration.json'): raise OSError('duration receipt unavailable')
+                    store(name, value)
+                patches.enter_context(patch.object(q, 'store', side_effect=failed_store))
+            try:
+                observed = run(LABEL, [METHOD], REMOTE)
+            except subprocess.TimeoutExpired as error:
+                assert kind.startswith('timeout') and error is primary
+            except OSError as error:
+                assert kind == 'duration-store-error' and str(error) == 'duration receipt unavailable'
+            except AssertionError as error:
+                assert kind == 'nonzero-transport' and 'transport did not complete cleanly' in str(error)
+            else:
+                assert kind in ['junit', 'fatal'] and observed['all_passed'] is False
+            process.wait.assert_called_once_with(timeout=600)
+            assert (out / (LABEL + '.log')).is_file() and (out / (LABEL + '-native-outcome.json')).is_file()
+            if kind in ['timeout-active', 'timeout-unknown']:
+                exports.assert_not_called();assert len(dumps) == 1
+            else:
+                exports.assert_called_once();assert (out / LABEL / 'before.json').is_file()
+            assert diagnostics.call_count == (1 if kind.startswith('timeout') else 0)
+            adb.assert_not_called();run_controls.append(kind)
+    b.TIMED_OUT.clear()
+    wallet_fields = 'INSTRUMENTATION_STATUS: class=' + q.package + 'LocalizationWalletPhase\nINSTRUMENTATION_STATUS: test=captureCurrentWalletReadOnly\nINSTRUMENTATION_STATUS: numtests=1\n'
+    wallet_clean = wallet_fields + 'INSTRUMENTATION_STATUS_CODE: 1\n' + wallet_fields + 'INSTRUMENTATION_STATUS_CODE: 0\nOK (1 test)\nINSTRUMENTATION_CODE: -1\n'
+    for cause in ['', '\tSuppressed: java.lang.RuntimeException: close failed', '\tCaused by: java.lang.IllegalStateException: extra failure', '\tSuppressed: java.util.concurrent.TimeoutException: deadline']:
+        with TemporaryDirectory() as temp, ExitStack() as patches:
+            out = Path(temp);patches.enter_context(patch(__name__ + '.EV', out));patches.enter_context(patch.object(b, 'EV', out));patches.enter_context(patch.object(q, 'ev', out))
+            adb = patches.enter_context(patch.object(q, 'adb', side_effect=AssertionError('Selftest must never use ADB')))
+            patches.enter_context(patch.object(b, 'require_inactive', return_value={'inactive': True}))
+            patches.enter_context(patch.object(q, 'bindings'));patches.enter_context(patch.object(q, 'offline', return_value={'offline': True}))
+            process = types.SimpleNamespace(pid=2345, wait=Mock(return_value=0))
+            def spawn_wallet(command, stdout, stderr):
+                assert command[command.index('class') + 1] == q.package + b.WALLET and 'qaExpectedFontScale' not in command
+                stdout.write((wallet_clean + cause).encode());stdout.flush();return process
+            patches.enter_context(patch.object(subprocess, 'Popen', side_effect=spawn_wallet))
+            patches.enter_context(patch.object(subprocess, 'run', side_effect=summarizer))
+            if cause: rejects(lambda: run(WALLETS[0], [b.WALLET]), 'Unexpected native failure or cleanup cause')
+            else:
+                with redirect_stdout(io.StringIO()): assert run(WALLETS[0], [b.WALLET])['all_passed'] is True
+            process.wait.assert_called_once_with(timeout=120);adb.assert_not_called()
+    for state in [AssertionError('active'), RuntimeError('unknown')]:
+        with patch.object(b, 'require_inactive', side_effect=state), patch.object(q, 'mutate') as mutate, patch.object(q, 'wallet') as wallet, patch.object(q, 'bindings') as binding, patch.object(q, 'snapshot') as snapshot:
+            restored = b.restore({'system': {'font_scale': {'exists': True, 'value': '1.0'}}}, {}, {}, state)
+            assert restored['restorationStatus'] == 'unverified_active_or_unknown_native_left_intact'
+            for operation in [mutate, wallet, binding, snapshot]: operation.assert_not_called()
+    clean_os = {'system': {'font_scale': {'exists': True, 'value': '1.0'}}}
+    with patch.object(b, 'require_inactive', return_value={'inactive': True}), patch.object(q, 'mutate') as mutate, patch.object(q, 'wallet', return_value={}) as wallet, patch.object(q, 'bindings'), patch.object(q, 'snapshot', return_value=clean_os):
+        restored = b.restore(clean_os, {}, {}, None)
+        assert restored['restorationStatus'] == 'verified' and restored['walletExactlyRestored'] is True
+        mutate.assert_called_once_with('settings', 'put', 'system', 'font_scale', '1.0');wallet.assert_called_once_with(WALLETS[1])
+    optimized = subprocess.run([sys.executable, '-O', '-B', __file__, '--self-test'], capture_output=True, timeout=20)
+    assert optimized.returncode != 0 and b'QA assertions require normal Python' in optimized.stderr and not optimized.stdout
+    print(json.dumps({'selftest': 'pass', 'adbInvocations': 0, 'serializedPerFileFixtures': True,
+        'originalSummarizerUsed': True, 'junitAndFatalPositivePaths': 2, 'primaryWrapperPositive': True,
+        'unqualifiedWrapperNegative': True, 'originalExportPositives': 2, 'originalExportNegatives': 3,
+        'lateCleanupNegatives': 6, 'wrongCauseNegatives': 3, 'copiedFixtureNegatives': 2,
+        'missingJunitGuardNegative': True, 'staleRotatedForeignFatalNegatives': 3,
+        'fatalJunitDistinctionNegative': True, 'closedInvocationNegatives': 2, 'optimizedRefusal': True,
+        'futureManifestPopulationPositive': 301, 'futureManifestNegatives': 7,
+        'bounded600SecondRunnerControls': run_controls, 'wallet120SecondCleanPositiveAndLateCauseNegatives': 4,
+        'activeUnknownNoRestorationMutationControls': 2, 'inactiveFontOnlyRestoreAndIndependentWalletPositive': True,
+        'runtimeAndFuturePinAdmissionNotPerformed': True}))
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--self-test']: selftest()
+    else:
+        assert len(sys.argv) == 2, 'Use exact pins06 SHA or --self-test; RED only'
+        main(sys.argv[1])

@@ -1,0 +1,366 @@
+{
+  "schema": 1,
+  "at": "2026-10-29T16:24:30Z",
+  "review": "Independent bounded reader03 failure review",
+  "verdict": "FAILED_BEFORE_READER_JOURNEY_RECOVERY_EVIDENCE_VERIFIED",
+  "scope": "Read-only frozen source/controller and closed reader03 failure/recovery artifacts. No ADB, native dispatch, build, Git, HTML, source edits, host import/main/selftest, subprocess consumer execution or whole evidence-set scan. Only this review receipt is written.",
+  "skills": [
+    "ponytail-review",
+    "code-review-excellence",
+    "android-talkback-keyboard-qa",
+    "systematic-debugging",
+    "verification-before-completion"
+  ],
+  "acceptance": {
+    "readerAccepted": false,
+    "actualJourneyCasesPassed": 0,
+    "attemptedReaderCases": 1,
+    "requiredReaderCalls": 4,
+    "requiredModesPerCall": 4,
+    "completedReaderMatrix": false,
+    "componentReadinessObserved": true,
+    "hardwareInputObserved": false,
+    "acousticOutputVerified": false,
+    "physicalPhoneVerified": false,
+    "paintClippingVerified": false,
+    "releaseAuthorized": false
+  },
+  "historicalFrozenLocalSnapshot": {
+    "at": "2026-10-29T16:19:02.4804755Z",
+    "count": 302,
+    "matches": 302,
+    "mismatches": [],
+    "apk": [
+      {
+        "path": "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+        "sha256": "c41924ebff214ee808167bcb42a35e23d43d29adbb612474e5410bb0a45b3266",
+        "bytes": 180549365
+      },
+      {
+        "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+        "sha256": "2d7f7aeb943004f4145f8b22449873fc040dd50df11db01b1fcc107db48a4749",
+        "bytes": 13507743
+      }
+    ],
+    "fixed": [
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-reader03.py",
+        "sha256": "9789cd83ad472fe2392333a445ea2f8672627009294629e412a2bd80979859a8",
+        "bytes": 74130
+      },
+      {
+        "path": "app\\src\\androidTest\\java\\com\\saldovault\\app\\F18ReaderPhase01.kt",
+        "sha256": "698f4db62c18db9dd9654dc571cb268f13aae9a709d6bbbc1501f948f7feffbe",
+        "bytes": 48201
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f18-reader-spec-review03.json",
+        "sha256": "3f034ab050685ba629e06704e6eac04c0a51570798615bcdea523b7b64b253b7",
+        "bytes": 9758
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f18-reader-quality-review03.json",
+        "sha256": "b28b1d0d3955f6aa6e753dae872cea2bf2387b61d865aa16c3bb6110c91f24bd",
+        "bytes": 7757
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f18-reader-controller-spec03.json",
+        "sha256": "df99259db73a054ddf98b78fbb0e3e6b2165adfa80bf3507be307217b1e060c6",
+        "bytes": 5697
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f18-reader-controller-quality03.json",
+        "sha256": "a3a976926a5b6a662e157dd7318c6ba45032cba7dd039473f29c55eba6832a15",
+        "bytes": 7605
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f18-reader-identity-build09.json",
+        "sha256": "789645eb188b7e108fec7a8ac425c8a8ac34a7847d3ef517884a3721307f4838",
+        "bytes": 1104
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f18-integration-pins09.json",
+        "sha256": "8442b5a4bbe38c54a574f8fee0c946ad15b3f158edf5f06bc02e7a26bc0a0266",
+        "bytes": 51899
+      }
+    ]
+  },
+  "failure": {
+    "runDirectory": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b",
+    "runId": "89fbd096-df2c-46c4-818b-53426a623015",
+    "evaluationLabel": "f18-r-goals-n-89fbd0",
+    "method": "F18ReaderPhase01#actualGoalsAndEditorUseReaderInFourModes",
+    "font": "1.0",
+    "nativeDurationSeconds": 0.57,
+    "stack": [
+      "syncDirectory(F18ReaderPhase01.kt:102)",
+      "guarded(F18ReaderPhase01.kt:330)"
+    ],
+    "diagnosis": "The initial syncDirectory directory.isDirectory && directory.canonicalFile == directory.absoluteFile precondition failed. The actual application-domain lexical, absolute and canonical paths were not recorded. A trusted filesDir alias mismatch is a hypothesis, not an established runtime cause.",
+    "actualAppJavaPathCauseEstablished": false,
+    "phaseBoundary": "At source330, the evidence parent mkdir succeeded before its first directory sync. The failure precedes evaluation-folder creation at331, appearance revision capture332, goal UUID/owned-row setup333, preimage334, listener/service-flag setup and actual keys. Parent directory creation and ordinary runner/startup side effects are not an all-files-unchanged claim.",
+    "hardwareRequests": 0,
+    "pendingRequest": null,
+    "kernelBytes": 0,
+    "evaluationDirectoryAbsent": true,
+    "preimageAbsent": true,
+    "ownedGoalNotCreated": true,
+    "observationsAbsent": true
+  },
+  "independentClosedArtifactAssertions": {
+    "at": "2026-10-29T16:23:00.2385590Z",
+    "result": "PASS",
+    "scope": "Direct PowerShell JSON/log/source assertions; no host imported.",
+    "readinessStages": [
+      "initial-preconditions",
+      "reader-ready"
+    ],
+    "spokenServiceId": "com.google.android.marvin.talkback/.TalkBackService",
+    "network": null,
+    "font": 1,
+    "nativeCases": {
+      "expected": 1,
+      "completed": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "zeroHardwareAndMetadataBoundary": true,
+    "originalFenceAndFailureCustody": true
+  },
+  "originalControllerFence": {
+    "osBeforeAfterExactlyEqual": true,
+    "matchesOriginal": false,
+    "allFurtherNativeFenced": true,
+    "postWalletAbsent": true,
+    "nativeFailurePrimary": true,
+    "missingExportSecondary": true,
+    "preservation": "Original failed native output and environment-restored receipt remain authoritative failed/fenced evidence. Independent recovery does not rewrite them or turn this invocation into a pass."
+  },
+  "pathAudit": [
+    {
+      "lines": "101-108",
+      "check": "Strict directory.isDirectory/canonical==absolute; write syncs evaluation folder after durable JSON. All descendants inherit the chosen trusted base."
+    },
+    {
+      "lines": "330",
+      "check": "First new-parent sync checks parent.parentFile (filesDir), then parent; independent parent canonical==absolute remains even when parent already exists."
+    },
+    {
+      "lines": "331",
+      "check": "Fresh evaluation mkdir then strict parent/child sync. Retain all freshness and child no-alias guards."
+    },
+    {
+      "lines": "231-233,133",
+      "check": "Protocol request/ack files and noBackup voice guard have no canonical-equality predicate; no same-class repair required there."
+    }
+  ],
+  "existingSuccessfulPattern": {
+    "path": "app/src/androidTest/java/com/saldovault/app/F18ColdGoalPhase01.kt",
+    "sha256": "393b4a3fef028bb0d61a4e56a67e0a4d97a08063739bf96d0fea94538cdb1a69",
+    "lines": "65-85",
+    "pattern": "File(context.filesDir.canonicalFile,\"qa-f18-cold\") canonicalizes only the platform-owned base. syncDirectory, parent/root canonical equality and fresh mkdir guards stay strict.",
+    "retainedQualification": "Cold stage1/stage2 summaries and runtime review report two passed repository-only stages with exact original-wallet recovery. That precedent does not qualify the reader path.",
+    "otherF18Pattern": "F18GoalsPhase and F18ActualJourneyPhase02 sync a file's parent through Os.open without canonical equality. They do not justify dropping the reader's descendant guards."
+  },
+  "recommendation": {
+    "candidateOnly": true,
+    "minimalSourceShape": "File(context.filesDir.canonicalFile,\"qa-f18-reader\")",
+    "diagnostic": "Before owned metadata, emit a small stream record of actual app-context filesDir lexical/absolute/canonical paths and directory status.",
+    "retain": [
+      "all strict syncDirectory and child guards",
+      "fresh evaluation mkdir/no-overwrite behavior",
+      "directory/file fsync and exact readback",
+      "exact wallet ownership/cleanup and final-result checks",
+      "finite hardware protocol, kernel matching and no uncertain DOWN replay"
+    ],
+    "notClaimed": "No source04 implementation, compilation, new APK, native path calibration or reader acceptance is established by this review."
+  },
+  "pathProbes": {
+    "failedQuotedExecOutRetained": "f18-reader-root-path-probe03.txt contains an inaccessible/not-found shell error; it is not path evidence.",
+    "probe03bScope": "Successful run-as pwd/readlink and test ! -e confirm the canonical run-as path and absent evaluation directory. They do not establish Java context.filesDir lexical path or app-domain canonical behavior."
+  },
+  "independentRecoveryEvidence": {
+    "at": "2026-10-29T16:24:03.0138827Z",
+    "inactiveRawSnapshots": [
+      {
+        "path": "f18-reader-root-recovery03-admission-idle.txt",
+        "sha256": "e08e432501d47cacc0fdf1c4856d69bfbf8196e469a05a23c024800f2b7575f6",
+        "inactive": true
+      },
+      {
+        "path": "f18-reader-root-recovery03-final-idle.txt",
+        "sha256": "44f13494b0fda160bfbfe534b1ce4e97067d99ada16726b3785209031fd04ae5",
+        "inactive": true
+      },
+      {
+        "path": "f18-rrecover-wallet03-idle-before.txt",
+        "sha256": "4f1e7c24193352d2b150a462f561613e31fce9e9ae61aa98279b88e55d8d3701",
+        "inactive": true
+      },
+      {
+        "path": "f18-rrecover-wallet03-idle-after.txt",
+        "sha256": "6856e14b6fa773a5ec6bb4611d40b246c2aafd1101ad6b0319a6e0b60ee770ca",
+        "inactive": true
+      }
+    ],
+    "fullRawWalletByteEquality": true,
+    "walletSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "walletBytes": 7165,
+    "financial": [
+      {
+        "table": "accounts",
+        "rows": 34
+      },
+      {
+        "table": "entries",
+        "rows": 2
+      },
+      {
+        "table": "postings",
+        "rows": 4
+      }
+    ],
+    "documents": 14,
+    "recoveryMethodPassed": true,
+    "completeRawRecoveryLogClean": true,
+    "rootReportsOSAndInstalledBindings": true,
+    "reviewerPerformedDeviceReadback": false,
+    "actualAppJavaPathCauseEstablished": false
+  },
+  "recoveryLimits": "Full raw wallet byte equality and four inactive raw dumps were independently checked from retained files. Exact OS restoration and both installed APK bindings are root recovery receipt claims; this reviewer made no device readback. Original controller OS before/after equality was independently checked.",
+  "findings": [
+    {
+      "priority": "P1",
+      "title": "Initial evidence-directory precondition blocks the reader matrix",
+      "source": "app/src/androidTest/java/com/saldovault/app/F18ReaderPhase01.kt:102,330",
+      "concreteCase": "The first BUILD09 goals/font1 call reaches reader-ready but fails before evaluation evidence or hardware at0.57s.",
+      "smallestRepair": "Reuse the already-qualified cold producer's trusted-base canonicalization, retain every strict child predicate, and record the actual Java paths before accepting the hypothesis.",
+      "riskIfSkipped": "All reader journeys remain unqualified; a source/model pass cannot substitute for the missing native matrix."
+    }
+  ],
+  "evidenceHashes": [
+    {
+      "path": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b\\environment-before.json",
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742",
+      "bytes": 1960
+    },
+    {
+      "path": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b\\environment-restored.json",
+      "sha256": "3d5d3fc9de71437abeaa12282684661b4d8a8092d28ae3724e0da42a3b8c8fab",
+      "bytes": 8922
+    },
+    {
+      "path": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b\\f18-r-goals-n-89fbd0-invocation.json",
+      "sha256": "94857657c5835642cb5b020d99012e2fce9b3bc10488b1711712c143ff683880",
+      "bytes": 222
+    },
+    {
+      "path": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b\\f18-r-goals-n-89fbd0-keyboard.json",
+      "sha256": "ba2b84a9cd96f738aa2fbd0c09b7bb949c35a83a770b96955602f3601d05ab7a",
+      "bytes": 193
+    },
+    {
+      "path": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b\\f18-r-goals-n-89fbd0-native-status.json",
+      "sha256": "4d21dee315ec41933561bf2cd8145514e99c82c20a711223e002a818ee308d27",
+      "bytes": 3856
+    },
+    {
+      "path": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b\\f18-r-goals-n-89fbd0\\instrumentation.txt",
+      "sha256": "321be8c19f1fbc79d7cf49dd30ace46122bd29815dc4748b4cee8a8cfedd6fae",
+      "bytes": 2674
+    },
+    {
+      "path": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b\\f18-r-goals-n-89fbd0\\instrumentation.summary.json",
+      "sha256": "131ed368fe36cf4931c7801104d8e35982119a7bb791c2f27e9cc2f5737659eb",
+      "bytes": 568
+    },
+    {
+      "path": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b\\f18-r-goals-n-89fbd0\\kernel-keys.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b\\f18-r-goals-n-89fbd0\\export-listing.txt",
+      "sha256": "f860ccffcf8f42d298076fed310b2c36e249ccfcf721d1afac70759a1eff9c94",
+      "bytes": 76
+    },
+    {
+      "path": "f18-reader-root-path-probe03.txt",
+      "sha256": "678cd15125801ff872d02d2c3a33a77c9fc3645ac530f481663f128e5f92bc85",
+      "bytes": 281
+    },
+    {
+      "path": "f18-reader-root-path-probe03b.json",
+      "sha256": "917baeb719874d5e84c0ad19402922ecbfc6bebe495c262b1e96b3b1496284e1",
+      "bytes": 1230
+    },
+    {
+      "path": "f18-reader-root-recovery03-admission.json",
+      "sha256": "75745b876ecf12637cd49545331e6eca4c0517be26ca55ff8a384125705f92f7",
+      "bytes": 968
+    },
+    {
+      "path": "f18-reader-root-recovery03-admission-idle.txt",
+      "sha256": "e08e432501d47cacc0fdf1c4856d69bfbf8196e469a05a23c024800f2b7575f6",
+      "bytes": 776111
+    },
+    {
+      "path": "f18-reader-root-recovery03.json",
+      "sha256": "1c0b5a31173f8b45ad7a40c530734153f0bdfef02b200f3ce15e5c291ebbe1b4",
+      "bytes": 871
+    },
+    {
+      "path": "f18-reader-root-recovery03-final-idle.txt",
+      "sha256": "44f13494b0fda160bfbfe534b1ce4e97067d99ada16726b3785209031fd04ae5",
+      "bytes": 776061
+    },
+    {
+      "path": "f18-rrecover-wallet03.log",
+      "sha256": "6af1be1f8e6849f2ab2f046845d7b802137b559c277285e9349973b191c3303f",
+      "bytes": 771
+    },
+    {
+      "path": "f18-rrecover-wallet03.json",
+      "sha256": "9c31e77b0c7f80c2a129fc66fc2d5a5f2bb324d19a871273127386a7ad812810",
+      "bytes": 493
+    },
+    {
+      "path": "f18-rrecover-wallet03-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    {
+      "path": "f18-rrecover-wallet03-duration.json",
+      "sha256": "6fb116ebaa61de574fae752e23de3000235cdbc512bd027926c6467b0d94c6d5",
+      "bytes": 78
+    },
+    {
+      "path": "f18-rrecover-wallet03-idle-before.txt",
+      "sha256": "4f1e7c24193352d2b150a462f561613e31fce9e9ae61aa98279b88e55d8d3701",
+      "bytes": 776121
+    },
+    {
+      "path": "f18-rrecover-wallet03-idle-after.txt",
+      "sha256": "6856e14b6fa773a5ec6bb4611d40b246c2aafd1101ad6b0319a6e0b60ee770ca",
+      "bytes": 776084
+    },
+    {
+      "path": "f18-cold-runtime-review01.json",
+      "sha256": "a7d432595e707d6c82489147583acac64aa4f6f3c2f704b6b08f440e809c2575",
+      "bytes": 48616
+    },
+    {
+      "path": "f18-cold-root-postflight07.json",
+      "sha256": "2dee95a3ababf7abd1635c86101f103d2beac928663bc549b1ff2665a86475c3",
+      "bytes": 1566
+    }
+  ],
+  "remaining": [
+    "Independently review successor source/host and bind its controlled test build.",
+    "Calibrate actual app-domain paths; finish four reader calls × four modes plus exact wallet/OS restoration and root postflight.",
+    "Acoustic, phone, paint/clipping, human and release acceptance remain separate."
+  ],
+  "notChecked": "No native input, build, installed-device readback, app-domain path calibration, speech output or future successor execution was performed.",
+  "evidenceRoot": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\"
+}

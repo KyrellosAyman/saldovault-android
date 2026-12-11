@@ -1,0 +1,46 @@
+{
+  "scope": "Observed Android JSON integer-coercion RED, no production fix or whole-ticket acceptance",
+  "runUUID": "9162d8a1-1bec-46d7-8355-d01495aa0a7b",
+  "evidence": "wealth01-json03-9162d8a1-1bec-46d7-8355-d01495aa0a7b",
+  "outputFiles": 87,
+  "allOutputBytesAndHashesMatch": true,
+  "jsonCompleted": 12,
+  "assertionFailures": 8,
+  "passedControls": 4,
+  "failedMethods": [
+    "fractionalMoneyIsRejected",
+    "fractionalTimeIsRejected",
+    "numericStringMoneyIsRejected",
+    "numericStringTimeIsRejected",
+    "oversizedMoneyOnTheWireIsRejected",
+    "oversizedTimeOnTheWireIsRejected",
+    "wholeFloatingMoneyIsRejected",
+    "wholeFloatingTimeIsRejected"
+  ],
+  "passedMethods": [
+    "actualIntAndLongJsonValuesRemainSupported",
+    "booleanMoneyIsRejected",
+    "booleanTimeIsRejected",
+    "integerMoneyAndTimeBoundariesRoundTripExactly"
+  ],
+  "nativeLog": "j9162d8a11bec46d78355-j.log",
+  "nativeLogSha256": "5426bbc5407204cfbfc054bda5ce9e3738c1d9e4fdce5abc438aa8b1011c2585",
+  "nativeLogBytes": 18343,
+  "twoFullRawAndParsedWalletsExact": true,
+  "walletSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+  "databaseFiles": [
+    "databases/saldovault.db",
+    "databases/saldovault.db-shm",
+    "databases/saldovault.db-wal"
+  ],
+  "allOwnedSDKClientsNaturallyCompleted": 525,
+  "packetSha256": "8cdeff427ab43ce0f7807078ad20e13b74f59d80bdae5be0472df113498ad4c6",
+  "outputReadbackSha256": "17fd50c63cd420bc1b41311ebb782caf2364f4a5c2c58cf880c1e94766578817",
+  "controllerSha256": "d55595f2e6e5a9132ef9e63ab50ff474cd84cf30b27770c398679de3b0b5d0dd",
+  "sourceBindings": 326,
+  "pairedBindings": 328,
+  "noExtraFailureProtocol": true,
+  "harness": "Existing onboarding completed preference commit and namespaced wallet exports; no all-app-files-unchanged claim",
+  "pathAmendment": "f19-json16-dispatch-path-amendment01.json",
+  "limits": "Oversized wire cases stop at first failed positive bound in RED; second negative bound needs GREEN run."
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "task": "WEALTH-01 scalar valuation builder candidate01",
+  "destination": "core/src/main/kotlin/com/saldovault/core/ManualAssets.kt",
+  "candidatePath": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-recognition-green01\\ManualAssets.kt",
+  "candidateBytes": 1015,
+  "candidateSha256": "0585405e0b582f0d693e53e77206e225da106ca912dab796d23035361f449e3d",
+  "sourcePins": [
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/ManualAssets.kt",
+      "sha256": "6cc1e258eeb564f22bb43d2bc4edd7d5354f1e7a648cc9a05155636b54965729"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/ManualAssetsRecognitionTest.kt",
+      "sha256": "163210358cbc94ec1a754362e5048275bbc0f5f924d125c3eda5b1770ac6df60"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "sha256": "b7be950c7c34ea4efd3c070c7246bc29316473f5811651f798689ff818ea67c3"
+    }
+  ],
+  "retainedRed": {
+    "path": "docs/evidence/compact-native/f19-wealth01-recognition-red02.json",
+    "sha256": "613c6bb29378e8bab704918e7c0807b45b70eb201a38fac64784c4dd453a0a1c",
+    "tests": 11,
+    "assertionFailures": 9,
+    "errors": 0,
+    "rawLogSha256": "2bc730080f7575ad40a6ec264fcd7e4d474fbe5e847063d3f8da11ed87ab7e97",
+    "xmlSha256": "5ed16c7f0b05afc2e659819ce586943bf26bb0ac90cb8d2b510bcc401776d5bc"
+  },
+  "preimages": [
+    "ManualAssets-scaffold-preimage.kt",
+    "ManualAssetsRecognitionTest-preimage.kt"
+  ],
+  "changes": [
+    "Replace null scaffold with nonnegative value validation before metadata-only return",
+    "Compute exact new-minus-current and opposite valuation equity",
+    "Build native ADJUSTMENT from stable caller metadata and holding name"
+  ],
+  "noWorkerCompileBuildNativeGitOrSourceMutation": true,
+  "lifecycleImplemented": false,
+  "scope": "Internal scalar journal seam only. Typed lifecycle prepare must reuse it in the next stage. Complete owner/global/account/date validation remains the command/restore boundary; no financial persistence is claimed."
+}

@@ -1,0 +1,185 @@
+{
+  "status": "pass",
+  "checks": [
+    {
+      "case": "pass",
+      "newline": "LF",
+      "phase": 1,
+      "error": "OSError",
+      "state": 0,
+      "caught": "None",
+      "exclusiveWrites": 87,
+      "nativeDispatches": 3,
+      "sdkCalls": 522,
+      "realSDK": false,
+      "osDrift": {},
+      "firstAdmissionFailurePreserved": false
+    },
+    {
+      "case": "pass",
+      "newline": "CRLF",
+      "phase": 1,
+      "error": "OSError",
+      "state": 0,
+      "caught": "None",
+      "exclusiveWrites": 87,
+      "nativeDispatches": 3,
+      "sdkCalls": 522,
+      "realSDK": false,
+      "osDrift": {},
+      "firstAdmissionFailurePreserved": false
+    },
+    {
+      "case": "drift-accelerometer",
+      "newline": "LF",
+      "phase": 1,
+      "error": "OSError",
+      "state": 0,
+      "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+      "exclusiveWrites": 11,
+      "nativeDispatches": 0,
+      "sdkCalls": 82,
+      "realSDK": false,
+      "osDrift": {
+        "field": "system.accelerometer_rotation",
+        "before": {
+          "exists": true,
+          "value": "1"
+        },
+        "after": {
+          "exists": true,
+          "value": "0"
+        }
+      },
+      "firstAdmissionFailurePreserved": true
+    },
+    {
+      "case": "drift-user-rotation",
+      "newline": "LF",
+      "phase": 1,
+      "error": "OSError",
+      "state": 0,
+      "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+      "exclusiveWrites": 11,
+      "nativeDispatches": 0,
+      "sdkCalls": 82,
+      "realSDK": false,
+      "osDrift": {
+        "field": "system.user_rotation",
+        "before": {
+          "exists": true,
+          "value": "0"
+        },
+        "after": {
+          "exists": true,
+          "value": "1"
+        }
+      },
+      "firstAdmissionFailurePreserved": true
+    },
+    {
+      "case": "drift-reader-shortcut",
+      "newline": "LF",
+      "phase": 1,
+      "error": "OSError",
+      "state": 0,
+      "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+      "exclusiveWrites": 11,
+      "nativeDispatches": 0,
+      "sdkCalls": 82,
+      "realSDK": false,
+      "osDrift": {
+        "field": "secure.accessibility_shortcut_target_service",
+        "before": {
+          "exists": true,
+          "value": ""
+        },
+        "after": {
+          "exists": true,
+          "value": "com.example.Reader/.Service"
+        }
+      },
+      "firstAdmissionFailurePreserved": true
+    },
+    {
+      "case": "drift-reader-presence",
+      "newline": "LF",
+      "phase": 1,
+      "error": "OSError",
+      "state": 0,
+      "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+      "exclusiveWrites": 11,
+      "nativeDispatches": 0,
+      "sdkCalls": 82,
+      "realSDK": false,
+      "osDrift": {
+        "field": "secure.enabled_accessibility_services",
+        "before": {
+          "exists": false,
+          "value": null
+        },
+        "after": {
+          "exists": true,
+          "value": ""
+        }
+      },
+      "firstAdmissionFailurePreserved": true
+    },
+    {
+      "case": "drift-airplane",
+      "newline": "LF",
+      "phase": 1,
+      "error": "OSError",
+      "state": 0,
+      "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+      "exclusiveWrites": 11,
+      "nativeDispatches": 0,
+      "sdkCalls": 82,
+      "realSDK": false,
+      "osDrift": {
+        "field": "offline.global.airplane_mode_on",
+        "before": {
+          "exists": true,
+          "value": "0"
+        },
+        "after": {
+          "exists": true,
+          "value": "1"
+        }
+      },
+      "firstAdmissionFailurePreserved": true
+    },
+    {
+      "case": "drift-permission-flags",
+      "newline": "LF",
+      "phase": 1,
+      "error": "OSError",
+      "state": 0,
+      "caught": "AssertionError('Historical original OS/permission/offline profile changed')",
+      "exclusiveWrites": 11,
+      "nativeDispatches": 0,
+      "sdkCalls": 82,
+      "realSDK": false,
+      "osDrift": {
+        "field": "permissions.READ_SMS.flags",
+        "before": "[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]",
+        "after": "[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT|USER_SET]"
+      },
+      "firstAdmissionFailurePreserved": true
+    }
+  ],
+  "candidatePins": {
+    "controller03.py": "d55595f2e6e5a9132ef9e63ab50ff474cd84cf30b27770c398679de3b0b5d0dd",
+    "profile16-02.json": "2096a71c1f17752029badb400b0756bc168b2205bae78d4e271ecbc18a6907eb",
+    "selfcheck04.py": "90fe3b597a892979efa6d8fc1f54311f6583fd299047227385523b9a48f2d22a"
+  },
+  "actualLocalBindings": 328,
+  "historicalReceiptSha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742",
+  "allWriteAuditEvents": 9820,
+  "ownedTemporaryRoots": 8,
+  "writeEscapes": [],
+  "setupAudited": true,
+  "realSDKCalls": 0,
+  "realNativeExecuted": false,
+  "publishedCandidateHashesUnchanged": true
+}

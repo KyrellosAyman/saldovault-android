@@ -1,0 +1,554 @@
+{
+  "candidateSha256": "8af4944459b7f6f8fcd88694b71269ef884ca8074e15ff2229d90b87e310e3ad",
+  "checks": [
+    {
+      "name": "import_with_process_launch_denied",
+      "passed": true
+    },
+    {
+      "name": "help_with_process_launch_denied",
+      "passed": true
+    },
+    {
+      "name": "optimized_code_explicit_refusal_in_process",
+      "passed": true
+    },
+    {
+      "name": "built_in_pure_mock_selftest_subset",
+      "passed": true,
+      "excludedStatements": [
+        {
+          "line": 1072,
+          "endLine": 1072,
+          "reason": "real local shell"
+        },
+        {
+          "line": 1073,
+          "endLine": 1073,
+          "reason": "real local shell"
+        },
+        {
+          "line": 1074,
+          "endLine": 1074,
+          "reason": "real local shell"
+        },
+        {
+          "line": 1075,
+          "endLine": 1091,
+          "reason": "real local shell"
+        },
+        {
+          "line": 1232,
+          "endLine": 1232,
+          "reason": "inherited orchestration replaces guards"
+        },
+        {
+          "line": 1233,
+          "endLine": 1233,
+          "reason": "inherited orchestration replaces guards"
+        },
+        {
+          "line": 1234,
+          "endLine": 1315,
+          "reason": "inherited orchestration replaces guards"
+        }
+      ]
+    },
+    {
+      "name": "retained_root_statistics_privacy_rates_normal",
+      "passed": true
+    },
+    {
+      "name": "retained_root_statistics_privacy_rates_large",
+      "passed": true
+    },
+    {
+      "name": "retained_recurring_exact_schema_normal",
+      "passed": true,
+      "modeCount": 4,
+      "focusedRecords": 533
+    },
+    {
+      "name": "retained_recurring_exact_schema_large",
+      "passed": true,
+      "modeCount": 4,
+      "focusedRecords": 477
+    },
+    {
+      "name": "retained_recurring_refusals",
+      "passed": true,
+      "count": 8
+    },
+    {
+      "name": "real_guard_tempdir_orchestration_success",
+      "passed": true
+    },
+    {
+      "name": "real_guard_tempdir_orchestration_pending",
+      "passed": true
+    },
+    {
+      "name": "real_guard_tempdir_orchestration_poll-error",
+      "passed": true
+    },
+    {
+      "name": "real_guard_tempdir_orchestration_unknown-poll",
+      "passed": true
+    },
+    {
+      "name": "real_guard_tempdir_orchestration_unknown-wait",
+      "passed": true
+    },
+    {
+      "name": "real_guard_tempdir_orchestration_discovery-shape",
+      "passed": true
+    },
+    {
+      "name": "real_guard_tempdir_orchestration_invalid-png",
+      "passed": true
+    }
+  ],
+  "orchestrations": [
+    {
+      "mode": "success",
+      "virtualCommands": 3724,
+      "acknowledged": 610,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\focus.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json",
+        "evidence\\preimage.json",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-dark.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-light.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-dark.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-light.png",
+        "evidence\\result.json",
+        "evidence\\wallet.json"
+      ],
+      "controller": {
+        "primaryFailure": null,
+        "primaryNotes": [],
+        "cleanupFailures": [],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 610,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": false,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      }
+    },
+    {
+      "mode": "pending",
+      "virtualCommands": 66,
+      "acknowledged": 0,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\focus.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json",
+        "evidence\\preimage.json",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-dark.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-light.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-dark.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-light.png",
+        "evidence\\result.json",
+        "evidence\\wallet.json"
+      ],
+      "controller": {
+        "primaryFailure": "PRIMARY virtual recurring transport failure",
+        "primaryNotes": [
+          "Original virtual transport detail"
+        ],
+        "cleanupFailures": [
+          "Recurring native phase pending after bounded wait; retain durable checkpoint and offline state for outer AM/exact-wallet recovery; no stop requested"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": true,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      }
+    },
+    {
+      "mode": "poll-error",
+      "virtualCommands": 66,
+      "acknowledged": 0,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\focus.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json",
+        "evidence\\preimage.json",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-dark.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-light.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-dark.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-light.png",
+        "evidence\\result.json",
+        "evidence\\wallet.json"
+      ],
+      "controller": {
+        "primaryFailure": "PRIMARY virtual recurring transport failure",
+        "primaryNotes": [
+          "Original virtual transport detail"
+        ],
+        "cleanupFailures": [
+          "finish recurring instrumentation: OSError: virtual host poll unavailable; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": true,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      }
+    },
+    {
+      "mode": "unknown-poll",
+      "virtualCommands": 66,
+      "acknowledged": 0,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\focus.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json",
+        "evidence\\preimage.json",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-dark.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-light.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-dark.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-light.png",
+        "evidence\\result.json",
+        "evidence\\wallet.json"
+      ],
+      "controller": {
+        "primaryFailure": "PRIMARY virtual recurring transport failure",
+        "primaryNotes": [
+          "Original virtual transport detail"
+        ],
+        "cleanupFailures": [
+          "finish recurring instrumentation: RuntimeError: Recurring host completion is unknown; outer recovery required; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": true,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      }
+    },
+    {
+      "mode": "unknown-wait",
+      "virtualCommands": 66,
+      "acknowledged": 0,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\focus.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json",
+        "evidence\\preimage.json",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-dark.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-light.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-dark.png",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-light.png",
+        "evidence\\result.json",
+        "evidence\\wallet.json"
+      ],
+      "controller": {
+        "primaryFailure": "PRIMARY virtual recurring transport failure",
+        "primaryNotes": [
+          "Original virtual transport detail"
+        ],
+        "cleanupFailures": [
+          "finish recurring instrumentation: RuntimeError: Recurring host completion is unknown; outer recovery required; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": true,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      }
+    },
+    {
+      "mode": "discovery-shape",
+      "virtualCommands": 58,
+      "acknowledged": 0,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\focus.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json",
+        "evidence\\preimage.json",
+        "evidence\\result.json",
+        "evidence\\wallet.json"
+      ],
+      "controller": {
+        "primaryFailure": "PRIMARY virtual recurring transport failure",
+        "primaryNotes": [
+          "Original virtual transport detail"
+        ],
+        "cleanupFailures": [
+          "discover focus images: AssertionError: Invalid screenshot discovery list: result.json; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": false,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      }
+    },
+    {
+      "mode": "invalid-png",
+      "virtualCommands": 3724,
+      "acknowledged": 610,
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\focus.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json",
+        "evidence\\preimage.json",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-dark.png.invalid.bin",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-light.png.invalid.bin",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-dark.png.invalid.bin",
+        "evidence\\qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-light.png.invalid.bin",
+        "evidence\\result.json",
+        "evidence\\wallet.json"
+      ],
+      "controller": {
+        "primaryFailure": null,
+        "primaryNotes": [],
+        "cleanupFailures": [
+          "focus image qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-dark.png: Refusing non-PNG original: 9 bytes, prefix=b'not a png'",
+          "focus image qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-ar-light.png: Refusing non-PNG original: 9 bytes, prefix=b'not a png'",
+          "focus image qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-dark.png: Refusing non-PNG original: 9 bytes, prefix=b'not a png'",
+          "focus image qa03-91c4fae2-be88-49fc-9b12-f1a8920436a0-focus-en-light.png: Refusing non-PNG original: 9 bytes, prefix=b'not a png'"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 610,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": false,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      }
+    }
+  ],
+  "retainedInputs": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-f03-statistics14-normal\\result.json",
+      "bytes": 133427,
+      "sha256": "9b28a2c1ade225da8eb9f2228ebb1cbdcead7f911ea30df40f537a89bf36575e"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-f03-statistics14-normal\\preimage.json",
+      "bytes": 19569,
+      "sha256": "664ddaa8392c537841a34ca29625073335fd628d1cef58152e5f3ce01036c670"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-f03-statistics14-normal\\guard.json",
+      "bytes": 12610,
+      "sha256": "632c100f111a781bbbe6be43cf1f643e47025bdf508b9fca93e99911b859b7dc"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-f03-privacy10-normal\\result.json",
+      "bytes": 16376,
+      "sha256": "6c02ff8963e581dadf167c4155db6f46ebe72483fd217997582bd1f747531764"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates10-normal\\result.json",
+      "bytes": 20331,
+      "sha256": "5e5652c927aebcefddcd3a63854a3578d2efcb6a0c9a4fc0c06a58ba170de237"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates10-normal\\preimage.json",
+      "bytes": 13044,
+      "sha256": "aaf94cd73a6c6c7ee9fe0bd683de9294d2e4af0393537f242d5b1d55eafe7547"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates10-normal\\guard.json",
+      "bytes": 12583,
+      "sha256": "d7be40dc8bfc4803ffe6fe38cf1a2a837c75848fe5cd77b9b73a4c59791d12b4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates10-normal\\keyboard.json",
+      "bytes": 85956,
+      "sha256": "8a9ffc411fa1706a9cf01042f30186bf55987a96a32b14d8b5ac18735366d74c"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates10-normal\\focus.json",
+      "bytes": 1208839,
+      "sha256": "d402504d5b1b8cb30e1e39f511c58a45fae5e0a887272fb178d7f870cf40c2e0"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates10-normal\\events.json",
+      "bytes": 3335745,
+      "sha256": "0f28ab3c135f1487f37ef78896d8fd08e814dc9cce081c9ad98645bdfce6b3ae"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-f03-statistics14-large\\result.json",
+      "bytes": 133433,
+      "sha256": "7d23f0c1fc83913247aa2a690ed179ff5e5433fa37228b5664c399baeddfe7be"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-f03-statistics14-large\\preimage.json",
+      "bytes": 19569,
+      "sha256": "b2620f66c6700a18e7124bbd55adbab67658e7a9590fcf32f8264efd09b6c8eb"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-f03-statistics14-large\\guard.json",
+      "bytes": 12610,
+      "sha256": "b8888f1d22a1da9f59cbd1331a4290a7b3fa8687cce8f930a4cafaa4c0b7dc02"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-f03-privacy10-large\\result.json",
+      "bytes": 16376,
+      "sha256": "376d17d99c3df4edbd65fa363503b2d68b1a9996084d4ed68842da85270cb712"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates12-large\\result.json",
+      "bytes": 20331,
+      "sha256": "ea37eb5ce6fe44fd6b2bad569cc2854eb740e77a0daa5e89d92183b040a3bae0"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates12-large\\preimage.json",
+      "bytes": 13044,
+      "sha256": "6c290a5a87511a7eb7292f5fd36f0e28dcb57e15acb54c1742ecb6b62d39f61f"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates12-large\\guard.json",
+      "bytes": 12583,
+      "sha256": "6f58e3933a73695d803875348e5471bc50fb2a0647c6dea9aea7f40bb5913410"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates12-large\\keyboard.json",
+      "bytes": 85956,
+      "sha256": "cf8b518713f154baf9bc3a0b0a8acaa5c7e8fd31670eadea8145542bb6dff66f"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates12-large\\focus.json",
+      "bytes": 1209075,
+      "sha256": "734dd8bbae640ebf225865c28edb9eaf99b5f1579e20c2bbf21761c654fbfbbc"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates12-large\\events.json",
+      "bytes": 3349837,
+      "sha256": "34ca3c22fa1955da0a6cc71c57dc93dd5fa551e50cfd2defe59b43336e39287d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f16-recurring\\recurring-reader-m10r02\\normal\\result.json",
+      "bytes": 364471,
+      "sha256": "008976a926914f0912cb5f305a7472cc069882ed77c0a265936dff31ef629f5d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f16-recurring\\recurring-reader-m10r02\\normal\\focus.json",
+      "bytes": 1694690,
+      "sha256": "86bf355b688311302d39ea052dcea773f628d62a16b8a14b918ce02a7eb75ff1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f16-recurring\\recurring-reader-m10r02\\normal\\wallet.json",
+      "bytes": 198,
+      "sha256": "e67db9ee963d84effb7198cebc2ba74b924791df1fd138060a93d693024d6b12"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f16-recurring\\recurring-reader-m10r02\\normal\\preimage.json",
+      "bytes": 9236,
+      "sha256": "c92aec41fdb9be994a1deba49291b345989aa11c5516be6a8bda7d8988fdd895"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f16-recurring\\recurring-reader-m10r03\\large\\result.json",
+      "bytes": 440637,
+      "sha256": "18d3dd0bef52dd3f13b3c31247917e3cb120d96a1f8f085400fe6e4bd0a45613"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f16-recurring\\recurring-reader-m10r03\\large\\focus.json",
+      "bytes": 1531468,
+      "sha256": "03009e02e96801b5e8d85b88985dc6e6ae536877128089393038ec331865fe53"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f16-recurring\\recurring-reader-m10r03\\large\\wallet.json",
+      "bytes": 198,
+      "sha256": "e67db9ee963d84effb7198cebc2ba74b924791df1fd138060a93d693024d6b12"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f16-recurring\\recurring-reader-m10r03\\large\\preimage.json",
+      "bytes": 9236,
+      "sha256": "1fcc94217caae07607b261f9fece20f845f6000847f5f7b89ed854475ba3f3da"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f16-recurring\\recurring-reader-m10r03\\large\\keyboard.json",
+      "bytes": 83510,
+      "sha256": "d19f1efb00e9fc8699a75ea1eef3a3bb549176caa73f80c566ec8ff01e03194f"
+    }
+  ],
+  "limitations": [
+    "No SDK, device, Java, build, Git, or real child process launched.",
+    "Built-in self-test subset excludes local shell execution and inherited guard-replacing orchestration.",
+    "Optimized refusal exercised with optimized compiled code and an in-process optimize flag; no -O child process.",
+    "Root legacy non-recurring finish_instrumentation retains its historical stop fallback unchanged.",
+    "No live merged TalkBack acceptance is established."
+  ]
+}

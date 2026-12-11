@@ -1,0 +1,1261 @@
+{
+  "review": "WEALTH-01 Task1 / UX-F19 external baseline controller SPEC03",
+  "date": "2026-10-29",
+  "status": "fail",
+  "nativeDispatchAllowed": false,
+  "reviewedHead": "2c4d05ee69203235f9ad036704e03374eb36e0ed",
+  "controller": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f19-baseline03.py",
+    "bytes": 23077,
+    "sha256": "e90792cae036f3e712e1204d4eb3f240d8384eff4aa3078f26d64dccf0a34514"
+  },
+  "publishedPreparationReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-controller03\\receipt.json",
+    "bytes": 36907,
+    "sha256": "64f1174002797e2e6092f0f979df86e480b2fa030b8f3472c40745cf13f0ccfa"
+  },
+  "library": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native05.py",
+    "bytes": 27895,
+    "sha256": "1209751ae4adf90f2a662e92f0060b2a4e4134b8d9cd5b6080e6797752a076d5"
+  },
+  "plan": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\superpowers\\plans\\2026-10-29-wealth01-manual-valuations.md",
+    "bytes": 13873,
+    "sha256": "98ef70a569a86dae48ba839d0d98b675acdb71b322edaf81fd2fac6856f027e4"
+  },
+  "findings": [
+    {
+      "id": "F19-SPEC03-01",
+      "priority": "P2",
+      "title": "Honor ancestor visibility before accepting the native More prefix",
+      "wrapperLocations": [
+        146,
+        159,
+        185,
+        192
+      ],
+      "observed": "baseline() treats label visible-to-user as local to each text node and ignores its ScrollView and app-root ancestors. A synthetic More tree with visible-to-user=false on the sole ScrollView still yields eight observedNativeLabels. Through the real main/configure/admission/wallet/mutation/restore/exclusive writers, the same negative produces baseline.json and packet.json with walletAndOsVerified=true,111 distinct files, and verified restoration.",
+      "evidence": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll",
+      "reproduction": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\ancestor-main-results.json",
+        "bytes": 97298,
+        "sha256": "d8e3e856505acdffdc47f09389d9b68e5dfed380430486b8ac30f1285875df74"
+      },
+      "scope": "Synthetic contract-refusal control. No such hidden-ancestor tree has been observed on the actual SDK image; no native or whole-paint conclusion follows from the mutation.",
+      "correction": "A newly versioned controller must derive effective visibility from each observed label through its ancestor path, including the ScrollView and app root, and refuse a hidden required prefix. Reuse the same small path check in both oracles. Retain original03 and these passing-invalid controls."
+    },
+    {
+      "id": "F19-SPEC03-02",
+      "priority": "P2",
+      "title": "Validate native target ancestors before the OS route tap",
+      "wrapperLocations": [
+        118,
+        130,
+        131,
+        135,
+        254,
+        263
+      ],
+      "observed": "more_target() checks only the clickable More subtree. Independent pure controls admit a foreign-package app root, a hidden app root, and a disabled app root. The retained actual-main case combines all three invalid app-root attributes only in before-input.xml, supplies a valid post-tap More tree, and still emits the OS tap and a passing111-file packet. The later baseline-wide package check cannot protect the earlier input.",
+      "evidence": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor",
+      "reproduction": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\ancestor-main-results.json",
+        "bytes": 97298,
+        "sha256": "d8e3e856505acdffdc47f09389d9b68e5dfed380430486b8ac30f1285875df74"
+      },
+      "scope": "Synthetic contract-refusal control, not an observed SDK hierarchy. The app-owned focused native window remains unchanged in the virtual protocol, isolating the missing hierarchy ancestor guard.",
+      "correction": "Before accepting tap coordinates, require the target and its app-root ancestor path to remain package-owned, enabled and effectively visible. Preserve existing unique target, fresh window/tree,48dp, containment and IME requirements. Do not reject system auxiliary windows in the separate full-window dump."
+    }
+  ],
+  "resolvedPreviousFindings": [
+    {
+      "id": "F19-SPEC01-01",
+      "status": "verified_fixed",
+      "detail": "Initial/final saved wallet raw bytes are compared to the7165-byte reference in the shared namespace used by restore. Fresh JSON-equal newline drift controls still refuse and prevent passing packets."
+    },
+    {
+      "id": "F19-SPEC02-01",
+      "status": "verified_fixed",
+      "detail": "Actual before/after retained package appId plus run-as UID protocols pass at LF/CRLF through four real-main controls; raw UID is retained before parsing and checked against user0/debug package and window owner."
+    }
+  ],
+  "freshChecks": {
+    "publishedManifestEntriesRehashed": 42,
+    "actualFixtureProfileInputPinsRehashed": 17,
+    "exactProducerClosureEntries": 10,
+    "currentLocalBindingsMatched": 305,
+    "currentSourceBindings": 303,
+    "existingRefusalsPassed": 107,
+    "existingActualMainPositiveRuns": 4,
+    "exclusiveRealFilesEach": 111,
+    "timeoutOrchestrationsPassed": 38,
+    "pureUidPositiveProtocolsPassed": 4,
+    "viewportPositivePrefixes": [
+      5,
+      8,
+      10
+    ],
+    "newPureAncestorNegativesAdmitted": 6,
+    "newRetainedActualMainInvalidCasesAdmitted": 2,
+    "optimizedControllerRefusal": {
+      "exitCode": 1,
+      "output": "QA assertions require normal Python"
+    },
+    "externalProcessOrSdkCallsWithinControls": 0,
+    "realNativeExecuted": false,
+    "sourceControllerHelpersReceiptsChangedByReview": false,
+    "inputsFinalReadback": "All pinned published manifest/input/closure bytes matched again at publication; all305 actual local bindings revalidated."
+  },
+  "scope": "Initial EN/light/font1 More viewport only. SourceGroups and unobserved rows remain distinct from observed labels/bounds. No whole-list/full-paint, financial/settings/privacy, other routes, editor, reader, physical-device, installed-device or release acceptance.",
+  "nextGate": "Preserve03; qualify a new version with ancestor negatives through real main, then fresh SPEC and QUALITY before Root alone dispatches one actual baseline and independently inspects original XML/PNG.",
+  "evidence": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-fresh-4f0a2089-d924-48f5-a1b7-91e7497956a0\\audit-results.json",
+      "bytes": 24694,
+      "sha256": "8c632438819b84a6851d79df259d544ec37023ec503264e0071d3e0f8930df73"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-fresh-4f0a2089-d924-48f5-a1b7-91e7497956a0\\self-controls04.json",
+      "bytes": 442485,
+      "sha256": "06a73fa76ac1f778989fa019bf8ce0ce4db3bfd84f975daccde0f5b8a3b50b85"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-fresh-4f0a2089-d924-48f5-a1b7-91e7497956a0\\extra-controls04.json",
+      "bytes": 8985,
+      "sha256": "1ff7ee4d238bbcccc62a8d2f9f9fa9e3287fc884989844774e8f91808d3c0586"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\ancestor-main-results.json",
+      "bytes": 97298,
+      "sha256": "d8e3e856505acdffdc47f09389d9b68e5dfed380430486b8ac30f1285875df74"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-audit.py",
+      "bytes": 7510,
+      "sha256": "393cbab53dc8166ac8a4b0a784fb5302fab94a54dc611922173e33236847dda3"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main.py",
+      "bytes": 5725,
+      "sha256": "88f87df639a92a943b8abd9f8dba684ae028624a9e4c1a05c5a822cab6caf25a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-publish.py",
+      "bytes": 8376,
+      "sha256": "3341759627954cea6158a62a0f8224ac9710175b382e14d0104f5b4b3ecd3521"
+    }
+  ],
+  "retainedActualMainFiles": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\admission-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\admission-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\app-uid.txt",
+      "bytes": 6,
+      "sha256": "ed5f39e2e5a900a6e558faefcd22dbcdef85be29160f737599a39ef70fa881d2"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\baseline.json",
+      "bytes": 4355,
+      "sha256": "30cc4ee7ffa18b7d70aeaf5b6379947b5c95f95eee0d0348d746ea0bf2092a80"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\before-input-capture.json",
+      "bytes": 453,
+      "sha256": "f6280b326e5364e3555ae10b46215a138e90b29c810d0438e8cfdec51420154e"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\before-input-dump-command-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\before-input-dump-command-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\before-input-dump-duration.json",
+      "bytes": 70,
+      "sha256": "5a844d752f6a6968b06276e8a4ba224aeb8c230f4e17b8933a6820e83c2d5b62"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\before-input-dump.log",
+      "bytes": 109,
+      "sha256": "c3b38dc7ff39de93105691d792c8d57d2ecee7f7feb216bdbe686a1094b36106"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\before-input-dump.txt",
+      "bytes": 109,
+      "sha256": "c3b38dc7ff39de93105691d792c8d57d2ecee7f7feb216bdbe686a1094b36106"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\before-input-window-after.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\before-input-window-before.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\before-input.png",
+      "bytes": 86969,
+      "sha256": "b69d49740d5fde568b3f12789af934d56b448f393c606b264bef6f6573dc091b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\before-input.xml",
+      "bytes": 38467,
+      "sha256": "23d85cedf9b8855753c35a5ddec67ba504a90d1c0ff4911086801423839ee37d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\budget-db-before-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\budget-db-before-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\budget-db-before-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\budget-db-before.json",
+      "bytes": 153,
+      "sha256": "0258ade56a9ac183049f4b744e686ff69bacc1bf9dc5c58e68c62f7871bd443d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\budget-db-before.txt",
+      "bytes": 80,
+      "sha256": "a0a115361da1a6fd5c6fe811ab787d745decc619e58ae46ebc4f4e2b44222e86"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\budget-db-final-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\budget-db-final-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\budget-db-final-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\budget-db-final.json",
+      "bytes": 153,
+      "sha256": "0258ade56a9ac183049f4b744e686ff69bacc1bf9dc5c58e68c62f7871bd443d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\budget-db-final.txt",
+      "bytes": 80,
+      "sha256": "a0a115361da1a6fd5c6fe811ab787d745decc619e58ae46ebc4f4e2b44222e86"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\controller.py.txt",
+      "bytes": 23077,
+      "sha256": "e90792cae036f3e712e1204d4eb3f240d8384eff4aa3078f26d64dccf0a34514"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\environment-before.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\environment-restored.json",
+      "bytes": 4586,
+      "sha256": "89f0e6c29edc7c8226c842c75169bbfdc91af70ff88f6c720f152364a7b9e2e1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-after-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-after-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-before-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-before-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-before-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-duration.json",
+      "bytes": 71,
+      "sha256": "d00666f3f96d89f9b0e6002ca1c1da366f184f861a74a1e248fac8e68a7007b4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-postcheck-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-postcheck-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-postcheck-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-read-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-read-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0-wallet.json",
+      "bytes": 7165,
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0.json",
+      "bytes": 221,
+      "sha256": "8eeac2d4c896b670649375e0a63795066216a935ff0336ae3376dac6356df9e9"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w0.log",
+      "bytes": 748,
+      "sha256": "3c83e7dc9a3b0c0feba937213721afa5be69e48d5ffe4a0297984c25104ab29f"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-after-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-after-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-before-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-before-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-before-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-duration.json",
+      "bytes": 71,
+      "sha256": "d00666f3f96d89f9b0e6002ca1c1da366f184f861a74a1e248fac8e68a7007b4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-postcheck-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-postcheck-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-postcheck-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-read-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-read-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8-wallet.json",
+      "bytes": 7165,
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8.json",
+      "bytes": 221,
+      "sha256": "8eeac2d4c896b670649375e0a63795066216a935ff0336ae3376dac6356df9e9"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\f17c05-aa7a8a73d357-w8.log",
+      "bytes": 748,
+      "sha256": "3c83e7dc9a3b0c0feba937213721afa5be69e48d5ffe4a0297984c25104ab29f"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\final-bindings-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\final-bindings-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\final-bindings-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\final-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\final-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\final-os-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\final-os-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\final-os-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\launch-command-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\launch-command-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\launch-duration.json",
+      "bytes": 70,
+      "sha256": "5a844d752f6a6968b06276e8a4ba224aeb8c230f4e17b8933a6820e83c2d5b62"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\launch.log",
+      "bytes": 54,
+      "sha256": "01bd74d22cb71f460fb552016e6de6b8ee5d381cdb3df0aa40e1d2b6aed20b97"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\launch.txt",
+      "bytes": 54,
+      "sha256": "01bd74d22cb71f460fb552016e6de6b8ee5d381cdb3df0aa40e1d2b6aed20b97"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\library.py.txt",
+      "bytes": 27895,
+      "sha256": "1209751ae4adf90f2a662e92f0060b2a4e4134b8d9cd5b6080e6797752a076d5"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-0-capture.json",
+      "bytes": 452,
+      "sha256": "cc684e855b1dc69732c64479bffe69d20cf2736e30146dad5f1a6155163a2a35"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-0-dump-command-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-0-dump-command-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-0-dump-duration.json",
+      "bytes": 70,
+      "sha256": "5a844d752f6a6968b06276e8a4ba224aeb8c230f4e17b8933a6820e83c2d5b62"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-0-dump.log",
+      "bytes": 103,
+      "sha256": "344a042d33650d30331876b73cd456c02a4c93577f7ad245072ea48eb8475f01"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-0-dump.txt",
+      "bytes": 103,
+      "sha256": "344a042d33650d30331876b73cd456c02a4c93577f7ad245072ea48eb8475f01"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-0-window-after.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-0-window-before.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-0.png",
+      "bytes": 86969,
+      "sha256": "b69d49740d5fde568b3f12789af934d56b448f393c606b264bef6f6573dc091b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-0.xml",
+      "bytes": 17033,
+      "sha256": "b0fd2e0847ffcc4e127c57729ea2c7abdff6113adf67b0d390e05f87399cbc65"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-1-capture.json",
+      "bytes": 453,
+      "sha256": "01e6471cc7c824e8e4e3318d28c40e6c6a963f0d68ee7bb6c7dc7a960199571c"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-1-dump-command-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-1-dump-command-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-1-dump-duration.json",
+      "bytes": 70,
+      "sha256": "5a844d752f6a6968b06276e8a4ba224aeb8c230f4e17b8933a6820e83c2d5b62"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-1-dump.log",
+      "bytes": 103,
+      "sha256": "eef16e2872bc91be538dce8fd624984cafa7b371a51c4247c1644d0ddf7439a1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-1-dump.txt",
+      "bytes": 103,
+      "sha256": "eef16e2872bc91be538dce8fd624984cafa7b371a51c4247c1644d0ddf7439a1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-1-window-after.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-1-window-before.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-1.png",
+      "bytes": 86969,
+      "sha256": "b69d49740d5fde568b3f12789af934d56b448f393c606b264bef6f6573dc091b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\more-1.xml",
+      "bytes": 17033,
+      "sha256": "b0fd2e0847ffcc4e127c57729ea2c7abdff6113adf67b0d390e05f87399cbc65"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\output-readback.json",
+      "bytes": 17609,
+      "sha256": "5e848f1ecd4971e10bf8c6509d5001a4cf14f34c1fd08497089233e4f83b1a07"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\package.txt",
+      "bytes": 11821,
+      "sha256": "17e2c4ce01bda21035d51af6c9ee469d487f3b0298cd749ddb9c1473c625f009"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\packet.json",
+      "bytes": 5252,
+      "sha256": "a388ee1f145da5805589db32919dc99adbbe60935ac643401ce70fe0a0d03b5d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\remote-preflight-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\remote-preflight-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\remote-preflight-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\resolve.txt",
+      "bytes": 33,
+      "sha256": "625ae1ee58c73e700441e56d2530a55a6036587e9ee179aace2f96e54ba805c4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\restore-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\restore-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\restore-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\source-identity.json",
+      "bytes": 736,
+      "sha256": "4c6a18b6e2932c2399fb8e894feeca4261ed206804f618e1b9495935e182bfa0"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\tap-command-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\tap-command-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\tap-duration.json",
+      "bytes": 70,
+      "sha256": "5a844d752f6a6968b06276e8a4ba224aeb8c230f4e17b8933a6820e83c2d5b62"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\tap.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\tap.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\ui-launch-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\ui-launch-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\ui-launch-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\ui-tap-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\ui-tap-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\pre-tap-invalid-app-ancestor\\ui-tap-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\admission-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\admission-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\app-uid.txt",
+      "bytes": 6,
+      "sha256": "ed5f39e2e5a900a6e558faefcd22dbcdef85be29160f737599a39ef70fa881d2"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\baseline.json",
+      "bytes": 4355,
+      "sha256": "30cc4ee7ffa18b7d70aeaf5b6379947b5c95f95eee0d0348d746ea0bf2092a80"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\before-input-capture.json",
+      "bytes": 453,
+      "sha256": "bd70fcc2611997c1281d0b379114debbb3e217af81c32d019d39474ac5638aaa"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\before-input-dump-command-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\before-input-dump-command-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\before-input-dump-duration.json",
+      "bytes": 70,
+      "sha256": "5a844d752f6a6968b06276e8a4ba224aeb8c230f4e17b8933a6820e83c2d5b62"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\before-input-dump.log",
+      "bytes": 109,
+      "sha256": "7883205b79996d8ccb39d0ebbd77b2e2291b1d42ca67f06cc5af3cc79a1d905c"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\before-input-dump.txt",
+      "bytes": 109,
+      "sha256": "7883205b79996d8ccb39d0ebbd77b2e2291b1d42ca67f06cc5af3cc79a1d905c"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\before-input-window-after.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\before-input-window-before.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\before-input.png",
+      "bytes": 86969,
+      "sha256": "b69d49740d5fde568b3f12789af934d56b448f393c606b264bef6f6573dc091b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\before-input.xml",
+      "bytes": 38428,
+      "sha256": "8a0373d4492c8d9f635572dd2e10e20a3b7caf8f1fa7ca07c4e9f02190fdbf5b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\budget-db-before-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\budget-db-before-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\budget-db-before-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\budget-db-before.json",
+      "bytes": 153,
+      "sha256": "0258ade56a9ac183049f4b744e686ff69bacc1bf9dc5c58e68c62f7871bd443d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\budget-db-before.txt",
+      "bytes": 80,
+      "sha256": "a0a115361da1a6fd5c6fe811ab787d745decc619e58ae46ebc4f4e2b44222e86"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\budget-db-final-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\budget-db-final-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\budget-db-final-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\budget-db-final.json",
+      "bytes": 153,
+      "sha256": "0258ade56a9ac183049f4b744e686ff69bacc1bf9dc5c58e68c62f7871bd443d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\budget-db-final.txt",
+      "bytes": 80,
+      "sha256": "a0a115361da1a6fd5c6fe811ab787d745decc619e58ae46ebc4f4e2b44222e86"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\controller.py.txt",
+      "bytes": 23077,
+      "sha256": "e90792cae036f3e712e1204d4eb3f240d8384eff4aa3078f26d64dccf0a34514"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\environment-before.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\environment-restored.json",
+      "bytes": 4586,
+      "sha256": "89f0e6c29edc7c8226c842c75169bbfdc91af70ff88f6c720f152364a7b9e2e1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-after-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-after-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-before-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-before-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-before-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-duration.json",
+      "bytes": 71,
+      "sha256": "d00666f3f96d89f9b0e6002ca1c1da366f184f861a74a1e248fac8e68a7007b4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-postcheck-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-postcheck-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-postcheck-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-read-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-read-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0-wallet.json",
+      "bytes": 7165,
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0.json",
+      "bytes": 221,
+      "sha256": "8eeac2d4c896b670649375e0a63795066216a935ff0336ae3376dac6356df9e9"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w0.log",
+      "bytes": 748,
+      "sha256": "3c83e7dc9a3b0c0feba937213721afa5be69e48d5ffe4a0297984c25104ab29f"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-after-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-after-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-before-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-before-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-before-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-duration.json",
+      "bytes": 71,
+      "sha256": "d00666f3f96d89f9b0e6002ca1c1da366f184f861a74a1e248fac8e68a7007b4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-postcheck-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-postcheck-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-postcheck-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-read-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-read-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8-wallet.json",
+      "bytes": 7165,
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8.json",
+      "bytes": 221,
+      "sha256": "8eeac2d4c896b670649375e0a63795066216a935ff0336ae3376dac6356df9e9"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\f17c05-c314edc4d56b-w8.log",
+      "bytes": 748,
+      "sha256": "3c83e7dc9a3b0c0feba937213721afa5be69e48d5ffe4a0297984c25104ab29f"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\final-bindings-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\final-bindings-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\final-bindings-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\final-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\final-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\final-os-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\final-os-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\final-os-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\launch-command-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\launch-command-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\launch-duration.json",
+      "bytes": 70,
+      "sha256": "5a844d752f6a6968b06276e8a4ba224aeb8c230f4e17b8933a6820e83c2d5b62"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\launch.log",
+      "bytes": 54,
+      "sha256": "01bd74d22cb71f460fb552016e6de6b8ee5d381cdb3df0aa40e1d2b6aed20b97"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\launch.txt",
+      "bytes": 54,
+      "sha256": "01bd74d22cb71f460fb552016e6de6b8ee5d381cdb3df0aa40e1d2b6aed20b97"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\library.py.txt",
+      "bytes": 27895,
+      "sha256": "1209751ae4adf90f2a662e92f0060b2a4e4134b8d9cd5b6080e6797752a076d5"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-0-capture.json",
+      "bytes": 453,
+      "sha256": "dc8c36be879e914fe0d92da7ce0ecac38bc13a813f1e619a8fa886b544e294c2"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-0-dump-command-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-0-dump-command-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-0-dump-duration.json",
+      "bytes": 70,
+      "sha256": "5a844d752f6a6968b06276e8a4ba224aeb8c230f4e17b8933a6820e83c2d5b62"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-0-dump.log",
+      "bytes": 103,
+      "sha256": "da6b39b8120dc12e4ce6403c6f4f584c0292a932e848d96ebd9b1d785491a278"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-0-dump.txt",
+      "bytes": 103,
+      "sha256": "da6b39b8120dc12e4ce6403c6f4f584c0292a932e848d96ebd9b1d785491a278"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-0-window-after.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-0-window-before.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-0.png",
+      "bytes": 86969,
+      "sha256": "b69d49740d5fde568b3f12789af934d56b448f393c606b264bef6f6573dc091b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-0.xml",
+      "bytes": 17034,
+      "sha256": "5ef62a8bea35381f90962ca52e9a174f27bd1cf25c50e0665e163ff841fa31a0"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-1-capture.json",
+      "bytes": 453,
+      "sha256": "90f8c58e63e6e8fa550f02f6b7fa04f0a88be788e68d3fa87c44c46f03f347e2"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-1-dump-command-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-1-dump-command-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-1-dump-duration.json",
+      "bytes": 70,
+      "sha256": "5a844d752f6a6968b06276e8a4ba224aeb8c230f4e17b8933a6820e83c2d5b62"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-1-dump.log",
+      "bytes": 103,
+      "sha256": "8da2a9ba1c7be0487bdb0cb86b45136ee92715b912e622358651ce894dda6331"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-1-dump.txt",
+      "bytes": 103,
+      "sha256": "8da2a9ba1c7be0487bdb0cb86b45136ee92715b912e622358651ce894dda6331"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-1-window-after.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-1-window-before.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-1.png",
+      "bytes": 86969,
+      "sha256": "b69d49740d5fde568b3f12789af934d56b448f393c606b264bef6f6573dc091b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\more-1.xml",
+      "bytes": 17034,
+      "sha256": "5ef62a8bea35381f90962ca52e9a174f27bd1cf25c50e0665e163ff841fa31a0"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\output-readback.json",
+      "bytes": 17609,
+      "sha256": "2f0efc202a4dbd41c3c275fc14cd181cdb0f4aefecd0945a934702763c74d596"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\package.txt",
+      "bytes": 11821,
+      "sha256": "17e2c4ce01bda21035d51af6c9ee469d487f3b0298cd749ddb9c1473c625f009"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\packet.json",
+      "bytes": 5252,
+      "sha256": "a388ee1f145da5805589db32919dc99adbbe60935ac643401ce70fe0a0d03b5d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\remote-preflight-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\remote-preflight-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\remote-preflight-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\resolve.txt",
+      "bytes": 33,
+      "sha256": "625ae1ee58c73e700441e56d2530a55a6036587e9ee179aace2f96e54ba805c4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\restore-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\restore-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\restore-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\source-identity.json",
+      "bytes": 736,
+      "sha256": "971e8a3e01d1fbb068e7dfdc7967b1dd1bd2fb90958513ee5c215e42f03e8526"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\tap-command-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\tap-command-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\tap-duration.json",
+      "bytes": 70,
+      "sha256": "5a844d752f6a6968b06276e8a4ba224aeb8c230f4e17b8933a6820e83c2d5b62"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\tap.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\tap.txt",
+      "bytes": 65551,
+      "sha256": "c0ea0de96857880e86632048b7d1f36118b216a064a54f4fe90c98668d4f0c9b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\ui-launch-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\ui-launch-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\ui-launch-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\ui-tap-admission.json",
+      "bytes": 1960,
+      "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\ui-tap-idle.json",
+      "bytes": 206,
+      "sha256": "bb9e4edc7f41abef4f2ad3fb65afaa74549072c5254860657bb86309de00de2a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093\\after-more-hidden-scroll\\ui-tap-idle.txt",
+      "bytes": 372103,
+      "sha256": "1b233075de7372fe72bad828d4918b1081da0c343dd12dc215cd84ec62d9b251"
+    }
+  ]
+}

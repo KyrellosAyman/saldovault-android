@@ -1,0 +1,96 @@
+from pathlib import Path
+import copy, hashlib, json, re, os
+from datetime import datetime, timezone
+
+ROOT=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV=ROOT/'docs/evidence/compact-native'
+ART=Path('D:/_Personal_Apps/SaldoVault/artifacts/wealth01-green20-runtime-review01')
+def sha(b): return hashlib.sha256(b).hexdigest()
+def read(p): return json.loads(p.read_bytes())
+def put(p,b):
+    with p.open('xb') as f: f.write(b);f.flush();os.fsync(f.fileno())
+    assert p.read_bytes()==b
+def js(p,x): put(p,(json.dumps(x,indent=2,ensure_ascii=False)+'\n').encode())
+
+review=read(ART/'runtime-review01.json')
+assert sha((ART/'runtime-review01.json').read_bytes())=='b995a86f097ba4a5cf60d6bc95f120334ba52ff496d22731ba0d4eca37277573'
+assert sha((ART/'seal01.json').read_bytes())=='9ee344505f8ff808e85403eb832c30d66bfb1df215de63860203acdef6cadb6b'
+assert review['findings']==[] and review['totals']==dict(completed=33,passed=33,failed=0)
+assert review['unchangedTestsAndTestAPK'] is True
+assert review['verifiedInputCount']==len(review['inputs'])==745
+for x in review['inputs']:
+    p=Path(x['path']);b=p.read_bytes()
+    assert (len(b),sha(b))==(x['bytes'],x['sha256']),str(p)
+archive=EV/'f19-green20-runtime-review01';archive.mkdir(exist_ok=False)
+files=[]
+for x in read(ART/'seal01.json')['files']+[dict(path='seal01.json',bytes=(ART/'seal01.json').stat().st_size,sha256=sha((ART/'seal01.json').read_bytes()))]:
+    p=ART/x['path'];b=p.read_bytes();assert len(b)==x['bytes'] and sha(b)==x['sha256']
+    target=archive/f'{len(files):03}.bin';put(target,b)
+    files.append(dict(source=str(p),archive=target.name,bytes=len(b),sha256=sha(b)))
+js(archive/'adoption.json',dict(atUtc=datetime.now(timezone.utc).isoformat(),files=files,all745InputsRootRehashed=True,scope='Bounded strict-reader native GREEN33 and production-only install; no ticket closure'))
+accept=dict(atUtc=datetime.now(timezone.utc).isoformat(),scope='Strict journal/reference/FX/raw restore reader acceptance only',
+    nativeCompleted=33,nativePassed=33,nativeFailures=0,unchangedRED19=dict(passed=21,genuineAssertionFailures=12),
+    allTerminalSummariesComplete=True,unchangedTestsAndTestAPK=True,twoProductionFilesOnly=list(review['sourceDelta']),
+    runtimeReviewSha256=sha((ART/'runtime-review01.json').read_bytes()),runtimeArchiveSha256=sha((archive/'adoption.json').read_bytes()),
+    rootReadbackSha256=sha((EV/'f19-green20-root-readback01.json').read_bytes()),installerRootReadbackSha256=sha((EV/'f19-install20-root-readback01.json').read_bytes()),
+    sourcePinsSha256=sha((EV/'f19-wealth01-strict-source-pins20.json').read_bytes()),sourceBindings=328,pairedBindings=330,
+    custody=review['custody'],closures=review['closures'],jvmEvidence=review['jvmEvidence'],lintEvidence=review['lintEvidence'],
+    qualifications=review['qualifications'],ticketClosure=False,fullManualAssetPersistenceAcceptance=False,
+    next=['Atomic immutable event owner and prospective/final/restore validation','Funding and lifecycle callers','Range presentation and native editors'])
+js(EV/'f19-wealth01-strict-acceptance20.json',accept)
+
+paths=['features_progress.html','docs/FEATURE_PROGRESS.md','docs/RELEASE_GATES.md','docs/UX01_CLOSURE_GATES.md','docs/superpowers/plans/2026-10-29-wealth01-manual-valuations.md']
+before={p:(ROOT/p).read_bytes() for p in paths}
+raw=before[paths[0]].decode('utf-8')
+m=re.search(r'(<script[^>]*id="feature-data"[^>]*>)([\s\S]*?)(</script>)',raw);assert m
+old=json.loads(m[2]);new=copy.deepcopy(old)
+new['updatedAt']=datetime.now(timezone.utc).isoformat()
+new['working']='Development54 WEALTH-01 strict reader GREEN33 accepted; atomic persistence next'
+message=('Independent runtime review and Root readback accept all 33 unchanged Android tests on BUILD20, following complete BUILD19 RED with 21 passes and 12 genuine assertions. Only two production reader files changed; all grouped cases now complete. The production-only install and native run preserve the original full wallet, OS, UID and known database set, with all SDK clients completing naturally. BUILD20 has 73 fresh app JVM cases; core 224 remains reused with all 60 inputs unchanged. This accepts the strict reader boundary only. Immutable manual-event ownership, callers, range presentation and native editors remain unfinished; no ticket or release status changes.')
+new['current'].insert(0,message)
+refs=['docs/evidence/compact-native/'+p for p in ['f19-wealth01-strict-acceptance20.json','f19-green20-runtime-review01/adoption.json','f19-green20-root-readback01.json','f19-install20-root-readback01.json']]
+changed=[]
+for f in new['features']:
+    for t in f.get('tickets',[]):
+        if t['id']=='WEALTH-01':
+            for target in [t,t['steps'][0]]:
+                for p in refs:
+                    assert (ROOT/p).is_file()
+                    if p not in target['evidence']:target['evidence'].append(p)
+            changed.append(t['id'])
+assert changed==['WEALTH-01']
+assert new['current'][1:]==old['current']
+def tickets(d):return {t['id']:t for f in d['features'] for t in f.get('tickets',[])}
+ot,nt=tickets(old),tickets(new);assert len(ot)==len(nt)==155
+for k in ot:
+    if k!='WEALTH-01':assert ot[k]==nt[k],k
+    else:
+        check=copy.deepcopy(nt[k]);check['evidence']=ot[k]['evidence'];check['steps'][0]['evidence']=ot[k]['steps'][0]['evidence'];assert check==ot[k]
+for k in old:
+    if k not in ['updatedAt','working','current','features']:assert new[k]==old[k],k
+html=(raw[:m.start(2)]+'\n'+json.dumps(new,ensure_ascii=False,indent=2)+'\n'+raw[m.end(2):]).encode('utf-8')
+assert b'\r\r\n' not in html
+assert json.loads(re.search(rb'<script[^>]*id="feature-data"[^>]*>([\s\S]*?)</script>',html)[1])==new
+para=('\n\n30 October 2026, strict reader acceptance20: all33 unchanged Android cases\n'
+      'pass on BUILD20 after complete RED19 (21pass/12 genuine assertions).\n'
+      'Independent runtime review and Root rehash745 bindings; only two main\n'
+      'reader files differ. Production-only install and native execution preserve\n'
+      'full original wallet/OS/UID and known DB set, with natural client closure.\n'
+      'App73 JVM cases are fresh; core224 is reused with all60 inputs unchanged.\n'
+      'Lint analysis ran; report bytes remain0errors44warnings2hints. This accepts\n'
+      'strict journal/reference/FX/raw restore decoding only. Atomic manual-event\n'
+      'ownership, caller guards, range presentation and native editors remain\n'
+      'unfinished. All ticket and execution-step statuses remain unchanged.\n')
+candidates={paths[0]:html}
+for p in paths[1:]:
+    rel='../../evidence/compact-native/' if '/plans/' in p else 'evidence/compact-native/'
+    candidates[p]=before[p]+(para+'See [acceptance20]('+rel+'f19-wealth01-strict-acceptance20.json).\n').encode()
+pre=EV/'f19-progress54-preimages01';pre.mkdir(exist_ok=False);rows=[]
+for i,p in enumerate(paths):
+    assert (ROOT/p).read_bytes()==before[p]
+    put(pre/f'{i:02}.bin',before[p])
+    rows.append(dict(path=p,preimage=f'{pre.name}/{i:02}.bin',beforeSha256=sha(before[p]),afterSha256=sha(candidates[p])))
+for p in paths:
+    tmp=ROOT/(p+'.progress54.tmp');put(tmp,candidates[p]);os.replace(tmp,ROOT/p);assert (ROOT/p).read_bytes()==candidates[p]
+js(EV/'f19-progress54.json',dict(scope='Bounded native GREEN33 acceptance only; no status promotions',files=rows,changedTicketEvidenceOnly=changed,all155TicketAnd319StepStatusesUnchanged=True,allOther154TicketObjectsExact=True,originalNoteAndHistoryPreserved=True))
+print(json.dumps(dict(reviewInputsVerified=745,archivedFiles=len(files),acceptanceSha256=sha((EV/'f19-wealth01-strict-acceptance20.json').read_bytes()),working=new['working'])))

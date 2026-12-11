@@ -1,0 +1,140 @@
+--- tdd03/ManualAssetsPersistenceTest.kt
++++ tdd04/ManualAssetsPersistenceTest.kt
+@@ -35,7 +35,7 @@
+ import java.time.LocalDate
+ import java.util.UUID
+ 
+-/** PRIVATE SOURCE-ONLY CANDIDATE 03. AppManualAssets/applyManualAsset are absent in BUILD20. */
++/** PRIVATE SOURCE-ONLY CANDIDATE 04. AppManualAssets/applyManualAsset are absent in BUILD20. */
+ @RunWith(AndroidJUnit4::class)
+ class ManualAssetsPersistenceTest {
+     private val context=InstrumentationRegistry.getInstrumentation().targetContext
+@@ -115,6 +115,7 @@
+     }
+     private fun messages(failure:Throwable)=generateSequence(failure){it.cause}.joinToString(" "){it.message.orEmpty()}
+     private suspend fun refuses(h:ManualAssetHeader,r:ManualAssetRequest)=refusal { repo.applyManualAsset(h,r) }
++    private fun explicitNull(j:JSONObject,key:String)=assertTrue("Expected explicit JSON null for $key",j.has(key)&&j.isNull(key))
+ 
+     @Test fun g01ExactLifecycleAndKnownUnknownBasis()=runBlocking {
+         val h=header();val initial=create(h)
+@@ -135,6 +136,10 @@
+         val hp=JSONObject(ownedHeader.payload);val ep=JSONObject(ownedEvent.payload)
+         assertEquals(setOf("version","id","account","name","kind","currency","costBasisMinor","units","unitLabel"),hp.keys().asSequence().toSet())
+         assertEquals(setOf("version","asset","revision","request","journal"),ep.keys().asSequence().toSet())
++        val rp=ep.getJSONObject("request")
++        assertEquals(setOf("eventId","journalId","operationKey","expectedRevision","effectiveAt","recordedAt","evidenceId","action"),rp.keys().asSequence().toSet())
++        assertEquals(setOf("type","valueMinor"),rp.getJSONObject("action").keys().asSequence().toSet())
++        explicitNull(rp,"evidenceId")
+         assertEquals(1,hp.getInt("version"));assertEquals(h.id,hp.getString("id"));assertEquals(managed(h),hp.getString("account"))
+         assertEquals(100000L,hp.getLong("costBasisMinor"));assertEquals("2.5",hp.getString("units"))
+         assertEquals(1,ep.getInt("version"));assertEquals(h.id,ep.getString("asset"));assertEquals(1,ep.getInt("revision"))
+@@ -149,7 +154,11 @@
+         assertEquals(sale.journal!!.occurredAt,undo.journal!!.occurredAt)
+         assertEquals(sale.journal!!.postings.map { -it.signedMinor },undo.journal!!.postings.map { it.signedMinor })
+         assertEquals(120000L,undo.state.valueMinor);assertFalse(undo.state.disposed)
+-        val unknown=header(null);create(unknown,100)
++        val unknown=header(null).copy(units=null,unitLabel=null);create(unknown,100)
++        val unknownRow=repo.snapshot().docs("manualAsset").single { it.id=="manualAsset:${unknown.id}" }
++        val unknownPayload=JSONObject(unknownRow.payload)
++        for(field in listOf("costBasisMinor","units","unitLabel"))explicitNull(unknownPayload,field)
++        assertTrue("Nullable header decoder changed immutable facts",unknown==AppManualAssets.header(unknownRow))
+         val unknownSale=repo.applyManualAsset(unknown,request(ManualAssetAction.Dispose(99,bank),1,at.plusSeconds(172800)))
+         assertNull(unknownSale.state.disposal!!.costBasisMinor);assertNull(unknownSale.state.disposal!!.gainMinor)
+         assertTrue(repo.snapshot().entries.none { it.kind==EntryKind.INCOME })
+@@ -185,6 +194,18 @@
+         repo.applyManualAsset(h,request(ManualAssetAction.Void(3,"Correct zero sale"),3,sale.event.request.effectiveAt))
+         assertEquals(entryCount,repo.snapshot().entries.size)
+         assertEquals(4,repo.snapshot().docs("manualAssetEvent").size)
++        val zeroRow=repo.snapshot().docs("manualAssetEvent").single { it.id=="manualAssetEvent:${sale.event.request.eventId}" }
++        val zeroPayload=JSONObject(zeroRow.payload)
++        explicitNull(zeroPayload,"journal")
++        explicitNull(zeroPayload.getJSONObject("request"),"evidenceId")
++        val disposal=zeroPayload.getJSONObject("request").getJSONObject("action")
++        assertEquals(setOf("type","proceedsMinor","destinationAccountId","receiptConsent"),disposal.keys().asSequence().toSet())
++        explicitNull(disposal,"receiptConsent")
++        assertTrue("Event-only decoder changed immutable facts",sale.event==AppManualAssets.event(zeroRow))
++        val zeroBase=backup().toString()
++        repo.restoreJson(zeroBase.toByteArray(Charsets.UTF_8));AppManualAssets.validate(repo.snapshot())
++        restoreRefuses(zeroBase) { j->val row=eventDoc(j,sale.event);row.put("payload",JSONObject(row.getString("payload")).also { it.remove("journal") }.toString()) }
++        restoreRefuses(zeroBase) { j->val row=eventDoc(j,sale.event);val p=JSONObject(row.getString("payload"));p.getJSONObject("request").getJSONObject("action").remove("receiptConsent");row.put("payload",p.toString()) }
+         db.openHelper.writableDatabase.execSQL("CREATE TEMP TRIGGER wealth_metadata_fault AFTER INSERT ON documents WHEN NEW.kind='manualAssetEvent' BEGIN UPDATE documents SET payload='{}' WHERE kind='manualAsset'; END")
+         val next=header();val zero=request(ManualAssetAction.Create(0),0)
+         try { refuses(next,zero) }
+@@ -287,6 +308,20 @@
+         val consent=(result.event.request.action as ManualAssetAction.Dispose).receiptConsent!!
+         assertEquals(listOf(original.id,second.id).sorted(),consent.entries.map { it.id })
+         assertEquals("Reviewed both separate receipts",consent.reason)
++        val consentRow=repo.snapshot().docs("manualAssetEvent").single { it.id=="manualAssetEvent:${result.event.request.eventId}" }
++        val consentPayload=JSONObject(consentRow.payload).getJSONObject("request").getJSONObject("action").getJSONObject("receiptConsent")
++        assertEquals(setOf("entries","reason"),consentPayload.keys().asSequence().toSet())
++        assertTrue("Consent decoder changed reviewed facts",result.event==AppManualAssets.event(consentRow))
++        val consentBase=backup().toString()
++        repo.restoreJson(consentBase.toByteArray(Charsets.UTF_8));AppManualAssets.validate(repo.snapshot())
++        val consentMutations=listOf<(JSONObject)->Unit>(
++            { it.put("extra",true) },{ it.remove("entries") },{ it.remove("reason") },
++            { it.put("entries",true) },{ it.put("reason",true) })
++        for(mutate in consentMutations)restoreRefuses(consentBase) { j->
++            val row=eventDoc(j,result.event);val p=JSONObject(row.getString("payload"))
++            mutate(p.getJSONObject("request").getJSONObject("action").getJSONObject("receiptConsent"))
++            row.put("payload",p.toString())
++        }
+     }
+ 
+     @Test fun g13HistoricalConsentRetainsFactsAfterOriginalReceiptReversal()=runBlocking {
+@@ -313,18 +348,45 @@
+     }
+ 
+     @Test fun g15MalformedOwnedRestoreRefusesBeforeDestructiveClears()=runBlocking {
+-        val h=header();val first=create(h)
++        val h=header(null).copy(units=null,unitLabel=null);val first=create(h)
+         val estimate=repo.applyManualAsset(h,request(ManualAssetAction.Estimate(120000),1))
+         val undo=repo.applyManualAsset(h,request(ManualAssetAction.Void(2,"Synthetic correction"),2,estimate.event.request.effectiveAt))
+         val base=backup().toString()
+         repo.restoreJson(base.toByteArray(Charsets.UTF_8));AppManualAssets.validate(repo.snapshot())
+         val headerMutations=listOf<(JSONObject)->Unit>(
+-            { it.put("version",2) },{ it.put("version",1.5) },{ it.put("name",true) },{ it.put("account",bank) },
++            { it.put("version",2) },{ it.put("version",1.5) },{ it.put("version",4294967297L) },
++            { it.put("version","1") },{ it.put("name",true) },{ it.put("account",bank) },
+             { it.put("extra",true) },{ it.put("name"," Synthetic holding") },{ it.put("kind","UNKNOWN") },{ it.put("currency","GBP") },
+             { it.put("costBasisMinor","1") },{ it.put("costBasisMinor",-1) },{ it.put("units","0") },{ it.put("units","1e2") },
+             { it.put("units","1".repeat(31)) },{ it.put("units","0."+"0".repeat(20)+"1") },{ it.put("name","x".repeat(81)) },
+             { it.put("id","00000000-0000-4000-8000-00000000000A") })
+         for(mutate in headerMutations)restoreRefuses(base) { j->val row=headerDoc(j,h);row.put("payload",JSONObject(row.getString("payload")).also(mutate).toString()) }
++        for(field in listOf("version","id","account","name","kind","currency","costBasisMinor","units","unitLabel"))restoreRefuses(base) { j->
++            val row=headerDoc(j,h);row.put("payload",JSONObject(row.getString("payload")).also { it.remove(field) }.toString())
++        }
++        restoreRefuses(base) { j->val row=headerDoc(j,h);val p=JSONObject(row.getString("payload"));p.remove("units");p.remove("unitLabel");row.put("payload",p.toString()) }
++        for(field in listOf("version","asset","revision","request","journal"))restoreRefuses(base) { j->
++            val row=eventDoc(j,estimate.event);row.put("payload",JSONObject(row.getString("payload")).also { it.remove(field) }.toString())
++        }
++        for(field in listOf("eventId","journalId","operationKey","expectedRevision","effectiveAt","recordedAt","evidenceId","action"))restoreRefuses(base) { j->
++            val row=eventDoc(j,estimate.event);val p=JSONObject(row.getString("payload"));p.getJSONObject("request").remove(field);row.put("payload",p.toString())
++        }
++        for(field in listOf("type","valueMinor"))restoreRefuses(base) { j->
++            val row=eventDoc(j,estimate.event);val p=JSONObject(row.getString("payload"));p.getJSONObject("request").getJSONObject("action").remove(field);row.put("payload",p.toString())
++        }
++        for((field,value) in listOf("version" to 4294967297L,"revision" to 4294967298L,"version" to "1","revision" to "2","revision" to 2.5,"extra" to true))restoreRefuses(base) { j->
++            val row=eventDoc(j,estimate.event);row.put("payload",JSONObject(row.getString("payload")).put(field,value).toString())
++        }
++        for((field,value) in listOf("expectedRevision" to 4294967297L,"expectedRevision" to "1","effectiveAt" to estimate.event.request.effectiveAt.toEpochMilli().toString(),
++            "recordedAt" to estimate.event.request.recordedAt.toEpochMilli().toString(),"extra" to true))restoreRefuses(base) { j->
++            val row=eventDoc(j,estimate.event);val p=JSONObject(row.getString("payload"));p.getJSONObject("request").put(field,value);row.put("payload",p.toString())
++        }
++        for((field,value) in listOf("valueMinor" to "120000","valueMinor" to JSONObject.NULL,"type" to true,"extra" to true))restoreRefuses(base) { j->
++            val row=eventDoc(j,estimate.event);val p=JSONObject(row.getString("payload"));p.getJSONObject("request").getJSONObject("action").put(field,value);row.put("payload",p.toString())
++        }
++        for(value in listOf(4294967298L,"2",2.5))restoreRefuses(base) { j->
++            val row=eventDoc(j,undo.event);val p=JSONObject(row.getString("payload"));p.getJSONObject("request").getJSONObject("action").put("targetRevision",value);row.put("payload",p.toString())
++        }
+         restoreRefuses(base) { headerDoc(it,h).put("kind","unknown-owned-kind") }
+         restoreRefuses(base) { headerDoc(it,h).put("updatedAt",1.5) }
+         restoreRefuses(base) { headerDoc(it,h).put("updatedAt",first.event.request.recordedAt.toEpochMilli()+1) }
+@@ -416,7 +478,7 @@
+             val after=rows(target)
+             assertTrue("Portable restore changed account rows",before.accounts==after.accounts)
+             assertTrue("Portable restore changed raw entries or posting IDs",before.entries==after.entries)
+-            assertTrue("Portable restore changed document bytes or timestamps",before.documents==after.documents.filter { it.kind!="device" })
++            assertTrue("Portable restore changed document bytes or timestamps",before.documents==after.documents.filter { it.id!="device:restoreEpoch" })
+             assertEquals(1,after.documents.count { it.id=="device:restoreEpoch"&&it.kind=="device" })
+             assertEquals(120000L,target.snapshot().balance(managed(h)))
+             val prefix=ByteArray(16)

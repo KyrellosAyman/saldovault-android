@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "atUtc": "2026-10-29T15:46:21.940124+00:00",
+  "review": "Independent frozen host QUALITY02 source and isolated offline controls",
+  "verdict": "pass_frozen_host_source_quality",
+  "scopedSourceQualityApproved": true,
+  "executionApproved": false,
+  "nativeExecuted": false,
+  "controller": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-reader02.py",
+    "sha256": "53820d7d6266f70fe35543687e5384e5af536f2023fb9cd103b83eda3319968b",
+    "archiveBytesMatch": true
+  },
+  "spec": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader-controller-spec02.json",
+    "sha256": "1ff40962de433d5dbe601345ea178962cd29cc067d56af3403decd2269aad5f3",
+    "verdict": "pass_frozen_host_source_spec"
+  },
+  "preparationSha256": "d18ec5d2a4f9c66335cdf1116670c3e15f9ace323347a047d01ebc7d24ffb4d3",
+  "harness": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-reader02-quality-controls.py",
+    "sha256": "82420531a705154be5a1165eaa53183c12d9e2e7f823a182a92b2d2bdbf10118"
+  },
+  "checks": {
+    "pathSelftest": {
+      "acceptedLocations": 2,
+      "acceptedTransportForms": 6,
+      "rejectedLocations": 19
+    },
+    "extraPathNegatives": 15,
+    "profileRehash": {
+      "files": 302,
+      "producerSha256": "1a5fcd990339690e2d39e69cd86189147dc9d1c8b4a78073aa0e08ca2eef0f30",
+      "manifestSha256": "e571fbb4e626d7f7e55b65432f77ecff2babe6901bdc166bdfbb8d6d536d17be",
+      "sourcePinsSha256": "91a3274dc2583a326207d80935fa0feac4c3481648452472c4ba49ecf615d35c",
+      "negativeControls": 2
+    },
+    "exactRecovery": {
+      "osBeforeAfterEqual": true,
+      "walletSnapshotsExact": 2,
+      "originalFilesPreserved": 48
+    },
+    "discovery": {
+      "positiveLocations": 2,
+      "negativePathVersionHash": 3,
+      "finiteMockCalls": 38
+    },
+    "priorAdmission": {
+      "positivePrefixes": 2,
+      "negativeControls": 13
+    },
+    "producerSchema": {
+      "positives": 4,
+      "negatives": 32,
+      "nativeAcceptance": false
+    },
+    "isolation": {
+      "realSubprocessOrAdbCalls": 0,
+      "storeGlobalsFenced": [
+        "compact_statistics_pinned_helpers13.ev",
+        "f18_frozen_reader14.EV",
+        "quality_f18_reader02.EV"
+      ],
+      "allWritesGuardedUnderTemporaryDirectory": true
+    }
+  },
+  "sourceReview": {
+    "changedTopLevelNodes": [
+      "ARCHIVE",
+      "configure",
+      "discover",
+      "main",
+      "prior_admission",
+      "selftest"
+    ],
+    "addedFunctions": [
+      "path_selftest",
+      "talkback_apk_path"
+    ],
+    "allOtherFunctionAndAssignmentAstsUnchanged": true,
+    "removedTopLevelNodes": [],
+    "versionHashKeymapBuild07Source07PinsRetained": true,
+    "actualProducerUnchanged": true,
+    "freshReader02UuidAndPrior01And02Audits": true,
+    "failuresPreservedAndNoNativeKillAdded": true,
+    "failedReader01All48OriginalsRetained": true,
+    "wholeEvidenceSetQuietCheck": "Omitted to permit concurrent reviewer-owned receipts"
+  },
+  "findings": [],
+  "harnessCorrections": [
+    "Initial offline check compared preparation-listed wallet summary names to raw wallet bytes; inspected both representations, corrected to validate summary1/1 and compare the corresponding -wallet.json bytes. The failed check made no real command or evidence writes."
+  ],
+  "limits": [
+    "Source and isolated synthetic controls only; root owns actual serial run and acceptance.",
+    "Inherited full selftest and actual summarizer subprocess not run under pure-control scope.",
+    "No ADB, build, app source edits, Git, HTML, native input, acoustic output, phone, human or release acceptance."
+  ]
+}

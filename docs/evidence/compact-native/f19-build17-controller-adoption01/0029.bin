@@ -1,0 +1,53 @@
+{
+  "status": "NEEDS_CONTEXT",
+  "profileSealed": false,
+  "nativeReady": false,
+  "requiredRootInputs": [
+    "actual BUILD17 source manifest, build receipt and complete successful log",
+    "actual BUILD17 validation receipt, lint severities and successful host test evidence",
+    "actual BUILD17 preservation receipt and x86_64/arm64/test APK paths, hashes and sizes",
+    "actual BUILD16-pair preservation and installation/readback binding for old transition pair"
+  ],
+  "sourceContract": {
+    "count": 326,
+    "exactlyChanged": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+    "approvedPostimage": "f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77",
+    "originalPreimage": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+    "unchangedTest": "c8b5f2c647b79496e3712f74d1ac5b826eab6026dbf6288becf42b22752a3af9"
+  },
+  "oldPair": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main09-build15-apks01\\app-x86_64-debug.apk",
+      "bytes": 180758229,
+      "sha256": "cf7fa8aa074a2a6c71640641dff1942644e3a5c52ac983615955085577a2386c"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-wealth01-json-build16-apks01\\app-debug-androidTest.apk",
+      "bytes": 14847563,
+      "sha256": "aaa47f041a1d703655e7653d44d0c84482e790b85fbd83738ca34013f98a1aaf"
+    }
+  ],
+  "newPair": null,
+  "json12Order": [
+    "oversizedMoneyOnTheWireIsRejected",
+    "actualIntAndLongJsonValuesRemainSupported",
+    "wholeFloatingMoneyIsRejected",
+    "numericStringMoneyIsRejected",
+    "fractionalTimeIsRejected",
+    "integerMoneyAndTimeBoundariesRoundTripExactly",
+    "wholeFloatingTimeIsRejected",
+    "fractionalMoneyIsRejected",
+    "oversizedTimeOnTheWireIsRejected",
+    "booleanMoneyIsRejected",
+    "numericStringTimeIsRejected",
+    "booleanTimeIsRejected"
+  ],
+  "runtimeFunctionsUnchanged": "all operational custody/admission/writer/cleanup functions except version labels and profile17 dependency; JSON parser replaced with strict all-GREEN12",
+  "pendingQualification": [
+    "complete explicit actual BUILD17 source/APK contract in both controllers",
+    "real-main positives and new profile/source/APK failure branches with only external Popen virtual",
+    "independent SPEC then QUALITY bound to final controller/profile/checker versions"
+  ],
+  "realSDKCalls": 0,
+  "buildOrGitCommands": 0
+}

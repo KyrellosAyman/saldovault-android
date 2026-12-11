@@ -1,0 +1,72 @@
+import sys
+if sys.flags.optimize: raise SystemExit('Normal Python required')
+from pathlib import Path
+from datetime import datetime, timezone
+from copy import deepcopy
+from unittest.mock import patch
+import json, re, hashlib, subprocess, runpy, io, os
+from contextlib import redirect_stdout
+root=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev=root/'docs/evidence/compact-native';html=root/'features_progress.html'
+raw=html.read_bytes();sha=lambda b:hashlib.sha256(b).hexdigest()
+assert sha(raw)=='8616fb37ce568b13a209470542ca1725f458e887d30768b1dadb6554529914bd'
+pattern=rb'(<script type="application/json" id="feature-data">)(.*?)(</script>)'
+m=re.search(pattern,raw,re.S);assert m
+before=json.loads(m[2]);data=deepcopy(before)
+ticket=next(t for f in data['features'] for t in f['tickets'] if t['id']=='UX-F17')
+old=deepcopy(ticket)
+entry='UX-F17 integration17 is accepted in its bounded BUILD12 scope:239 fresh JVM cases, lint0errors/28warnings and20 clean native cases across16 invocations pass. Nine full raw wallet captures are byte-identical to the original;305 local/installed bindings, historical OS, three positive-main DB sets and78 complete inactivity originals verify. Independent source, controller and runtime reviews pass; six exports contain80 copied goal cases,16 history cells and1,128 original PNGs. Owner budget UI/reader/Maestro evidence remains separately bound; no combined replay of those flows is claimed. Historical extreme200% date/amount abutment remains explicit. Failed04 and its separate read-only recovery stay retained. UX-F17 and its added integration step close; UX-F19 baseline inventory is selected next, while recurring bills remains with its parallel owner. Study and independent release gates remain open.'
+data['updatedAt']=datetime.now(timezone.utc).isoformat()
+data['working']='Development25 F17 integrated; UX-F19 baseline inventory'
+data['currentTicket']='UX-F19'
+data['current'].insert(0,entry)
+refs=['docs/evidence/compact-native/f17-integration-acceptance17.json', 'docs/evidence/compact-native/f17-combined-runtime-review05.json', 'docs/evidence/compact-native/f17-combined05-root-after01/readback.json', 'docs/evidence/compact-native/f17-combined05-bc411eef-b3ad-428c-a3d0-c2bf55de1489/packet.json', 'docs/evidence/compact-native/f17-combined05-bc411eef-b3ad-428c-a3d0-c2bf55de1489/environment-restored.json', 'docs/evidence/compact-native/f17-runtime12-retry05-after02/observation.json']
+for ref in refs: assert (root/ref).is_file()
+for ref in refs:
+    if ref not in ticket['evidence']:ticket['evidence'].append(ref)
+for step in ticket['steps'][3:]:
+    for ref in refs:
+        if ref not in step['evidence']:step['evidence'].append(ref)
+assert ticket['status']=='active' and [s['status'] for s in ticket['steps']]==['verified','verified','verified','active']
+ticket['status']='verified';ticket['steps'][3]['status']='verified'
+ticket['note']+=' Root integration17 passes the reviewed BUILD12 minimum:239 fresh JVM,20 native cases,9 exact full wallets,305 bindings and original OS. Owner UI/reader/Maestro scopes remain historical; current isolated budget and copied goal/history scope, retained extreme200% date abutment, failed04 and external gates are explicit in integration-acceptance17.'
+assert ticket['steps'][:3]==old['steps'][:3] and all(s['status']=='verified' for s in ticket['steps'])
+next_ticket=next(t for f in data['features'] for t in f['tickets'] if t['id']=='UX-F19')
+old_next=deepcopy(next_ticket)
+assert next_ticket['status']=='queued' and all(s['status']=='queued' for s in next_ticket['steps'])
+next_ticket['status']='active';next_ticket['steps'][0]['status']='active'
+other=lambda d:[t for f in d['features'] for t in f['tickets'] if t['id'] not in {'UX-F17','UX-F19'}]
+assert other(before)==other(data) and len(other(data))==153
+candidate=raw[:m.start(2)]+('\n'+json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode()+raw[m.end(2):]
+n=re.search(pattern,candidate,re.S)
+assert candidate[:n.start(2)]==raw[:m.start(2)] and candidate[n.end(2):]==raw[m.end(2):]
+assert b'\r\r\n' not in candidate
+namespace=runpy.run_path(str(root/'scripts/check_feature_progress.py'))
+original_read=Path.read_text
+def validate(content):
+    out=io.StringIO()
+    def read(path,*args,**kwargs):
+        return content.decode('utf-8') if path==html else original_read(path,*args,**kwargs)
+    with patch.object(Path,'read_text',read),redirect_stdout(out):namespace['check']()
+    js=(root/'scripts/check_feature_progress.mjs').read_text(encoding='utf-8')
+    js=js.replace("readFileSync(new URL('../features_progress.html', import.meta.url), 'utf8')",json.dumps(content.decode('utf-8')))
+    result=subprocess.run(['node','--input-type=module'],input=js.encode(),capture_output=True,check=True,timeout=40,cwd=root)
+    return {'python':out.getvalue(),'node':result.stdout.decode()}
+checks={'before':validate(raw),'candidate':validate(candidate)}
+receipt={'atUtc':data['updatedAt'],'state':'validated_before_atomic_write','beforeHtmlSha256':sha(raw),'candidateHtmlSha256':sha(candidate),
+ 'before':{k:before[k] for k in ['updatedAt','working','current']},'beforeTicket':old,'newCurrentEntry':entry,
+ 'other153TicketObjectsExact':True,'outerHtmlBytesPreserved':True,'stepStatesUnchanged':False,'ownerF17First3StepsExact':True,'beforeNextTicket':old_next,'addedReferences':refs,'validation':checks}
+def exclusive(path,bytes_):
+    with path.open('xb') as f:f.write(bytes_);f.flush();os.fsync(f.fileno())
+    assert path.read_bytes()==bytes_
+exclusive(ev/'f17-tracker-close17-before.html',raw)
+receiptpath=ev/'f17-tracker-close17.json'
+exclusive(receiptpath,(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n').encode())
+temporary=html.with_name('features_progress.f17-close17.tmp')
+exclusive(temporary,candidate)
+assert html.read_bytes()==raw
+os.replace(temporary,html);assert html.read_bytes()==candidate
+after=validate(html.read_bytes())
+completion={'afterHtmlSha256':sha(html.read_bytes()),'atomicReplace':True,'exactSavedReadback':True,'validationAfter':after}
+exclusive(ev/'f17-tracker-close17-readback.json',(json.dumps(completion,indent=2)+'\n').encode())
+print(json.dumps({'tracker':'updated','htmlSha256':sha(candidate),'otherTicketsPreserved':153,'validators':'both pass'}))

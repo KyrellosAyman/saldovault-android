@@ -1,0 +1,52 @@
+"""BUILD19 successor of accepted BUILD18; no Root writes or external processes."""
+from pathlib import Path
+import ast
+import hashlib
+import json
+
+HOME=Path(__file__).parent
+ART=HOME.parent
+OLD=ART/'wealth01-build18-controls01'
+V06=ART/'wealth01-restore-types-tdd06'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def save(path,raw):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open('xb') as stream:stream.write(raw if isinstance(raw,bytes) else raw.encode())
+
+assert sha((V06/'freeze06.json').read_bytes())=='a29a6ee1908f9929513b0b9c0abec43c34dbc1105683d94b2985f9865f134011'
+assert sha((V06/'RestoreJsonStrictTypesTest.kt').read_bytes())=='e8c997ee69c46025fd0d08e74761b41113f360fec4181bfdfb5614fdb51fac5f'
+pins={'install-controller18-sealed01.py':'53b79b96f69e7e0d88ab4cdf4d1186d0894ffe1061abc682b780b284824ee24a',
+    'json-controller18-sealed01.py':'c06cbe4dffa2ac8e6f89c1d0244a0e597c7e23f4874a3c35b49b6cac98d08b95',
+    'profile18-sealed01.json':'d202d854c7326235e9e32c0688c36f20638c03fad1bebc84923c35b870cc5e08'}
+for name,digest in pins.items():
+    raw=(OLD/name).read_bytes();assert sha(raw)==digest
+    save(HOME/'preimages'/name,raw)
+for source in (OLD/'preimages').rglob('*'):
+    if source.is_file():save(HOME/'preimages'/source.relative_to(OLD/'preimages'),source.read_bytes())
+save(HOME/'preimages/freeze06.json',(V06/'freeze06.json').read_bytes())
+for kind in ('install','json'):
+    text=(OLD/(kind+'-controller18-sealed01.py')).read_text()
+    text=text.replace('PROFILE_SHA = \'d202d854c7326235e9e32c0688c36f20638c03fad1bebc84923c35b870cc5e08\'', 'PROFILE_SHA = None')
+    text=text.replace("PROFILE = HOME / 'profile18-sealed01.json'", "PROFILE = HOME / 'profile19.json'")
+    text=text.replace("BASELINE_PROFILE_SHA = '13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87'", "BASELINE_PROFILE_SHA = 'd202d854c7326235e9e32c0688c36f20638c03fad1bebc84923c35b870cc5e08'")
+    text=text.replace('preimages/profile17-04.json','preimages/profile18-sealed01.json')
+    text=text.replace('BUILD18','BUILD19').replace('wealth01-build18-v1','wealth01-build19-v1')
+    text=text.replace('profile18_data','profile19_data').replace('def profile18(', 'def profile19(').replace('pins = profile18();','pins = profile19();').replace('    profile18()\n','    profile19()\n')
+    for part in ('source-pins','tests-adoption','build','build-validation','apk-preservation'):
+        text=text.replace('f19-wealth01-strict-'+part+'18.', 'f19-wealth01-strict-'+part+'19.')
+    text=text.replace("before = c.file_map(load('f19-wealth01-json-source-pins17.json'), 326)", "before = c.file_map(load('f19-wealth01-strict-source-pins18.json'), 328)")
+    text=text.replace('badb5b6fa8dcd237e6270b777c7d8cbd63f7ad7e4f0181cf64e7d2bc57cfcdfd','e8c997ee69c46025fd0d08e74761b41113f360fec4181bfdfb5614fdb51fac5f')
+    text=text.replace("delta = {'app/src/androidTest/java/com/saldovault/app/' + name: value for name, value in test_hashes.items()}", "test_files = {'app/src/androidTest/java/com/saldovault/app/' + name: value for name, value in test_hashes.items()}\n    delta = {name: value for name, value in test_files.items() if name.endswith('/RestoreJsonStrictTypesTest.kt')}\n    assert {name: sources[name] for name in test_files} == test_files")
+    text=text.replace('sourceDeltaFrom17','sourceDeltaFrom18')
+    text=text.replace("assert source['baseSourcePinsSha256'] == '37ead32e0d0e6c140c934a6caca61f288f5c5a728084ee1d56a4e80f421ea98c'", "assert source['baseSourcePinsSha256'] == '77f50a33dadd5dc3754cbdaca4716b90f407f4f6854f81aaf1725ac716920555'")
+    text=text.replace('b6cae361fbed288ecad06c6eabc29dd22f959ac63d23a1d9e7b35c42d1f3d6c5','a29a6ee1908f9929513b0b9c0abec43c34dbc1105683d94b2985f9865f134011')
+    text=text.replace("for row in adoption['files']} == delta", "for row in adoption['files']} == test_files")
+    text=text.replace('freshExecutedIn18','freshExecutedIn19').replace('New18 test APK','New19 test APK')
+    text=text.replace('wealth01-install18-','wealth01-install19-').replace('wealth01-strict18-','wealth01-strict19-').replace("'profile18.json'","'profile19.json'")
+    text=text.replace('production17/test17 -> production17/test18','production17/test18 -> production17/test19')
+    if kind=='json':
+        text=text.replace("assert message.startswith('java.lang.AssertionError: Rejected restore changed rows or timestamps expected:<') and ' but was:<' in message", "assert message == 'java.lang.AssertionError: Rejected restore changed rows or timestamps'")
+    ast.parse(text)
+    save(HOME/(kind+'-controller19-candidate01.py'),text)
+print('Prepared unsealed BUILD19 successor, frozen v06 only, no native/SDK/Root writes')

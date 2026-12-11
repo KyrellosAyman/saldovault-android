@@ -1,0 +1,80 @@
+"""Seal exact actual BUILD20 production-only transition; never dispatch SDK/native calls."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import ast
+import hashlib
+import importlib.util
+import json
+import subprocess
+
+HOME=Path(__file__).parent
+ROOT=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV=ROOT/'docs/evidence/compact-native'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def save(path,raw):
+    with path.open('xb') as stream:stream.write(raw if isinstance(raw,bytes) else raw.encode())
+
+def main():
+    baseline_raw=(HOME/'preimages/profile19-sealed01.json').read_bytes()
+    assert sha(baseline_raw)=='1f8f6fad1cd15c24711c42bba2a9fae4bdb46975b12a8b71a48f7e4cb6bd4fff'
+    baseline=json.loads(baseline_raw)
+    expected={'f19-wealth01-strict-source-pins20.json':'1f364d8bfde6dece232a65659cd8be6688da6812dade5b2b47b3db34839bfcf0',
+        'f19-wealth01-strict-build-validation20.json':'b63a7e29e82b81fc230e87dd0b4af064a88d07584d9a1788e81b1379cf8a010c',
+        'f19-wealth01-strict-build20.log':'4600c23921909154aa33771b0b2895bc94e6a0ff0e9ea4e21205df90dc10fc53',
+        'f19-strict-boundary-fix-adoption20.json':'5a65286fa3991ea2a7eb774cc4854380834ccf8c5bab3b677a5b235c2a5024cc',
+        'f19-wealth01-strict-baseline-acceptance19.json':'8f223e85568a72b2b4b65d2529ea7c9bbd3531c6d782f7321a562ca6b2dbdc63',
+        'f19-strict19-baseline-root-readback01.json':'f3b1df53031c4b4c25bcefdfd499c1a7b77d25523e19426bdcb9c86ef64fea85',
+        'f19-install19-root-readback01.json':'99990ed264387d61d38121445015ed51bec5141ec5abd8a261f5e20e0a134825'}
+    for name,digest in expected.items():assert sha((EV/name).read_bytes())==digest,name
+    names=[*expected,'f19-wealth01-strict-build20.json','f19-wealth01-strict-apk-preservation20.json']
+    validation=json.loads((EV/'f19-wealth01-strict-build-validation20.json').read_bytes())
+    new=[]
+    for source in ('app/build/outputs/apk/debug/app-x86_64-debug.apk','app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'):
+        row=next(row for row in validation['apks'] if row['source']==source)
+        new.append(dict(path=row['preserved'],bytes=row['bytes'],sha256=row['sha256']))
+    assert new[0]['sha256']=='b93b95ed471fe2c169e6aed560fd4c023e2cbfb7c7cac81720c6c3335593dd31'
+    assert (new[1]['sha256'],new[1]['bytes'])==('a33c987fa30b57410341a71ae0fe69b7ad89f956d4aa59b67d972b9e8e635316',14892651)
+    p={**baseline,'version':'wealth01-build20-v1','metadata':list(baseline['metadata']),'pairs':dict(old=baseline['pairs']['new'],new=new)}
+    for name in names:
+        raw=(EV/name).read_bytes();p['metadata'].append(dict(path='docs/evidence/compact-native/'+name,bytes=len(raw),sha256=sha(raw)))
+    for row in validation['jvmReports']+validation['lintReports']:
+        raw=(ROOT/row['path']).read_bytes();assert sha(raw)==row['sha256']
+        p['metadata'].append(dict(path=row['path'],bytes=len(raw),sha256=sha(raw)))
+    adoption=json.loads((EV/'f19-strict-boundary-fix-adoption20.json').read_bytes())
+    for row in adoption['archived']:
+        raw=(EV/row['preserved']).read_bytes();assert len(raw)==row['bytes'] and sha(raw)==row['sha256']
+        p['metadata'].append(dict(path='docs/evidence/compact-native/'+row['preserved'],bytes=len(raw),sha256=sha(raw)))
+    raw=(json.dumps(p,indent=2)+'\n').encode()
+    inspection=HOME/'profile20-inspection01.json';save(inspection,raw)
+    with ExitStack() as guard:
+        def deny(*a,**k):raise AssertionError('SDK/native subprocess forbidden during actual profile validation')
+        for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):guard.enter_context(patch.object(subprocess,name,side_effect=deny))
+        for kind in ('install','json'):
+            candidate=HOME/(kind+'-controller20-candidate01.py')
+            spec=importlib.util.spec_from_file_location('actual20_'+kind,candidate)
+            m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+            m.PROFILE=inspection;m.PROFILE_SHA=sha(raw)
+            assert m.profile20_data()==p
+            if kind=='json':assert len(m.profile20()['files'])==330
+    profile=HOME/'profile20-sealed01.json';save(profile,raw)
+    controllers=[]
+    for kind in ('install','json'):
+        candidate=HOME/(kind+'-controller20-candidate01.py')
+        text=candidate.read_text();assert text.count('PROFILE_SHA = None')==1
+        text=text.replace('PROFILE_SHA = None','PROFILE_SHA = '+repr(sha(raw))).replace("PROFILE = HOME / 'profile20.json'", "PROFILE = HOME / 'profile20-sealed01.json'")
+        ast.parse(text)
+        destination=HOME/(kind+'-controller20-sealed01.py');save(destination,text)
+        controllers.append(dict(path=str(destination),bytes=destination.stat().st_size,sha256=sha(destination.read_bytes())))
+    report=dict(status='SEALED_ACTUAL_ROOT_BUILD20_PROFILE_VALIDATED_NO_NATIVE_DISPATCH',
+        profile=dict(path=str(profile),bytes=len(raw),sha256=sha(raw)),controllers=controllers,pairs=p['pairs'],
+        sourceFiles=328,pairedBindings=330,changedProductionFiles=2,productionOnlyInstallIndex=0,testReinstallAllowed=False,
+        freshAppJVMTests=73,core224ReusedNotFresh=True,rootWrites=0,sdkCalls=0,nativeExecuted=False)
+    destination=HOME/'actual-closure20-01.json';save(destination,json.dumps(report,indent=2)+'\n')
+    print(json.dumps(report,indent=2))
+
+if __name__=='__main__':main()

@@ -1,0 +1,62 @@
+"""Seal preparation evidence only, with BUILD17 native/profile qualification explicitly pending."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+import ast
+import hashlib
+import json
+import subprocess
+
+HOME = Path(__file__).parent
+
+
+def digest(raw): return hashlib.sha256(raw).hexdigest()
+
+
+def put(name, raw):
+    path = HOME / name
+    assert path.resolve().is_relative_to(HOME.resolve())
+    with path.open('xb') as stream: stream.write(raw)
+    assert path.read_bytes() == raw
+
+
+contract = (HOME / 'profile17-contract-draft01.py').read_text()
+old = "    assert p['freshAppJvm73Validated'] is True"
+assert contract.count(old) == 1
+contract = contract.replace(old, "    raise RuntimeError('NEEDS_CONTEXT: bind actual BUILD17 JVM report receipt schema before enabling this contract')")
+put('profile17-contract-draft02.py', contract.encode())
+checks = []
+for name in ('install-controller17-draft02.py', 'json-controller17-draft01.py', 'selfcheck-preparation01.py', 'profile17-contract-draft02.py'):
+    ast.parse((HOME / name).read_bytes())
+    checks.append(dict(file=name, syntax='pass'))
+for name in ('install-controller17-draft02.py', 'json-controller17-draft01.py', 'selfcheck-preparation01.py'):
+    process = subprocess.run([sys.executable, '-B', '-O', str(HOME / name), '--help'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
+    assert process.returncode == 1 and process.stdout == b'' and process.stderr.strip() == b'QA assertions require normal Python'
+    checks.append(dict(file=name, optimizedRefusal='pass', returncode=process.returncode))
+preparation = json.loads((HOME / 'preparation-check01.json').read_bytes())
+source = json.loads((HOME / 'source-delta-prefix-check02.json').read_bytes())
+assert len(preparation['passedChecks']) == 28 and len(source['prefixGuardRefusals']) == 4
+for row in json.loads((HOME / 'preimage-manifest01.json').read_bytes()):
+    raw = Path(row['path']).read_bytes()
+    assert len(raw) == row['bytes'] and digest(raw) == row['sha256']
+    assert Path(row['source']).read_bytes() == raw
+files = [dict(path=path.relative_to(HOME).as_posix(), bytes=path.stat().st_size, sha256=digest(path.read_bytes())) for path in sorted(HOME.rglob('*')) if path.is_file()]
+report = dict(status='NEEDS_CONTEXT', scope='private preparation only', profileSealed=False, nativeReady=False,
+    realSDKCalls=0, rootWrites=0, GitCommands=0, buildCommands=0,
+    candidates=dict(installer='install-controller17-draft02.py', json='json-controller17-draft01.py', contract='profile17-contract-draft02.py'),
+    verified=dict(snapshotPreimages=31, targetPreparationChecks=28, exactCurrentSourceBindings=326,
+        oneFileApprovedDelta=source['exactOneFileDelta'], staleDbPrefixesRefused=source['prefixGuardRefusals'], syntaxAndOptimizedChecks=checks),
+    runtimeReuse=dict(installer='13 operational functions AST-identical in draft01 except version/profile dependency; draft02 additionally adds existing JSON prefix assertion to databases()',
+        json='9 operational functions AST-identical except version/profile dependency; strict_red replaced by exact strict_green',
+        carriedEvidence='Exact frozen SPEC/QUALITY/controllers/checkers/helpers preserved; old 38/60 matrices were not rerun or relabelled fresh'),
+    parserFixture='adapted synthetic GREEN12, using actual RED12 identities/order/start fields and actual wallet GREEN pass fields/dot stream/terminal; not native execution or simulated org.json',
+    requiredRootInputs=['completed actual BUILD17 build receipt and complete immutable successful log',
+        'actual BUILD17 validation receipt with fresh app73 report fields, reused core224 attribution and lint reports',
+        'preserved actual BUILD17 x86_64/arm64/test APK rows with bytes and SHA256 plus preservation receipt'],
+    remaining=['bind exact actual receipt schemas/hashes and remove fail-closed draft placeholders in a new candidate version',
+        'qualify explicit17 profile, exact one-file/source/APK failures, successful installer17 old/new actual mains and JSON17 actual main with real temporary writers and virtual external I/O',
+        'include installer actual-main stale-prefix negative, partial-install exact-primary guard, full pending/unknown-client fence and final clients refresh',
+        'independent SPEC then QUALITY on final exact controller/profile/checker artifacts before Root SDK dispatch'],
+    files=files)
+put('preparation-report01.json', (json.dumps(report, indent=2)+'\n').encode())
+print(json.dumps(dict(status=report['status'], report=str(HOME / 'preparation-report01.json'), sha256=digest((HOME / 'preparation-report01.json').read_bytes()), files=len(files))))

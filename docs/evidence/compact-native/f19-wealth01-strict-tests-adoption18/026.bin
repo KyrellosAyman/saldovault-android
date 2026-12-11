@@ -1,0 +1,21 @@
+# WEALTH-01 field typing test correction 04
+
+Status: PRIVATE, UNCOMPILED, UNEXECUTED, TEST-ONLY. This supersedes v03 for future adoption while preserving every v03 and earlier published byte. No production/Root source, dependency, schema, SDK, build, Git or progress edits were made.
+
+SPEC01 found that the v03 oversized FX assertion included JSONObject(wire). An exception from that constructor could have counted as a decoder refusal. Root identified the same gap in the current c8b5 existing12 money/time wire assertions, and SPEC also identified entry().put(...) inside rejectsTime's expected-refusal block. The predecessor report03 claim that only the target FX decoder read was inside assertThrows was therefore too broad. That report remains frozen; this report records the correction rather than rewriting it.
+
+Changes are limited to moving three JSONObject(wire) constructions and the rejectsTime fixture construction outside their assertThrows blocks. Only JsonCodec.readEntry(preparedObject) or JsonCodec.readFx(preparedObject) remains in every expected-refusal assertion. This closes a test oracle gap without adding cases, changing values or changing the expected exception class.
+
+The bundle contains three classes and31 unchanged test method identities:
+
+- JsonCodecStrictTypesTest: corrected existing12, preserving its exact c8b5 preimage. Both oversized signs and all integer/type/boundary controls remain unchanged; only construction boundaries move.
+- RestoreJsonStrictTypesTest: byte-identical to v03,11 methods. Its existing UUID-owned SQLCipher setup/cleanup, raw row/posting ID/document timestamp/fingerprint assertions, mutation checks and decimal FX writer control remain unchanged.
+- JsonCodecReferencesAndFxTest: corrected v03 FX8. Near-MAX valid neighboring timestamps, Long.MAX counterpart and writer roundtrip preflights, mutation/readback/neighbor checks, optional reference controls and read-only/no-context scope remain unchanged.
+
+No owning ManualAssetsPersistenceTest is included. All tested APIs already exist in current f101 source. The next native selection is the corrected12 plus the new19. Against current inspected source, the predicted result is21 passes and10 reached assertion failures, but this is not an execution result. Later loop fields and both overflow signs require the actual complete passing run before being credited.
+
+The previous native RED/GREEN12 receipts retain their original c8b5 source identity and historical scope; they are not rewritten or relabelled as runs of this corrected source. Root must compile/admit/run the exact reviewed successor under current source/APK/full-wallet/OS/DB/client guards. This worker does not claim a new native result or complete field typing/ownership acceptance.
+
+Static verification checks exact inverse deltas to the copied predecessors, unchanged Restore11 bytes, all31 method identities, all9 assertThrows lexical sites containing only the target decoder call, unchanged Root preimage hashes, prior v03 candidate/report/manifest hashes and new artifact readback/hashes. Raw predecessor copies are retained under preimages. No compiler, JSON mock or JVM stub was executed.
+
+Skipped: compilation, native execution and production fixes. Risk: compilation/runtime and UUID cleanup remain unverified for this successor until Root runs it.

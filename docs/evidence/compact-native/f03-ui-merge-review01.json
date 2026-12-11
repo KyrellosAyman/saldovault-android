@@ -1,0 +1,215 @@
+{
+  "kind": "Resolved Ui/Reports/F15 bounded source review only",
+  "recordedAtUtc": "2026-10-28T22:25:59.393316+00:00",
+  "rootRevision": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+  "incomingRevision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+  "files": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+      "bytes": 58049,
+      "markersAbsent": true,
+      "duplicateImportsAbsent": true,
+      "delimiters": {
+        "passed": true,
+        "matchedDelimiterCharacters": 3076,
+        "qualification": "Lexical scan with nested comments, strings, chars and string interpolation, not Kotlin compilation."
+      }
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+      "sha256": "a524064efa024e90bd5dfc483ebc313c4de2931799bfc48dd70848ab60398421",
+      "bytes": 13541,
+      "markersAbsent": true,
+      "duplicateImportsAbsent": true,
+      "delimiters": {
+        "passed": true,
+        "matchedDelimiterCharacters": 746,
+        "qualification": "Lexical scan with nested comments, strings, chars and string interpolation, not Kotlin compilation."
+      }
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F15NativeBaselinePhase.kt",
+      "sha256": "808fef1f56657215da912dcefd1219cb9b69dbd166861079f0ca848b0365120b",
+      "bytes": 31440,
+      "markersAbsent": true,
+      "duplicateImportsAbsent": true,
+      "delimiters": {
+        "passed": true,
+        "matchedDelimiterCharacters": 1686,
+        "qualification": "Lexical scan with nested comments, strings, chars and string interpolation, not Kotlin compilation."
+      }
+    }
+  ],
+  "findings": [],
+  "preservationChecks": {
+    "privacySecureTiming": true,
+    "privacyProviderImmediateToggle": true,
+    "routeAndEditorPrivacy": true,
+    "pageHolderAndMore": true,
+    "filtersAndWealth": true,
+    "savedMonthDay": true,
+    "headingsAdaptivePeriodsCalendar": true,
+    "fastCapturePosition": true,
+    "monthlyPrivacyAndActualChartBackground": true,
+    "ratePrecision": true,
+    "singleChecked": true,
+    "conditionalPrimaryCredit": true,
+    "busy48dpSharedRefresh": true,
+    "offlineLifecycle": true,
+    "reportsRootFilters": true,
+    "reportsIncomingRoleAndChart": true,
+    "f15Checked50": true,
+    "f15StrictAdmissionRawGuard": true
+  },
+  "singleHelperDefinitionCounts": {
+    "Choice": 1,
+    "Editor": 1,
+    "VaultDialog": 1,
+    "DialogHeading": 1,
+    "fxOffline": 1,
+    "RatesPage": 1,
+    "TransactionPage": 1,
+    "Field": 1
+  },
+  "sharedBodiesIdenticalToIncoming": {
+    "Choice": true,
+    "Editor": true,
+    "VaultDialog": true,
+    "DialogHeading": true,
+    "fxOffline": true
+  },
+  "sevenUiHunks": [
+    {
+      "index": 0,
+      "result": "Root page state holder and hidden-amount provider combined with incoming More return/scroll state."
+    },
+    {
+      "index": 1,
+      "result": "Root immediate privacy toolbar combined with More-aware navigation."
+    },
+    {
+      "index": 2,
+      "result": "Root gated SaveableStateProvider route switch plus MorePage return key."
+    },
+    {
+      "index": 3,
+      "result": "Root saved month/arrows plus heading semantics."
+    },
+    {
+      "index": 4,
+      "result": "Balanced adaptive-period container precedes root filtered period flow."
+    },
+    {
+      "index": 5,
+      "result": "Actual chart background and test tag preserve displayMoney boundary."
+    },
+    {
+      "index": 6,
+      "result": "Precise unit rates, single Checked timestamp, offline and shared refresh/error behavior preserve conditional attribution and explicit48dp."
+    }
+  ],
+  "additionalReview": "Reports retains root saveable filter expansion/selection and active-scope accessibility description; incoming category checkbox roles and chart actual-background contrast are integrated. Privacy gating belongs in Ui. F15 test changes are the truthful Checked label and independent exact50 rate strings; strict paint/native-window/raw09d guards remain. Existing capture autofocus is in Editors and was verified in the separate passive audit.",
+  "harnessHistory": {
+    "parentReportedPrewriteRefusal": "First resolver incorrectly required LocalAmountsHidden inside ReportsPage, although route privacy gating is in Ui. The assertion refused before any write; parent corrected it to actual report filter guards. This is harness-only, not a product defect.",
+    "currentHelper": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f03-resolve-ui01.py",
+      "sha256": "e112d80bc344934e50e7b509f13ba00d38dda5e7f82ef299ca02dc22fbeb0a35",
+      "sevenBlockGuardAndAllCandidateValidationBeforeWrites": true
+    },
+    "independentLimit": "Corrected helper source/order inspected only. The earlier invocation and no-write outcome were parent-reported, not replayed. Reviewer receipt also refused before writing on a textual operand-order check; actual if(amountsHidden&&editor!=null) was inspected and the spelling check corrected without a source change."
+  },
+  "anchors": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 127,
+      "text": "    DisposableEffect(state.setting(\"privacyScreen\",\"true\"),amountsHidden) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 135,
+      "text": "    val pages=rememberSaveableStateHolder()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 142,
+      "text": "    CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalAmountsHidden provides amountsHidden,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 165,
+      "text": "                        \"more\"->MorePage(moreReturn) { moreReturn=it;route=it }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 188,
+      "text": "            if(amountsHidden&&editor!=null)AmountPrivacyDialog({model.setting(\"hideAmounts\",\"false\")},{editor=null})else when(editor) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 372,
+      "text": "    val shown=scope?.let { RecordsSelection.select(s.entries,s::tags,month,zone,it,tag,search,if(period==\"calendar\")selectedDay else null,displayNote={entry->entryDisplayNote(entry,ar)}) }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 377,
+      "text": "        Text(month.format(DateTimeFormatter.ofPattern(\"LLLL yyyy\",java.util.Locale.forLanguageTag(if(LocalArabic.current)\"ar\"else\"en\"))),style=MaterialTheme.typography.titleLarge,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag(\"records-month\").semantics { heading() })"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 382,
+      "text": "    val minimumPeriodWidth=with(LocalDensity.current) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 386,
+      "text": "    val columns=minOf(if(LocalDensity.current.fontScale>1.2f)3 else 5,(maxWidth/minimumPeriodWidth).toInt().coerceAtLeast(1))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 396,
+      "text": "    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick=onCapture){Text(tr(\"Quick entry\",\"إدخال سريع\"))};OutlinedButton(onClick=onVoice){Text(tr(\"Speak\",\"تحدث\"))}}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 398,
+      "text": "    if(scope!=null)SurfaceCard {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 510,
+      "text": "    data.forEach { (c,n)->SurfaceCard{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(8.dp)){CategoryIcon(c,s);Text(categoryName(c,ar),modifier=Modifier.weight(1f))};Text(displayMoney(n,main))};LinearProgressIndicator(progress={if(sum>0)(n.toFloat()/sum).coerceIn(0f,1f)else 0f},modifier=Modifier.fillMaxWidth());if(n>0&&sum>0)Caption(\"${BigDecimal.valueO"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 519,
+      "text": "            val rate=q.perUsd.getValue(main).divide(q.perUsd.getValue(c),8,RoundingMode.HALF_EVEN)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 524,
+      "text": "        Caption(tr(\"Checked: \",\"آخر تحقق: \")+displayDateTime(q.fetchedAt,s.homeZone(),LocalArabic.current))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 527,
+      "text": "        if(q.provider==\"ExchangeRate-API\")Caption(\"Rates By Exchange Rate API · exchangerate-api.com\")"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 530,
+      "text": "    Button(onClick={model.execute(failureMessage={error,ar->fxRefreshFailureMessage(error,ar,s.homeZone())}) { refreshFx(model.repo) }},modifier=Modifier.heightIn(min=48.dp),enabled=!LocalBusy.current,colors=readableButtonColors()){Text(tr(\"Refresh rates\",\"تحديث الأسعار\"))};Caption(tr(\"Automatic daily reference rates. Your bank may use a different rate and fees.\",\"أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة.\"))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 532,
+      "text": "@Composable private fun fxOffline():Boolean {"
+    }
+  ],
+  "limits": [
+    "No source edit, stage, commit, build or device action by reviewer. Only requested review artifacts written.",
+    "Balanced lexical delimiters are not a Kotlin parser/compile result. Runtime geometry, focus, colour and financial preservation still need the combined qualification.",
+    "Reader/controller/CategoryJourneyTest source reviews remain separately owned.",
+    "Historical Saved/50.00 evidence retains its original producer scope."
+  ]
+}

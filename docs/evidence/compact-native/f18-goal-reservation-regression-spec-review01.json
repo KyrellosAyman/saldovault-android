@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "ticket": "UX-F18",
+  "at": "2026-10-29T13:31:30.281234+00:00",
+  "review": "independent source specification review of copied aggregate goal reservation regression01",
+  "verdict": "approved_source_contract_native_red_and_green_pending",
+  "scope": {
+    "independentReview": true,
+    "sourceOnly": true,
+    "candidateEdited": false,
+    "productionChanges": false,
+    "frozenSourceChanges": false,
+    "existingEvidenceChanges": false,
+    "databaseWrites": false,
+    "restoreExecuted": false,
+    "seedOrSettingsWrites": false,
+    "adbCalls": 0,
+    "builds": 0,
+    "gitCalls": 0,
+    "htmlWrites": 0,
+    "appRuntimeCalls": 0,
+    "exclusiveOwnedOutput": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-regression-spec-review01.json"
+  },
+  "inputs": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18GoalsPhase04.kt",
+      "bytes": 33949,
+      "sha256": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18GoalsPhase.kt",
+      "bytes": 29890,
+      "sha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "bytes": 45229,
+      "sha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt",
+      "bytes": 25750,
+      "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\AGENTS.md",
+      "bytes": 1698,
+      "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-range-review01.json",
+      "bytes": 17446,
+      "sha256": "8751efcfab1966af59828fa669a88f0d16dfe399851631fc841d170bb583762a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-regression-preparation01.json",
+      "bytes": 4937,
+      "sha256": "cf32437beb2f643ec01db7267f164c26682d948c1a2e6c1b38d6272dc258c5b1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-regression-preparation02.json",
+      "bytes": 7916,
+      "sha256": "663c774f4b7cf3136719c341061f070d3e2e9602cd9cbbd82b2d92ffbb263f87"
+    }
+  ],
+  "bytePreservation": {
+    "method": "aggregateGoalReservationsRequireFundingReviewInFourModes",
+    "candidateLines": [
+      302,
+      340
+    ],
+    "newMethodBytes": 4059,
+    "newMethodSha256": "9f45ffd23058b3e600fd5735c808bb63c73435bf3bd61128af9cc1434d21301c",
+    "reconstructedExistingSourceSha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "removingOnlyNewMethodEqualsExistingSourceBytes": true,
+    "existingHelpersAndThreeTestsUnchanged": true
+  },
+  "contractChecks": [
+    {
+      "requirement": "Two extreme active same-bank copied goals preserve the original financial snapshot.",
+      "status": "satisfied_in_source",
+      "anchors": [
+        "candidate:306-316",
+        "existing guard:117-132"
+      ],
+      "evidence": "Creates unique DocumentRow IDs and titles for indices1..2, both EGP, target=allocated=Long.MAX_VALUE, original bank.id, archived=false. wallet.copy changes documents only. Asserts original account and entry equality, bank8750, exactly two goals, individual exact MAX values and Math.subtractExact remaining0. guarded requires the original wallet to have no goals."
+    },
+    {
+      "requirement": "Render the real PlansPage across English/Arabic and light/dark at explicitly bound actual font scale1.0 or2.0.",
+      "status": "satisfied_in_source",
+      "anchors": [
+        "candidate:303-305,314,317",
+        "unchanged helpers:64-66,107-109,139,161-164,213-226,233"
+      ],
+      "evidence": "Four-mode nested loops call unchanged render(copied), which invokes the actual PlansPage with goals kind and retains native theme, direction, safe padding and scroll container. Explicit argument permits only1.0 or2.0; context, Activity and paint font are checked. Both font scales require separate parent invocations; this review did not run either."
+    },
+    {
+      "requirement": "Both cards have exact MAX target/allocation, remaining0, Review funding and existing fallen-balance warning; no Completed or Partial.",
+      "status": "satisfied_in_source",
+      "anchors": [
+        "candidate:318-335",
+        "Editors.kt:254-267"
+      ],
+      "evidence": "Requires each unique title exactly once and each exact localized amount, Review funding, warning, bank caption, allocation explanation and edit/archive label exactly twice using unmerged text counts. Requires localized Completed and Partial counts0. Localized strings match the existing production literals."
+    },
+    {
+      "requirement": "All text is measured through unique native semantics IDs with strict full-paint and geometry checks.",
+      "status": "satisfied_in_source",
+      "anchors": [
+        "candidate:337-338",
+        "unchanged helpers:165-185,230-246"
+      ],
+      "evidence": "Enumerates every unmerged GetTextLayoutResult node and reselects by SemanticsNode.id, avoiding ambiguous repeated labels. Calls unchanged paint with requireWhole=true. Helper reveals, captures stable native pixels, binds current geometry to the focused active application window and safe viewport, verifies measured size/font, complete glyph and line bounds, no ellipsis and no overflow."
+    },
+    {
+      "requirement": "No persistence, restore, seed, settings write, or artificial exception handling is added.",
+      "status": "satisfied_in_source",
+      "anchors": [
+        "candidate:302-340",
+        "unchanged helpers:78-85,114-155,213-226"
+      ],
+      "evidence": "New method constructs and asserts in-memory copies, emits test evidence and invokes rendering. No DAO mutation, restore, seed, settings, model.execute, catch, runCatching or assertThrows appears in it. No action button is activated. Original guarded and cleanup bytes are unchanged; rawWallet uses a transaction to read complete rows."
+    },
+    {
+      "requirement": "The current production overflow is reached naturally.",
+      "status": "satisfied_in_source_native_observation_pending",
+      "anchors": [
+        "candidate:307-317",
+        "Editors.kt:242-250"
+      ],
+      "evidence": "Both active goal JSON payloads share the same account. Existing real PlansPage computes reserved by Math.addExact Long fold before rendering the first SurfaceCard. First MAX succeeds and second MAX overflows, before bank comparison/status rendering. There is no newly added catch or expected-exception wrapper. Static reasoning establishes the path; this receipt is not native RED evidence."
+    },
+    {
+      "requirement": "Preserve guards without claiming asynchronous Compose failures always execute finally.",
+      "status": "satisfied_in_source_and_preparation02",
+      "anchors": [
+        "unchanged helpers:114-155,213-226",
+        "regression-preparation02:asynchronousFailureAssessment"
+      ],
+      "evidence": "guarded records/rethrows failures delivered to the test thread and attempts complete raw-wallet equality, Activity close and service flag restoration. Compose can fail asynchronously on the main thread; fatal process termination may bypass catch/finally entirely. Preparation02 explicitly states this limitation and retains preparation01 unchanged."
+    }
+  ],
+  "actionableFindings": [],
+  "approvalBoundary": {
+    "sourceChangeRequired": false,
+    "candidateSuitableForNextBoundedNativeRedQualification": true,
+    "productionFixApprovedByThisReceipt": false,
+    "nativeCompilationProven": false,
+    "nativeRedObserved": false,
+    "nativeGreenObserved": false,
+    "runtimePaintProven": false,
+    "wholeTicketAccepted": false
+  },
+  "requiredParentEvidence": [
+    "Retain the pinned candidate and compile/run only the new method against unchanged production before any production fix; qualify full native ArithmeticException/Math.addExact/PlansPage logs and every unexpected or suppressed cause. A crash or test failure is not a test pass.",
+    "Accept guarded cleanup and exact wallet equality only from actual later artifacts and complete final logs. Never infer that finally or ActivityScenario.close ran from source inspection.",
+    "If asynchronous failure kills the process, first preserve crash artifacts and independently prove instrumentation and target inactivity. Only then perform the parent-owned independent exact full-wallet readback against the retained preimage, including fingerprint, accounts, raw entry fields, raw posting IDs and documents. Treat it as separate recovery evidence.",
+    "After an independently qualified native red and separately authorized minimal production correction, require green across all four modes at both actual font scales and retain existing bounded-case qualification."
+  ],
+  "limitations": [
+    "No Kotlin compilation, Android execution, ADB, backup restore or native screenshot inspection was performed.",
+    "Source review cannot guarantee exception delivery, clean closure, wallet preservation after a crash, or successful runtime text layout."
+  ],
+  "receiptVerification": {
+    "creation": "exclusive xb",
+    "durability": "flush and os.fsync",
+    "readback": "exact bytes and parsed JSON equality",
+    "inputStability": "All listed inputs re-read unchanged immediately before and after exclusive receipt creation."
+  }
+}

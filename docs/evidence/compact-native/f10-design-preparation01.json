@@ -1,0 +1,1651 @@
+{
+  "schemaVersion": 1,
+  "preparationOnly": true,
+  "ticket": "UX-F10",
+  "at": "2026-10-29T07:52:51.261973+00:00",
+  "newAcceptance": false,
+  "statusChanged": false,
+  "preparationComplete": true,
+  "scope": "Read-only F10 recorder/recovery design preparation. Only this JSON authored. Source08 pinned279inputs, root build08 and native ownership stay separate. No source/service/device/test/build/Git/chat/ASR action or currentAPK acceptance.",
+  "canonical": {
+    "feature": {
+      "id": "F10",
+      "name": "Long voice capture and recovery",
+      "implementation": "Implemented; live lifecycle gate incomplete",
+      "code": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "summary": "Encrypted bounded segments, visible recording, incremental transcript/drafts and retained original evidence.",
+      "tickets": [
+        {
+          "id": "VOICE-01",
+          "title": "Verify live start, pause, resume, stop and cancel",
+          "status": "review",
+          "accept": [
+            "User-started microphone service, notification actions and UI reflect actual capture/processing states.",
+            "Pause/resume preserves segment offsets and originals; cancellation creates no financial record."
+          ],
+          "steps": [
+            {
+              "id": "VOICE-01.1",
+              "status": "queued",
+              "check": "Start actual capture and verify foreground notification plus incremental transcript/drafts",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-01.2",
+              "status": "queued",
+              "check": "Pause/resume and compare encrypted segment offsets and originals",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-01.3",
+              "status": "queued",
+              "check": "Stop/cancel through UI and notification; assert truthful processing state and no unwanted money",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "VOICE-02",
+          "title": "Verify background, lock, calls and permission loss",
+          "status": "queued",
+          "accept": [
+            "Exercise backgrounding, screen lock, microphone competition/calls, one-time permission expiry and revocation.",
+            "Capture safely stops or recovers without acknowledged audio loss, duplicate candidates or misleading Ready state."
+          ],
+          "steps": [
+            {
+              "id": "VOICE-02.1",
+              "status": "queued",
+              "check": "Background/lock an active session and return; compare acknowledged segment continuity",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-02.2",
+              "status": "queued",
+              "check": "Interrupt with microphone contention/call and expire one-time access",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-02.3",
+              "status": "queued",
+              "check": "Revoke/regrant access; require safe stop/retry without duplicate drafts or false Ready",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "QA-04C8",
+          "title": "Preserve saved-processing interruption meaning",
+          "status": "verified",
+          "scope": "Development 18 prepared-queue restart fixtures",
+          "accept": [
+            "A new process resumes saved queues without adding a false capture error.",
+            "Genuine capture warnings, completed chunks, encrypted audio, transcript prefix and exact ledger survive."
+          ],
+          "note": "Live-microphone process death is a different open gate.",
+          "evidence": [
+            "docs/QA04_PROCESS_RECOVERY.md"
+          ]
+        },
+        {
+          "id": "VOICE-03",
+          "title": "Verify live process death and storage pressure",
+          "status": "queued",
+          "accept": [
+            "Kill during real capture and processing; restart with persisted acknowledgements and bounded backlog.",
+            "Low storage, interrupted writes and cancellation fail visibly without an arbitrary recording-duration cap."
+          ],
+          "steps": [
+            {
+              "id": "VOICE-03.1",
+              "status": "queued",
+              "check": "Kill during live capture and separately during processing; compare acknowledged chunks after restart",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-03.2",
+              "status": "queued",
+              "check": "Apply controlled low storage/interrupted writes on an isolated synthetic target",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-03.3",
+              "status": "queued",
+              "check": "Cancel with backlog; verify bounded resources, truthful deferred work and no arbitrary duration limit",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "VOICE-04",
+          "title": "Verify transcript edits, playback and retention",
+          "status": "review",
+          "accept": [
+            "Edit drafts while preserving original transcript/audio revisions and posted-entry history.",
+            "Playback, evidence deletion/retention and backup inclusion respect user choices and current references."
+          ],
+          "steps": [
+            {
+              "id": "VOICE-04.1",
+              "status": "queued",
+              "check": "Edit transcript/candidates while retaining original revisions and posted history",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-04.2",
+              "status": "queued",
+              "check": "Play retained evidence and seek across segment boundaries",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-04.3",
+              "status": "queued",
+              "check": "Change retention/delete linked evidence with explicit impact; verify backup inclusion and no dangling references",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "UX-F10",
+          "title": "Refine long voice capture and recovery UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Keep record/pause/stop, elapsed time and actual capture state visible; move technical details behind disclosure.",
+            "Separate live transcript, draft count and processing backlog; provide clear review/playback/recovery actions.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F10.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F10.2",
+              "status": "queued",
+              "check": "Keep record/pause/stop, elapsed time and actual capture state visible; move technical details behind disclosure. Separate live transcript, draft count and processing backlog; provide clear review/playback/recovery actions. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F10.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+        }
+      ],
+      "simplify": "Make the diary feel like a recorder, not a setup form.",
+      "designTicket": "UX-F10",
+      "roadmap": {
+        "lane": "capture",
+        "requires": [
+          "PERM-03",
+          "MODEL-01",
+          "NLU-03"
+        ],
+        "reason": "End-to-end diary needs safe microphone lifecycle, real inference and review-only confirmation.",
+        "parallel": "Test encrypted segment lifecycle and design recorder states separately from heavy inference."
+      }
+    },
+    "UXCriteria": [
+      "Keep record/pause/stop, elapsed time and actual capture state visible; move technical details behind disclosure.",
+      "Separate live transcript, draft count and processing backlog; provide clear review/playback/recovery actions.",
+      "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+    ],
+    "UXSteps": [
+      {
+        "id": "UX-F10.1",
+        "status": "queued",
+        "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+        "evidence": []
+      },
+      {
+        "id": "UX-F10.2",
+        "status": "queued",
+        "check": "Keep record/pause/stop, elapsed time and actual capture state visible; move technical details behind disclosure. Separate live transcript, draft count and processing backlog; provide clear review/playback/recovery actions. Change one surface at a time using existing native components.",
+        "evidence": []
+      },
+      {
+        "id": "UX-F10.3",
+        "status": "queued",
+        "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+        "evidence": []
+      }
+    ],
+    "currentUXAnchor": {
+      "path": "features_progress.html",
+      "line": 5050,
+      "anchor": "\"id\": \"UX-F10\""
+    },
+    "approvedPDFReferences": [
+      {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "pageOneBased": 4,
+        "heading": "03 / PAGES",
+        "anchors": [
+          "Timer, recording state, transcript",
+          "Start/Pause/Resume/Stop",
+          "replay evidence; Save selected."
+        ],
+        "interpretation": "Keep capture actions/time/state separate from transcript/draft/review."
+      },
+      {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "pageOneBased": 13,
+        "heading": "12 / VOICE CAPTURE",
+        "anchors": [
+          "Long diaries, incremental results",
+          "Monotonic offsets",
+          "Never silently restart recording after reboot",
+          "show the backlog"
+        ],
+        "interpretation": "Durable bounded chunks and explicit user-started capture; preserve offsets/acknowledgements and recover backlog."
+      },
+      {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "pageOneBased": 15,
+        "heading": "14 / PERFORMANCE",
+        "anchors": [
+          "proposed acceptance targets, not measured results",
+          "Run 5, 30, 60 and 120-minute",
+          "Processing 6 of 20"
+        ],
+        "interpretation": "Progress is measured, not fabricated. Long hardware sessions/performance targets remain separate."
+      },
+      {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "pageOneBased": 19,
+        "heading": "18 / UI STATES AND ARABIC",
+        "anchors": [
+          "last captured timestamp, recovered chunks and Resume /",
+          "Finish / Discard choices",
+          "Cancel for long jobs"
+        ],
+        "interpretation": "Recovered state has actionable choices; true state/error/denied guidance, full localization and actual accessibility."
+      }
+    ],
+    "sharedNativeAcceptance": [
+      "Use the existing bundled fonts and licensed icons. Keep black/gold and a distinct light palette, aligned money, compact rows, one clear primary action and advanced options behind disclosure. Avoid decorative gradients, glass blur, repeated cards, oversized pills and redundant headings.",
+      "Capture before/after originals from the native APK for each changed surface in English/Arabic, dark/light and normal/200% fonts; include 140%, compact width, landscape and the keyboard where layout risk warrants it. Never disable scaling or shrink text to pass.",
+      "Verify 48dp actions, text contrast at least 4.5:1 (3:1 for genuinely large text), meaningful control/graph contrast, RTL numeric ordering, long labels and selected/disabled/error states. Retain precise measurements where claiming compliance.",
+      "Run actual TalkBack and keyboard navigation for changed controls: names, role, state, focus order, announcements, Back/dismiss and focus return. A semantic selector or screenshot alone does not prove accessibility.",
+      "Exercise the normal journey plus applicable empty/loading/denied/offline/error/cancel/retry states using Maestro and native assertions. Check persisted amounts and source evidence independently; inspect crash/ANR logs rather than accepting exit zero.",
+      "Keep the change only when a recorded defect is removed, hierarchy is clearer in original screenshots or actions/typing are measurably reduced, with no correctness/accessibility regression. A justified no-change review is valid; cosmetic churn is not required."
+    ],
+    "scopeClarification": "F10 recorder state/elapsed/drafts/backlog/recovery is distinct from F11 bundled readiness/backend and F12 acoustic accuracy. Silence-aware chunk boundaries do not implement a user Pause action. Resume saved audio means processing, not resumed microphone capture. Final lifecycle/acoustic/hardware and review-only finance gates remain separate."
+  },
+  "sourceBinding": {
+    "sourcePins": "f03-source-pins08.json",
+    "sourcePinSha256": "63d5bdee2b4cc3174474b4998011660aa4184d4485b487ebca7c7a3482f798ec",
+    "sourceInputs": 279,
+    "all279PhysicalHashesMatchedAtStart": true,
+    "build08": "Root reported build08 active at task admission. This preparation did not inspect any APK or build output. Build and runtime acceptance remain root-owned.",
+    "prior07": "Exact07producer/controller archives remain available only as prior source provenance, not current08APK acceptance.",
+    "meaning": "Current local source identity only; no installed/runtime/build acceptance.",
+    "all279PhysicalHashesMatchedBeforeFinalWrite": true,
+    "currentPhysicalDifferences": [],
+    "F10ProductAndFixtureReferencesUnchanged": true,
+    "finalVerifiedAtUtc": "2026-10-29T08:00:44.213453+00:00"
+  },
+  "ownership": {
+    "scope": "Immediate local worktree names/F10 tracker rows only; no Git/chat reads.",
+    "localRecords": [
+      {
+        "worktree": "accessibility-themes-typography",
+        "registerUpdatedAt": "2026-10-28T17:43:08.198123+00:00",
+        "registerSha256": "bd0fb663b58e5827061aa969cfd1cff9ea97f9d0a5b98e153ab44e2760bebf95",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "accounts-instruments-liabilities",
+        "registerUpdatedAt": "2026-10-27T14:48:39+03:00",
+        "registerSha256": "029087d3eb229e703d4d9ecebb593dfb818070d255ff923c16af69d992516cf4",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "budgets-historical-rollover",
+        "registerUpdatedAt": "2026-10-29T10:49:30+03:00",
+        "registerSha256": "c6ec24c77cf5d942d870c384b7c768cc1c51c1c7d48b3677765a69b2aa48d2cf",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "categories-vocabulary",
+        "registerUpdatedAt": "2026-10-28T04:31:22.345342+00:00",
+        "registerSha256": "68eb00e8870d9f546034ecb0e5b8ca967a1d1be7549ef897f881f21a39671d4f",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "compact-native-navigation",
+        "registerUpdatedAt": "2026-10-29T07:50:07.771673+00:00",
+        "registerSha256": "5c4ba4aaf6ea0cae362b89ccbde8b8fbc2841b1e888721f898030b8d2785f1fe",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "english-arabic-direction",
+        "registerUpdatedAt": "2026-10-28T01:18:19.837188+00:00",
+        "registerSha256": "b2e172e9df93abbd2534793eec29ffc0b3dcb777124de53e6880a97af21c7278",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "evidence-duplicate-prevention",
+        "registerUpdatedAt": "2026-10-27T19:41:55+03:00",
+        "registerSha256": "b11463e96c9625def5a79dc824d02a0d8d4d5090ef01490cacabe63ff77d2058",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "exact-ledger-lifecycle",
+        "registerUpdatedAt": "2026-10-27T09:15:58+00:00",
+        "registerSha256": "58d96fd7729353f99ed51a36c9a73e0548f228395bdec7be6c9c44dd7ef19742",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "multi-currency-fx",
+        "registerUpdatedAt": "2026-10-28T16:33:55.669643+00:00",
+        "registerSha256": "5630bc2f8664066324b401938d30bae51ced86818702f4e81ba88bc397d52f92",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "recurring-bills-loans-mortgages",
+        "registerUpdatedAt": "2026-10-29T10:40:51.547750+03:00",
+        "registerSha256": "b08029a2b5145bc3c3d4e206559fc0248edb2e534d71919337bab0a472282a46",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "ux-f27-delivery",
+        "registerUpdatedAt": "2026-10-29T07:44:49.222528+00:00",
+        "registerSha256": "39c450224648b6c09e7dfcaf51efafedc4d0ef74cfb3c3f0ac9ac8fcb652837f",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "ux01-native-audit",
+        "registerUpdatedAt": "2026-10-29T06:56:27.565461+00:00",
+        "registerSha256": "7da6e7935f6d0f9f4ccfd34dab81a75352e2fadeaed1e925ab770960499b5b34",
+        "tickets": [
+          {
+            "id": "VOICE-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-02",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "QA-04C8",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-03",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "VOICE-04",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F10",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      }
+    ],
+    "sharedFiles": "IntegrationPages.kt, VoiceSessions.kt, DiaryService.kt, VaultApp.kt, SpeechWindows.kt, UI/shared components and source/candidate persistence. Root integrates sequentially after freeze/build admission.",
+    "finding": "All 12 observed UX-F10 rows are queued without a recorded owner. Named voice, speech or F10 worktrees: none. These are bounded register observations, not proof that no live owner exists. Root must reconcile ownership before implementation."
+  },
+  "sourceReferences": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 149,
+      "anchor": "@Composable fun VoicePage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 154,
+      "anchor": "val active=recording||processing"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 157,
+      "anchor": "activity.requestMicrophone()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 159,
+      "anchor": "VoiceSessions(s,model,activity,true)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 17,
+      "anchor": "@Composable internal fun VoiceSessions"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 24,
+      "anchor": "HelpDetails(tr(\"Audio storage\""
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 33,
+      "anchor": "observeAudioExists"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 38,
+      "anchor": "Caption(when(status)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 39,
+      "anchor": "PagedEvidence(voiceTranscriptPreview"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 50,
+      "anchor": "status==\"interrupted\"&&hasAudio"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 55,
+      "anchor": "Remove original audio?"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 55,
+      "anchor": "override fun onStartCommand"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 57,
+      "anchor": "if(intent?.action==\"stop\")"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 64,
+      "anchor": "if(intent?.action !in listOf(\"start\",\"resume\"))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 70,
+      "anchor": "session=id;recording=!resume;captureFinished=resume"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 80,
+      "anchor": "private fun showForeground"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 88,
+      "anchor": "private fun pauseProcessing"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 100,
+      "anchor": "private suspend fun record"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 103,
+      "anchor": "val secrets=DeviceSecrets(this);var sequence=0"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 104,
+      "anchor": "val windows=SpeechWindows()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 106,
+      "anchor": "repo.dao.document(DocumentRow(id,\"voice\",JSONObject().put(\"status\",\"recording\")"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 110,
+      "anchor": "val file=AtomicFile"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 115,
+      "anchor": "put(\"newSamples\""
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 167,
+      "anchor": "private suspend fun process"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 177,
+      "anchor": "recognizer=DiaryRecognizer(this)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 197,
+      "anchor": "provisional=true"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 203,
+      "anchor": "provisional=false"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 210,
+      "anchor": "override fun onDestroy"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultApp.kt",
+      "line": 24,
+      "anchor": "database.withTransaction"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultApp.kt",
+      "line": 28,
+      "anchor": "if(status==\"processing\")j.put"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultApp.kt",
+      "line": 29,
+      "anchor": "else if(!j.has(\"error\"))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultApp.kt",
+      "line": 30,
+      "anchor": "j.put(\"status\",\"interrupted\")"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/SpeechWindows.kt",
+      "line": 3,
+      "anchor": "data class AudioSlice"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/SpeechWindows.kt",
+      "line": 6,
+      "anchor": "class SpeechWindows"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/SpeechWindows.kt",
+      "line": 20,
+      "anchor": "fun finish"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/SpeechWindows.kt",
+      "line": 29,
+      "anchor": "val result=AudioSlice"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/TranscriptJoiner.kt",
+      "line": 4,
+      "anchor": "object TranscriptJoiner"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+      "line": 19,
+      "anchor": "fun path"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+      "line": 30,
+      "anchor": "suspend fun play"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+      "line": 52,
+      "anchor": "suspend fun remove"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+      "line": 63,
+      "anchor": "suspend fun prune"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+      "line": 12,
+      "anchor": "class DiaryRecognizer"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+      "line": 56,
+      "anchor": "fun cancel()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/BundledSpeech.kt",
+      "line": 12,
+      "anchor": "@Synchronized fun open"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/BoundaryModel.kt",
+      "line": 12,
+      "anchor": "fun ensure"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/SpeechForeground.kt",
+      "line": 7,
+      "anchor": "fun type"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceErrors.kt",
+      "line": 18,
+      "anchor": "internal fun voiceFailureMessage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceErrors.kt",
+      "line": 26,
+      "anchor": "internal fun voiceTranscriptPreview"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/PagedEvidence.kt",
+      "line": 9,
+      "anchor": "@Composable internal fun PagedEvidence"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DiaryTranscriptEditor.kt",
+      "line": 10,
+      "anchor": "@Composable internal fun DiaryTranscriptEditor"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DiaryEdits.kt",
+      "line": 9,
+      "anchor": "suspend fun CaptureService.editDiary"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DiaryEdits.kt",
+      "line": 22,
+      "anchor": "if(!posted)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 26,
+      "anchor": "suspend fun ingest"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 54,
+      "anchor": "val automatic=if(sender!=null&&!provisional)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 67,
+      "anchor": "require(!j.optBoolean(\"provisional\",false))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "line": 29,
+      "anchor": "fun observeDocuments()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "line": 30,
+      "anchor": "fun observeAudioExists"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 160,
+      "anchor": ") { padding ->"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 178,
+      "anchor": "\"voice\"->VoicePage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "line": 61,
+      "anchor": "@Composable internal fun HelpDetails"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 203,
+      "anchor": "fun requestMicrophone()"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LiveCapturePhase.kt",
+      "line": 52,
+      "anchor": "@Test fun preparePermissionRevocation"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LiveCapturePhase.kt",
+      "line": 65,
+      "anchor": "@Test fun verifyPermissionRevocation"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LiveCapturePhase.kt",
+      "line": 97,
+      "anchor": "private fun capture"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LiveCapturePhase.kt",
+      "line": 99,
+      "anchor": "Grant explicit phase prerequisite"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SpeechRestartPhase.kt",
+      "line": 46,
+      "anchor": "prepareInterruptedQueues"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SpeechRestartPhase.kt",
+      "line": 86,
+      "anchor": "verifyRestartAndResumeSavedQueues"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/HybridDiaryServicePhase.kt",
+      "line": 30,
+      "anchor": "private fun exercise"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/VoiceAmountPrivacyPhase.kt",
+      "line": 78,
+      "anchor": "@Before fun guard"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/VoiceAmountPrivacyPhase.kt",
+      "line": 94,
+      "anchor": "@After fun finish"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt",
+      "line": 20,
+      "anchor": "@Before fun prepare"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt",
+      "line": 152,
+      "anchor": "savedAudioProcessingOffersPauseWithoutClaimingToRecord"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersistenceTest.kt",
+      "line": 370,
+      "anchor": "growingDiaryReplacesProvisionalDraftWithoutPostingMoney"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt",
+      "line": 408,
+      "anchor": "unpostedDiaryEditReplacesDraftsButKeepsOriginalAndRevision"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt",
+      "line": 416,
+      "anchor": "postedDiaryEditCannotSilentlyChangeOrRepeatFinancialRecord"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LedgerUndoTest.kt",
+      "line": 102,
+      "anchor": "postedDiaryEditsKeepMoneySourcesAndReviewChoicesImmutable"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 120,
+      "anchor": "personalImageAndOriginalAudioSurvivePortableRestore"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 52,
+      "anchor": "@After fun cleanup"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+      "line": 418,
+      "anchor": "diaryDraftCanBeReadEditedAndCancelledInFourModes"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/SpeechWindowsTest.kt",
+      "line": 15,
+      "anchor": "pauseCutsAfterFourSecondsAnd480MsOfSilence"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/SpeechWindowsTest.kt",
+      "line": 24,
+      "anchor": "reconstructedSamplesMatchOriginalAcrossCutsAndFinalPartialFrame"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "line": 23,
+      "anchor": "android:foregroundServiceType=\"microphone|dataSync|mediaProcessing\""
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt",
+      "sha256": "6f7165bd00a536d50c8bf518cbf133cc4b78b754c2b00554393cde05d7987b0e"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+      "sha256": "91a39947b3dad3a16b7b1fa551210611a9149da90ac9e1096eb7658de337f4f1"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/HybridDiaryServicePhase.kt",
+      "sha256": "f175a7ff204f8dd2ab1d40c03323a1219f840211b3af0d554fd82301c167da2d"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LedgerUndoTest.kt",
+      "sha256": "d27285f3ed7b960bbd47e7571d8aa0f957a921bff8ad293dfc6de39304b941e9"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LiveCapturePhase.kt",
+      "sha256": "e712c4675945f400144ebd8af8b77bdd1333f964020ac91ec7d8775a966b678c"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersistenceTest.kt",
+      "sha256": "594ef2528e67e85173eb95874c1508835d74457046ad8a4fe935b422ef18edb3"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt",
+      "sha256": "171da59cac4a01f498263232ed0f940494465e621c55ba098807ebe141c60c7b"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "sha256": "d86b71dca79a5c86f586ecd77343ffc04ad504cb64dfe64b8a54a8e69ff76e4a"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SpeechRestartPhase.kt",
+      "sha256": "fdd6024e68c6b66d7ac7abbe23bafdccce3576179abea472e25cdfb4a82df3a1"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/VoiceAmountPrivacyPhase.kt",
+      "sha256": "0e5904a04df05c917598d3cd31a1f1390d78c65f74aff1ecdf6d9beec1a07689"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "sha256": "1dc6798c9423bc0a27fbf15e3695453ca436137969b72e7aece43697706b0e54"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "sha256": "67cb9cc9cb0400c669651d489d94403eab944cec03fbb6c91e40b8c0b28b4042"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DiaryTranscriptEditor.kt",
+      "sha256": "5417948da73ba372c6c6a180fc4f223ccc3983867946f0f0eed9f91f4a1fcd97"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "sha256": "f067202ca635f6ac552034cf615b1a5f69fc7a244e4c79aef738edbc3c64fcf5"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "sha256": "2d749931288b067c7217d425033837309a59311e5ff688626ab20048c5caba6f"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/PagedEvidence.kt",
+      "sha256": "edccb145156dbec1c7f9e7da1ef07c08992d2866d1b485213cf568b9df5bb3f6"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultApp.kt",
+      "sha256": "bf45a3f5966ba98d13078c58ede0c03f970cfd74bc544cb9683be7a0d0acdda5"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceErrors.kt",
+      "sha256": "0f441ccc867992ebd6672c28d93dca4a3004310138dff2b7d82f2a7d0e666bbb"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "sha256": "37ab84a0540f896174fc8f7d803473d5a7ae595f273c1146a985ef5db4327c7e"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "sha256": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "sha256": "137bc0b45348c7e1bc8c718ba394ce4123c700883443cd9a7c9e915335957462"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DiaryEdits.kt",
+      "sha256": "9322e93f370b937c2265cd09028dfbfefc2201aab837cdf7015141c77a4ae293"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/BoundaryModel.kt",
+      "sha256": "30f82ec6cb6c29e9245bf332f165c2c4b68ba877875555c229306784afbe4c73"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/BundledSpeech.kt",
+      "sha256": "2c4f704722dc46a7a2e47b2c1282d26aa5403ff36dfd7c7c40cd9ddc8b005184"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+      "sha256": "7af52daf84dc2388aa748ee96084ac67419995c58d496a9f59c4c0b6c30533b4"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+      "sha256": "db7eb6e3dfa89b425178558336aa989c2c5fa5c235f8fe42b1d633634d5c1ef7"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "sha256": "e46af3b8d321b58537029da57099298bca26c2adfa67b746f0d144d2d13564ef"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/SpeechForeground.kt",
+      "sha256": "b2084dd3f651162596e833040782de540013d3d4cbb910acf4695906be00dfce"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/SpeechWindows.kt",
+      "sha256": "6c3227b6ed426f11e63693369e03ac7f33451e3a7ce592ea4c9a3a91532fb65a"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/TranscriptJoiner.kt",
+      "sha256": "a1ed1ce22c0eb07b46720a8ce4c73f50b0c0af41c1e0c12cef6e9b885f47920a"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/SpeechWindowsTest.kt",
+      "sha256": "f7eeb0878f46eeb2221013c84b3686c0015a9dce6ca765f076114bf4fc7f4400"
+    },
+    {
+      "path": "docs/QA04_HYBRID_BUNDLED.md",
+      "sha256": "e1f5faa71bebb251763cb85add587188244a75de06d7eaacea4f19597c5fe1d5"
+    },
+    {
+      "path": "docs/QA04_PROCESS_RECOVERY.md",
+      "sha256": "bfe3383a9d37db39454dbf2334439baf958d455ae3e12c3d73a30363f8a7d4a9"
+    },
+    {
+      "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+      "sha256": "672fc0eac4db4528cc254a9c3c839e046a14a0201e265053525cfe401e154064"
+    },
+    {
+      "path": "features_progress.html",
+      "sha256": "5c4ba4aaf6ea0cae362b89ccbde8b8fbc2841b1e888721f898030b8d2785f1fe"
+    }
+  ],
+  "existingBehaviorToPreserve": [
+    {
+      "behavior": "User-started local capture is distinct from saved processing.",
+      "source": "DiaryService.kt:55-86; SpeechForeground.kt; AndroidManifest.xml:23",
+      "detail": "Start requires microphone access. Resume sets recording=false and captureFinished=true, then processes saved bytes without microphone access. The localized foreground notification distinguishes recording from processing. START_NOT_STICKY prevents a silent restart."
+    },
+    {
+      "behavior": "Encrypted audio uses bounded chunks and stable offsets.",
+      "source": "DiaryService.kt:100-164; SpeechWindows.kt:3-32",
+      "detail": "Each private AtomicFile has sequence, startSample, newSamples, overlapSamples and status metadata. Recording and processing run alongside each other; Stop flushes the final tail. The chunk size is bounded, not the diary duration. Silence-aware cuts retain quiet audio and overlap; they are not a user Pause action."
+    },
+    {
+      "behavior": "Processing results are transactional and voice drafts require review.",
+      "source": "DiaryService.kt:193-204; CaptureService.kt:26-58,63-87",
+      "detail": "Chunk completion, transcript, source evidence and provisional candidates commit together. Final candidates still require explicit confirmation. Voice has no SMS sender, so trusted SMS automation cannot post it automatically. Preserve evidence identity and idempotent financial behavior."
+    },
+    {
+      "behavior": "Startup preserves the meaning of an interruption.",
+      "source": "VaultApp.kt:24-32; QA04_PROCESS_RECOVERY.md",
+      "detail": "A new process marks recording or processing sessions interrupted, without replacing genuine capture warnings. It never starts the microphone automatically. Historical C8 acceptance covers prepared queues, not live capture death or the current source08 candidate."
+    },
+    {
+      "behavior": "Long transcript display and errors already have bounded presentation.",
+      "source": "PagedEvidence.kt; VoiceErrors.kt; VoiceSessions.kt:37-50",
+      "detail": "The display paginates 2,000 characters without changing the original transcript. Non-speech guidance and localized error redaction remain. Resume is offered when an interrupted session has audio metadata."
+    },
+    {
+      "behavior": "Transcript revisions and original evidence remain separate from posted money.",
+      "source": "DiaryTranscriptEditor.kt; DiaryEdits.kt; DiaryAudio.kt",
+      "detail": "Edits retain originals and revisions, and cannot silently repost or change already posted money. Playback uses audio focus and encrypted chunks. Audio retention is behind disclosure, and removal warns that transcripts and financial records remain. Interrupted audio cannot be removed by the existing removal method."
+    },
+    {
+      "behavior": "The main speech copy is already plain and qualified.",
+      "source": "IntegrationPages.kt:155-159; f11-design-preparation01.json",
+      "detail": "Keep the experimental bundled guidance, review requirement and hidden-amount privacy. Reuse the F11 preparation for availability and permission guidance. No downloader, model picker or QA screen is needed."
+    }
+  ],
+  "sourceProvenGaps": [
+    {
+      "id": "F10-PREP-G1",
+      "criterion": "Record, pause, resume and stop reflect actual capture.",
+      "observation": "The UI has Start and Stop recording, plus Pause processing. The service has no action that pauses capture and later continues microphone recording in the same session. Resume saved audio processes existing bytes only.",
+      "anchors": [
+        "IntegrationPages.kt:157-158",
+        "DiaryService.kt:57-70",
+        "VoiceSessions.kt:50"
+      ],
+      "qualification": "This is a source-proven missing capture control, not a failed microphone test. Processing pause and resume must retain their existing meaning.",
+      "smallestDirection": "Extend the existing service and session protocol for explicit capture pause and resume. Preserve the session ID, acknowledged tail, next sequence, base offset, transcript and elapsed state. Notification labels must follow the actual operation."
+    },
+    {
+      "id": "F10-PREP-G2",
+      "criterion": "Elapsed time and capture controls stay visible.",
+      "observation": "A session displays only its start date. There is no elapsed duration. Recorder controls and session evidence share the root scrolling column, so controls are not pinned while the user reads long evidence or history.",
+      "anchors": [
+        "VoiceSessions.kt:37-39",
+        "IntegrationPages.kt:149-159",
+        "Ui.kt:160-178"
+      ],
+      "qualification": "No current screenshot or clipping result is claimed. The layout structure proves there is no persistent recorder row; native size and font checks remain necessary.",
+      "smallestDirection": "Keep one compact status, controls and elapsed area outside scrolling evidence on the voice route. Use the sum of newSamples divided by 16,000 for acknowledged audio duration, without counting overlap twice. Any live remainder must use actual monotonic capture timing. Pauses, processing and time while the app is closed are not recorded audio duration."
+    },
+    {
+      "id": "F10-PREP-G3",
+      "criterion": "Separate the transcript, session draft count and processing backlog.",
+      "observation": "Session rows have no draft count, backlog summary or direct review action. The UI state projection excludes voice chunks and source rows, so it does not currently provide chunk progress.",
+      "anchors": [
+        "VoiceSessions.kt:31-53",
+        "VaultDatabase.kt:29-30",
+        "DiaryService.kt:181-204",
+        "CaptureService.kt:27,49-58"
+      ],
+      "qualification": "Candidates and queued chunks exist in persistence. The gap is presentation and targeted observation, not missing extraction. A global inbox count is not a session count.",
+      "smallestDirection": "Use existing session and evidence identities with targeted DAO queries. Show actual queued and completed chunks separately from pending or provisional drafts and transcript text. Open the existing Review inbox with the correct scope; do not build another review system or invent percentages."
+    },
+    {
+      "id": "F10-PREP-G4",
+      "criterion": "Present clear recovery choices from persisted evidence.",
+      "observation": "An interrupted row has a date, status and conditional Resume action, without the last captured position, recovered chunk summary, Finish or Discard. It can claim audio is retained even when no audio metadata exists.",
+      "anchors": [
+        "VoiceSessions.kt:37-50",
+        "VaultApp.kt:25-30",
+        "DiaryAudio.kt:52-60"
+      ],
+      "qualification": "Saved processing already exists. Missing recovery choices are distinct from unverified live recovery. F11-PREP-G2 covers the overlapping no-audio guidance problem.",
+      "smallestDirection": "Show the authenticated last acknowledged position and retained chunks. Keep capture and processing recovery distinct. Finish or Discard requires owned pending-session validation and explicit impact consent, while preserving posted evidence, links and revisions. Never bypass the interrupted-audio removal guard by changing its status."
+    },
+    {
+      "id": "F10-PREP-G5",
+      "criterion": "Keep playback and review actions useful; retain VOICE-04 scope.",
+      "observation": "Playback offers Play and Stop and streams chunks sequentially from the beginning. There is no seek or position control, although VOICE-04.2 requires seeking across boundaries. There is also no direct session review action.",
+      "anchors": [
+        "VoiceSessions.kt:41-50",
+        "DiaryAudio.kt:30-50",
+        "canonical VOICE-04.2"
+      ],
+      "qualification": "No playback or acoustic test ran. Seeking is an adjacent functional obligation that remains open until implemented and tested. Do not display a seek control without domain support.",
+      "smallestDirection": "If selected for implementation, reuse DiaryAudio and actual chunk offsets. Keep playback position separate from recognition progress, and verify overlap, cancellation, audio focus loss and original-byte preservation."
+    }
+  ],
+  "criticalResumeReach": {
+    "hazard": "Calling the current record(id) for an old session would reset sequence to zero, reset SpeechWindows offsets and replace the voice row with an empty transcript. Its sequence-zero AtomicFile can replace retained audio.",
+    "source": [
+      "DiaryService.kt:100-106",
+      "DiaryService.kt:110-115",
+      "SpeechWindows.kt:9,29"
+    ],
+    "requiredBeforeAnyRecordingResume": "Authenticate the existing session and recover its next sequence, acknowledged sample base, overlap and tail policy, transcript and candidate identity. Do not restart from zero or reseal originals. A pause must flush and persist its boundary before it is acknowledged.",
+    "noCurrentReproduction": "No audio was touched. This is a hazard in a proposed future caller, not a claim that current saved-processing Resume overwrites audio."
+  },
+  "currentActionStateMap": [
+    {
+      "state": "Idle",
+      "actual": "Start is enabled, Stop is disabled. Elapsed time, session drafts and backlog are absent.",
+      "intended": "One clear Start action with concise bundled and review guidance."
+    },
+    {
+      "state": "Recording",
+      "actual": "Stop ends capture, flushes its tail and permits remaining processing.",
+      "intended": "Visible elapsed time and actual state, with real capture Pause and Stop."
+    },
+    {
+      "state": "Capture paused",
+      "actual": "No distinct user-controlled capture pause or resume exists.",
+      "intended": "Explicit Resume recording in the same session, after permission and visibility checks. Exclude pause time from duration."
+    },
+    {
+      "state": "Processing after Stop",
+      "actual": "Pause processing cancels inference and retains the saved queue.",
+      "intended": "Show actual backlog separately from transcript and drafts; do not say Recording."
+    },
+    {
+      "state": "Processing interrupted",
+      "actual": "Resume saved audio processes retained bytes without microphone access.",
+      "intended": "Show the retained position and chunks, with explicit processing recovery."
+    },
+    {
+      "state": "Interrupted without audio",
+      "actual": "Audio-retained advice can appear without an available Resume action.",
+      "intended": "Explain the evidence that actually exists and offer a new recording or manual entry."
+    },
+    {
+      "state": "Ready or partial",
+      "actual": "Transcript editing and conditional playback or removal are available.",
+      "intended": "A session-scoped review count and action, clear partial warnings and retained original playback."
+    },
+    {
+      "state": "Playback",
+      "actual": "Play and Stop use audio focus and sequential chunks.",
+      "intended": "Position and seeking only after domain support exists; distinguish playback from capture and processing."
+    },
+    {
+      "state": "Denied, backgrounded, locked, interrupted by a call, revoked or storage full",
+      "actual": "Platform guards and error mapping exist; complete live behavior is unverified.",
+      "intended": "Truthful paused, stopped or error state, preserved acknowledgements and explicit recovery."
+    }
+  ],
+  "unverifiedNotSourceMissing": [
+    "No real microphone, service, notification, permission, background, lock, call, contention, process-death, storage-pressure, capture pause/resume or seeking journey ran. Existing code is present; physical and acoustic behavior remains unverified.",
+    "Bounded PCM windows and paged text do not prove bounded whole-session resources, durability under physical power loss, latency percentiles, long sessions, thermal behavior, ARM64 or a real 16KB kernel. Historical prepared-queue checks retain their separate scope.",
+    "No current native before/after pixels, strict text geometry, contrast, 48dp, enlarged text, actual TalkBack, hardware keyboard, IME or focus-return acceptance is claimed. Build08 outputs were not inspected."
+  ],
+  "smallestCompleteImplementation": [
+    "Release root source and build ownership, reconcile the F10 owner, then capture one current baseline surface. Preserve adequate existing copy and components.",
+    "Complete capture pause/resume in the existing service with safe session identity, offsets, tail acknowledgement and elapsed semantics. Preserve Stop capture versus Pause processing. Never expose a control before its domain behavior exists.",
+    "Place one compact recorder row outside the long evidence scroll for this route, using existing buttons, typography, colors and disclosure. No new recorder service or UI framework.",
+    "Add targeted session chunk and draft projections through the existing DAO. Avoid loading raw audio or the entire transcript on every timer tick. Count new samples once and route review through the existing inbox.",
+    "Add recovery choices and supported playback actions one surface at a time, with domain validation, impact consent and original evidence preservation. Keep F11 availability and F12 acoustic work separate.",
+    "Use focused domain and copied-state checks before separately admitted microphone journeys. Record a justified no-change decision when an existing surface already meets its criteria."
+  ],
+  "requiredReach": [
+    {
+      "area": "UI and callers",
+      "files": [
+        "IntegrationPages.kt",
+        "VoiceSessions.kt",
+        "Ui.kt voice body and Review route",
+        "PagedEvidence.kt",
+        "VoiceErrors.kt",
+        "DiaryTranscriptEditor.kt",
+        "DesignSystem.kt"
+      ],
+      "reason": "Pinned controls, elapsed state, separate counts and localized recovery actions must agree."
+    },
+    {
+      "area": "Service and persistence",
+      "files": [
+        "DiaryService.kt",
+        "SpeechForeground.kt",
+        "VaultApp.kt",
+        "SpeechWindows.kt",
+        "VaultDatabase.kt",
+        "CaptureService.kt",
+        "DiaryEdits.kt",
+        "DiaryAudio.kt"
+      ],
+      "reason": "Capture continuity, acknowledgements, real progress, scoped review and evidence cleanup must remain consistent without changing financial invariants."
+    },
+    {
+      "area": "Verification and evidence",
+      "files": [
+        "SpeechWindowsTest.kt",
+        "copied VoiceAmountPrivacy pattern",
+        "admitted LiveCapturePhase cases",
+        "SpeechRestartPhase.kt",
+        "HybridDiaryServicePhase.kt",
+        "isolated persistence, diary-edit and portable tests",
+        "AndroidManifest.xml only if the service contract changes",
+        "features_progress.html",
+        "docs/RELEASE_GATES.md"
+      ],
+      "reason": "Inspect complete fixture ownership and update only affected contracts. This preparation proposes no dependency, model or build change."
+    }
+  ],
+  "existingTestsAndFixtures": [
+    {
+      "test": "SpeechWindowsTest, five cases",
+      "reuse": "Exact new samples and overlap, silence-aware cuts, quiet audio, partial-tail reconstruction and short or empty Stop.",
+      "limit": "Source inspected only. The silence-cut test does not implement user Pause. Add owning continuation cases before capture Resume is wired."
+    },
+    {
+      "test": "PersistenceTest#growingDiaryReplacesProvisionalDraftWithoutPostingMoney",
+      "reuse": "Random encrypted database verifies provisional-to-final replacement without posting money.",
+      "limit": "Use the named isolated case. Another case in the same class opens the production database, so do not invoke the whole class blindly."
+    },
+    {
+      "test": "PersonalFinanceIntegrationTest diary-edit cases; LedgerUndoTest#postedDiaryEditsKeepMoneySourcesAndReviewChoicesImmutable",
+      "reuse": "Random encrypted databases preserve originals, revisions, sources, posted money and idempotent retries.",
+      "limit": "Inspect complete setup and cleanup. These are appropriate domain patterns, not capture or UI acceptance."
+    },
+    {
+      "test": "PortableFeaturesTest audio restore, transcript-only and damaged-archive cases",
+      "reuse": "Random database and UUID audio folders cover original audio, offsets, restored status and honest absence of audio.",
+      "limit": "These still write private files and use DeviceSecrets. Finally cleanup is not a durable interruption preimage. Inspect secret and artifact absence; never restore an archive over preserved 09d for this test."
+    },
+    {
+      "test": "VoiceAmountPrivacyPhase, EN/AR idle, recording and processing",
+      "reuse": "Original Compact guard, durable raw-wallet preimage, copied state, exact secure-window and automation-flag restoration, without service clicks.",
+      "limit": "It forces hidden amounts and bypasses the root route. It does not prove the normal recorder, permission or service. Audio existence comes from the real DAO. Use a fresh label and external state guards."
+    },
+    {
+      "test": "CompactDesignTest voice copy, saved-processing label and non-speech cases",
+      "reuse": "Plain bundled guidance, correct Pause processing label and localized non-speech display.",
+      "limit": "Setup seeds and rewrites language, theme, app lock and screenshot privacy. Cleanup only closes the Activity. Some methods write real voice rows. They are not unchanged preserved-wallet tests."
+    },
+    {
+      "test": "LiveCapturePhase recording, Arabic notification and rapid Start/Stop cases",
+      "reuse": "Actual emulator recording, foreground notification, service release and no automatic posting.",
+      "limit": "Requires microphone and notification grants, rewrites settings and creates audio, sessions, sources and candidates. Cleanup removes only ready or partial audio and voice rows, without restoring appearance or full raw state. Outputs have fixed names. Virtual microphone silence is not speech accuracy evidence."
+    },
+    {
+      "test": "LiveCapturePhase ordered permission-revocation preparation and verification",
+      "reuse": "Labelled baseline, external fault and readback compare earlier audio hashes and retained new capture windows.",
+      "limit": "Preparation seeds state; verification retains the new session. Permission changes occur outside the test. No full original-state restoration is provided. Do not run the class unordered, reuse a completed label or use preserved 09d."
+    },
+    {
+      "test": "HybridDiaryServicePhase, both twelve-chunk cases",
+      "reuse": "Pinned encrypted prerecorded backlog, processing pause/resume and preserved capture warnings.",
+      "limit": "Microphone is denied, but real settings, audio, sources and candidates change. Cleanup is conditional on success, and setting values do not restore original timestamps or absence. Use a disposable fixture or complete durable preimages."
+    },
+    {
+      "test": "SpeechRestartPhase and QA04_PROCESS_RECOVERY.md",
+      "reuse": "Four prepared queue states, a new process, retained ciphertext, completed chunks, transcript prefix and distinct capture/processing errors.",
+      "limit": "Uses seeding, retained voice/audio/source fixtures and a host stop. Restoring the app-lock payload does not restore exact state. Historical C8 covers prepared queues, not live capture death or current source08."
+    },
+    {
+      "test": "EntryEditorSurveyPhase#diaryDraftCanBeReadEditedAndCancelledInFourModes",
+      "reuse": "Typed diary cancellation, real IME and complete caption measurement.",
+      "limit": "Requires a different survey wallet with two named accounts and three entries. It is not the original 09d wallet, and typed entry is not microphone capture."
+    },
+    {
+      "test": "HybridSpeechPhase, BundledSpeechPhase, SpeechServicePermissionTest and SpeechBoundaryTest",
+      "reuse": "F11 preparation records their model, native cancellation, cache and saved-processing boundaries.",
+      "limit": "No new inference result here. The permission test changes app lock without full restoration, boundary initialization writes a model cache, and bundled smoke has a fixed output path. Do not call them read-only F10 UI checks."
+    }
+  ],
+  "original09dAdmissionAndRestoration": {
+    "current": "Preparation only. No service or device query, permission change, native fixture or build command. Root owns source08 and build08. This file grants no execution or microphone admission.",
+    "originalReference": {
+      "path": "docs/evidence/compact-native/f03-gui-before07-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "referenceScope": "Historical 34 accounts, two entries, four postings and fourteen documents; Compact bank has 8,750 minor EGP units. This was not queried live.",
+    "futureBoundaries": [
+      "Reconcile the owner and root build, source and native admission first. Pin completed source, APK, test and producer identities. Active-build APKs are not final inputs. Authenticate the exact synthetic AVD, serial, API, debug and shell identity, wallet and OS, with no existing recorder, player or processor.",
+      "On preserved 09d, begin with read-only navigation, fresh QA outputs and copied-state presentation, plus independent raw-wallet reads. Do not invoke capture, processing, notification actions, transcript Save, Confirm, retention, removal, permissions or forced restart merely to obtain screenshots.",
+      "Copied states must not persist voice rows or invoke service callbacks. Audio existence and real backlog depend on the DAO; copied voice rows alone do not prove them. Use owned isolated metadata or a disposable native target for those branches.",
+      "Microphone or notification grants, denial, revocation, one-time expiry, calls, backgrounding, lock, live process death and storage pressure first use a separate disposable target. Revocation can stop the process before finally runs. Requests also change preference markers and Android flags. A value reset or grant/revoke command does not prove exact restoration. Preserve all four denied flags on 09d.",
+      "Before any persistent fixture write, durably preserve authenticated private raw accounts, journals, posting IDs and all affected documents, including payload, updatedAt and absence. Include voice, chunk, source, candidate, revision and capture-link rows; original encrypted audio bytes and AtomicFile backup/new files or absence; owned paths; secret, model and cache presence; permission preferences; and captured OS/window state.",
+      "A portable database export or financial reversal does not restore original posting IDs. Decrypting and resealing audio changes ciphertext and nonces. Exact rollback needs original ciphertext, paths and document preimages. Keep any consented PCM truth private; no audio, keys or secrets enter Git evidence.",
+      "Use fresh UUID resources and a recorded fixture-created flag. Authenticate ownership before cleanup. Never call record(existingID) with sequence zero. Snapshot before startup can repair session status. Rewriting the same setting value can still change its timestamp or create a previously absent row.",
+      "Before an interruption, retain an external durable checkpoint of acknowledged chunk IDs, sequence, sample offsets, new samples, overlap, status, transcript and ciphertext hashes. An in-memory finally block is insufficient. Stop only the exact owned target after a bounded acknowledgement deadline, retain the original failure and inspect stopped state before recovery. Do not claim an unsaved microphone tail was recovered.",
+      "Model failures use pure presentation or an admitted disposable model fixture. Never corrupt installed weights, original caches or audio, stage private recordings or exhaust disk on 09d. Saved processing keeps microphone access denied; actual recording needs its own explicit admission.",
+      "Finish, Discard and audio removal need explicit impact consent and authenticated session/source ownership. Preserve posted evidence, revisions, links and unrelated drafts. Do not bypass the interrupted-audio removal guard by changing status. Start with an isolated database and pinned public recording.",
+      "Quiesce owned capture, recognition and playback before restoring exact rows, files and absence, with durable private acknowledgement. Compare the full raw ledger, unrelated documents, audio, settings and flags. Balances alone are insufficient. Restore secure-window and automation flags, appearance, OS rows and permissions before acceptance. Protected black frames prove redaction only."
+    ]
+  },
+  "verificationPlan": [
+    "Select one numbered UX-F10 step and a concrete baseline. Name its source, caller, fixture, expected result and evidence path. This preparation does not complete UX-F10.1.",
+    "Use existing window and isolated-database patterns first for pause flush, continued samples, rapid Stop, repeated pause/resume, stable IDs, sequence, offsets, overlap, safe elapsed arithmetic and restart. Silence detection is not user pause.",
+    "Verify session-scoped queued, completed, provisional and final counts independently from transcript and playback. Bound projection work. Do not fabricate percentages or recorded duration. Preserve reviewed sources and posted money.",
+    "Exercise copied native presentation in EN/AR, both themes and normal/200% text before microphone work. Add 140%, compact width, landscape and real IME where relevant. Measure recorder visibility after long evidence scrolling, complete 48dp controls, text, contrast, RTL and disabled/error states.",
+    "Use actual TalkBack and hardware keys for changed controls and announcements, including a sensible timer announcement frequency, distinct capture/processing state, dismissal and focus return. Historical reader results are not current F10 acceptance.",
+    "After separate fixture and permission admission, exercise real UI and notification capture, pause/resume, Stop, processing pause, reopening and repeated actions. Compare acknowledged audio and exact raw preimages. Virtual silence is not acoustic evidence.",
+    "Use ordered private checkpoints and disposable targets for calls, contention, lock, permission loss, live death and storage pressure. Preserve pre-fault state before startup repair. A canceled result must not commit later. Keep practical limits explicit without an arbitrary diary-duration cap.",
+    "Test owned recovery, review, playback, seek, removal and retention only when implemented, preserving posted history and original audio. Reuse existing edit and storage components.",
+    "Keep long sessions, latency percentiles, memory, thermal behavior, natural bilingual recordings, held-out financial accuracy and physical hardware in their independent gates. Neither code inspection nor old C8 proves them.",
+    "Archive completed source/APK/test identities, failures, original screenshots and logs. Compare full wallet, audio, OS and permission state, and inspect crashes and ANRs before updating scoped evidence. Published TEST24 and final signing, minified, update and recovery gates stay separate."
+  ],
+  "notRequired": [
+    "No new recorder engine, service framework, dependency, hosted speech, paid fallback, model/GPU selector, download wizard or QA screen.",
+    "No automatic posting, evidence overwrite, fabricated transcript, elapsed time or progress, or silent microphone restart.",
+    "No source, device, test, build, Git or chat action, and no microphone, ASR, acoustic, physical or ticket acceptance in this preparation."
+  ],
+  "priorPreparationReference": {
+    "path": "docs/evidence/compact-native/f11-design-preparation01.json",
+    "sha256": "ebc254060b997118e20e818b5389b942ec24abc78fa8a3171004dc355d63a81d",
+    "reuse": "Shared availability, model, permission and legacy fixture boundaries. Its earlier source07 scope is retained; this F10 preparation is independently bound to source08."
+  },
+  "verification": {
+    "preparationOnly": true,
+    "source08InputsVerified": 279,
+    "source08Sha256": "63d5bdee2b4cc3174474b4998011660aa4184d4485b487ebca7c7a3482f798ec",
+    "all279PhysicalHashesMatchedAtStartAndBeforeWrite": true,
+    "sourceAnchorsResolved": 82,
+    "specificSourceFilesHashed": 36,
+    "approvedPDFPagesRead": [
+      4,
+      13,
+      15,
+      19
+    ],
+    "pdfReadMethod": "Complete relevant pages extracted with pypdf; headings and anchors checked against normalized text. No PDF layout acceptance claimed.",
+    "ownershipRegistersRead": 12,
+    "canonicalF10Unchanged": true,
+    "testsRun": 0,
+    "buildsRun": 0,
+    "deviceActions": 0,
+    "serviceActions": 0,
+    "gitActions": 0,
+    "chatActions": 0,
+    "ticketAcceptances": 0,
+    "partialBuildOutputsRead": 0,
+    "limits": "Source and fixture preparation only; no runtime, microphone, ASR, human/acoustic, physical, accessibility or design acceptance.",
+    "all279PhysicalHashesMatchedAfterWrite": true
+  }
+}

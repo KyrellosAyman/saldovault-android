@@ -1,0 +1,34 @@
+SPEC decision: ACCEPT the frozen two-file strict JSON boundary fix, with no necessary findings. This is source-level acceptance of candidate freeze01 SHA256 564f1fdee38eed73d29c1dea2e6504143e2aedf673ba46322537418e6d3882a9. It does not certify compilation, native GREEN, persistence/editor behavior, a ticket, or a release.
+
+The independent byte audit verifies all eight frozen artifact files, both exact retained preimages, the complete normalized unified patch (+8/-6), all 328 BUILD19-pinned Root inputs, and the exact three strict test sources with 12/11/10 unchanged method identities. Root production remains byte-identical to the preimages. audit01.py and verification01.json retain the checks and input hashes. Only this review folder was written.
+
+Candidate bindings:
+
+| File | Candidate SHA256 | Exact raw preimage SHA256 |
+| --- | --- | --- |
+| VaultDatabase.kt | 91da3ba3d931b1a8127979dd2a9dd47d1ecf7a5c8bceaa46e5eaa1c87d388d8f | f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77 |
+| VaultRepository.kt | 1cd2f871385968d25e5fd6443c3586345bd24f518df956fd2fc4cd41edae7a18 | 2a4a3030b2e105f05f9631955183988ef975cf58bc8f9e565beba419b0118788 |
+
+The reviewed requirements are satisfied as follows:
+
+| Boundary | Source review result |
+| --- | --- |
+| Journal required fields | id/key/kind/note and posting account/currency use strictString. The enum conversions remain in place. |
+| Journal nullable fields | posting category and fx/evidence/reverses use strictOptionalString. Missing keys and explicit JSON null yield null; present values must be actual strings. Empty strings and text contents receive no new normalization. |
+| Journal integers | at and minor retain the existing Int/Long-only strictLong body exactly. Widening Int is exact, Long returns unchanged, and every other actual type is refused. Signed Long endpoints are not truncated, clamped, or excluded by the reader. |
+| FX | id/provider and each currency quote require strings. effective/fetched and present nonnull next use strictLong. Omitted/null next remains null. Quotes continue directly through String.toBigDecimal; fractional decimal strings, their scale, and the existing FxSnapshot constraints remain intact. |
+| Restore | schema requires an actual Int/Long equal to 1L; package requires the actual expected string. All account id/name/currency/type fields require strings and archived an actual Boolean. All document id/kind/payload fields require strings and updatedAt uses strictLong. These checks execute before clears. |
+| Restore safeguards | expectedFingerprint remains first inside the same transaction. Uniqueness, balanced postings, signed balance range, archived-history validation, FX identities/references, category/nested document checks and the entire clear/write tail remain byte-identical. No validation was reordered or removed. |
+| Writer compatibility and scope | readInstrument, global optional, JSONArray.objects, entry/fx/exportJson encoders, core, tests, dependencies, schema, resources and configuration are unchanged. Exact candidate reconstruction permits only the five reader/parsing line changes, two tiny string helpers and strictLong visibility change. CRLF is retained. |
+
+The two source files share the same package and main source set. Making the extension readers internal permits Repository to call them without imports or exposing their types in a public signature. No existing duplicate helper declaration was found. Kotlin documents internal top-level declarations as module-visible. [Kotlin visibility](https://kotlinlang.org/docs/visibility-modifiers.html)
+
+The raw casts are deliberate type checks, with no getString/getBoolean conversion remaining at the specified boundaries. A wrong-type cast throws ClassCastException; required missing values fail at JSONObject.get, while JSONObject.NULL fails a nonnull String/Boolean cast or the integer type selection. Those failures are Exceptions, matching the existing tests and enclosing failure handling. The optional helper explicitly handles missing/null before casting. [Kotlin casts](https://kotlinlang.org/docs/typecasts.html), [Android JSONObject get and null semantics](https://developer.android.com/reference/org/json/JSONObject)
+
+Actual callers reviewed include VaultState.fxSnapshots, saveFx, both restore FX validation passes and entry decoding, plus PortableBackup and DriveBackup restore transactions and cleanup. fxSnapshots retains its existing runCatching behavior; malformed FX rows can therefore be omitted there, while restore's explicit all-FX decode rejects them before clearing. saveFx retains its existing direct decode refusal. No caller depends on catching JSONException specifically at these changed reads.
+
+The actual three strict test sources were read, including raw-wire construction outside assertThrows, integer endpoint and actual Int/Long positives, unchanged full-state/raw-row/fingerprint restore guards, writer schema-one compatibility, nullable/omitted references and next time, fractional decimal FX quotes, and grouped malformed-field loops. These provide relevant existing native tests without a new synthetic behavior framework. Tests do not independently enumerate every newly rejected type for every restore field; the shared helper/cast behavior supplies the source-level argument. Full grouped loop execution still needs fresh candidate native GREEN.
+
+The retained BUILD19 Root baseline proof f3b1df53031c4b4c25bcefdfd499c1a7b77d25523e19426bdcb9c86ef64fea85 and accepted independent runtime review 906b651944da9c99de4d1c6e5cf706ef7e8387f0c9090fcfe5ee41e7b4adb363 were rehashed. Its seal c5fd62f9db6730ba051eafa62e3cc92db376a419da3f3d830f1423526502d664 and six sealed review members also verify. The baseline records 33 completed methods, 21 passing and 12 genuine assertions. This lane does not repeat that runtime audit or credit branches after a baseline method's first failing assertion.
+
+Fresh QUALITY review is still required before Root adoption. Root retains ownership of adoption, build and native execution. Skipped: compiler/build, SDK/emulator, Git, app chats, financial replay and unrelated tightening. Risk: candidate compilation/native behavior remains unverified, and previously coerced malformed JSON will now be rejected as intended.

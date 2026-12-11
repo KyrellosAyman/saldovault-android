@@ -1,0 +1,16 @@
+appId: com.saldovault.app
+name: Switch the synthetic capture fixture to Arabic through Settings
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Settings
+- scrollUntilVisible:
+    element: Language
+    direction: DOWN
+- tapOn: Language
+- tapOn: العربية
+- assertVisible: الإعدادات
+- back
+- assertVisible: Compact bank

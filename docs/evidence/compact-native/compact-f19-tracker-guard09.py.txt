@@ -1,0 +1,64 @@
+import sys
+if sys.flags.optimize: raise SystemExit('Normal Python required')
+from pathlib import Path
+from datetime import datetime, timezone
+from copy import deepcopy
+from unittest.mock import patch
+import json, re, hashlib, subprocess, runpy, io, os
+from contextlib import redirect_stdout
+root=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev=root/'docs/evidence/compact-native';html=root/'features_progress.html'
+raw=html.read_bytes();sha=lambda b:hashlib.sha256(b).hexdigest()
+assert sha(raw)=='f40efc28fc273c4e6798627e55a4000dad05dc57cb31be6c5f5ff510c100e02b'
+pattern=rb'(<script type="application/json" id="feature-data">)(.*?)(</script>)'
+m=re.search(pattern,raw,re.S);assert m
+before=json.loads(m[2]);data=deepcopy(before)
+ticket=next(t for f in data['features'] for t in f['tickets'] if t['id']=='WEALTH-01')
+old=deepcopy(ticket)
+entry='WEALTH-01 Task1 baseline accepted on BUILD12 in original English/light/font1 scope: one OS-routed Records-to-More tap, two strict read-only wallet cases and three original screenshots pass Root and independent review. Thirteen native labels are observed; Settings text is below the initial viewport. All 305 local/installed bindings, full raw and parsed original wallet, captured OS, positive main DB/file set and seven naturally completed clients verify. The failed05 launcher-header attempt and all rejected controls remain retained. This accepts the existing-screen baseline only. The design and plan now require explicit unavailable results at four wealth/history range-failure paths. Next, reconcile main8ae2acf recurring-bills changes, then implement WEALTH-01 ledger/restore/funding/editors; WEALTH-02, PLAN-01 and final UX-F19 verification remain unfinished.'
+data['updatedAt']=datetime.now(timezone.utc).isoformat()
+data['working']='Development30 WEALTH-01 baseline accepted and main integration'
+data['current'].insert(0,entry)
+refs=['docs/evidence/compact-native/f19-baseline-acceptance06.json', 'docs/evidence/compact-native/f19-baseline-runtime-review06.json', 'docs/evidence/compact-native/f19-baseline06-root-after01/readback.json', 'docs/evidence/compact-native/f19-baseline-spec06.json', 'docs/evidence/compact-native/f19-baseline-quality06.json', 'docs/superpowers/plans/2026-10-29-wealth01-manual-valuations.md', 'docs/superpowers/specs/2026-10-29-wealth01-manual-valuations-design.md', 'docs/evidence/compact-native/f19-wealth01-range-audit01.json']
+for ref in refs: assert (root/ref).is_file()
+for ref in refs:
+    if ref not in ticket['evidence']:ticket['evidence'].append(ref)
+for step in ticket['steps'][:1]:
+    for ref in refs:
+        if ref not in step['evidence']:step['evidence'].append(ref)
+assert ticket['status']=='active' and [s['status'] for s in ticket['steps']]==['active','queued','queued']
+other=lambda d:[t for f in d['features'] for t in f['tickets'] if t['id']!='WEALTH-01']
+assert other(before)==other(data) and len(other(data))==154
+candidate=raw[:m.start(2)]+('\n'+json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode()+raw[m.end(2):]
+n=re.search(pattern,candidate,re.S)
+assert candidate[:n.start(2)]==raw[:m.start(2)] and candidate[n.end(2):]==raw[m.end(2):]
+assert b'\r\r\n' not in candidate
+namespace=runpy.run_path(str(root/'scripts/check_feature_progress.py'))
+original_read=Path.read_text
+def validate(content):
+    out=io.StringIO()
+    def read(path,*args,**kwargs):
+        return content.decode('utf-8') if path==html else original_read(path,*args,**kwargs)
+    with patch.object(Path,'read_text',read),redirect_stdout(out):namespace['check']()
+    js=(root/'scripts/check_feature_progress.mjs').read_text(encoding='utf-8')
+    js=js.replace("readFileSync(new URL('../features_progress.html', import.meta.url), 'utf8')",json.dumps(content.decode('utf-8')))
+    result=subprocess.run(['node','--input-type=module'],input=js.encode(),capture_output=True,check=True,timeout=40,cwd=root)
+    return {'python':out.getvalue(),'node':result.stdout.decode()}
+checks={'before':validate(raw),'candidate':validate(candidate)}
+receipt={'atUtc':data['updatedAt'],'state':'validated_before_atomic_write','beforeHtmlSha256':sha(raw),'candidateHtmlSha256':sha(candidate),
+ 'before':{k:before[k] for k in ['updatedAt','working','current']},'beforeTicket':old,'newCurrentEntry':entry,
+ 'other154TicketObjectsExact':True,'outerHtmlBytesPreserved':True,'stepStatesUnchanged':True,'addedReferences':refs,'validation':checks}
+def exclusive(path,bytes_):
+    with path.open('xb') as f:f.write(bytes_);f.flush();os.fsync(f.fileno())
+    assert path.read_bytes()==bytes_
+exclusive(ev/'f19-tracker-guard09-before.html',raw)
+receiptpath=ev/'f19-tracker-guard09.json'
+exclusive(receiptpath,(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n').encode())
+temporary=html.with_name('features_progress.f19-guard09.tmp')
+exclusive(temporary,candidate)
+assert html.read_bytes()==raw
+os.replace(temporary,html);assert html.read_bytes()==candidate
+after=validate(html.read_bytes())
+completion={'afterHtmlSha256':sha(html.read_bytes()),'atomicReplace':True,'exactSavedReadback':True,'validationAfter':after}
+exclusive(ev/'f19-tracker-guard09-readback.json',(json.dumps(completion,indent=2)+'\n').encode())
+print(json.dumps({'tracker':'updated','htmlSha256':sha(candidate),'otherTicketsPreserved':154,'validators':'both pass'}))

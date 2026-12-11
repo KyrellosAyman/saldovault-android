@@ -1,0 +1,225 @@
+{
+  "atUtc": "2026-10-29T11:31:39.784609+00:00",
+  "scope": "Independent source-only re-review of the minimal controller04 P1 full-log correction. No native main, ADB, build, source/controller/HTML/Git mutation.",
+  "verdict": "approve_green_protocol_source_only",
+  "reviewedFiles": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup04.py",
+      "sha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+      "bytes": 43603
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-followup-controller04.py.txt",
+      "sha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+      "bytes": 43603
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-followup-controller04.json",
+      "sha256": "fc5edc27d666082834204c71f0e07ac435e671ac45851955dadcab33c9e69a99",
+      "bytes": 3890
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup03.py",
+      "sha256": "0b35b723272b7f128e212da644c1fa00943f5515f86e84d5f0c26bbd3aa9e7b1",
+      "bytes": 39850
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-followup-controller03.py.txt",
+      "sha256": "0b35b723272b7f128e212da644c1fa00943f5515f86e84d5f0c26bbd3aa9e7b1",
+      "bytes": 39850
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-followup-controller-review03.json",
+      "sha256": "f08ada0e8edd42ece4436ae739838a8692ab3a3188d48d493188909bd300f3a9",
+      "bytes": 9103
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline02.py",
+      "sha256": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+      "bytes": 51518
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "sha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+      "bytes": 45229
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18GoalsPhase.kt",
+      "sha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+      "bytes": 29890
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\scripts\\summarize_android.py",
+      "sha256": "1a244c257a078eeca58d3f54a4e27411ec9a44c6c95b862a2ffebf27a27c568b",
+      "bytes": 1741
+    }
+  ],
+  "controllerArchiveExactlyMatches": true,
+  "activeFindings": [],
+  "resolvedFinding": {
+    "id": "F18-GREEN-CLEANUP-01",
+    "priority": "P1",
+    "previousReview": "docs/evidence/compact-native/f18-followup-controller-review03.json",
+    "previousReviewSha256": "f08ada0e8edd42ece4436ae739838a8692ab3a3188d48d493188909bd300f3a9",
+    "resolution": "configure now wires q.run to a minimal wrapper. It delegates to the frozen bounded runner, then applies the shared full-log forbidden-cause check before any successful green or wallet return. Existing runner exceptions propagate unchanged; original log, summary and exports remain retained. The same guard is reused by historical expected-red classification.",
+    "independentOriginalSummarizerControls": {
+      "cleanOriginalSummarizerPositives": 2,
+      "lateOriginalSummarizerCauseRefusals": 6,
+      "greenSubsetNegatives": 3,
+      "walletSubsetNegatives": 3,
+      "wrongInvocationRefusals": 5,
+      "originalExceptionIdentityPreserved": true,
+      "rawLogsAndExportsPreserved": true,
+      "optimizedRefusal": true,
+      "adbInvocations": 0
+    },
+    "cleanPositives": 2,
+    "lateCauseNegativesTotal": 6,
+    "lateCauseNegativeSubsets": {
+      "green": 3,
+      "wallet": 3
+    },
+    "subsetsNotAdditionalToTotal": true,
+    "coverageCountsAreNotAddedToOverlappingInheritedControls": true
+  },
+  "sourceProtocol": {
+    "greenOnlyLiveCliAndMain": true,
+    "candidateRedRemainsHistorical": true,
+    "greenEditorsSha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "producerSha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "frozenBaselineHelperSha256": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+    "perFontMethodResult": "exact selected green method1/1 all-pass; no red fallback",
+    "expectedFontArguments": [
+      "1.0",
+      "2.0"
+    ],
+    "contextActivityPaintFontBindingsRequired": true,
+    "copiedStatesPerFont": 36,
+    "appearanceModes": 4,
+    "exactAmountLabelsPerFont": 96,
+    "accountlessStatusObservationsPerFont": 8,
+    "accountlessForbiddenObservationsPerFont": 32,
+    "fullTextGlyphAndNativeGeometryRequired": true,
+    "originalPngSignaturesAndFullHashManifestRequired": true,
+    "fullRawPreimagePostingIdsAndGuardRequired": true,
+    "storedMetadataAndFinancialRowsRemainUntouched": true,
+    "sourceAndInstalledApkBindingsRequired": true,
+    "ownedMutationScope": "font_scale original row only",
+    "inactiveCompleteFullActivityRequiredBeforeInstrumentationMutationExportFinalReadback": true,
+    "activeUnknownNativeLeavesStateIntactAndUnverified": true,
+    "exactFullWalletOsAndFinalBindingsRequired": true,
+    "boundedNativeSeconds": {
+      "goal": 600,
+      "wallet": 120
+    },
+    "timeoutDoesNotKillAdbClientOrNative": true,
+    "wrongInvocationsRefuseBeforeSpawn": true,
+    "primaryNativeExceptionIdentityPreserved": true,
+    "rawFailureAndExportEvidencePreserved": true,
+    "artifactNamespacesRemainDisjointAndExclusive": true
+  },
+  "freshSelftest": {
+    "command": [
+      "python",
+      "-B",
+      "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup04.py",
+      "--self-test"
+    ],
+    "exitCode": 0,
+    "result": {
+      "selftest": "pass",
+      "adbInvocations": 0,
+      "inheritedBaselineControls": {
+        "selftest": "pass",
+        "observedIdle": true,
+        "busyNegativeControls": 3,
+        "malformedNegativeControls": 4,
+        "baselineExportNegativeControls": 11,
+        "redClassifierNegativeControls": 11,
+        "logOnlyCleanupNegativeControls": 2,
+        "redMissingOriginalNegative": true,
+        "rawPostingIdentityNegative": true,
+        "activeUnknownRestorationRefusals": 2,
+        "timeoutBudgets": [
+          600,
+          120
+        ],
+        "positiveClosedInvocations": 4,
+        "closedInvocationRefusals": 5,
+        "goalFontArgumentBound": true,
+        "walletArgumentsUnchanged": true,
+        "exactFontOnlyRestorationPositive": true,
+        "restorationMismatchControls": 3,
+        "timeoutTerminatesNative": false,
+        "diagnosticFailurePreservesTimeout": true,
+        "optimizedRefusal": true,
+        "adbInvocations": 0
+      },
+      "accountlessRedNegativeControls": 8,
+      "greenRowNegativeControls": 8,
+      "greenPositiveFonts": [
+        1,
+        2
+      ],
+      "sourceBindingNegativeControls": 7,
+      "followupExportPositives": 2,
+      "followupExportNegativeControls": 3,
+      "uniqueNamespaces": true,
+      "exclusiveDurableOutputs": true,
+      "activeUnknownRestorationRefusals": 2,
+      "timeoutBudgets": [
+        600,
+        120
+      ],
+      "timeoutTerminatesNative": false,
+      "greenProductSourceBound": true,
+      "historicalCandidateLiveRefused": true,
+      "greenClosedInvocationPositives": 2,
+      "greenClosedInvocationNegatives": 3,
+      "originalSummarizerCleanPositives": 2,
+      "originalSummarizerLateCauseNegatives": 6,
+      "greenAndWalletFullLogGuard": true,
+      "lateCauseRejectionReason": "Unexpected native failure or cleanup cause",
+      "optimizedRefusal": true
+    }
+  },
+  "additionalIndependentChecks": {
+    "cleanOriginalSummarizerPositives": 2,
+    "lateOriginalSummarizerCauseRefusals": 6,
+    "greenSubsetNegatives": 3,
+    "walletSubsetNegatives": 3,
+    "wrongInvocationRefusals": 5,
+    "originalExceptionIdentityPreserved": true,
+    "rawLogsAndExportsPreserved": true,
+    "optimizedRefusal": true,
+    "adbInvocations": 0
+  },
+  "admission": {
+    "expectedPinfile": "f18-integration-pins03.json",
+    "expectedPathCount": 299,
+    "pinfile03ExistsAtReceiptWrite": false,
+    "actualPinfile03NotCheckedYet": true,
+    "actualInstalledApksNotCheckedByReviewer": true,
+    "pendingBuildPinsNotAReviewFinding": true,
+    "rootMustCheckActualBuiltPinsAndInstalledApksBeforeNativeRun": true
+  },
+  "reviewerActions": {
+    "adb": 0,
+    "nativeMain": 0,
+    "build": 0,
+    "git": 0,
+    "controllerEdits": 0,
+    "productEdits": 0,
+    "htmlEdits": 0,
+    "onlyOutput": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-followup-controller-review04.json"
+  },
+  "notQualified": {
+    "nativeGreenRun": false,
+    "nativePaintOrBoundsAcceptance": false,
+    "persistence": false,
+    "history": false,
+    "reader": false,
+    "physicalOrAcoustic": false,
+    "release": false
+  }
+}

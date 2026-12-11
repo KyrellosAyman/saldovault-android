@@ -1,5 +1,91 @@
 # Feature tracking
 
+30 November 2026. [Development 26 integration](DEV26_INTEGRATION.md) records source reconciliation, tested core behavior, APK controls and the pending native and external gates. Historical acceptance continues to apply to its recorded builds.
+
+29 October 2026, UX-F18 acceptance28: all three design steps have scoped
+debug-emulator verification. Reader05 completes both fonts and all four
+language/theme modes; independent review binds 1,958 hardware requests,
+16,560 kernel lines, 84 native originals and exact focus/role/content proofs.
+Root postflight11 verifies full original-wallet and OS restoration, all 302
+local/installed inputs and inactivity. Presentation, actual metadata/history
+and natural process-cold checks keep their separate accepted build scopes.
+Shared UX01 typography/editor integration, the earlier intermittent focus
+finding, real-user study and release gates remain open. The next selected
+work is integrating the reviewed UX-F17 budget acceptance from main.
+See [acceptance and limits](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 checkpoint23: reader04 reaches the real goal editor,
+then fails strict opener identity after Cancel. The same logical control receives
+focus with a different native identity. Independent keyboard/failure review and
+root recovery verify exact owned metadata cleanup, original wallet/OS, 302
+bindings and inactivity. Native Button proxies are present; the parent-only role
+observer also needs correction. Minimal existing-code candidates are under
+preparation. Step 2 stays verified; step 3 and all reader acceptance stay open.
+See [current evidence](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 checkpoint18: step 2 is verified in its bounded design
+scope. BUILD08 green and independent review qualify 72 ordinary and eight
+aggregate copied cases, with 968 original PNGs, 888 paint rows, six complete
+unchanged wallets and exact source/installed/OS bindings. History controls and
+extreme copied values retain their separate accepted scopes. Step 3 stays active
+for the reader correction and real reader matrix; test-only build09 is running.
+The whole ticket and independent gates remain open. See
+[current evidence](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 host checkpoint14: both extreme-history native methods
+pass, while host02 remains rejected pending review of four calibrated Arabic
+wrap-boundary rectangles. Reader01 stops before input at the official product
+TalkBack path guard; exact wallet/OS restoration and all 302 bindings pass root
+postflight. Reviewed successor hosts must qualify those results before acceptance.
+Reservation green and overall UX-F18 remain open. See
+[current evidence](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 cold checkpoint07: two native stages verify exact saved
+goal metadata after natural process exit, then restore only the owned UUID.
+Independent runtime review and root postflight bind all 302 source/artifact
+inputs, two complete original wallets, device settings and the setup entry.
+Actual GUI Save retains its separate retry02 scope. History paint and reader
+matrices remain pending; the aggregate-reservation fix is externally prepared
+and source-approved. The selected ticket stays active. See
+[current evidence](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 actual retry02: four native methods pass goal Save,
+edit/cancel, Activity relaunch, archive/restore and original-bank history with
+missing-rate gaps across both fonts and four appearance modes. Independent
+review and root postflight06 verify the retained inputs, six complete original
+wallet readbacks and exact device restoration. UX-F18 stays active for the
+newly identified aggregate-reservation overflow, process-cold persistence,
+copied extreme-history paint and actual reader checks. Reviewed reservation
+and cold tests are adopted for build06; their native results remain pending.
+See [the current scope](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18: goal-card presentation checkpoint04 passes both font
+sizes across 72 copied cases, with independent pixel review and exact original
+wallet/device restoration. Eleven focused capacity/history JVM tests pass.
+UX-F18 remains selected and active for real persisted journeys, history and
+reader qualification. See [the bounded scope](UX01_GOALS_HISTORY_DESIGN.md).
+
+29 October 2026, Compact integration: the register preserves the Statistics
+owner's acceptance53, inventory54 and shared review55 in their original scopes.
+This run continues the17 remaining design passes, so UX-01.4 stays active.
+The combined original-wallet Statistics adapters now pass native14 and
+reader14 at both font sizes, with independent reviews and exact wallet/OS
+restoration. See [checkpoint15](evidence/compact-native/f03-statistics-integration-acceptance15.json).
+The real-user study remains an external gate.
+
+Parallel budget checkpoint from incoming main:
 30 October UX-01 continuation: UX-F25 has bounded schedule acceptance22 and UX-F26 has [visual artifact acceptance03](evidence/ux-f26/acceptance03.json). The [contact sheet](visual_coverage.html) lists27 feature inventories,155 cards/79 exact originals and explicit missing coverage. Main8ae2acf recurrence/FX records are preserved exactly; combined production97 passes239 fresh JVM cases and four enlarged reader modes. Final integrated compact200/local-validation/backup-stop checks and exact wallet/APK/OS/current-boot runtime pass. [Final delivery acceptance](evidence/ux-integration/delivery-acceptance01.json) preserves exact original wallet/APKs/runtime, current source snapshots and scoped test binaries. The owned emulator/AVD/private ADB and9072 unused generated files are retired; current APKs, proof and the active preview/log remain useful and retained. [Design PR #9](https://github.com/KyrellosAyman/saldovault-android/pull/9) contains these verified updates. Nine registered design owners and the whole-screen matrix remain open; the active peer owns the shared design passes and has an unmerged F18 acceptance. Google and independent release gates remain separate.
 
 UX-F25 has [bounded schedule acceptance22](evidence/ux-f25/acceptance22.json):227 fresh JVM cases, zero lint errors/31warnings,12 design profile modes,8 actual TalkBack modes/473 shortcuts and36s actual typing/touch. Final wallet/APK/OS/current-boot checks pass; the earlier renderer ANR remains retained separately. [Schedule design](UX_F25_BACKUP_SCHEDULE_DESIGN.md). UX-F26 follows; UX-01 and independent gates remain unfinished.
@@ -211,3 +297,249 @@ UX-F07 has bounded combined-main acceptance on build52/test53, source e050de6a, 
 
 
 UX-F08 has bounded evidence/duplicate design acceptance. Original source and multi-event excerpt, bounded match explanation, explicit link/separate consent and reversible unlink pass native normal89/89,200%7/7,compact2/2 and landscape2/2 on production20. Real TalkBack passes eight modes with612 actual requests. Integrated22 adds the real four-mode persisted-data journey, enlarged/landscape confirmation, two first-launch cases, bilingual Maestro135/156s, cold-wallet preservation and secure-window checks.51 fresh app JVM cases,155 unchanged core reports and lint0errors15warnings qualify their stated scope. Independent reviews have no actionable P1/P2 findings. Credit timeout and failed controls remain retained. Physical/ARM, acoustic/live services, signing/minified update/recovery and whole-app release remain open; published24 is unchanged. See [F08 scope](UX_F08_EVIDENCE.md) and [acceptance](evidence/ux-f08-evidence/acceptance.json).
+
+
+UX-F17 root integration17 closes the additional merge step on BUILD12: reviewed budget callers and root F03/Statistics/F18 behavior compile together.239 fresh JVM tests and lint0errors/28warnings pass. The guarded API36/x86_64 matrix passes20 native cases across16 invocations: five isolated encrypted-budget tests, six normal/200% copied-goal/history tests and nine full-wallet captures. All nine7165-byte original wallet packets are byte-identical; all305 local/installed bindings, original OS, three positive-main database listings and78 complete inactivity originals verify. Independent source/controller/runtime reviews pass. Historical owner budget UI/reader/Maestro evidence retains its own pinned scope; this combined minimum does not repeat those flows. Unchanged extreme200% history date/amount abutment and per-text scroll captures remain explicit; no whole-row-at-once or final-release claim. Failed04 namespace attempt and separate recovery remain retained. See [integration acceptance17](evidence/compact-native/f17-integration-acceptance17.json).
+
+
+WEALTH-01 Task1 has bounded BUILD12 native More baseline acceptance on 30 October 2026: two strict read-only wallet cases, one OS-routed Records-to-More tap and three original frames pass independent review. Thirteen labels are observed; Settings remains below the initial viewport. All 305 local/installed bindings, original raw wallet rows and timestamps, captured OS, positive main DB/file set and seven naturally completed owned clients verify. The failed05 launcher-header attempt and all rejected producer controls remain retained. This accepts the baseline only; manual valuation domain/restore/editors/range handling, WEALTH-02, PLAN-01, UX-F19 changed-surface verification and final release remain unfinished. See [baseline acceptance06](evidence/compact-native/f19-baseline-acceptance06.json).
+
+
+Main8ae2acf integration, 30 October 2026: both parallel historical progress records are retained. F16 acceptance keeps its original binary scope; the root BUILD12 More baseline keeps its separate scope. Shared runner reconciliation and fresh merged-source build verification remain pending. See [merge record](evidence/compact-native/f19-main08-doc-merge01.json).
+
+
+30 October 2026, recurring-bills source integration: BUILD14 assembles both debug
+ABIs and the native-test APK with zero lint errors,41 warnings and2 hints. The
+13 additional warnings are dependency availability notices; the2 incoming editor
+autoboxing hints remain recorded. All315 pinned files match. Fresh BUILD13 JVM
+results cover178 core and73 app cases, with the app suite rerun successfully
+in same-source BUILD14. SPEC02 and QUALITY02 approve the recurring reader
+cleanup correction;17872 incoming raw-evidence Git objects remain exact.
+This is source/build integration evidence, with no new emulator run or wealth
+implementation acceptance. WEALTH-01 remains selected for core TDD; prior
+BUILD12 More baseline and other native acceptances retain their own scopes.
+See [build validation14](evidence/compact-native/f19-main08-build-validation14.json),
+[lint delta14](evidence/compact-native/f19-main08-lint-delta14.json) and the
+[reader adoption02](evidence/compact-native/f19-main08-reader-adoption02/adoption.json).
+
+
+30 October 2026, WEALTH-01 core funding checkpoint:187 fresh core JVM cases
+pass with zero failures/errors, retaining all178 prior cases and adding nine
+guard/control cases. Independent SPEC and QUALITY approve the two shared
+predicates and five Ledger helper guards; the prior seven assertion failures
+are retained. Reporting enumeration, exact posting arithmetic and archived
+ordinary reversals stay covered. Only the funding-helper portion of Task2 is
+accepted. Valuation/event lifecycle, ownership/restore, app callers, oversized
+totals and native editors remain unfinished. No APK or emulator qualification
+follows from this source/JVM checkpoint. See
+[guard acceptance02](evidence/compact-native/f19-wealth01-guard-acceptance02.json).
+
+
+30 October 2026, WEALTH-01 scalar journal checkpoint:198 fresh core JVM
+cases pass with zero failures/errors, preserving all187 prior cases and adding
+11 exact numerical/metadata tests. Independent SPEC and QUALITY approve the
+internal recognition/revaluation builder; both genuine assertion RED runs remain
+retained. The builder posts exact value differences against valuation EQUITY,
+returns no journal for unchanged nonnegative values and rejects negative values.
+Public event lifecycle, disposal/undo, ownership/restore, real callers and native
+editors remain unfinished. No APK, device or full-ticket acceptance follows.
+See [scalar acceptance01](evidence/compact-native/f19-wealth01-recognition-acceptance01.json).
+
+
+30 October 2026, WEALTH-01 Task2 core acceptance:224 fresh core JVM cases
+pass with zero failures/errors/skips across60 unchanged source/Gradle inputs.
+All198 prior case identities remain;26 lifecycle cases now exercise normalized
+fields, retries/revisions, equity valuation, disposal/latest-active undo, receipt
+consent/history, multi-holding ownership and per-account ranges. Fresh SPEC and
+QUALITY approve the exact adopted source, with the scalar builder reused.
+No unimplemented core placeholders remain. This closes only pure-core Task2.
+Strict JSON and immutable stored-header checks, posting/transaction rollback,
+encrypted persistence/restore, real callers, range UI and native editors/emulator
+qualification remain open. There is no app, native or full-ticket acceptance.
+See [core acceptance01](evidence/compact-native/f19-wealth01-core-acceptance01.json).
+
+
+30 October 2026, root F27/main integration: incoming PR9 reports/local-backup/
+interrupted-job/schedule/visual-index/delivery acceptances retain their owner
+build scopes. Root F18 and original-wallet integrations retain their own scopes.
+WEALTH-01 pure-core Task2 passes224 cases; persistence, native editors and the
+whole-screen matrix remain unfinished authorized work. The real-user EN/AR
+study remains an external gate. Current merged app build/native qualification
+is pending; historical owner dependency lists do not supersede this selection.
+
+
+30 October 2026, Root F27/main build checkpoint: BUILD15 app/test assembly,
+297 fresh JVM cases (224core,73app) and lint0errors44warnings2hints pass with325
+unchanged pinned inputs. Source SPEC/QUALITY pass;7132 incoming changed raw
+evidence paths retain exact staged Git objects. Added lint notices are two KTX
+suggestions and the guarded native accessibility-focus return, retained in its
+reviewed owner scope. This verifies the combined build, without new emulator/
+reader or full-ticket acceptance. WEALTH-01 Task3 next targets actual Android
+JSON type coercion, strict persistence/restore and atomic posting ownership.
+See [build validation15](evidence/compact-native/f19-main09-build-validation15.json)
+and [lint scope](evidence/compact-native/f19-main09-lint-review15.json).
+
+
+30 October 2026, WEALTH-01 JSON test build checkpoint: BUILD16 assembles12
+read-only native JSON-type cases and passes lint0errors44warnings2hints. All326
+pinned inputs match; both production APKs remain byte-identical to BUILD15.
+The test APK is preserved with its own checksum. No JSON emulator run or
+production persistence change has occurred at this checkpoint. Native RED,
+strict restore/atomic ownership, callers, oversized totals and editors remain
+unfinished; all ticket objects and prior scoped acceptances remain unchanged.
+See [build validation16](evidence/compact-native/f19-wealth01-json-build-validation16.json).
+
+
+30 October 2026, Root guarded BUILD15/16 installation: independent SPEC and
+QUALITY approve the exact installer. Three native read-only wallet captures
+preserve all7165 original bytes and parsed rows/timestamps. Root rehashes126
+outputs; all326 source bindings, actual installed APK hashes/bytes,21 original-OS
+admissions and the positive main database file set verify. All793 owned SDK
+clients complete naturally. This is installation acceptance only; the12 JSON
+cases remain unexecuted pending corrected historical-OS admission review.
+The independent drift finding and earlier offline checker refusals remain
+retained. No financial replay, OS/font write or ticket closure follows.
+See [Root readback02](evidence/compact-native/f19-install16-root-readback02.json).
+
+
+30 October 2026, observed native JSON RED on BUILD16: all12 cases complete,
+with8 assertion failures and4 valid-value/Boolean controls passing. The failures
+reproduce fractional, floating, numeric-string and oversized money/time coercion.
+Two whole original7165-byte wallets, all326 source/328 paired bindings, the
+positive main DB files and full original OS remain unchanged. All525 owned SDK
+clients complete naturally; no extra failure protocol is present. Independent
+runtime review and the minimal integer-reader fix remain pending. Oversized
+negative wire bounds require GREEN. The existing onboarding preference commit
+and wallet exports are within harness scope; no all-app-files equality is claimed.
+No production fix, persistence acceptance or ticket closure follows.
+See [native RED readback](evidence/compact-native/f19-wealth01-json-red16-root-readback01.json).
+
+
+30 October 2026, journal integer-reader adoption: independent runtime review
+accepts the bounded native JSON12 RED. Source SPEC and QUALITY approve only
+readEntry at/minor replacements and a private Int/Long-only helper; all other325
+source inputs remain unchanged. Root adopts exact candidate f1018e03 and starts
+BUILD17 app JVM tests, both ABI/native-test assembly and lint against326 frozen
+inputs. Build results and native GREEN remain pending; strict FX/restore types,
+atomic manual-event persistence and all subsequent feature work remain open.
+See [RED acceptance16](evidence/compact-native/f19-wealth01-json-red-acceptance16.json)
+and [adoption](evidence/compact-native/f19-wealth01-integer-fix-adoption01/adoption.json).
+
+
+30 October 2026, BUILD17 integer-reader build checkpoint:73 fresh app JVM
+cases pass with zero failures/errors/skips and exactly the prior73 identities.
+Both debug ABIs, the native-test APK and lint0errors44warnings2hints pass. All326
+inputs match, with only the reviewed decoder delta from BUILD16. The224 core
+results remain reused BUILD15 evidence with all60 inputs unchanged. All three
+APKs are preserved; test bytes equal BUILD16, while production hashes change.
+Guarded production-only installation and native JSON12 GREEN remain pending.
+This does not close strict FX/restore, ownership, caller, range or editor work.
+See [build validation17](evidence/compact-native/f19-wealth01-json-build-validation17.json).
+
+
+30 October 2026, bounded journal integer-reader acceptance17: all12 actual
+Android cases pass after the retained eight-failure/four-control RED. Both
+oversized wire bounds and full valid Int/Long limits are covered by unchanged
+tests. Fresh source SPEC/QUALITY and independent runtime review verify the
+minimal decoder change,326 source/328 paired inputs, original financial wallet,
+OS and positive main database set, and naturally completed SDK clients. Fresh
+app73 JVM tests and lint0errors44warnings2hints pass; core224 remains reused
+BUILD15 evidence with all60 inputs unchanged. Only WEALTH-01's supporting
+note/evidence changes; all155 ticket and319 step statuses stay unchanged.
+Strict FX/reference/restore field types, atomic owner persistence and subsequent
+caller/range/editor work remain open. No full restore, ticket or release claim.
+See [integer acceptance17](evidence/compact-native/f19-wealth01-json-integer-acceptance17.json)
+and [runtime review17](evidence/compact-native/f19-wealth01-json-runtime-review17.json).
+
+
+30 October 2026, journal checkpoint follow-up: commit736476fc7 retains the
+actual12-case RED/GREEN evidence. Source inspection found two oversized-wire
+tests construct JSONObject inside the expected-exception block. Their results
+do not independently establish decoder-origin refusal for each bound. Move
+parsing outside that block and rerun corrected12 alongside new restore11 and
+FX/reference8 tests before crediting that stronger oracle. All broader WEALTH-01
+work and existing ticket statuses remain open. See [oracle follow-up45](evidence/compact-native/f19-json-integer-oracle-followup45.json).
+
+
+30 October 2026, next strict boundary scope: frozen v05 has33 methods
+(corrected journal12, isolated restore11, FX/reference10). SPEC02 approves
+source specification only, with no findings. Independent QUALITY, compilation,
+actual native baseline and complete GREEN loop coverage remain pending.
+Production remains the committed BUILD17 decoder; no ticket status changes.
+
+
+30 October 2026, strict33 source adoption18: SPEC02 and independent QUALITY
+accept the three test-only files by inspection.39 reviewed inputs are archived.
+BUILD18 test compilation/lint is active with328 pinned inputs; production is
+unchanged BUILD17. App73/core224 JVM evidence is reused, not freshly executed.
+Guarded test-only install and actual native33 baseline remain pending.
+
+
+30 October 2026, BUILD18 passed in3m22s: strict33 tests compile, test lint
+analysis completed, and all328 inputs remain exact. Production APKs equal
+BUILD17 byte-for-byte; only the preserved test APK changed. Lint reports stay
+0errors44warnings2hints; app73/core224 JVM results remain reused. Controller
+acceptance, guarded test-only installation and actual native33 remain pending.
+
+
+30 October 2026, BUILD18 native baseline is PARTIAL: corrected integer12
+pass; Restore11 has6pass5assertion-failure status pairs, but whole-state equality
+diagnostics truncate the65534-character final stream. Strict summary parsing
+refuses acceptance; FX10 was never dispatched. Final2 original full wallets,
+OS,3 known main DB files and616 naturally completed clients are unchanged.
+Preserve this attempt. Keep identical full-state predicates with bounded failure
+messages, review/compile BUILD19 and qualify new UUID-owned fixtures. No native33
+acceptance, production trust-boundary fix or ticket closure is claimed.
+
+
+30 October 2026: both source reviews accepted the exact two-line restore
+diagnostic correction. Full comparisons and all 33 identities remain intact.
+Only the Restore test changed; BUILD19 compilation/lint is active. Production
+remains BUILD17. The partial BUILD18 evidence and native acceptance limits stay.
+
+
+30 October 2026: BUILD19 compiled all 33 boundary tests and completed lint
+in 2 minutes 57 seconds. All 328 inputs remain exact, with only the two-line
+Restore test delta. Production APKs match BUILD17; the new test APK is retained.
+Lint reports remain 0 errors, 44 warnings, 2 hints; app 73/core 224 JVM results
+are reused. Controls passed SPEC; final QUALITY and full native baseline remain
+pending. BUILD18 partial evidence remains retained and is not full acceptance.
+
+
+30 October 2026: independent runtime review accepts the complete BUILD19 RED
+baseline (33 methods: 21 pass, 12 genuine assertions). All terminal summaries,
+original wallet/OS/UID/database-set guards and natural SDK closure pass. The
+prior truncated BUILD18 attempt is retained. The reviewed two-file reader fix
+is adopted; BUILD20 passes 73 fresh app JVM cases with exact prior identities,
+both debug builds and current lint analysis (reports: 0 errors, 44 warnings,
+2 hints). Core 224 remains reused with all 60 inputs unchanged; the test APK
+is exactly BUILD19. Production-only installation and native 33 GREEN remain
+pending. Only supporting evidence links change for WEALTH-01; all ticket and
+step statuses, the original note and all other ticket objects remain intact.
+
+
+30 October 2026, strict reader acceptance20: all33 unchanged Android cases
+pass on BUILD20 after complete RED19 (21pass/12 genuine assertions).
+Independent runtime review and Root rehash745 bindings; only two main
+reader files differ. Production-only install and native execution preserve
+full original wallet/OS/UID and known DB set, with natural client closure.
+App73 JVM cases are fresh; core224 is reused with all60 inputs unchanged.
+Lint analysis ran; report bytes remain0errors44warnings2hints. This accepts
+strict journal/reference/FX/raw restore decoding only. Atomic manual-event
+ownership, caller guards, range presentation and native editors remain
+unfinished. All ticket and execution-step statuses remain unchanged.
+See [acceptance20](evidence/compact-native/f19-wealth01-strict-acceptance20.json).
+
+
+30 October 2026, persistence draft03: strict reader GREEN33 is committed as
+d9d313af0. Root retained26 exact source-only members and verified17 current
+preimages. The18 isolated tests and exact owning API/payload contract are in
+SPEC review; QUALITY, compilation and native persistence remain pending.
+No production owner or ticket status changes. See [retained draft03](evidence/compact-native/f19-wealth01-persistence-tdd03-source01/archive.json).
+
+
+30 October 2026, persistence SPEC03 requests revision: add wrap-to-valid Long
+range vectors, explicit-null/omitted/nested unknown-field cases, and narrow
+portable equality to exclude only the exact new restoreEpoch row. Candidate03
+and the review are retained; a new candidate is being prepared. No source
+adoption, compilation, native persistence or status promotion. See [SPEC03](evidence/compact-native/f19-wealth01-persistence-tdd03-spec01/archive.json).

@@ -1,0 +1,238 @@
+{
+  "version": "wealth01-install17-quality01",
+  "decision": "APPROVE_EXACT_INSTALLER04_FOR_ROOT_GUARDED_DISPATCH",
+  "scope": "Frozen installer17-04 only, after installer SPEC01 acceptance. No JSON quality or runtime verdict.",
+  "inputs": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\install-controller17-04.py",
+      "sha256": "f56ff25d718c943694eb6eed024d63a31ba022b723054d0ee0462fc63effa45f"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\install-profile17-04.json",
+      "sha256": "13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-spec01\\spec01.json",
+      "sha256": "ab2c3925120edfa3a06ee1fb3fa3647c7f967c74339ab6f3b2d22f22caf31337"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\final-readback06.json",
+      "sha256": "3fc2e4bae3655e28839e49c9d168aad5eac14896a4c4fca77fa71e531dda5850"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\selfcheck17-05-e3c024f7-52f1-447e-aa09-a3ce72aebdef.json",
+      "sha256": "1c22e2d85f976fbcd064834168f87e0b478f28f27a57ff83901b53f2415bf2e2"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f19-client-library05.py",
+      "sha256": "aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\preimages\\wealth01-install16-controller01\\controller.py",
+      "sha256": "4fd3836468a7fca930f8276c957270378bb1c0412fddb0f0a33dcb6aef0b324d"
+    }
+  ],
+  "reviewer": {
+    "scriptSha256": "a4738092a26fcf9ddacb82e5948dab91d72449e958751fd3abac6b4ada7490ad",
+    "checkerCopySha256": "8447c5102c513828f63b4713b536f09e5a204562f98eb9606c368fab4a4e76e8",
+    "candidateCopyExact": true
+  },
+  "actualProfileValidation": {
+    "metadataPins": 40,
+    "sourceFiles": 326,
+    "freshAppTests": 73,
+    "coreTestsReusedFromBUILD15": 224,
+    "coreUnchangedInputs": 60,
+    "oldPair": [
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main09-build15-apks01\\app-x86_64-debug.apk",
+        "bytes": 180758229,
+        "sha256": "cf7fa8aa074a2a6c71640641dff1942644e3a5c52ac983615955085577a2386c"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-wealth01-json-build16-apks01\\app-debug-androidTest.apk",
+        "bytes": 14847563,
+        "sha256": "aaa47f041a1d703655e7653d44d0c84482e790b85fbd83738ca34013f98a1aaf"
+      }
+    ],
+    "newPair": [
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-wealth01-json-build17-apks01\\app-x86_64-debug.apk",
+        "bytes": 180758229,
+        "sha256": "16832c75fe59e1e501a0730b56c897e3a0cd982331a1dfb2ffbfd8704e603995"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-wealth01-json-build17-apks01\\app-debug-androidTest.apk",
+        "bytes": 14847563,
+        "sha256": "aaa47f041a1d703655e7653d44d0c84482e790b85fbd83738ca34013f98a1aaf"
+      }
+    ]
+  },
+  "freshActualMainControls": [
+    {
+      "kind": "installer",
+      "case": "pass",
+      "initial": "old",
+      "newline": "CRLF",
+      "operation": null,
+      "state": null,
+      "errorType": "OSError",
+      "caught": "None",
+      "primaryNotes": [],
+      "exclusiveOutputs": 115,
+      "nativeInvocations": 3,
+      "productionInstalls": 1,
+      "testInstalls": 0,
+      "sdkClients": 718,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    },
+    {
+      "kind": "installer",
+      "case": "wealth-db",
+      "initial": "old",
+      "newline": "LF",
+      "operation": null,
+      "state": null,
+      "errorType": "OSError",
+      "caught": "AssertionError('Unexpected test DB prefix')",
+      "primaryNotes": [
+        "Final read-only verification failed: AssertionError()"
+      ],
+      "exclusiveOutputs": 43,
+      "nativeInvocations": 1,
+      "productionInstalls": 0,
+      "testInstalls": 0,
+      "sdkClients": 266,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    },
+    {
+      "kind": "installer",
+      "case": "profile-test-changed",
+      "initial": "old",
+      "newline": "LF",
+      "operation": null,
+      "state": null,
+      "errorType": "OSError",
+      "caught": "AssertionError('Fixed BUILD17 transition must preserve test APK')",
+      "primaryNotes": [],
+      "exclusiveOutputs": 0,
+      "nativeInvocations": 0,
+      "productionInstalls": 0,
+      "testInstalls": 0,
+      "sdkClients": 0,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    },
+    {
+      "kind": "installer",
+      "case": "wait",
+      "initial": "old",
+      "newline": "LF",
+      "operation": "install",
+      "state": "unknown",
+      "errorType": "SystemExit",
+      "caught": "SystemExit('exact owned first wait exception')",
+      "primaryNotes": [
+        "Natural completion grace failed: OSError('secondary grace wait failure')",
+        "Final read-only verification failed: AssertionError('Owned host client completion unknown; leave client/native intact')"
+      ],
+      "exclusiveOutputs": 50,
+      "nativeInvocations": 1,
+      "productionInstalls": 0,
+      "testInstalls": 0,
+      "sdkClients": 304,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    },
+    {
+      "kind": "installer",
+      "case": "wait",
+      "initial": "old",
+      "newline": "LF",
+      "operation": "native",
+      "state": "pending",
+      "errorType": "KeyboardInterrupt",
+      "caught": "KeyboardInterrupt('exact owned first wait exception')",
+      "primaryNotes": [
+        "Natural completion grace failed: OSError('secondary grace wait failure')",
+        "Final read-only verification failed: AssertionError('Owned host client pending or completion unknown; leave client/native intact')"
+      ],
+      "exclusiveOutputs": 32,
+      "nativeInvocations": 0,
+      "productionInstalls": 0,
+      "testInstalls": 0,
+      "sdkClients": 191,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    },
+    {
+      "kind": "installer",
+      "case": "partial-install",
+      "initial": "old",
+      "newline": "LF",
+      "operation": null,
+      "state": null,
+      "errorType": "OSError",
+      "caught": "AssertionError(('Owned client failed; retain installed state', 'install-app', 1))",
+      "primaryNotes": [
+        "Final read-only verification failed: AssertionError('Actual installed APK pair differs from owned transition')"
+      ],
+      "exclusiveOutputs": 54,
+      "nativeInvocations": 1,
+      "productionInstalls": 1,
+      "testInstalls": 0,
+      "sdkClients": 327,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    }
+  ],
+  "custody": {
+    "sameFrozenLibrary": true,
+    "allWritesGuardedBeforeCopyImportAndFixture": true,
+    "PathAndStringFileGlobalsFencedByChecker": true,
+    "realSDKCalls": 0,
+    "nativeExecuted": false,
+    "RootEdits": 0,
+    "audit": {
+      "writes": 2778,
+      "mutations": 5956,
+      "denied": [],
+      "externalAttempts": 0
+    }
+  },
+  "minimalDiff": {
+    "changedFunctionsRawAST": [
+      "admit",
+      "configure",
+      "databases",
+      "install",
+      "main",
+      "profile16",
+      "profile17"
+    ],
+    "unchangedFunctionsRawAST": [
+      "checked",
+      "clean_wallet_native",
+      "installed",
+      "invoke",
+      "pair",
+      "safe_adb",
+      "uid_matches",
+      "wallet"
+    ],
+    "diffPath": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-install17-quality01\\installer16-to17.diff",
+    "diffSha256": "60824dba71d96313efec89d0da1896c38733358b4a33268da83181f849491617",
+    "assessment": "Explicit BUILD17 receipt/source/APK profile replaces BUILD16 contract; dispatch changes only the production APK, while both package bindings remain mandatory. Namespace and wealth-prefix refusal are scoped changes. Existing custody/admission/wallet implementation is retained."
+  },
+  "findings": [],
+  "carriedEvidence": "Worker61 and independent SPEC01 actual-main controls are hash-bound and inspected, not represented as fresh full-matrix execution. Obsolete38/60 matrices were not rerun.",
+  "limitations": [
+    "Approval covers this installer byte identity and profile only, with exact guarded Root dispatch still required.",
+    "No SDK, ADB, build, Git, installation, APK adoption or Root source modification occurred in this review.",
+    "No JSON controller acceptance, Android JSON12 GREEN, full feature/UI, hardware or release claim.",
+    "Wallet instrumentation keeps existing same-value AccessPlan preference commit and wallet file exports; no all-app-file or database-byte equality claim.",
+    "Pending or unknown clients retain partial installed state and refuse further SDK/native cleanup. No kill or automatic rollback."
+  ]
+}

@@ -1,0 +1,13 @@
+--- tdd04/ManualAssetsPersistenceTest.kt
++++ tdd05/ManualAssetsPersistenceTest.kt
+@@ -357,8 +357,8 @@
+             { it.put("version",2) },{ it.put("version",1.5) },{ it.put("version",4294967297L) },
+             { it.put("version","1") },{ it.put("name",true) },{ it.put("account",bank) },
+             { it.put("extra",true) },{ it.put("name"," Synthetic holding") },{ it.put("kind","UNKNOWN") },{ it.put("currency","GBP") },
+-            { it.put("costBasisMinor","1") },{ it.put("costBasisMinor",-1) },{ it.put("units","0") },{ it.put("units","1e2") },
+-            { it.put("units","1".repeat(31)) },{ it.put("units","0."+"0".repeat(20)+"1") },{ it.put("name","x".repeat(81)) },
++            { it.put("costBasisMinor","1") },{ it.put("costBasisMinor",-1) },{ it.put("units","0").put("unitLabel","units") },{ it.put("units","1e2").put("unitLabel","units") },
++            { it.put("units","1".repeat(31)).put("unitLabel","units") },{ it.put("units","0."+"0".repeat(20)+"1").put("unitLabel","units") },{ it.put("name","x".repeat(81)) },
+             { it.put("id","00000000-0000-4000-8000-00000000000A") })
+         for(mutate in headerMutations)restoreRefuses(base) { j->val row=headerDoc(j,h);row.put("payload",JSONObject(row.getString("payload")).also(mutate).toString()) }
+         for(field in listOf("version","id","account","name","kind","currency","costBasisMinor","units","unitLabel"))restoreRefuses(base) { j->

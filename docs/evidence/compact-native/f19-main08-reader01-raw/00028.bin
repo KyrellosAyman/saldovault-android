@@ -1,0 +1,12 @@
+def verify_statistics_reader(result):
+    assert len(result)==4 and {(r["language"],r["theme"]) for r in result}=={(language,theme) for language in ("en","ar") for theme in ("dark","light")}
+    for mode in result:
+        assert mode["keyboardRoutes"]==1 and not mode["pages"] and not mode["dialogs"] and len(mode["primaryPages"])==1
+        page=mode["primaryPages"][0]
+        assert page["page"]=="Statistics" and page["selectedTabObserved"] and page["filterKeyboardRoundtrip"]
+        labels=("الدخل","المصروفات بعد الاستردادات","الدخل ناقص المصروفات") if mode["language"]=="ar" else ("Income","Expenses after refunds","Income less expenses")
+        trace=[re.sub("[\u2066-\u2069]","",node["content"]) for node in page["readerTrace"]]
+        heading="المصروفات حسب الفئة" if mode["language"]=="ar" else "Spending by category"
+        trace=trace[:next(i for i,node in enumerate(trace) if node.strip()==heading)]
+        for label,amount in zip(labels,("0 EGP","35 EGP","-35 EGP")):
+            assert any(label in node and re.search(r"(?<![\d.\-])"+re.escape(amount)+r"(?![\d.])",node) for node in trace), (mode["language"],mode["theme"],label,amount)

@@ -1,0 +1,275 @@
+"""Offline review only. No controller imports, subprocesses, SDK, Git or app I/O."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Review requires enabled assertions')
+from pathlib import Path
+import datetime
+import hashlib
+import json
+import re
+
+ROOT = Path(r'D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation')
+ART = Path(r'D:\_Personal_Apps\SaldoVault\artifacts')
+EV = ROOT / 'docs/evidence/compact-native'
+OUT = Path(__file__).parent
+STRICT = EV / 'wealth01-strict19-24923f93-005f-4564-8d33-ba352f7ef0c4'
+INSTALL = EV / 'wealth01-install19-e7cee3bc-8303-4394-810f-535177e01b99'
+OLD = EV / 'wealth01-strict18-df9d3d01-4dfc-45e6-aa84-73dcfea24e15'
+CONTROL = ART / 'wealth01-build20-controls01'
+PINS = {}
+
+def raw(path):
+    path = Path(path)
+    assert path.is_file() and not path.is_symlink(), str(path)
+    data = path.read_bytes()
+    row = {'path': str(path), 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+    if str(path) in PINS:
+        assert row == PINS[str(path)], 'Input changed during review: ' + str(path)
+    PINS[str(path)] = row
+    return data
+
+def doc(path):
+    return json.loads(raw(path))
+
+def check(path, row):
+    data = raw(path)
+    assert hashlib.sha256(data).hexdigest() == row['sha256'], str(path)
+    if 'bytes' in row:
+        assert len(data) == row['bytes'], str(path)
+    return data
+
+def records(text):
+    result = []; fields = {}; key = None
+    for line in text.splitlines():
+        if line.startswith('INSTRUMENTATION_STATUS: '):
+            key, equals, value = line[len('INSTRUMENTATION_STATUS: '):].partition('=')
+            assert equals and key not in fields
+            assert key in {'class','current','id','numtests','stream','test','stack'}
+            fields[key] = value
+        elif line.startswith('INSTRUMENTATION_STATUS_CODE: '):
+            assert set(fields) >= {'class','current','id','numtests','stream','test'}
+            result.append((int(line.partition(': ')[2]), fields)); fields = {}; key = None
+        else:
+            assert key in {'stack','stream'} or not line.strip()
+            if key:
+                fields[key] += '\n' + line
+    assert not fields
+    return result
+
+def native(text, cls, methods):
+    text = text.replace('\r\n','\n')
+    assert not re.search(r'INSTRUMENTATION_(?:FAILED|ABORTED)|shortMsg=|FATAL EXCEPTION|Process crash|Caused by:|Suppressed:',text)
+    assert text.count('INSTRUMENTATION_RESULT: stream=') == 1
+    status, summary = text.split('INSTRUMENTATION_RESULT: stream=')
+    rows = records(status)
+    assert len(rows) == 2 * len(methods)
+    seen = set(); failed = []; passed = []
+    for number in range(1,len(methods)+1):
+        (start, a),(end,b) = rows[(number-1)*2:number*2]
+        method = a['test']; assert method in methods and method not in seen; seen.add(method)
+        for fields in (a,b):
+            assert fields['class'] == cls and fields['id'] == 'AndroidJUnitRunner'
+            assert fields['current'] == str(number) and fields['numtests'] == str(len(methods))
+            assert fields['test'] == method
+        assert start == 1 and 'stack' not in a
+        assert a['stream'].strip() == (cls+':' if number == 1 else '')
+        assert end in (0,-2)
+        if end == 0:
+            assert 'stack' not in b and b['stream'] == '.'
+            passed.append(method)
+        else:
+            stack = b['stack'].strip()
+            assert re.fullmatch(r'java\.lang\.AssertionError: [^\n]+(?:\n\s+at [^\n]+)+',stack)
+            assert b['stream'].strip() == 'Error in '+method+'('+cls+'):\n'+stack
+            assert cls+'.'+method+'(' in stack
+            failed.append({'method': method, 'message': stack.splitlines()[0], 'stack': stack})
+    assert seen == methods
+    if failed:
+        body = ''.join(f'{i}) {f["method"]}({cls})\n{f["stack"]}\n' for i,f in enumerate(failed,1))
+        pattern = (r'\n\nTime: \d+(?:\.\d+)?\nThere were '+str(len(failed))+r' failures:\n'
+            +re.escape(body)+r'\nFAILURES!!!\nTests run: '+str(len(methods))+r',  Failures: '+str(len(failed))+r'\n\n\nINSTRUMENTATION_CODE: -1\n?')
+    else:
+        count = str(len(methods)) + (' test' if len(methods)==1 else ' tests')
+        pattern = r'\n\nTime: \d+(?:\.\d+)?\n\nOK \('+count+r'\)\n\n\nINSTRUMENTATION_CODE: -1\n'
+    assert re.fullmatch(pattern,summary), 'Incomplete or conflicting final summary'
+    return {'class':cls,'completed':len(methods),'passed':passed,'failed':failed,'completeSummary':True}
+
+def refuses(fn):
+    try:
+        fn()
+    except (AssertionError, ValueError, KeyError):
+        return
+    raise AssertionError('Negative parser self-check unexpectedly accepted')
+
+def folder(path, root_readback):
+    listed = doc(root_readback)['files']
+    actual = sorted(p.name for p in path.iterdir())
+    assert sorted(r['path'] for r in listed) == actual
+    for row in listed:
+        assert Path(row['path']).name == row['path']; check(path/row['path'],row)
+    index = doc(path/'output-readback.json')
+    assert sorted(r['path'] for r in index) == sorted(set(actual)-{'output-readback.json'})
+    for row in index:
+        check(path/row['path'],row)
+    return len(actual)
+
+GREEN = EV / 'wealth01-green20-72b7a91f-e711-438a-9299-2564bbf5c83a'
+INSTALL = EV / 'wealth01-install20-aecc033c-7d52-4dd5-9e79-5134836fdf6d'
+import difflib
+import xml.etree.ElementTree as ET
+
+# Reuse the accepted unchanged wire-protocol parser, not a controller or SDK.
+check(ART/'wealth01-strict19-runtime-review01/runtime-review01.json', {'sha256':'906b651944da9c99de4d1c6e5cf706ef7e8387f0c9090fcfe5ee41e7b4adb363'})
+check(EV/'f19-green20-root-readback01.json', {'sha256':'6adfcca3bdbd96efa189ecbcae0fb8222ee6aaefc2de7dfd7d393e99177482b7'})
+check(EV/'f19-install20-root-readback01.json', {'sha256':'bf79047a0ead6b5044149c2dcbc2012af4c362dcf0d5c881e91d75b17ac21a36'})
+check(EV/'f19-strict19-baseline-root-readback01.json', {'sha256':'f3b1df53031c4b4c25bcefdfd499c1a7b77d25523e19426bdcb9c86ef64fea85'})
+counts = {'green':folder(GREEN,EV/'f19-green20-root-readback01.json'), 'installer':folder(INSTALL,EV/'f19-install20-root-readback01.json'), 'red':folder(STRICT,EV/'f19-strict19-baseline-root-readback01.json')}
+assert counts == {'green':117,'installer':115,'red':117}
+profile = doc(CONTROL/'profile20-sealed01.json')
+adoption = doc(EV/'f19-build20-controls-adoption01/adoption.json')
+check(EV/'f19-build20-controls-adoption01/adoption.json', {'sha256':'9f12341dc6e1c15ee1a19f63e55ee88eb3436fa47e361da022d5d9b9a497e0e6'})
+for row in adoption['verifiedPins']: check(row['path'],row)
+assert raw(GREEN/'controller.py.txt')==raw(CONTROL/'json-controller20-sealed01.py')
+assert raw(INSTALL/'controller.py.txt')==raw(CONTROL/'install-controller20-sealed01.py')
+assert raw(GREEN/'profile20.json')==raw(INSTALL/'profile20.json')==raw(CONTROL/'profile20-sealed01.json')
+
+check(EV/'f19-wealth01-strict-source-pins20.json',{'sha256':'1f364d8bfde6dece232a65659cd8be6688da6812dade5b2b47b3db34839bfcf0'})
+source=doc(EV/'f19-wealth01-strict-source-pins20.json'); old=doc(EV/'f19-wealth01-strict-source-pins19.json')
+check(EV/'f19-wealth01-strict-source-pins19.json',{'sha256':source['baseSourcePinsSha256']})
+nowmap={r['path']:r for r in source['files']}; oldmap={r['path']:r for r in old['files']}
+assert len(nowmap)==len(oldmap)==328 and nowmap.keys()==oldmap.keys()
+for row in source['files']: check(ROOT/row['path'],row)
+delta=sorted(p for p in nowmap if nowmap[p]['sha256']!=oldmap[p]['sha256'])
+assert delta==['app/src/main/java/com/saldovault/app/data/VaultDatabase.kt','app/src/main/java/com/saldovault/app/data/VaultRepository.kt']
+diffs={}
+for p in delta:
+    before=check(ART/'wealth01-strict-boundary-fix01/preimages'/p,oldmap[p]).decode('utf-8')
+    after=raw(ROOT/p).decode('utf-8')
+    assert raw(ROOT/p)==raw(ART/'wealth01-strict-boundary-fix01/candidate'/p)
+    diffs[p]=''.join(difflib.unified_diff(before.splitlines(True),after.splitlines(True),fromfile='BUILD19/'+p,tofile='BUILD20/'+p))
+assert sum(sum(l.startswith('+') and not l.startswith('+++') for l in d.splitlines()) for d in diffs.values())==8
+assert sum(sum(l.startswith('-') and not l.startswith('---') for l in d.splitlines()) for d in diffs.values())==6
+assert profile['pairs']['old'][1]==profile['pairs']['new'][1]
+for pair in profile['pairs'].values():
+    for row in pair: check(row['path'],row)
+for rel,row in zip(['app/build/outputs/apk/debug/app-x86_64-debug.apk','app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'],profile['pairs']['new']): check(ROOT/rel,row)
+
+outcomes=[]; redout=[]
+for suffix,cls,count in [('i','JsonCodecStrictTypesTest',12),('r','RestoreJsonStrictTypesTest',11),('c','JsonCodecReferencesAndFxTest',10)]:
+    p=f'app/src/androidTest/java/com/saldovault/app/{cls}.kt'
+    assert nowmap[p]==oldmap[p]
+    text=raw(ROOT/p).decode('utf-8')
+    methods=set(re.findall(r'@Test\s+fun\s+(\w+)\(',text)); assert len(methods)==count
+    greenlog=raw(next(GREEN.glob('*-'+suffix+'.log'))).decode('utf-8')
+    result=native(greenlog,'com.saldovault.app.'+cls,methods)
+    prior=native(raw(next(STRICT.glob('*-'+suffix+'.log'))).decode('utf-8'),'com.saldovault.app.'+cls,methods)
+    assert result['failed']==[] and len(result['passed'])==count
+    assert sorted(result['passed'])==doc(GREEN/'packet.json')['native33'][cls]['passed']
+    refuses(lambda:native(greenlog[:-100],'com.saldovault.app.'+cls,methods))
+    normalized=greenlog.replace('\r\n','\n')
+    wrong=normalized.replace('INSTRUMENTATION_STATUS: current=1\n','INSTRUMENTATION_STATUS: current=99\n',1)
+    assert wrong!=normalized
+    refuses(lambda:native(wrong,'com.saldovault.app.'+cls,methods))
+    outcomes.append(result); redout.append(prior)
+assert sum(len(o['passed']) for o in redout)==21 and sum(len(o['failed']) for o in redout)==12
+assert sum(len(o['passed']) for o in outcomes)==33
+
+reference=check(ROOT/profile['reference']['path'],profile['reference'])
+historical=check(EV/'f17-install12-a8d436bb-9c95-477b-a6dc-c3347cbc2319/environment-before.json',{'sha256':'1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742'})
+custody=[]
+newpair=[[r['sha256'],r['bytes']] for r in profile['pairs']['new']]
+oldpair=[[r['sha256'],r['bytes']] for r in profile['pairs']['old']]
+for path,wallets,admissions,clients,finalname in [(GREEN,2,16,707,'environment-restored.json'),(INSTALL,3,19,718,'environment-final.json')]:
+    walletpaths=list(path.glob('*-wallet.json')); assert len(walletpaths)==wallets
+    for p in walletpaths:
+        assert raw(p)==reference and doc(p)==json.loads(reference)
+        native(raw(p.with_name(p.name.replace('-wallet.json','.log'))).decode('utf-8'),'com.saldovault.app.LocalizationWalletPhase',{'captureCurrentWalletReadOnly'})
+    rows=list(path.glob('*-admission.json')); assert len(rows)==admissions
+    for p in rows:
+        observed=doc(p); assert observed.get('environment',observed)==json.loads(historical)
+        if path==INSTALL: assert observed['installed'] in [oldpair,newpair]
+    uids=list(path.glob('*-uid.txt'));assert len(uids)==admissions
+    assert all(raw(p).strip()==b'10236' for p in uids)
+    for p in path.glob('*-package.txt'):
+        package=raw(p).decode('utf-8').replace('\r\n','\n')
+        assert len(re.findall(r'(?m)^  Package \[com\.saldovault\.app\] \([0-9a-f]+\):\s*$',package))==1
+        assert re.findall(r'(?m)^    appId=(\d+)\s*$',package)==['10236']
+        assert re.search(r'(?m)^    (?:flags|pkgFlags)=\[[^\n\]]*\bDEBUGGABLE\b',package)
+        assert len(re.findall(r'(?m)^    User 0: [^\n]*\binstalled=true\b[^\n]*$',package))==1
+    idles=list(path.glob('*-idle.json'))
+    for p in idles:
+        d=doc(p); assert d['inactive'] and d['status']=='inactive_complete_observed_shape'
+        assert d['records']==d['contradictoryRecords']==[]
+        check(p.with_suffix('.txt'),{'sha256':d['activitySha256']})
+    names=['database-before.json','database-final.json'] if path==GREEN else ['db-before.json','db-after.json']
+    expected=['databases/saldovault.db','databases/saldovault.db-shm','databases/saldovault.db-wal']
+    for name in names:
+        p=path/name
+        assert doc(p)==expected and sorted(raw(p.with_suffix('.txt')).decode('utf-8').splitlines())==expected
+    final=doc(path/finalname)
+    assert final['verified'] and final['primary'] is None and final['notes']==[]
+    assert final.get('cleanupErrors',final.get('verificationErrors'))==[]
+    assert len(final['ownedHostClients'])==clients
+    assert len({c['pid'] for c in final['ownedHostClients']})==clients
+    assert all(type(c['pid']) is int and c['returncode']==0 for c in final['ownedHostClients'])
+    assert final['financialReplay'] is False
+    custody.append({'folder':str(path),'walletsRawAndParsedExact':wallets,'historicalEnvironmentAdmissions':admissions,'uid10236Witnesses':len(uids),'completeInactiveReadbacks':len(idles),'clientsNaturallyZero':clients,'databaseSet':expected,'verified':True})
+assert raw(INSTALL/'install-app.log').replace(b'\r\n',b'\n')==b'Performing Streamed Install\nSuccess\n'
+assert not list(INSTALL.glob('install-test*'))
+assert doc(INSTALL/'packet.json')['installedPair']==newpair
+closures=[]
+for stem,path,pid in [('f19-install20-dispatch01-aecc033c-7d52-4dd5-9e79-5134836fdf6d',INSTALL,58548),('f19-green20-dispatch01-72b7a91f-e711-438a-9299-2564bbf5c83a',GREEN,36256)]:
+    launch=doc(EV/(stem+'.json')); end=doc(EV/(stem+'-completion.json'))
+    assert launch['pid']==end['pid']==pid and end['returncode']==0 and end['naturallyCompleted']
+    assert launch['actualEvidenceNamespace']==end['actualEvidenceNamespace']==str(path)
+    assert end['packetPresent'] and end['outputIndexPresent'] and launch['registeredBeforeFirstWait']
+    check(launch['argv'][2],{'sha256':launch['controllerSha256']})
+    check(EV/(stem+'.log'),{'sha256':end['logSha256'],'bytes':end['logBytes']})
+    closures.append({'pid':pid,'completedUtc':end['completed'],'naturallyCompleted':True,'returncode':0})
+
+check(EV/'f19-wealth01-strict-build-validation20.json',{'sha256':'b63a7e29e82b81fc230e87dd0b4af064a88d07584d9a1788e81b1379cf8a010c'})
+validation=doc(EV/'f19-wealth01-strict-build-validation20.json'); build=doc(EV/'f19-wealth01-strict-build20.json')
+assert build['returncode']==0 and build['sourceChanged']==[] and validation['allSourceInputsMatch']
+log=check(EV/'f19-wealth01-strict-build20.log',build['log']).decode('utf-8')
+assert 'BUILD SUCCESSFUL' in log and all('> Task :app:'+t in log for t in validation['currentLintAnalysisTasks'])
+assert validation['lintSeverities']=={'Warning':44,'Hint':2} and validation['lintReportsReusedFrom17']
+for row in validation['lintReports']:check(ROOT/row['path'],row)
+issues=ET.fromstring(raw(ROOT/validation['lintReports'][0]['path'])).findall('issue')
+assert {s:sum(i.get('severity')==s for i in issues) for s in ['Error','Fatal','Warning','Hint']}=={'Error':0,'Fatal':0,'Warning':44,'Hint':2}
+def cases(reports):
+    result=[]
+    for row in reports:
+        xml=ET.fromstring(check(ROOT/row['path'],row))
+        assert all(int(xml.get(k,'0'))==0 for k in ['failures','errors','skipped'])
+        current=[c.get('classname')+'#'+c.get('name') for c in xml.findall('testcase')]
+        assert current==row['cases'] and len(current)==int(xml.get('tests'))
+        result+=current
+    return sorted(result)
+newcases=cases(validation['jvmReports']); priorvalidation=doc(EV/'f19-wealth01-json-build-validation17.json')
+assert len(newcases)==73 and newcases==cases(priorvalidation['jvmReports'])
+assert all(row['modifiedAfterBuildStarted'] for row in validation['jvmReports'])
+assert validation['corePrior224Reused']=={'tests':224,'freshExecutedIn20':False,'all60InputsUnchanged':True,'sourcePinsSha256':'423926bf78c74f683dd86032b36f5177041b3249819e8bbdbec016fc8e752bed','acceptedBuild':'BUILD15'}
+for row in validation['apks']:check(row['preserved'],row)
+for path,row in list(PINS.items()):check(path,row)
+report={'createdUtc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+ 'decision':'ACCEPT_BOUNDED_ACTUAL_BUILD20_GREEN33_PRODUCTION_ONLY_INSTALL_AND_EXACT_RED19_COMPARISON',
+ 'findings':[], 'folderFiles':counts,'outcomes':outcomes,'red19Outcomes':redout,
+ 'totals':{'completed':33,'passed':33,'failed':0},'red19Totals':{'completed':33,'passed':21,'assertionFailures':12},
+ 'custody':custody,'closures':closures,'sourceBindings':328,'pairedBindings':330,'sourceDelta':diffs,
+ 'unchangedTestsAndTestAPK':True,'groupedLoopCoverage':'All unchanged grouped test methods now complete normally, crediting later loop iterations and valid decimal, nullable and full-Long controls. RED19 credited only reached assertions.',
+ 'jvmEvidence':{'app73FreshInBuild20':True,'exact73CaseIdentitiesFrom17':True,'core224':validation['corePrior224Reused']},
+ 'lintEvidence':{'analyses':validation['currentLintAnalysisTasks'],'reportsReusedFrom17':True,'errors':0,'warnings':44,'hints':2},
+ 'installedPair':newpair,'armBuildOnly':validation['apks'][0],
+ 'selfchecks':['GREEN complete parser accepted','Truncated terminal summaries refused for all3','Wrong-current record refused for all3'],
+ 'qualifications':['Fresh offline readback of historical retained runtime and build evidence; no current device state claim.',
+ 'BUILD18 truncated stream and two-line BUILD19 assertion diagnostic correction remain preserved in accepted RED19 review, which was rehashed; no coverage credit is taken from truncated output.',
+ 'Same-value onboarding preference commits and namespaced wallet exports are disclosed; no all-app-file or database-byte equality claim.',
+ 'Stricter decoders intentionally refuse formerly coerced malformed JSON; this review does not establish caller recovery for preexisting malformed rows.',
+ 'No atomic manual-event ownership, full restore domain, caller/range/UI, physical-device, ticket or release acceptance.'],
+ 'operations':'Only offline filesystem reads and this exclusive report namespace write; no SDK/emulator/build/Git/app chats/financial replay; no unchanged synthetic matrices rerun.',
+ 'skills':['coding-workflow','code-review-excellence','ponytail full','verification-before-completion'],
+ 'verifiedInputCount':len(PINS),'inputs':sorted(PINS.values(),key=lambda r:r['path'])}
+destination=OUT/'runtime-review01.json'
+with destination.open('x',encoding='utf-8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+print(json.dumps({'report':str(destination),'bytes':destination.stat().st_size,'sha256':hashlib.sha256(destination.read_bytes()).hexdigest(),'decision':report['decision'],'inputs':len(PINS),'totals':report['totals']}))
+

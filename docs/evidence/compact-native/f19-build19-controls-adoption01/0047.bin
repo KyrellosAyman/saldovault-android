@@ -1,0 +1,63 @@
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import ast
+import hashlib
+import importlib.util
+import json
+import subprocess
+
+HOME=Path(__file__).parent
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def main():
+    checks=[];files=[]
+    closure=json.loads((HOME/'actual-closure19-01.json').read_bytes())
+    for kind in ('install','json'):
+        candidate=HOME/(kind+'-controller19-candidate01.py')
+        sealed=HOME/(kind+'-controller19-sealed01.py')
+        before=ast.parse(candidate.read_text());after=ast.parse(sealed.read_text())
+        def normalized(tree):
+            return ast.dump(ast.Module(body=[node for node in tree.body if not (isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id in ('PROFILE','PROFILE_SHA') for target in node.targets))],type_ignores=[]),include_attributes=False)
+        assert normalized(before)==normalized(after),'Sealing changed operational code'
+        with ExitStack() as guard:
+            def deny(*a,**k):raise AssertionError('SDK/native subprocess forbidden during actual closure validation')
+            for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):guard.enter_context(patch.object(subprocess,name,side_effect=deny))
+            spec=importlib.util.spec_from_file_location('sealed19_'+kind,sealed)
+            m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+            profile=m.profile19_data()
+            assert m.PROFILE==HOME/'profile19-sealed01.json'
+            assert m.PROFILE_SHA==sha(m.PROFILE.read_bytes())
+            assert profile['pairs']==closure['pairs']
+            assert profile['pairs']['old'][0]==profile['pairs']['new'][0]
+            assert profile['pairs']['old'][1]['sha256']=='a12a751114ec51befa557058a15eb035c2bbcca8a19e01921c69863c880f3647'
+            if kind=='json':
+                assert len(m.profile19()['files'])==330
+                adapted=(HOME/'fixtures/adapted-synthetic-restore11-bounded.log').read_bytes()
+                assert m.strict_red(adapted,'RestoreJsonStrictTypesTest')['completed']==11
+                original=(HOME/'fixtures/actual18-restore-truncated.log').read_bytes()
+                assert sha(original)=='b970f36945249c4005a6c1c068b97e770a8a8fe5160f552c06eff2d1b2579d7a'
+                try:m.strict_red(original,'RestoreJsonStrictTypesTest')
+                except AssertionError:pass
+                else:raise AssertionError('Truncated historical18 accepted')
+        result=subprocess.run([sys.executable,'-O','-B',str(sealed)],capture_output=True)
+        assert result.returncode and result.stdout==b'' and result.stderr.strip()==b'QA assertions require normal Python'
+        checks.append(dict(kind=kind,actualProfileValid=True,onlyProfileConstantsChanged=True,optimizedRefusedBeforeImports=True))
+        files.append(dict(path=str(sealed),bytes=sealed.stat().st_size,sha256=sha(sealed.read_bytes())))
+    for name in ('profile19-sealed01.json','actual-closure19-01.json','preparation-qualification19-01.json',
+            'selfcheck19-02-6995beec-c0cb-4eac-9cb0-5c2bf341494e.json','new-contract-verification19-03.json','fixtures-provenance19-01.json'):
+        path=HOME/name;files.append(dict(path=str(path),bytes=path.stat().st_size,sha256=sha(path.read_bytes())))
+    report=dict(status='ACTUAL_BUILD19_SEALED_CLOSURE_VALIDATED_PENDING_INDEPENDENT_SPEC_QUALITY_AND_NATIVE',
+        checks=checks,files=files,rootWrites=0,sdkCalls=0,nativeExecuted=False,sourceFiles=328,pairedBindings=330,
+        actual18TruncationRetainedAndRefused=True,adaptedFixture='ADAPTED_SYNTHETIC_NOT_NATIVE',
+        app73AndCore224ReusedNotFresh=True,productionReinstallAllowed=False,
+        retainedSideEffects='Existing runner same-value onboarding commit and wallet exports retained/disclosed; isolated wealth-json UUID DB deletion remains actual native proof obligation',
+        skipped='No native install, Android/Room/SQLCipher execution, physical device or release qualification')
+    destination=HOME/'sealed-qualification19-02.json'
+    with destination.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',report=str(destination),sha256=sha(destination.read_bytes()))))
+
+if __name__=='__main__':main()

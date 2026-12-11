@@ -1,0 +1,15 @@
+{
+  "atUtc": "2026-10-30T04:36:27.958147+00:00",
+  "scope": "Follow-up qualification; retain historical actual RED16/GREEN17 protocol and independent acceptance unchanged",
+  "finding": "Two oversized-wire integer test methods construct JSONObject(wire) inside assertThrows; a parser exception could satisfy the negative oracle before readEntry executes.",
+  "historicalActual": {
+    "red16Tests": 12,
+    "red16AssertionFailures": 8,
+    "green17Tests": 12,
+    "green17Failures": 0
+  },
+  "limit": "GREEN17 proves full method completion and observed refusal. It does not independently prove decoder-origin refusal for each oversized bound.",
+  "correction": "Versioned test-only candidate moves parsing outside expected-exception scope in the existing12 and the newFX tests; rerun corrected12 with new19 under the next guarded build/native scope.",
+  "productionFixScopeUnchanged": true,
+  "fullTicketClosure": false
+}

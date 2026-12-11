@@ -1,0 +1,298 @@
+{
+  "kind": "read-only renderer calibration preparation, not acceptance",
+  "recordedAtUtc": "2026-10-28T13:34:56.759872+00:00",
+  "composeVersion": "1.9.4",
+  "scope": {
+    "deviceActions": false,
+    "builds": false,
+    "sourceChanges": false,
+    "onlyCreatedArtifact": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f15-native-bounds-calibration08.json"
+  },
+  "binaries": [
+    {
+      "path": "C:\\Users\\User\\.gradle\\caches\\8.13\\transforms\\1b1df290ff268578f32c5c81289460a4\\transformed\\ui-release\\jars\\classes.jar",
+      "sha256": "1b04d8a18b3f376df6d040e5264de2ad8b2be1b212f586313ffc8b183753b344"
+    },
+    {
+      "path": "C:\\Users\\User\\.gradle\\caches\\8.13\\transforms\\f96ababf3a20c89e62b499d0063fc6a8\\transformed\\ui-unit\\jars\\classes.jar",
+      "sha256": "a7457395e2b0a7f09d8c10ec7d2dca0284601d44dd63eea7fdd9ba5533f3b0b0"
+    }
+  ],
+  "tool": "C:\\Program Files\\Microsoft\\jdk-21.0.10.7-hotspot\\bin\\javap.exe",
+  "methods": [
+    {
+      "class": "androidx.compose.ui.unit.IntRectKt",
+      "method": "public static final androidx.compose.ui.unit.IntRect roundToIntRect(androidx.compose.ui.geometry.Rect);",
+      "javapMethodSha256": "6797fa7c2e5960df7adeff09bb4a191dde9060d59dfe9b29147a88491ee9203f",
+      "bytecodeAnchors": [
+        "12,23,34,45: java/lang/Math.round(F)I"
+      ],
+      "meaning": "Each Rect edge is rounded independently using Math.round(float).",
+      "disassembly": "public static final androidx.compose.ui.unit.IntRect roundToIntRect(androidx.compose.ui.geometry.Rect);\n    Code:\n       0: new           #10                 // class androidx/compose/ui/unit/IntRect\n       3: dup\n       4: aload_0\n       5: invokevirtual #79                 // Method androidx/compose/ui/geometry/Rect.getLeft:()F\n       8: fstore_1\n       9: iconst_0\n      10: istore_2\n      11: fload_1\n      12: invokestatic  #85                 // Method java/lang/Math.round:(F)I\n      15: aload_0\n      16: invokevirtual #87                 // Method androidx/compose/ui/geometry/Rect.getTop:()F\n      19: fstore_1\n      20: iconst_0\n      21: istore_2\n      22: fload_1\n      23: invokestatic  #85                 // Method java/lang/Math.round:(F)I\n      26: aload_0\n      27: invokevirtual #89                 // Method androidx/compose/ui/geometry/Rect.getRight:()F\n      30: fstore_1\n      31: iconst_0\n      32: istore_2\n      33: fload_1\n      34: invokestatic  #85                 // Method java/lang/Math.round:(F)I\n      37: aload_0\n      38: invokevirtual #91                 // Method androidx/compose/ui/geometry/Rect.getBottom:()F\n      41: fstore_1\n      42: iconst_0\n      43: istore_2\n      44: fload_1\n      45: invokestatic  #85                 // Method java/lang/Math.round:(F)I\n      48: invokespecial #25                 // Method androidx/compose/ui/unit/IntRect.\"<init>\":(IIII)V\n      51: areturn\n}"
+    },
+    {
+      "class": "androidx.compose.ui.semantics.SemanticsOwnerKt",
+      "method": "private static final void getAllUncoveredSemanticsNodesToIntObjectMap$lambda$2$findAllSemanticNodesRecursive$1(androidx.compose.ui.semantics.SemanticsRegion, androidx.compose.ui.semantics.SemanticsNode, int, androidx.collection.MutableIntObjectMap<androidx.compose.ui.semantics.SemanticsNodeWithAdjustedBounds>, androidx.compose.ui.semantics.SemanticsNode, androidx.compose.ui.semantics.SemanticsRegion);",
+      "javapMethodSha256": "c158dfa3e1e59e8ce37e2b154f48eebf05bbb3308b01f228632d98bd45f1eb1e",
+      "bytecodeAnchors": [
+        "64..72: getTouchBoundsInRoot then roundToIntRect",
+        "74..111: integer region set/intersection",
+        "120..136: region bounds become SemanticsNodeWithAdjustedBounds"
+      ],
+      "meaning": "The exported accessibility bounds are an uncovered, intersected integer region, not necessarily the entire original float touch rectangle.",
+      "selectedDisassembly": "      64: aload         4\n      66: invokevirtual #246                // Method androidx/compose/ui/semantics/SemanticsNode.getTouchBoundsInRoot:()Landroidx/compose/ui/geometry/Rect;\n      69: invokestatic  #170                // Method androidx/compose/ui/unit/IntRectKt.roundToIntRect:(Landroidx/compose/ui/geometry/Rect;)Landroidx/compose/ui/unit/IntRect;\n      72: astore        7\n      74: aload         5\n      76: aload         7\n      78: invokeinterface #176,  2          // InterfaceMethod androidx/compose/ui/semantics/SemanticsRegion.set:(Landroidx/compose/ui/unit/IntRect;)V\n      83: aload         4\n      85: invokevirtual #201                // Method androidx/compose/ui/semantics/SemanticsNode.getId:()I\n      88: aload_1\n      89: invokevirtual #201                // Method androidx/compose/ui/semantics/SemanticsNode.getId:()I\n      92: if_icmpne     99\n      95: iload_2\n      96: goto          104\n      99: aload         4\n     101: invokevirtual #201                // Method androidx/compose/ui/semantics/SemanticsNode.getId:()I\n     104: istore        8\n     106: aload         5\n     108: aload_0\n     109: invokeinterface #250,  2          // InterfaceMethod androidx/compose/ui/semantics/SemanticsRegion.intersect:(Landroidx/compose/ui/semantics/SemanticsRegion;)Z\n     114: ifeq          240\n     117: aload_3\n     118: iload         8\n     120: new           #252                // class androidx/compose/ui/semantics/SemanticsNodeWithAdjustedBounds\n     123: dup\n     124: aload         4\n     126: aload         5\n     128: invokeinterface #256,  1          // InterfaceMethod androidx/compose/ui/semantics/SemanticsRegion.getBounds:()Landroidx/compose/ui/unit/IntRect;\n     133: invokespecial #259                // Method androidx/compose/ui/semantics/SemanticsNodeWithAdjustedBounds.\"<init>\":(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/unit/IntRect;)V\n     136: invokevirtual #262                // Method androidx/collection/MutableIntObjectMap.set:(ILjava/lang/Object;)V"
+    },
+    {
+      "class": "androidx.compose.ui.semantics.SemanticRegionImpl",
+      "method": "public void set(androidx.compose.ui.unit.IntRect);",
+      "javapMethodSha256": "2085225fed3dee9f7c81039d42834cebf8e1343fd609f98bf046365fdbe00fa9",
+      "bytecodeAnchors": [
+        "4..20: forward IntRect left/top/right/bottom to android.graphics.Region.set"
+      ],
+      "meaning": "No explicit subtract-one conversion in this method.",
+      "disassembly": "public void set(androidx.compose.ui.unit.IntRect);\n    Code:\n       0: aload_0\n       1: getfield      #17                 // Field region:Landroid/graphics/Region;\n       4: aload_1\n       5: invokevirtual #30                 // Method androidx/compose/ui/unit/IntRect.getLeft:()I\n       8: aload_1\n       9: invokevirtual #33                 // Method androidx/compose/ui/unit/IntRect.getTop:()I\n      12: aload_1\n      13: invokevirtual #36                 // Method androidx/compose/ui/unit/IntRect.getRight:()I\n      16: aload_1\n      17: invokevirtual #39                 // Method androidx/compose/ui/unit/IntRect.getBottom:()I\n      20: invokevirtual #42                 // Method android/graphics/Region.set:(IIII)Z\n      23: pop\n      24: return"
+    },
+    {
+      "class": "androidx.compose.ui.semantics.SemanticRegionImpl",
+      "method": "public androidx.compose.ui.unit.IntRect getBounds();",
+      "javapMethodSha256": "26fdcb24b6e21a81b7ad8cb97cd21b9124bfd075fef0bdaa141c6d60d26ff422",
+      "bytecodeAnchors": [
+        "4..7: Region.getBounds then toComposeIntRect"
+      ],
+      "meaning": "Adjusted bounds originate from the resulting Android Region.",
+      "disassembly": "public androidx.compose.ui.unit.IntRect getBounds();\n    Code:\n       0: aload_0\n       1: getfield      #17                 // Field region:Landroid/graphics/Region;\n       4: invokevirtual #49                 // Method android/graphics/Region.getBounds:()Landroid/graphics/Rect;\n       7: invokestatic  #55                 // Method androidx/compose/ui/graphics/RectHelper_androidKt.toComposeIntRect:(Landroid/graphics/Rect;)Landroidx/compose/ui/unit/IntRect;\n      10: areturn"
+    },
+    {
+      "class": "androidx.compose.ui.platform.AndroidComposeViewAccessibilityDelegateCompat",
+      "method": "private final android.graphics.Rect boundsInScreen(androidx.compose.ui.semantics.SemanticsNodeWithAdjustedBounds);",
+      "javapMethodSha256": "091420ae7ad3be6b329695363e3d8e6e5d168db0c04e5d9d17d4391663522dde",
+      "bytecodeAnchors": [
+        "0..4: getAdjustedBounds IntRect",
+        "5..122: map top-left and bottom-right using AndroidComposeView.localToScreen",
+        "187..199 and261..273: floor min X/Y",
+        "333..345 and407..419: ceil max X/Y",
+        "420: android.graphics.Rect constructor"
+      ],
+      "meaning": "Screen conversion outward-rounds the already adjusted integer region. It does not establish that earlier float bounds were preserved."
+    },
+    {
+      "class": "androidx.compose.ui.semantics.SemanticsNode",
+      "method": "public final androidx.compose.ui.geometry.Rect getTouchBoundsInRoot();",
+      "javapMethodSha256": "ec899aee0d194f2aa69d5124a032e21959604d001e2b932f6b677d7dc175b5c5",
+      "bytecodeAnchors": [
+        "26..36: getUseMinimumTouchTarget then SemanticsModifierNodeKt.touchBoundsInRoot"
+      ],
+      "meaning": "Minimum touch-target semantics participate before integer-region conversion."
+    }
+  ],
+  "runtimeEvidence": {
+    "files": [
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\reader-rates08-normal\\focus.json",
+        "sha256": "f0a93cbd397eb2be13a879401744e52c6859234530d4596a70e1dca6724b2481"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f15-rates-normal08\\1.0\\observations.json",
+        "sha256": "6c17078a95e4268b5e5616aa7bbef18aa595549f0524b7391a8adf0e4b737fcd"
+      }
+    ],
+    "nativeReaderRows": [
+      {
+        "index": 470,
+        "row": {
+          "stage": "ar-dark-copied-fresh",
+          "kind": "advance",
+          "sequence": 433,
+          "focus": {
+            "class": "android.view.View",
+            "enabled": false,
+            "clickable": true,
+            "selected": false,
+            "checkable": false,
+            "visible": true,
+            "checked": false,
+            "bounds": "[350,412][519,474]",
+            "actions": [
+              128
+            ],
+            "children": [
+              {
+                "text": "تحديث الأسعار",
+                "class": "android.widget.TextView",
+                "enabled": true,
+                "clickable": false,
+                "selected": false,
+                "checkable": false,
+                "visible": true,
+                "checked": false,
+                "bounds": "[382,425][487,461]",
+                "actions": [
+                  64,
+                  131072,
+                  256,
+                  512
+                ],
+                "children": []
+              },
+              {
+                "class": "android.widget.Button",
+                "enabled": true,
+                "clickable": false,
+                "selected": false,
+                "checkable": false,
+                "visible": true,
+                "checked": false,
+                "bounds": "[350,414][519,472]",
+                "actions": [
+                  64
+                ],
+                "children": []
+              }
+            ]
+          },
+          "window": {
+            "stage": "ar-dark-copied-fresh",
+            "sequence": 433,
+            "windowId": 2542,
+            "nativeFocused": true,
+            "nativeActive": true,
+            "package": "com.saldovault.app",
+            "nativeWindow": "[0,0][540,1200]",
+            "viewport": "[0,32][540,1168]",
+            "bounds": "[350,412][519,474]",
+            "activityFocused": true,
+            "dialogScoped": false,
+            "nativeDialogContentMatches": false,
+            "flagSecure": false,
+            "imeClear": true,
+            "complete": true,
+            "target48dp": false
+          }
+        }
+      },
+      {
+        "index": 471,
+        "row": {
+          "stage": "ar-dark-copied-fresh",
+          "kind": "reached:تحديث الأسعار",
+          "sequence": 433,
+          "focus": {
+            "class": "android.view.View",
+            "enabled": false,
+            "clickable": true,
+            "selected": false,
+            "checkable": false,
+            "visible": true,
+            "checked": false,
+            "bounds": "[350,412][519,474]",
+            "actions": [
+              128
+            ],
+            "children": [
+              {
+                "text": "تحديث الأسعار",
+                "class": "android.widget.TextView",
+                "enabled": true,
+                "clickable": false,
+                "selected": false,
+                "checkable": false,
+                "visible": true,
+                "checked": false,
+                "bounds": "[382,425][487,461]",
+                "actions": [
+                  64,
+                  131072,
+                  256,
+                  512
+                ],
+                "children": []
+              },
+              {
+                "class": "android.widget.Button",
+                "enabled": true,
+                "clickable": false,
+                "selected": false,
+                "checkable": false,
+                "visible": true,
+                "checked": false,
+                "bounds": "[350,414][519,472]",
+                "actions": [
+                  64
+                ],
+                "children": []
+              }
+            ]
+          },
+          "window": {
+            "stage": "ar-dark-copied-fresh",
+            "sequence": 433,
+            "windowId": 2542,
+            "nativeFocused": true,
+            "nativeActive": true,
+            "package": "com.saldovault.app",
+            "nativeWindow": "[0,0][540,1200]",
+            "viewport": "[0,32][540,1168]",
+            "bounds": "[350,412][519,474]",
+            "activityFocused": true,
+            "dialogScoped": false,
+            "nativeDialogContentMatches": false,
+            "flagSecure": false,
+            "imeClear": true,
+            "complete": true,
+            "target48dp": false
+          }
+        }
+      }
+    ],
+    "nativePresentationRows": [
+      {
+        "index": 236,
+        "row": {
+          "windowId": 2400,
+          "nativeWindow": "[0,0][540,1200]",
+          "activityWindowFocused": true,
+          "dialogScoped": false,
+          "nativeDialogContentMatches": false,
+          "correctFocus": true,
+          "focusRule": "Activity and native app window both focused",
+          "viewport": "[0.0,32.0][540.0,1168.0]",
+          "visual": "[350.0,414.0][519.0,472.0]",
+          "touch": "[350.0,411.5][519.0,474.5]",
+          "boundsInRoot": "Rect.fromLTRB(350.0, 414.0, 519.0, 472.0)",
+          "size": "169 x 58",
+          "complete": true,
+          "touchContained": true,
+          "ime": [],
+          "touchClearOfIme": true,
+          "case": "ar-dark-fresh-busy",
+          "expectedDisabled": true,
+          "actualDisabled": true
+        }
+      }
+    ],
+    "comparisonLimit": "These are separate retained reader and native-presentation runs. Identical product and similar layout do not prove identical same-frame touch bounds or uncovered regions."
+  },
+  "arithmetic": {
+    "densityDpi": 210,
+    "densitySource": "Parent-provided runtime density; not queried from a device by this review.",
+    "density": 1.3125,
+    "48dpPixels": 63,
+    "floatHeight": 63,
+    "nativeIntegerHeight": 62,
+    "existingGuardLeftHandSideWithHalfPixel": 62.5,
+    "directMathRoundOfFloatEdges": [
+      350,
+      412,
+      519,
+      475
+    ],
+    "directRoundedHeight": 63
+  },
+  "conclusion": {
+    "demonstrated": "The pinned Compose accessibility export quantizes float touch bounds to an IntRect and intersects uncovered regions before mapping to an outward-rounded screen Rect. Native reader recorded62 pixels; separate native presentation recorded63 float pixels.",
+    "notDemonstrated": "Direct half-edge rounding does not explain this exact62-pixel result: Math.round(411.5)=412 and Math.round(474.5)=475 preserve63 pixels. Neither the same-frame adjusted region nor its clipping provenance was retained. Region intersection or cross-run differences remain possible, not established causes.",
+    "guardMeaning": "Do not claim the exported62 pixels meet48dp at density210. The existing62+0.5>=63 assertion is false. No global tolerance change is justified by this evidence.",
+    "disabledScope": "The observed node is disabled and has no ACTION_CLICK (16); its clickable boolean remains true. Readable name, Button role, disabled state, no click action, complete viewport/focus and no activation can be tested independently from the enabled physical-action48dp guard. This distinction does not turn62 into48dp."
+  },
+  "parentDecision": "Parent reported a disabled-only reader fixture correction in09 with enabled reach/activate48dp guards unchanged. This artifact neither executes nor accepts09."
+}

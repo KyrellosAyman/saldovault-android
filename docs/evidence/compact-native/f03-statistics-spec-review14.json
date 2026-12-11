@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T09:11:23.070789+00:00",
+  "review": "independent targeted specification re-review14",
+  "decision": "ACCEPT_HOST14_FIXES_FOR_RUNTIME_QUALIFICATION",
+  "sourceReviewOnly": true,
+  "newNativeAcceptance": false,
+  "scope": "Only source13 required host guard fix and exact ordered kernel gap re-reviewed. No device, build, source, Git or staging operation. Only this unique review receipt written.",
+  "inputs": [
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "bytes": 92955,
+      "sha256": "a8828965b3805104aea15d64ea4f719e2cbe25f4bbb6e9a84f4e41f3a11aaca9"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "bytes": 161682,
+      "sha256": "aab0d8fe19e8f04cbecde15946b85dc075b2207166921f3e530295af04b23dc8"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CompactStatisticsPhase.kt",
+      "bytes": 21415,
+      "sha256": "d3f14c9b03a1e4546b95133b4043bf8341c4d34432745f0798e118d7a9dfc9a9"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-reader-host14.json",
+      "bytes": 37210,
+      "sha256": "31f1589f4722bfa4d5bbcc60075b8d26ee4d9bbc0e83ed6f0b7d75a6821cec22"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-spec-review13.json",
+      "bytes": 13761,
+      "sha256": "1372be0158a1157ae22947676f2fe8cba216df2ba25036d51da030f3318f2934"
+    }
+  ],
+  "supersedes": {
+    "path": "docs/evidence/compact-native/f03-statistics-spec-review13.json",
+    "sha256": "1372be0158a1157ae22947676f2fe8cba216df2ba25036d51da030f3318f2934",
+    "resolvedIds": [
+      "SPEC13-P2-01",
+      "SPEC13-LIMIT-01"
+    ],
+    "otherReview13ChecksAndLimitsRetained": true,
+    "originalReceiptUnchanged": true
+  },
+  "findings": [],
+  "resolutions": [
+    {
+      "id": "SPEC13-P2-01",
+      "status": "CLOSED_BY_FRESH_SOURCE_AND_NEGATIVE_CHECKS",
+      "path": "scripts/run_talkback_qa.py",
+      "line": 202,
+      "implementation": "Compact validator requires guard.get(runId) == run_id with the dedicated Compact Statistics guard run identity mismatch failure. Shared restoration_verified is unchanged.",
+      "freshVerification": "Captured the current complete self-test positive sample in memory. Original sample passes; missing guard.runId and foreign other-review-run each raise AssertionError whose args equal exactly (Compact Statistics guard run identity mismatch,). The failures are at the intended new guard rather than later shape/date checks."
+    },
+    {
+      "id": "SPEC13-LIMIT-01",
+      "status": "CLOSED_BY_ACTUAL_PRODUCTION_CONDITIONAL_CHECK",
+      "path": "scripts/run_talkback_qa.py",
+      "line": 1179,
+      "implementation": "Inside the accessibility production completion branch, compact_statistics additionally requires the existing unchanged rates_kernel_valid(kernel, events, run_id) before retained count checks and the return. The condition is limited to Compact Statistics.",
+      "freshVerification": "Located the sole actual AST If whose test is compact_statistics and whose assertion calls rates_kernel_valid. Compiled and executed that unmodified production AST in memory. Valid ordered Ctrl+Alt+LEFT, Alt+RIGHT, Alt+ENTER with paired releases and SYN_REPORT passes. Swapping complete RIGHT/ENTER key identities preserves the exact line multiset and passes the actual retained count assertions, yet the actual Compact conditional refuses with exact Ordered Statistics hardware/kernel sequence mismatch. compact_statistics=False leaves that same legacy sample unaffected.",
+      "proofScope": "Ordered run/request-bound hardware trace proof is now required. Native package focus events and focused reader subtrees remain the existing Statistics proof; no incompatible rates-shaped trace schema is imposed."
+    }
+  ],
+  "preservation": {
+    "actualSource13PreimageHashVerified": true,
+    "actualDiffMatchesHost14ReceiptFourHunks": true,
+    "onlyChangedHostFunctionNames": [
+      "verify_compact_statistics_reader",
+      "main"
+    ],
+    "allOtherHostFunctionsAstExact": true,
+    "legacyStatisticsSurveyValidatorExact": true,
+    "sharedRestorationHelperExact": true,
+    "orderedKernelHelperExact": true,
+    "nativeTalkBackSourceExact13": true,
+    "nativeCompactIntegrationSourcePinned": true,
+    "priorReview13ReceiptHashUnchanged": true
+  },
+  "freshVerification": {
+    "fullHostSelfTest": {
+      "command": "python -B scripts/run_talkback_qa.py --self-test",
+      "exit": 0,
+      "stdout": "Keyboard request and Statistics reader checks passed"
+    },
+    "optimizedRefusal": {
+      "command": "python -B -O scripts/run_talkback_qa.py --self-test",
+      "exit": 1,
+      "stderr": "Run without -O: QA assertions are required"
+    },
+    "targetedMissingGuard": "REJECTED_INTENDED_CAUSE",
+    "targetedForeignGuard": "REJECTED_INTENDED_CAUSE",
+    "actualProductionOrderedKernel": "ACCEPTED",
+    "actualProductionSameCountReorder": "REJECTED_INTENDED_CAUSE",
+    "actualLegacyCountsSameReorder": "ACCEPTED_AS_EXPECTED",
+    "nonCompactProductionConditional": "UNCHANGED",
+    "evidence": "All tests above execute current source in memory or source-only --self-test; no ADB path entered."
+  },
+  "limits": [
+    "This approves only the two reviewed host14 fixes for the subsequent coordinator-owned runtime qualification. It adds no native/device acceptance.",
+    "Build13 was reported by the coordinator; this read-only review did not run a build or independently qualify its APK. Native source13 is independently hash-confirmed unchanged.",
+    "All other review13 source findings, runtime pending checks and process-death/blocking ActivityScenario restoration limits remain as recorded.",
+    "Ordered trace validation deliberately rejects extra, missing, malformed, reordered, foreign-run or wrong-release events; do not weaken it to satisfy live evidence."
+  ],
+  "followup": "Proceed with the exact-source runtime qualification under coordinator ownership. Refresh bindings to this frozen host14 SHA; retain original13 and this superseding targeted14 review separately."
+}

@@ -1,0 +1,43 @@
+"""Retain the profile03 refusal; bind the actual 60-input core manifest including root config."""
+import sys
+sys.dont_write_bytecode=True
+from pathlib import Path
+import hashlib
+import json
+
+HOME=Path(__file__).parent
+ROOT=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV=ROOT/'docs/evidence/compact-native'
+
+
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+
+
+def put(name,raw):
+    with (HOME/name).open('xb') as stream:stream.write(raw)
+    assert (HOME/name).read_bytes()==raw
+
+
+put('profile03-refusal.json',(json.dumps(dict(status='refused-before-SDK',reason='Assumed all60Inputs were under core/; actual core directory count56, separate pinned core manifest includes four root configuration inputs',originalsPreserved=['install-controller17-03.py','json-controller17-03.py','install-profile17.json','profile17.json'],rootWrites=0,SDKCalls=0),indent=2)+'\n').encode())
+p=json.loads((HOME/'install-profile17.json').read_bytes())
+for name in ('f19-wealth01-core-source-pins01.json','f19-wealth01-core-acceptance01.json'):
+    path=EV/name;raw=path.read_bytes();p['metadata'].append(dict(path=path.relative_to(ROOT).as_posix(),bytes=len(raw),sha256=sha(raw)))
+    put('preimages/final17/'+name,raw)
+raw=(json.dumps(p,indent=2)+'\n').encode()
+oldsha=sha((HOME/'install-profile17.json').read_bytes());newsha=sha(raw)
+put('install-profile17-04.json',raw);put('profile17-04.json',raw)
+before="""    core = {name: value for name, value in sources.items() if name.startswith('core/')}
+    assert len(core) == 60 and core == {name: value for name, value in prior_sources.items() if name.startswith('core/')}"""
+after="""    core_raw = (c.BASE_EV / 'f19-wealth01-core-source-pins01.json').read_bytes()
+    assert c.digest(core_raw) == validation['corePrior224Reused']['sourcePinsSha256']
+    core = c.file_map(json.loads(core_raw), 60)
+    assert all(sources[name] == prior_sources[name] == value for name, value in core.items())
+    core_acceptance = load('f19-wealth01-core-acceptance01.json')
+    assert core_acceptance['sourcePinsSha256'] == c.digest(core_raw) and core_acceptance['sourceFiles'] == 60
+    assert core_acceptance['tests'] == 224 and all(core_acceptance[key] == 0 for key in ('failures', 'errors', 'skipped'))"""
+for stem,profile in [('install-controller17','install-profile17'),('json-controller17','profile17')]:
+    text=(HOME/(stem+'-03.py')).read_text();assert text.count(before)==1
+    text=text.replace(before,after).replace(oldsha,newsha)
+    text=text.replace(profile+'.json',profile+'-04.json')
+    put(stem+'-04.py',text.encode())
+print(json.dumps(dict(status='created',profileSha256=newsha)))

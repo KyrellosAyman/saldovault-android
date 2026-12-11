@@ -1,0 +1,7 @@
+{
+  "scope": "Build01 compiled only, not installed or run; baseline expected unit-rate literal omitted Money.decimal fixed scale",
+  "sourceSha256": "f70b45078855da8fe8647d2a41f46977d4a9b12bf397527fe363082d891d1d58",
+  "testApkSha256": "1e82fc46e7305f5065d6806c9864fde56082547e8672609bf82e6ce6ca6866f5",
+  "cause": "Money.decimal is BigDecimal.valueOf(minor,2); current RatesPage renders exact50.00, not50.",
+  "correction": "Expect actual exact unit rate 1 EUR \u2248 50.00 EGP without misclassifying formatting as a product defect."
+}

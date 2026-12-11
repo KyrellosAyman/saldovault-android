@@ -1,0 +1,3 @@
+def key(code, value):
+    adb("shell", "sendevent", DEVICE, "1", str(code), str(value))
+    adb("shell", "sendevent", DEVICE, "0", "0", "0")

@@ -1,0 +1,17 @@
+appId: com.saldovault.app
+name: Select the light palette for native capture checks
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: الإعدادات
+- scrollUntilVisible:
+    element: المظهر
+    direction: DOWN
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- assertVisible: الإعدادات
+- back
+- assertVisible: SaldoVault
+- takeScreenshot: ${ARTIFACT_DIR}/light-records

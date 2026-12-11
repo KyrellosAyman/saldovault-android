@@ -1,0 +1,12 @@
+def request_key(request, run_id, previous):
+    if request.get("runId") != run_id:
+        return None
+    sequence = request["sequence"]
+    if sequence == previous:
+        return None
+    if type(sequence) is not int or sequence != previous + 1 or request["key"] not in KEYS:
+        raise ValueError("Invalid keyboard request")
+    control = request.get("control", False)
+    if type(control) is not bool or control and request["key"] not in (21, 22):
+        raise ValueError("Invalid keyboard modifier")
+    return KEYS[request["key"]]

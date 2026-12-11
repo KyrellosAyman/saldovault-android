@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-29",
+  "status": "source-candidate-only-not-adopted",
+  "candidate": "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase03.kt",
+  "candidateSha256": "943e9611fd13ef320c74959e1d92d456e5a11cb5333335ceaecd3170872aeace",
+  "candidateLines": 401,
+  "replacementClassName": "F18ActualJourneyPhase02",
+  "immutablePredecessor": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase02.kt",
+    "sha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+    "preserved": true
+  },
+  "observedFailure": {
+    "matrix12507": "FAILED",
+    "stage": "EN/light before Save OS activation; EN/dark completed its per-mode guard",
+    "sourceLocation": "tap line180 called from goal method line326",
+    "latestEditableNativeWindow": "[0,346][540,853]",
+    "screenshotObservation": "Inspected original: Save visibly present; dialog outer visual extent approximately y309..892. Rejected Save geometry was not retained; exact lag/cause is not established.",
+    "nativeRestorationVerified": true,
+    "independentWalletAndOsRestorationVerified": true
+  },
+  "changes": [
+    "Tap waits for complete AND touchContained AND touchClearOfIme AND identical geometry stable100ms, within unchanged10000ms; final native identity/viewport/minimum48dp checks preserved",
+    "Readiness changes and final refusal retain box/timing using tapReadinessFor; never activation name/nativeNamedBounds",
+    "New EN/light-only unposted form prepares F18Diag UUID name/50/12.5 through actual More > Goals > New and hides IME; no Save/Archive/Restore or owned-goal assignment",
+    "Records focused accessibility window ID/bounds and independent focused root View screen bounds/focus/IME; neither replaces the other in containment",
+    "Initial geometry before first stable frame, up to12 timed samples within3000ms, final stable frame; each house frame has its own10000ms deadline and timings are retained",
+    "Original two journey bodies and financial/ownership/settlement/geometry helpers unchanged; exact preimage/restoration guards retained"
+  ],
+  "checks": {
+    "originalJourneyBodiesExact": "passed",
+    "financialOwnershipSettlementGeometryHelpersExact": "passed",
+    "diagnosticNoSaveArchiveRestoreOrGoalMutation": "passed",
+    "singleEnLightDiagnosticMode": "passed",
+    "tapDeadline10000AndMinimum48dpPreserved": "passed",
+    "readinessKeysNotOsTapKeys": "passed",
+    "lexicalDelimiterCheck": "passed",
+    "sdk36PublicApiReadback": "javap confirms View.getLocationOnScreen/getRootWindowInsets/getWindowVisibility/hasWindowFocus/isAttachedToWindow; WindowInspector already qualified in02"
+  },
+  "protocolControls": [
+    {
+      "name": "stable-incomplete-never-ready",
+      "passed": true,
+      "acceptedAtMs": null
+    },
+    {
+      "name": "complete-after-window-change-waits100ms",
+      "passed": true,
+      "acceptedAtMs": 200
+    },
+    {
+      "name": "changing-safe-geometry-does-not-stabilize",
+      "passed": true,
+      "acceptedAtMs": null
+    },
+    {
+      "name": "touch-or-ime-refusal-blocks-readiness",
+      "passed": true,
+      "acceptedAtMs": null
+    }
+  ],
+  "controlScope": "Source assertions and deterministic readiness model only. No Kotlin/Android/native input execution.",
+  "verificationCorrection": "Initial source-only deny check mistook goalName==null for assignment; rejected before receipt write. Corrected negative-lookahead assignment check passes.",
+  "evidenceSha256": {
+    "f18-goal-normal01/failure.json": "fbb2a529693f0c572903c425d10e5e75e0c068b8918882beb715bbce912bc90f",
+    "f18-goal-normal01/final-result.json": "258628da24463cda0c5a4ef08a7bd8e25fe0933ffc83dd047202fa8b8e601435",
+    "f18-goal-normal01/failure.png": "a8492369e69888d5ede716dcff77e9982e8ee70c9189d7902d6471fffd788688",
+    "f18-actual-native01-environment-restored.json": "e7088260f3acec612829af6294bc76166d88ddef14f51f87aab97b9cacbbe1af"
+  },
+  "houseScreenshotHelperSha256": "a5222ef559f6044aee940d079fe201c956dc187fb3312c02542380b031ee4846",
+  "exactUnifiedDiffSha256": "a0884fe10fb5f78206b980ed17bedce140cbcade0940c951b4be7490b3b23e8b",
+  "exactUnifiedDiff": "--- F18ActualJourneyPhase02.kt\n+++ F18ActualJourneyPhase03.kt\n@@ -176,7 +176,20 @@\n     private fun nativeNodes(root:AccessibilityNodeInfo):List<AccessibilityNodeInfo> = listOf(root)+(0 until root.childCount).mapNotNull(root::getChild).flatMap(::nativeNodes)\n     private fun tap(target:SemanticsNodeInteraction,name:String) {\n         check(imeWindows().isEmpty());reveal(target);target.assertIsEnabled();var box=JSONObject();var signature=\"\";var since=0L\n-        ui.waitUntil(10000) { box=geometry(target);val next=box.toString();if(next!=signature){signature=next;since=SystemClock.elapsedRealtime();false}else SystemClock.elapsedRealtime()-since>=100 }\n+        val readinessStart=SystemClock.elapsedRealtime()\n+        try {\n+            ui.waitUntil(10000) {\n+                box=geometry(target);val next=box.toString();val now=SystemClock.elapsedRealtime()\n+                val ready=box.getBoolean(\"complete\")&&box.getBoolean(\"touchContained\")&&box.getBoolean(\"touchClearOfIme\")\n+                if(next!=signature) {\n+                    signature=next;since=now\n+                    observations.put(JSONObject(box.toString()).put(\"case\",mode).put(\"tapReadinessFor\",name).put(\"ready\",ready).put(\"elapsedMs\",now-readinessStart))\n+                }\n+                if(!ready){since=now;false}else now-since>=100\n+            }\n+        }catch(t:Throwable) {\n+            observations.put(JSONObject(box.toString()).put(\"case\",mode).put(\"tapReadinessFor\",name).put(\"readinessFailure\",t.stackTraceToString()).put(\"elapsedMs\",SystemClock.elapsedRealtime()-readinessStart));throw t\n+        }\n         check(box.getBoolean(\"complete\")&&box.getBoolean(\"touchContained\")&&box.getBoolean(\"touchClearOfIme\"))\n         val n=target.fetchSemanticsNode();val density=n.layoutInfo.density.density;val centerX=(n.positionOnScreen.x+n.size.width/2).toInt();val centerY=(n.positionOnScreen.y+n.size.height/2).toInt()\n         check(n.touchBoundsInRoot.width+0.5f>=48*density&&n.touchBoundsInRoot.height+0.5f>=48*density)\n@@ -263,7 +276,7 @@\n         } }\n         write(\"$mode-cleanup\",JSONObject().put(\"removedGoalId\",goalId?:JSONObject.NULL).put(\"removedExactRevisionIds\",JSONArray(revisions.keys.toList())).put(\"originalGoalAbsent\",true));goalName=null;goalId=null;revisions.clear()\n     }\n-    private fun guarded(journey:String,body:()->Unit) {\n+    private fun guarded(journey:String,onlyEnglishLight:Boolean=false,body:()->Unit) {\n         environment();runBlocking { withTimeout(20000) { (context.applicationContext as VaultApp).scope.coroutineContext[Job]!!.children.toList().forEach { it.join() } } };wallet=runBlocking { repo.snapshot() }\n         assertEquals(34,wallet.accounts.size);assertEquals(2,wallet.entries.size);assertEquals(14,wallet.documents.size);assertEquals(\"Compact bank\",bank.name);assertEquals(\"EGP\",bank.currency);assertEquals(\"ASSET\",bank.type);assertFalse(bank.archived);assertEquals(8750L,wallet.balance(bank.id))\n         check(wallet.docs(\"goals\").isEmpty());for(kind in listOf(\"fx\",\"source\",\"candidate\",\"voice\",\"voicechunk\",\"recurring\",\"occurrence\",\"notice\",\"cursor\",\"entrymeta\"))check(wallet.docs(kind).isEmpty())\n@@ -277,10 +290,11 @@\n         try {\n             automation.serviceInfo=automation.serviceInfo.apply { this.flags=this.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }\n             for(ar in listOf(false,true))for(isDark in listOf(true,false)) {\n+                if(onlyEnglishLight&&(ar||isDark))continue\n                 arabic=ar;dark=isDark;applyMode();launch();body()\n                 cleanupGoal();restoreAppearance();val modeAfter=runBlocking { rawWallet() };val exact=original.toString()==modeAfter.toString();write(\"$mode-guard-before-close\",JSONObject().put(\"rawRowsUnchanged\",exact).put(\"after\",modeAfter));assertTrue(\"Per-mode exact original wallet/settings changed\",exact);hideIme(\"before-close\");checkNotNull(scenario).close();scenario=null\n             }\n-            write(\"observations\",JSONObject().put(\"journey\",journey).put(\"modes\",4).put(\"expectedFontScale\",expectedFontScale).put(\"observations\",observations))\n+            write(\"observations\",JSONObject().put(\"journey\",journey).put(\"modes\",if(onlyEnglishLight)1 else 4).put(\"expectedFontScale\",expectedFontScale).put(\"observations\",observations))\n         }catch(t:Throwable) { primary=t;runCatching { write(\"failure\",JSONObject().put(\"failure\",t.stackTraceToString()).put(\"observations\",observations)) }.exceptionOrNull()?.let(t::addSuppressed);if(scenario!=null)runCatching { frame(\"failure\") }.exceptionOrNull()?.let(t::addSuppressed);throw t }\n         finally {\n             var cleanup:Throwable?=null;fun attempt(block:()->Unit){try{block()}catch(t:Throwable){if(cleanup==null)cleanup=t else cleanup!!.addSuppressed(t)}}\n@@ -316,6 +330,35 @@\n             val amount=listOf(5000L,allocation,Math.subtractExact(5000L,allocation))[i];paint(ui.onNodeWithText(label(pair.first,pair.second)+money(amount,Currency.EGP),useUnmergedTree=true),\"$stage-money-$i\")\n         }\n         paint(text(if(allocation==5000L)\"Completed\"else\"Partial\",if(allocation==5000L)\"مكتمل\"else\"جزئي\"),\"$stage-state\")\n+    }\n+    @Test fun englishLightUnpostedGoalSaveGeometryDiagnostic()=guarded(\"en-light-unposted-save-geometry\",onlyEnglishLight=true) {\n+        check(!arabic&&!dark&&goalName==null&&goalId==null&&revisions.isEmpty());goalsRoute()\n+        val beforeForm=runBlocking { rawWallet() };val unpostedName=\"F18Diag-${UUID.randomUUID()}\"\n+        write(\"$mode-non-posting-intent\",JSONObject().put(\"name\",unpostedName).put(\"targetMinor\",5000).put(\"allocatedMinor\",1250).put(\"saveActivationAllowed\",false).put(\"goalMetadataMutationAllowed\",false))\n+        tap(button(\"New savings goal\",\"هدف ادخار جديد\"),label(\"New savings goal\",\"هدف ادخار جديد\"))\n+        replace(\"Name\",\"الاسم\",unpostedName);replace(\"Target · EGP\",\"الهدف · EGP\",\"50\");replace(\"Allocated savings · EGP\",\"مدخرات مخصصة · EGP\",\"12.5\");hideIme(\"diagnostic-pre-observation\")\n+        val save=button(\"Save\",\"حفظ\",true);save.assertIsEnabled();val started=SystemClock.elapsedRealtime();val samples=JSONArray()\n+        fun sample(stage:String) {\n+            val observedAt=SystemClock.elapsedRealtime();val box=geometry(save);val roots=JSONArray()\n+            instrumentation.runOnMainSync {\n+                for(view in WindowInspector.getGlobalWindowViews().filter { it.context.packageName==context.packageName&&it.hasWindowFocus() }) {\n+                    val xy=IntArray(2);view.getLocationOnScreen(xy)\n+                    roots.put(JSONObject().put(\"class\",view.javaClass.name).put(\"screenBounds\",Rect(xy[0],xy[1],xy[0]+view.width,xy[1]+view.height).toShortString()).put(\"width\",view.width).put(\"height\",view.height).put(\"focused\",view.hasWindowFocus()).put(\"attached\",view.isAttachedToWindow).put(\"windowVisibility\",view.windowVisibility).put(\"imeVisible\",view.rootWindowInsets?.isVisible(WindowInsets.Type.ime())?:JSONObject.NULL))\n+                }\n+            }\n+            check(roots.length()==1);routeSelected()\n+            val record=box.put(\"case\",mode).put(\"diagnosticFor\",\"Save before activation; no input dispatched\").put(\"stage\",stage).put(\"elapsedMs\",observedAt-started).put(\"observationDurationMs\",SystemClock.elapsedRealtime()-observedAt).put(\"focusedRootViews\",roots).put(\"boundsContract\",\"Accessibility nativeWindow and actual focused root screenBounds are independent observations; neither substitutes for the other in containment checks\")\n+            samples.put(record);observations.put(record)\n+        }\n+        sample(\"before-first-stable-frame\");val firstFrameAt=SystemClock.elapsedRealtime();frame(\"$mode-save-diagnostic-before\");sample(\"after-first-stable-frame\")\n+        val sequenceStarted=SystemClock.elapsedRealtime();val sequenceDeadline=sequenceStarted+3000L\n+        for(index in 0 until 12) {\n+            val remaining=sequenceDeadline-SystemClock.elapsedRealtime();if(remaining<=0)break\n+            SystemClock.sleep(minOf(250L,remaining));sample(\"sequence-$index\")\n+        }\n+        val lastFrameAt=SystemClock.elapsedRealtime();frame(\"$mode-save-diagnostic-after\");sample(\"after-last-stable-frame\")\n+        write(\"$mode-save-geometry-diagnostic\",JSONObject().put(\"nonPosting\",true).put(\"saveActivated\",false).put(\"samplingBudgetMs\",3000).put(\"maximumSequenceSamples\",12).put(\"firstStableFrameStartedMs\",firstFrameAt-started).put(\"sequenceStartedMs\",sequenceStarted-started).put(\"lastStableFrameStartedMs\",lastFrameAt-started).put(\"totalElapsedMs\",SystemClock.elapsedRealtime()-started).put(\"screenshotTimingScope\",\"Each existing stableNativeScreenshot has its own 10000ms deadline; frame acquisition and main callbacks are measured separately from the three-second sampling window\").put(\"samples\",samples))\n+        settleWrites(\"non-posting-diagnostic-guard\");assertEquals(beforeForm.toString(),runBlocking { rawWallet() }.toString());check(goalName==null&&goalId==null&&revisions.isEmpty())\n     }\n     @Test fun actualGoalMetadataSaveCancelEditActivityRelaunchArchiveRestoreInFourModes()=guarded(\"actual-owned-goal-activity-relaunch\") {\n         goalsRoute();goalName=\"F18QA-${UUID.randomUUID()}\";goalId=null;revisions.clear()\n",
+  "notVerified": [
+    "Kotlin compilation/lint",
+    "Actual diagnostic and readiness correction",
+    "Accessibility window lag or other exact cause",
+    "Remaining goal/history matrix",
+    "Reader, acoustic or true process-cold acceptance"
+  ],
+  "adoptionBoundary": "Root owns original-wallet closure, review, adoption, builds and native runs. No app/core writes, builds, ADB, Git or HTML actions here."
+}

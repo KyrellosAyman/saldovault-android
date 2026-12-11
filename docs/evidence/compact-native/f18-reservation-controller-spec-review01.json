@@ -1,0 +1,142 @@
+{
+  "atUtc": "2026-10-29T13:51:46.546682+00:00",
+  "reviewType": "independent frozen-controller specification and host-mock review",
+  "verdict": "approve_frozen_source_for_root_owned_native_admission",
+  "scope": "Copied aggregate reservation RED only; no green, persistence, reader, cold-process or release acceptance.",
+  "controller": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-reservation01.py",
+    "sha256": "c3e4631095c53e752f0251e09e2bee492e5df349ea909970b78a24467dea7f61",
+    "archive": "docs/evidence/compact-native/f18-reservation-controller01.py.txt",
+    "archiveSha256": "c3e4631095c53e752f0251e09e2bee492e5df349ea909970b78a24467dea7f61",
+    "bytes": 42373
+  },
+  "receipt": {
+    "path": "docs/evidence/compact-native/f18-reservation-controller01.json",
+    "sha256": "823ed244ae436b959f74201996d09819585576327ae3d01e42833c72c8450bbf"
+  },
+  "bindings": {
+    "integrationPins": "f18-integration-pins06.json",
+    "integrationPinsSha256": "5a334670573e2e515443d27e93eefef3d26e93de81cf46141fe5517c7496b1b4",
+    "previousPins": "f18-integration-pins05.json",
+    "previousPinsSha256": "0022da0cd1a3bd82c195ecc644d09c681b1794953231a4488bcdd1c3f97a33eb",
+    "physicalFilesChecked": 301,
+    "sourceInputsChecked": 299,
+    "allCurrentPinnedBytesMatched": true,
+    "exactPopulation": "Previous 300 paths plus only F18ColdGoalPhase01.kt; only existing producer and test APK hashes may change.",
+    "producerSha256": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970",
+    "coldSourceSha256": "0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f",
+    "productionApkSha256": "b7c6221c49de9c9730e05756c787ba891935f6031692a99003ef580b047c3099",
+    "testApkSha256": "83d5c6ff46a38f5550e363def905920e1c049d642156fe74c503b0ea84403c8a",
+    "editorsSha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "referenceSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "installedBindingsPerformedByReviewer": false,
+    "freshLiveAdmissionOwner": "root"
+  },
+  "contractChecks": [
+    {
+      "contract": "Closed selected method and invocation arguments",
+      "result": "pass_source_and_mock",
+      "evidence": "run permits only F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes under f18-res-red01, qaExpectedFontScale=1.0 and files/qa-f18-goals. Wallet labels permit only captureCurrentWalletReadOnly. Unknown methods, labels, flat exports and extra args refuse."
+    },
+    {
+      "contract": "Primary overflow and unrelated late cause refusal",
+      "result": "pass_source_and_mock",
+      "evidence": "arithmetic_chains requires terminal java.lang.ArithmeticException: long overflow, Math.addExact and EditorsKt.PlansPage at Editors.kt:248. Primary wrappers require framework/reflection provenance and no app wrapper frame. Suppressed, cleanup, timeout and additional non-overflow causes refuse; independently injected unrelated IllegalArgumentException refuses in both JUnit and fatal paths."
+    },
+    {
+      "contract": "Completed JUnit failure remains failed",
+      "result": "pass_source_and_mock",
+      "evidence": "Requires original summarizer expected=completed=failed=1, passed=skipped=0, one selected case, Tests run:1 Failures:1, instrumentation code -1, saved primary and exact native raw guard. Crash shortMsg, a fresh fatal event or missing guard refuses. No native pass or direct Activity closure claim."
+    },
+    {
+      "contract": "Fatal runner remains incomplete with fresh crash provenance",
+      "result": "pass_source_and_mock",
+      "evidence": "Requires original summarizer expected=1/completed=failed=0, no cases, Process crashed shortMsg and instrumentation code0. Raw after must start with complete before; only appended suffix is parsed. Exactly one fresh FATAL EXCEPTION and exact application process must contain pinned overflow. Stale, rotated/truncated prefix, foreign process and late unrelated cause refuse. No global logcat clear exists."
+    },
+    {
+      "contract": "Fatal native guard and closure uncertainty",
+      "result": "pass_source_and_mock",
+      "evidence": "A fatal fixture with only before.json/preimage.json returns nativeGuardStatus unknown_missing_native_finally_guard and unknown ActivityScenario.close/finally. Missing first-case serialization returns firstCase=null and labels the first case as source order only."
+    },
+    {
+      "contract": "600-second reservation and 120-second wallet observation bounds",
+      "result": "pass_source_and_mock",
+      "evidence": "Popen.wait(timeout=600) for reservation and frozen bounded_run(timeout=120) for wallet. Timeout remains primary, diagnostics/outcome are retained, nativeStopped=false, and no process kill or cancellation occurs. Later proven inactivity permits read-only export but does not erase timeout. Active/unknown skips custody and restoration mutations."
+    },
+    {
+      "contract": "Private emulator identity and full Activity inactivity",
+      "result": "pass_source_and_mock",
+      "evidence": "Frozen helpers pin ADB -P5071 -s127.0.0.1:18711 and SaldoVault_CompactEntry_API36; require ranchu/API36/x86_64/debug/shellUID2000. Calibrated full dumpsys activity parser checks full preamble, complete section markers and footer, rejecting instrumentation records/unknown/truncation. Proof gates native launches, font mutation, custody and final checks."
+    },
+    {
+      "contract": "OS and raw wallet preservation independent of producer finally",
+      "result": "pass_source_and_mock",
+      "evidence": "Fresh inactivity gates restoration; restore touches only original font row then runs separate read-only wallet, bindings and full OS snapshot. Active/unknown states leave mutation, wallet, bindings and snapshot uncalled. Final wallet equality requires original and f0712 reference; no financial replay. Final receipt explicitly denies inferring native finally or closure from independent wallet."
+    },
+    {
+      "contract": "Complete raw reference, current local and installed APK/source bindings",
+      "result": "pass_source_and_local_bytes",
+      "evidence": "301 current pinned files rehashed; 299 source rows equal integration rows excluding the two APKs. Frozen reference and observed idle hashes match. Original raw accounts/entries/posting IDs/documents are checked against f0712; dynamic q.bindings revalidates all source files and installed app/test APK hashes before work and after custody. Reviewer did not perform live installed checks."
+    },
+    {
+      "contract": "Unique evidence namespaces and original exports",
+      "result": "pass_source_and_mock",
+      "evidence": "82 distinct local reserved namespaces; remote selected and wallet evidence preflight absent. JSON stores and raw logs/crash snapshots use exclusive creation. Per-file export fixtures physically serialized and read_exports checked complete manifest set, paths, digest and bytes. PNG fixture decoded and verified at540x1200. Hash tamper, duplicate row and absolute path refuse."
+    }
+  ],
+  "verification": {
+    "normalSelfTest": {
+      "command": [
+        "C:/Program Files/Python311/python.exe",
+        "-B",
+        "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-reservation01.py",
+        "--self-test"
+      ],
+      "exitCode": 0,
+      "result": "selftest pass",
+      "adbInvocations": 0
+    },
+    "optimizedRefusal": {
+      "command": [
+        "C:/Program Files/Python311/python.exe",
+        "-O",
+        "-B",
+        "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-reservation01.py",
+        "--self-test"
+      ],
+      "exitCode": 1,
+      "stderr": "QA assertions require normal Python",
+      "result": "intended refusal"
+    },
+    "independentHarness": {
+      "exitCode": 0,
+      "adbInvocations": 0,
+      "validatedPinnedFileBytes": 301,
+      "validatedSourceInputs": 299,
+      "serializedExportFixturesInspected": 2,
+      "rawWallet": {
+        "accounts": 34,
+        "entries": 2,
+        "rawPostingIds": 4,
+        "documents": 14
+      },
+      "additionalRefusals": [
+        "JUnit unrelated additional IllegalArgumentException cause",
+        "Fatal unrelated additional IllegalArgumentException cause",
+        "Application subprocess name instead of exact application process",
+        "No newly appended fatal event",
+        "Crash buffer non-prefix/rotation"
+      ]
+    },
+    "serializedFixtureReview": "Inspected actual read_exports outputs from temporary files: complete JUnit before/preimage/failure/guard and fatal before/preimage only. Missing fatal guard/closure is preserved as unknown, while completed JUnit missing guard refuses.",
+    "allChecksHostOnly": true
+  },
+  "actionableFindings": [],
+  "limitations": [
+    "All native selected methods remain unexecuted by this reviewer. Device commands, installed APK hashes, current Activity inactivity and current OS must be freshly admitted by root.",
+    "Mock positives establish parser/control behavior, not live Android crash serialization. Unknown live format or crash-buffer rotation must refuse and retain originals.",
+    "The 600-second bound limits client observation; timeout deliberately leaves any native runner alive and restoration unverified until fresh full inactivity proof.",
+    "A completed failed JUnit runner does not provide a direct ActivityScenario.close artifact. Fatal termination leaves producer finally and closure unknown.",
+    "No controller, helper, app source, build, Git or HTML changes were made. No ADB command was executed."
+  ]
+}

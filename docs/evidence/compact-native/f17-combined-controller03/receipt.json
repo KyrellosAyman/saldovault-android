@@ -1,0 +1,189 @@
+{
+  "recordType": "corrected_external_combined_BUILD12_controller_candidate03",
+  "status": "offline_verified_fresh_SPEC03_then_QUALITY03_pending",
+  "controller": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native03.py",
+  "controllerSha256": "417ace90ad7751c9ce38ce33c05e510a711dc6c0bbbf52cc79f6d59d6aac7be1",
+  "predecessor": {
+    "controller": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native02.py",
+    "sha256": "bdcd6756478e0a70d809ad87fe65f383a54170bb7d2c1f192be7cff747a1be04",
+    "all01And02ReceiptBoundFilesUnchanged": true,
+    "finding": "Unexpected exception from60-second natural-grace process.wait replaced the first600-second TimeoutExpired.",
+    "redEvidence": "red-grace-controller02.json"
+  },
+  "correction": "Catch secondary unexpected BaseException from only the60-second natural-grace wait, add a named diagnostic note to the first TimeoutExpired, and rethrow that exact original object. Expected grace TimeoutExpired remains handled as before.",
+  "scope": "Two behavior lines plus fresh03 namespaces only; all02 host-client completion guards,600+60 budgets, raw log retention, no-export-on-timeout, cleanup and source/profile validators preserved exactly. No app/worktree/device/build/install/Git mutation.",
+  "profile": {
+    "pinsSha256": "9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837",
+    "buildReceiptSha256": "ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559",
+    "sourcePinsSha256": "0f0025558b7a19667d5d429e287468b366d30336b0a6870093a39abf855276de",
+    "allLocalBindingsMatched": 305,
+    "installedDeviceClaim": false,
+    "deviceCalls": 0
+  },
+  "sourceBindings": 303,
+  "allBindings": 305,
+  "verification": {
+    "selfControlsExitCode": 0,
+    "originalNegativeControls": 72,
+    "priorHostCustodyControls": {
+      "status": "pass",
+      "controls": [
+        "600+60pending-inactive-target-fences-restoration",
+        "pending-common-admission",
+        "pending-before-dispatch",
+        "pending-before-font",
+        "poll-error-before-dispatch",
+        "poll-error-before-font",
+        "poll-error-fences-restoration",
+        "pending-after-admission-before-Popen",
+        "inherited-helper-pending-client",
+        "completed0-still-requires-fresh-inactive",
+        "completed0-inactive-restores-keeps-primary",
+        "completed3-still-requires-fresh-inactive",
+        "completed3-inactive-restores-keeps-primary",
+        "full-main-timeout-primary-preserved-None",
+        "full-main-timeout-primary-preserved-0",
+        "full-main-timeout-primary-preserved-3"
+      ],
+      "actualRun600Plus60AndRestore": true,
+      "fullMainPendingCompleted0Completed3": true,
+      "noKillOrTerminate": true,
+      "pendingOrUnknownHostFencesEvenInactiveTarget": true
+    },
+    "newGraceWaitPrimaryControls": {
+      "status": "pass",
+      "controls": [
+        "run-OSError-poll-None",
+        "main-OSError-poll-None",
+        "run-OSError-poll-unknown",
+        "main-OSError-poll-unknown",
+        "run-OSError-poll-0",
+        "main-OSError-poll-0",
+        "run-OSError-poll-3",
+        "main-OSError-poll-3",
+        "run-KeyboardInterrupt-poll-None",
+        "main-KeyboardInterrupt-poll-None",
+        "run-KeyboardInterrupt-poll-unknown",
+        "main-KeyboardInterrupt-poll-unknown",
+        "run-KeyboardInterrupt-poll-0",
+        "main-KeyboardInterrupt-poll-0",
+        "run-KeyboardInterrupt-poll-3",
+        "main-KeyboardInterrupt-poll-3"
+      ],
+      "red": [],
+      "sameOriginalTimeoutObjectRequired": true,
+      "unexpectedExceptionAndBaseExceptionCovered": true,
+      "actualRunAndFullMain": true,
+      "noKillTerminateOrPassingPacket": true,
+      "rawStdoutRetained": true
+    },
+    "actualHistoricalExportFixtures": 6,
+    "producerCopiedGoalCases": 80,
+    "producerCopiedHistoryCells": 16,
+    "paintRecords": 1032,
+    "glyphs": 21028,
+    "nativeProtocolLFCRLFPositives": 10,
+    "helpImportExitCode": 0,
+    "optimizedExitCode": 1,
+    "optimizedRefusal": "exact stderr;empty stdout",
+    "allImportedEvidenceRootsAndStoreGlobalsTempDirFenced": true,
+    "realEvidenceDirectorySnapshotUsed": false,
+    "externalProcessCalls": 0,
+    "deviceCalls": 0,
+    "worktreeMutations": 0,
+    "gitMutations": 0,
+    "semanticDelta": "delta-checks.json"
+  },
+  "namespaces": {
+    "host": "docs/evidence/compact-native/f17-combined03-<FULL_UUID>",
+    "native": "f17c03-<UUID_HEX_PREFIX12>-<cell>;preflight absence;max24 chars"
+  },
+  "command": "python -B D:/_Personal_Apps/SaldoVault/artifacts/compact-f17-combined-native03.py --pins-sha256 9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837 --build-receipt-sha256 ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559 --run-uuid <FRESH_FULL_UUID>",
+  "reviewOrder": [
+    "Fresh SPEC03 of these exact bytes",
+    "Fresh QUALITY03 after SPEC03",
+    "Root dispatch only after reviews pass"
+  ],
+  "files": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native03.py",
+      "bytes": 27786,
+      "sha256": "417ace90ad7751c9ce38ce33c05e510a711dc6c0bbbf52cc79f6d59d6aac7be1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\self_controls.py",
+      "bytes": 25514,
+      "sha256": "3254737c0d92e122d4e9e39398d2b44edf7bb3aeda8e9b7512c8f372001a10f4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\custody_controls.py",
+      "bytes": 12493,
+      "sha256": "1a897337724e1835f7ed704deb8204d0f67be34f3c8ff5822df5431b9943c090"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\grace_controls.py",
+      "bytes": 8679,
+      "sha256": "38661b91bffc5a3f0dad97970e360824ff466276d8421f5800d3b56a270abdf6"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\red-grace-controller02.json",
+      "bytes": 901,
+      "sha256": "91c03ee899f53524f3fbdc14300e0a1b57c6caef5c903bb1064d8c5725d88172"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\red-grace-controller02.stdout.log",
+      "bytes": 764,
+      "sha256": "d3b8760c3d25cb95a0c5ba18a560afc5e93b09fc5e20e837f4ef03f1337624f1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\red-grace-controller02.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\self-controls01.json",
+      "bytes": 6865,
+      "sha256": "10f2fe8bab40da35a9e2b2933714252c7832e5589847c472acdd4b89de7baf90"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\self-controls01.stdout.log",
+      "bytes": 6230,
+      "sha256": "079ba0883f60362e932818b23359919156714805105a366b7f35a2c9ab1aebda"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\self-controls01.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\delta-checks.json",
+      "bytes": 604,
+      "sha256": "f8e713f3db9e2b23d07f4f24d0dec809c78922855cc29b1c2e898d9e2b8715d0"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\help.stdout.log",
+      "bytes": 515,
+      "sha256": "9a5e556e0599a7d40e4967e102fa9568f2ee0193ec80ce9dec92198620996f36"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\help.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\optimized-refusal.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\optimized-refusal.stderr.log",
+      "bytes": 37,
+      "sha256": "cbf45f32a47f2250c36ac01ffa4079708c4e6d0af5b3681e1878711a4f438a01"
+    }
+  ],
+  "limits": "Offline local BUILD12/profile and fixture qualification only. No device/native acceptance by implementer. Pending/unknown host custody remains fenced, naturally completed clients cannot promote an original timeout to pass. No combined budget UI/reader/pointer/release claim.",
+  "quality02Artifact": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller-quality02.json",
+    "sha256": "b6f3be66018863a441496f2a3a9e7af09e5dffbc8cf149d0116cc0d648937e7d"
+  }
+}

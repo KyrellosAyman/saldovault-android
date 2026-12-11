@@ -1,0 +1,460 @@
+"""Source-only prepared two-invocation repository cold proof; root owns execution."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+
+from pathlib import Path
+from decimal import Decimal
+import hashlib
+import json
+import os
+import re
+import shlex
+import subprocess
+import time
+import types
+import uuid
+import xml.etree.ElementTree as ET
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+HELPER = Path('D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-followup04.py')
+HELPER_SHA = 'c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac'
+ARCHIVE = EV / 'f18-cold-controller01.py.txt'
+BASE_PINS = EV / 'f18-integration-pins05.json'
+BASE_PINS_SHA = '0022da0cd1a3bd82c195ecc644d09c681b1794953231a4488bcdd1c3f97a33eb'
+PRODUCER = 'app/src/androidTest/java/com/saldovault/app/F18ColdGoalPhase01.kt'
+PRODUCER_SHA = '0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f'
+REGRESSION_SHA = '2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970'
+APP = 'com.saldovault.app'
+EVALUATION = 'f18-cold-goal01'
+REMOTE = 'files/qa-f18-cold/' + EVALUATION
+META = 'f18-cold-native01'
+STAGE1 = 'F18ColdGoalPhase01#stage1SaveOwnedGoalAndHandoff'
+STAGE2 = 'F18ColdGoalPhase01#stage2ReopenExactGoalInDifferentPidAndRestoreOriginal'
+STAGES = {'f18-cold-stage101': STAGE1, 'f18-cold-stage201': STAGE2}
+BEFORE, FINAL = 'f18-cw-before01', 'f18-cw-final01'
+PINFILE = None
+PIN_SHA = None
+PINS = None
+STATE = 'not-admitted'
+
+
+def digest(raw): return hashlib.sha256(raw).hexdigest()
+
+
+raw = HELPER.read_bytes();assert digest(raw) == HELPER_SHA
+f = types.ModuleType('f18_cold_frozen_followup04');f.__file__ = str(HELPER)
+exec(compile(raw, str(HELPER), 'exec'), f.__dict__)
+b, q = f.b, f.q
+
+
+def configure():
+    b.ROOT, b.EV, q.root, q.ev, f.ROOT, f.EV = ROOT, EV, ROOT, EV, ROOT, EV
+    b.GOALS, b.FONTS, b.WALLETS = {}, {}, [BEFORE] * 4 + [FINAL]
+    b.LABELS, b.META = [*STAGES, BEFORE, FINAL], META
+    f.namespaces = namespaces
+    q.store, q.bindings, q.run = f.store, bindings, wallet_run
+
+
+def namespaces():
+    names = b.namespaces()
+    names |= {META + suffix for suffix in ['-setup-before.xml', '-post-setup.xml', '-before.json', '-after.json', '-packet.json', '-signal.txt']}
+    for stage in ['setup-before', 'process-calibration', 'process-initial', 'process-signal', 'before-stage2', 'stage2-process', 'post-wallet', 'post-bindings', 'post-os', 'post-setup']:
+        names |= {META + '-' + stage + '-idle' + suffix for suffix in ['.txt', '.json']}
+    for index in range(7): names.add(META + '-phase-' + str(index) + '.json')
+    for name in ['calibration', 'pre-1', 'pre-2', 'stage2-1', 'stage2-2', *('exit-' + str(index) for index in range(50))]:
+        names |= {META + '-process-' + name + suffix for suffix in ['.bin', '.json']}
+    return names
+
+
+def write_bytes(name, raw):
+    assert name in namespaces()
+    with (EV / name).open('xb') as stream:
+        stream.write(raw);stream.flush();os.fsync(stream.fileno())
+
+
+def validate_pins():
+    assert Path(__file__).read_bytes() == ARCHIVE.read_bytes(), 'Controller differs from immutable archive'
+    assert digest(BASE_PINS.read_bytes()) == BASE_PINS_SHA and digest(PINFILE.read_bytes()) == PIN_SHA
+    base = {row['path']: row['sha256'] for row in json.loads(BASE_PINS.read_text(encoding='utf-8'))['files']}
+    pins = json.loads(PINFILE.read_text(encoding='utf-8'));files = {row['path']: row['sha256'] for row in pins['files']}
+    assert len(base) == 300 and len(files) == len(pins['files']) == 301 and set(files) == set(base) | {PRODUCER}, 'Incomplete or foreign cold input population'
+    assert files[PRODUCER] == PRODUCER_SHA, 'Wrong cold producer'
+    test_apk = 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
+    for path, sha in base.items():
+        if path == b.PRODUCER: assert files[path] in (sha, REGRESSION_SHA), 'Unreviewed goal regression producer'
+        elif path != test_apk: assert files[path] == sha, ('Unchanged input binding differs', path)
+    for relative, sha in files.items():
+        path = (ROOT / relative).resolve()
+        assert path.is_relative_to(ROOT.resolve()) and path.is_file()
+        assert re.fullmatch('[0-9a-f]{64}', sha) and digest(path.read_bytes()) == sha, ('Frozen input changed', relative)
+    return pins
+
+
+def bindings(pins):
+    assert validate_pins() == pins == PINS
+    f.original_bindings(pins)
+
+
+def native_pass(record, selected):
+    assert record['expected'] == record['completed_cases'] == record['passed'] == 1 and record['runner_completed'] is True and record['all_passed'] is True, 'Native invocation incomplete or failed'
+    assert record['failed'] == record['skipped'] == 0
+    assert record['cases'] == [{'test': q.package + selected, 'status_code': 0, 'passed': True}], 'Foreign native result'
+
+
+def wallet_run(label, selected, remote=None, flat=False, args=()):
+    assert selected == [b.WALLET] and label in (BEFORE, FINAL) and remote is None and not flat and not args
+    assert STATE == ('original-before' if label == BEFORE else 'original-restored'), 'Wallet reader fenced while cold ownership/restoration is uncertain'
+    return f.bounded_run(label, selected)
+
+
+def run_stage(label, handoff_sha=None):
+    assert label in STAGES and (handoff_sha is None if STAGES[label] == STAGE1 else bool(re.fullmatch('[0-9a-f]{64}', handoff_sha or '')))
+    selected = STAGES[label]
+    b.require_inactive(label + '-idle-before');bindings(PINS);q.store(label + '-admission.json', q.offline())
+    log, summary = EV / (label + '.log'), EV / (label + '.json')
+    assert not log.exists() and not summary.exists() and not (EV / label).exists()
+    command = q.prefix + ['shell', 'am', 'instrument', '-w', '-r', '-e', 'evaluationLabel', EVALUATION,
+        *(['-e', 'handoffSha256', handoff_sha] if handoff_sha else []), '-e', 'class', q.package + selected,
+        'com.saldovault.app.test/com.saldovault.app.VaultTestRunner']
+    started, errors, code = time.monotonic(), [], None
+    try:
+        with log.open('xb') as stream:
+            process = subprocess.Popen(command, stdout=stream, stderr=subprocess.STDOUT)
+            try: code = process.wait(timeout=600)
+            except subprocess.TimeoutExpired as error:
+                b.TIMED_OUT.append(process)
+                try: b.timeout_diagnostics(label, process.pid, 600, time.monotonic() - started)
+                except BaseException as diagnostic: error.add_note('Timeout diagnostics could not finish: ' + repr(diagnostic))
+                raise
+        q.store(label + '-duration.json', {'budgetSeconds': 600, 'elapsedSeconds': time.monotonic() - started, 'returncode': code})
+        b.require_inactive(label + '-idle-after')
+        subprocess.run([sys.executable, '-B', 'scripts/summarize_android.py', str(log), '--output', str(summary)], cwd=ROOT, check=True, timeout=30)
+        assert code == 0
+        native_pass(json.loads(summary.read_text(encoding='utf-8')), selected)
+        f.require_clean_native_log(log.read_text(encoding='utf-8'))
+    except BaseException as error: errors.append(error)
+    if not any(isinstance(error, subprocess.TimeoutExpired) for error in errors):
+        try:
+            b.require_inactive(label + '-idle-export');q.export(REMOTE, label)
+        except BaseException as error: errors.append(error)
+    if errors:
+        for secondary in errors[1:]: errors[0].add_note('Evidence export failure: ' + repr(secondary))
+        raise errors[0]
+
+
+def bundle(label):
+    folder = EV / label;manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
+    actual = {path.resolve() for path in folder.rglob('*') if path.is_file() and path.name != 'manifest.json'}
+    assert len(actual) == len(manifest) == len({row['path'] for row in manifest})
+    assert {(ROOT / row['path']).resolve() for row in manifest} == actual
+    raw, data = {}, {}
+    for row in manifest:
+        path = (ROOT / row['path']).resolve();assert path.is_relative_to(folder.resolve()) and path.suffix == '.json'
+        value = path.read_bytes();assert len(value) == row['bytes'] and digest(value) == row['sha256']
+        name = path.relative_to(folder.resolve()).as_posix();raw[name], data[name] = value, json.loads(value)
+    return raw, data
+
+
+def canonical_uuid(value):
+    assert isinstance(value, str) and re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', value) and str(uuid.UUID(value)) == value, 'Unknown cold UUID ownership'
+
+
+def verify_stage1(data):
+    assert set(data) == {'preimage.json', 'handoff.json', 'stage1/owned-row.json', 'stage1/result.json'}, 'Missing or unexpected stage1 checkpoint'
+    pre, hand, checkpoint, result = [data[name] for name in ['preimage.json', 'handoff.json', 'stage1/owned-row.json', 'stage1/result.json']]
+    reference = json.loads(b.REFERENCE.read_text(encoding='utf-8'))
+    assert pre['schema'] == hand['schema'] == 1 and pre['evaluationLabel'] == hand['evaluationLabel'] == EVALUATION
+    pid = pre['stage1Pid'];assert type(pid) is int and 1 < pid < 2147483647 and pid == hand['stage1Pid'] == result['stage1Pid']
+    identifier = pre['goalId'];canonical_uuid(identifier)
+    assert identifier == hand['goalId'] and pre['goalName'] == hand['goalName'] == 'F18Cold-' + identifier
+    assert pre['originalIdAbsent'] is True and hand['originalIdAbsent'] is True
+    assert pre['targetMinor'] == 5000 and pre['allocatedMinor'] == 1250 and pre['currency'] == 'EGP'
+    original = json.loads(pre['originalRaw']);assert original == reference and hand['originalRaw'] == pre['originalRaw'], 'Original cold oracle differs'
+    assert identifier not in {row['id'] for row in original['documents']}
+    bank = 'fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb';assert pre['account'] == bank
+    owned = hand['goal'];assert owned == checkpoint['goal'] and checkpoint['transactionNotYetCommitted'] is True
+    assert owned['id'] == identifier and owned['kind'] == 'goals' and type(owned['updatedAt']) is int and owned['updatedAt'] > 0
+    payload = json.loads(owned['payload'])
+    assert payload == {'archived': False, 'name': 'F18Cold-' + identifier, 'target': 5000, 'allocated': 1250, 'currency': 'EGP', 'account': bank}
+    assert type(payload['archived']) is bool and type(payload['target']) is int and type(payload['allocated']) is int
+    after = json.loads(hand['afterRaw'])
+    assert set(after) == set(original) and after['financialRows'] == original['financialRows'], 'Financial state changed during cold handoff'
+    assert after['documents'] == sorted([*original['documents'], owned], key=lambda row: row['id']), 'Unowned cold documents changed'
+    assert re.fullmatch('[0-9a-f]{64}', after['fingerprint']) and after['fingerprint'] != original['fingerprint']
+    assert all(hand[key] is True for key in ['intentionalOwnedGoalPresent', 'serviceTransactionReturned']) and hand['originalWalletRestored'] is False
+    assert result['stage'] == 1 and result['handedOff'] is True and result['intentionalOwnedGoalPresent'] is True and result['originalWalletRestored'] is False
+    assert result['primaryFailure'] is None and result['cleanupFailure'] is None, 'Stage1 failure cannot authorize cold handoff'
+    return {'pid': pid, 'goalId': identifier, 'goal': owned, 'original': original, 'after': after}
+
+
+def verify_stage2(data, first_raw, first, handoff_sha):
+    assert set(data) == set(first_raw) | {'stage2/reopened.json', 'stage2/result.json'}, 'Missing or unexpected stage2 checkpoint'
+    opened, result = data['stage2/reopened.json'], data['stage2/result.json']
+    pid = result['stage2Pid'];assert type(pid) is int and 1 < pid < 2147483647 and pid != first['pid'], 'Same or invalid cold PID'
+    assert opened['stage1Pid'] == first['pid'] and opened['stage2Pid'] == pid and opened['handoffSha256'] == handoff_sha
+    assert opened['rawWallet'] == first['after'] and opened['goal'] == first['goal'], 'Reopened raw state or owned timestamp differs'
+    assert opened['nativeDifferentPidReadbackVerified'] is True and opened['hostProcessProofStillRequired'] is True
+    assert result['stage'] == 2 and all(result[key] is True for key in ['nativeDifferentPidReadbackVerified', 'cleanupAuthorized', 'originalWalletRestored', 'nativeChecksPassed', 'hostProcessProofStillRequired']), 'Stage2 restoration unverified'
+    assert result['primaryFailure'] is None and result['cleanupFailure'] is None, 'Stage2 failure cannot authorize final reader'
+    return pid
+
+
+def setup_value(raw):
+    root = ET.fromstring(raw);assert root.tag == 'map'
+    entries = [node for node in root if node.attrib.get('name') == 'completed']
+    assert len(entries) == 1 and entries[0].tag == 'int' and entries[0].attrib == {'name': 'completed', 'value': '1'}, 'Setup-completed prerequisite differs'
+    return {'exists': True, 'type': 'int', 'value': 1}
+
+
+def setup_capture(suffix):
+    b.require_inactive(META + '-'+ suffix + '-idle')
+    raw = q.adb('exec-out', 'run-as', APP, 'cat', 'shared_prefs/access-setup.xml')
+    write_bytes(META + '-' + suffix + '.xml', raw)
+    return {'completed': setup_value(raw), 'fileSha256': digest(raw), 'fileBytes': len(raw), 'comparisonScope': 'completed entry only; no all-files or mtime claim'}
+
+
+def process_script(pid):
+    assert type(pid) is int and 1 < pid < 2147483647
+    inner = ('set -eu\nprintf "UID\\n"; id -u\nprintf "PIDS\\n"\nset +e\npids=$(pidof ' + APP + '); code=$?\nset -e\n'
+        '[ "$code" -eq 0 ] || [ "$code" -eq 1 ]\nprintf "%s\\n" "$pids"\n'
+        'if [ ! -e /proc/' + str(pid) + ' ]; then printf "ABSENT\\n"; exit 0; fi\n'
+        'printf "STAT\\n"; cat /proc/' + str(pid) + '/stat\nprintf "STATUS\\n"; cat /proc/' + str(pid) + '/status\n'
+        'printf "CMDLINE\\n"; cat /proc/' + str(pid) + '/cmdline; printf "\\nEND\\n"')
+    return 'set -eu; printf "BOOT\\n"; cat /proc/sys/kernel/random/boot_id; printf "HZ\\n"; getconf CLK_TCK; printf "UPTIME\\n"; cat /proc/uptime; run-as ' + APP + ' sh -c ' + shlex.quote(inner)
+
+
+def parse_process(raw, pid):
+    present = b'\nSTAT\n' in raw
+    header, body = raw.split(b'\nSTAT\n', 1) if present else (raw.removesuffix(b'ABSENT\n'), b'')
+    lines = header.decode('ascii').splitlines()
+    assert len(lines) == 10 and lines[::2] == ['BOOT', 'HZ', 'UPTIME', 'UID', 'PIDS'], 'Unsupported process snapshot envelope'
+    boot, hz, uptime, uid = lines[1], int(lines[3]), lines[5].split()[0], int(lines[7]);canonical_uuid(boot)
+    assert 0 < hz <= 1000000 and uid >= 10000 and re.fullmatch('[0-9]+(?:\.[0-9]+)?', uptime)
+    pids = [int(value) for value in lines[9].split()];assert pids == ([pid] if present else []), 'Unknown or multiple app processes'
+    result = {'pid': pid, 'present': present, 'bootId': boot, 'clockTicksPerSecond': hz, 'uptimeTicksFloor': int(Decimal(uptime) * hz), 'uid': uid}
+    if not present:
+        assert raw.endswith(b'ABSENT\n'), 'Unknown process absence'
+        return result
+    stat, body = body.split(b'\nSTATUS\n', 1);status, body = body.split(b'\nCMDLINE\n', 1)
+    assert body == APP.encode() + b'\x00\nEND\n', 'Foreign process command line'
+    match = re.fullmatch(rb'([0-9]+) \(([^\n]*)\) ([^\n]+)\n?', stat);assert match and int(match[1]) == pid
+    fields = match[3].decode('ascii').split();assert len(fields) >= 20 and fields[0] in ['R', 'S', 'D', 'T', 't', 'I'], 'Non-live or unknown process state'
+    start = int(fields[19]);assert 0 < start <= result['uptimeTicksFloor'] + 1
+    found = re.findall(rb'(?m)^Uid:\s+([0-9]+)\s+([0-9]+)\s+([0-9]+)\s+([0-9]+)\s*$', status)
+    assert len(found) == 1 and all(int(value) == uid for value in found[0]), 'Process UID differs'
+    assert re.findall(rb'(?m)^Pid:\s+([0-9]+)\s*$', status) == [str(pid).encode()], 'Process status PID differs'
+    result.update(startTicks=start, commandLine=APP)
+    return result
+
+
+def process_capture(pid, name, timeout=10):
+    raw = subprocess.check_output(q.prefix + ['shell', process_script(pid)], timeout=timeout)
+    write_bytes(META + '-process-' + name + '.bin', raw)
+    result = parse_process(raw, pid);q.store(META + '-process-' + name + '.json', result)
+    return result
+
+
+def birth(process):
+    assert process['present'] is True
+    return tuple(process[key] for key in ['pid', 'uid', 'bootId', 'clockTicksPerSecond', 'startTicks', 'commandLine'])
+
+
+def signal_script(process):
+    pid, uid, ticks = process['pid'], process['uid'], process['startTicks']
+    assert process['commandLine'] == APP and all(type(value) is int and value > 0 for value in [pid, uid, ticks])
+    script = ('set -eu\n[ "$(id -u)" -eq ' + str(uid) + ' ]\n'
+        'if [ ! -e /proc/' + str(pid) + ' ]; then printf "NATURAL_ABSENCE\\n"; exit 0; fi\n'
+        'line=$(cat /proc/' + str(pid) + '/stat); tail=${line##*) }; set -- $tail\n'
+        '[ "$#" -ge 20 ] && [ "${20}" -eq ' + str(ticks) + ' ]\n'
+        'set -- $(grep "^Uid:" /proc/' + str(pid) + '/status)\n'
+        '[ "$#" -eq 5 ] && [ "$2" -eq ' + str(uid) + ' ] && [ "$3" -eq ' + str(uid) + ' ] && [ "$4" -eq ' + str(uid) + ' ] && [ "$5" -eq ' + str(uid) + ' ]\n'
+        '[ "$(tr "\\000" "\\n" < /proc/' + str(pid) + '/cmdline)" = ' + shlex.quote(APP) + ' ]\n'
+        'kill -KILL ' + str(pid) + '\nprintf "SCOPED_SIGKILL_SENT\\n"')
+    return 'run-as ' + APP + ' sh -c ' + shlex.quote(script)
+
+
+def retire_stage1(pid):
+    b.require_inactive(META + '-process-initial-idle');bindings(PINS)
+    first = process_capture(pid, 'pre-1');time.sleep(.1);second = process_capture(pid, 'pre-2')
+    assert not (not first['present'] and second['present']) and first['bootId'] == second['bootId'] and first['clockTicksPerSecond'] == second['clockTicksPerSecond'], 'Process custody changed'
+    signalled = False
+    if second['present']:
+        assert birth(first) == birth(second), 'PID birth changed; termination refused'
+        b.require_inactive(META + '-process-signal-idle');bindings(PINS)
+        # The same-UID shell rechecks birth immediately before signalling; this is not a pidfd.
+        signal = subprocess.check_output(q.prefix + ['shell', signal_script(second)], timeout=10)
+        write_bytes(META + '-signal.txt', signal)
+        assert signal in [b'NATURAL_ABSENCE\n', b'SCOPED_SIGKILL_SENT\n']
+        signalled = signal == b'SCOPED_SIGKILL_SENT\n'
+    else:
+        write_bytes(META + '-signal.txt', b'NO_SIGNAL_ALREADY_ABSENT\n')
+    deadline, consecutive, cuts = time.monotonic() + 30, 0, []
+    for index in range(50):
+        remaining = deadline - time.monotonic();assert remaining > 0, 'Old process exit unverified; stage2 refused'
+        cut = process_capture(pid, 'exit-' + str(index), min(10, remaining));cuts.append(cut)
+        assert cut['bootId'] == first['bootId'] and cut['clockTicksPerSecond'] == first['clockTicksPerSecond'], 'Device boot changed'
+        if cut['present']:
+            assert first['present'] and birth(cut) == birth(first), 'PID birth changed after signal'
+            consecutive = 0
+        else: consecutive += 1
+        if consecutive == 2:
+            return {'stage1Pid': pid, 'scopedSignalSent': signalled, 'nativeKilledOnTimeout': False, 'pidfdUsed': False,
+                    'naturalAbsence': not signalled, 'lastAbsentCut': cuts[-1], 'absenceCuts': consecutive}
+        time.sleep(.1)
+    raise AssertionError('Old process exit unverified; stage2 refused')
+
+
+def verify_new_process(pid, first, retired):
+    assert pid != first['pid'], 'Same cold PID'
+    b.require_inactive(META + '-stage2-process-idle')
+    one = process_capture(pid, 'stage2-1');time.sleep(.1);two = process_capture(pid, 'stage2-2')
+    assert birth(one) == birth(two), 'Stage2 process identity changed'
+    old = retired['lastAbsentCut']
+    assert one['bootId'] == old['bootId'] and one['clockTicksPerSecond'] == old['clockTicksPerSecond'] and one['startTicks'] >= old['uptimeTicksFloor'], 'Stage2 birth did not follow old-process absence'
+    return one
+
+
+def main(manifest_name, pin_sha):
+    global PINFILE, PIN_SHA, PINS, STATE
+    assert re.fullmatch(r'f18-(?:integration-pins|cold-integration-pins)[0-9]{2}\.json', manifest_name) and re.fullmatch('[0-9a-f]{64}', pin_sha)
+    PINFILE, PIN_SHA = EV / manifest_name, pin_sha;configure()
+    assert digest(b.REFERENCE.read_bytes()) == b.REFERENCE_SHA and digest(b.IDLE_ORIGINAL.read_bytes()) == b.IDLE_SHA and b.activity_state(b.IDLE_ORIGINAL.read_bytes())['inactive']
+    for name in namespaces(): assert not (EV / name).exists(), ('Consumed cold namespace; preserve handoff and qualify recovery separately', name)
+    PINS = validate_pins();b.PINS = PINS
+    b.require_inactive(META + '-admission-idle');bindings(PINS);before_os = q.snapshot();before_setup = setup_capture('setup-before')
+    b.require_inactive(META + '-remote-idle');q.adb('shell', 'run-as', APP, 'test', '!', '-e', REMOTE)
+    q.store(META + '-before.json', {'os': before_os, 'setup': before_setup, 'pinfile': manifest_name, 'pinfileSha256': PIN_SHA})
+    reference = json.loads(b.REFERENCE.read_text(encoding='utf-8'));primary, cleanup, original, final_wallet, after_os, after_setup = None, [], None, None, None, None
+    first, retired, reopened_process = None, None, None
+    try:
+        STATE = 'original-before';original = q.wallet(BEFORE);assert original == reference
+        q.store(META + '-phase-0.json', {'phase': 'original-verified', 'wallet': BEFORE})
+        b.require_inactive(META + '-process-calibration-idle')
+        pids = q.adb('shell', 'run-as', APP, 'pidof', APP).decode('ascii').strip()
+        assert re.fullmatch('[1-9][0-9]*', pids), 'Process-observation capability must qualify before creating owned metadata'
+        assert process_capture(int(pids), 'calibration')['present'] is True
+        STATE = 'owned-or-unknown';q.store(META + '-phase-1.json', {'phase': 'stage1-starting', 'originalWalletReaderAllowed': False})
+        run_stage('f18-cold-stage101');first_raw, first_data = bundle('f18-cold-stage101');first = verify_stage1(first_data)
+        handoff_sha = digest(first_raw['handoff.json'])
+        q.store(META + '-phase-2.json', {'phase': 'durable-handoff-verified', 'handoffSha256': handoff_sha, 'pid': first['pid'], 'goalId': first['goalId'], 'originalWalletReaderAllowed': False})
+        retired = retire_stage1(first['pid']);q.store(META + '-phase-3.json', {'phase': 'old-process-absence-verified', 'process': retired})
+        b.require_inactive(META + '-before-stage2-idle');bindings(PINS)
+        assert q.adb('exec-out', 'run-as', APP, 'cat', REMOTE + '/handoff.json') == first_raw['handoff.json'], 'Remote handoff custody changed'
+        q.store(META + '-phase-4.json', {'phase': 'stage2-starting', 'handoffSha256': handoff_sha})
+        run_stage('f18-cold-stage201', handoff_sha);second_raw, second_data = bundle('f18-cold-stage201')
+        assert all(second_raw.get(name) == value for name, value in first_raw.items()), 'Stage1 export bytes changed across cold handoff'
+        second_pid = verify_stage2(second_data, first_raw, first, handoff_sha)
+        reopened_process = verify_new_process(second_pid, first, retired)
+        STATE = 'original-restored';q.store(META + '-phase-5.json', {'phase': 'stage2-native-and-process-proof-verified', 'stage2Process': reopened_process})
+    except BaseException as error: primary = error
+    finally:
+        def attempt(name, action):
+            try: return action()
+            except BaseException as error: cleanup.append({'action': name, 'failure': repr(error)});return None
+        if STATE == 'original-restored':
+            final_wallet = attempt('independent original-wallet reader after stage2 only', lambda: q.wallet(FINAL))
+            if final_wallet != original or final_wallet != reference: cleanup.append({'action': 'original wallet', 'failure': 'Full raw wallet differs or readback is unavailable'})
+        attempt('final source/installed APK binding', lambda: (b.require_inactive(META + '-post-bindings-idle'), bindings(PINS)))
+        after_os = attempt('independent final OS', lambda: (b.require_inactive(META + '-post-os-idle'), q.snapshot())[1])
+        after_setup = attempt('independent final setup-completed preference', lambda: setup_capture('post-setup'))
+        if after_os != before_os: cleanup.append({'action': 'OS equality', 'failure': 'Original OS differs or was not observed'})
+        if after_setup is None or after_setup['completed'] != before_setup['completed']: cleanup.append({'action': 'setup equality', 'failure': 'Original setup-completed value differs or was not observed'})
+        post = {'state': STATE, 'beforeOs': before_os, 'afterOs': after_os, 'osMatchesOriginal': after_os == before_os,
+            'beforeSetup': before_setup, 'afterSetup': after_setup, 'walletExactlyRestored': final_wallet is not None and final_wallet == original == reference,
+            'walletReadbackFenced': STATE != 'original-restored', 'handoffPreserved': first is not None,
+            'primaryFailure': repr(primary) if primary else None, 'cleanupErrors': cleanup, 'allFilesUnchangedClaim': False}
+        attempt('durable host postflight', lambda: q.store(META + '-after.json', post))
+    if primary is not None:
+        for error in cleanup: primary.add_note(str(error))
+        raise primary
+    assert not cleanup and final_wallet == reference and first and retired and reopened_process, cleanup
+    q.store(META + '-phase-6.json', {'phase': 'independent-original-wallet-OS-setup-verified'})
+    q.store(META + '-packet.json', {'repositoryColdPersistenceVerified': True, 'stage1Pid': first['pid'], 'stage2Pid': reopened_process['pid'],
+        'goalId': first['goalId'], 'processRetirement': retired, 'walletExactlyRestored': True, 'osMatchesOriginal': True,
+        'setupCompletedUnchanged': True, 'sourcePinsFile': manifest_name, 'sourcePinsSha256': PIN_SHA,
+        'guiSaveAcceptance': False, 'allFilesUnchangedClaim': False, 'backgroundWorkUniversallySettledClaim': False})
+
+
+def selftest():
+    from contextlib import ExitStack
+    from copy import deepcopy
+    from tempfile import TemporaryDirectory
+    from unittest.mock import Mock, patch
+
+    def refuses(action, reason):
+        try: action()
+        except AssertionError as error: assert reason in str(error), (reason, repr(error))
+        else: raise AssertionError('Unsafe control admitted: ' + reason)
+
+    configure();reference = json.loads(b.REFERENCE.read_text(encoding='utf-8'));identifier = str(uuid.uuid4());name = 'F18Cold-' + identifier
+    owned = {'id': identifier, 'kind': 'goals', 'payload': json.dumps({'archived': False, 'name': name, 'target': 5000, 'allocated': 1250, 'currency': 'EGP', 'account': 'fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb'}), 'updatedAt': 1}
+    after = dict(reference, fingerprint='a' * 64, documents=sorted([*reference['documents'], owned], key=lambda row: row['id']))
+    pre = {'schema': 1, 'evaluationLabel': EVALUATION, 'stage1Pid': 123, 'goalId': identifier, 'goalName': name, 'originalIdAbsent': True, 'targetMinor': 5000, 'allocatedMinor': 1250, 'currency': 'EGP', 'account': 'fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb', 'originalRaw': json.dumps(reference)}
+    hand = dict(pre, goal=owned, afterRaw=json.dumps(after), originalWalletRestored=False, intentionalOwnedGoalPresent=True, serviceTransactionReturned=True)
+    data = {'preimage.json': pre, 'handoff.json': hand, 'stage1/owned-row.json': {'goal': owned, 'transactionNotYetCommitted': True}, 'stage1/result.json': {'stage': 1, 'stage1Pid': 123, 'handedOff': True, 'intentionalOwnedGoalPresent': True, 'originalWalletRestored': False, 'primaryFailure': None, 'cleanupFailure': None}}
+    first = verify_stage1(data);raw = {key: json.dumps(value).encode() for key, value in data.items()};sha = digest(raw['handoff.json'])
+    second = dict(data, **{'stage2/reopened.json': {'stage1Pid': 123, 'stage2Pid': 456, 'handoffSha256': sha, 'rawWallet': after, 'goal': owned, 'nativeDifferentPidReadbackVerified': True, 'hostProcessProofStillRequired': True}, 'stage2/result.json': {'stage': 2, 'stage2Pid': 456, 'nativeDifferentPidReadbackVerified': True, 'cleanupAuthorized': True, 'originalWalletRestored': True, 'nativeChecksPassed': True, 'hostProcessProofStillRequired': True, 'primaryFailure': None, 'cleanupFailure': None}})
+    assert verify_stage2(second, raw, first, sha) == 456
+    bad = deepcopy(data);bad['stage1/result.json']['primaryFailure'] = 'retained failure';refuses(lambda: verify_stage1(bad), 'Stage1 failure')
+    bad = deepcopy(second);bad['stage2/result.json']['stage2Pid'] = 123;refuses(lambda: verify_stage2(bad, raw, first, sha), 'Same or invalid cold PID')
+    bad = deepcopy(second);bad['stage2/result.json']['originalWalletRestored'] = False;refuses(lambda: verify_stage2(bad, raw, first, sha), 'Stage2 restoration unverified')
+    bad = deepcopy(second);bad['stage2/reopened.json']['rawWallet'] = reference;refuses(lambda: verify_stage2(bad, raw, first, sha), 'Reopened raw state')
+    assert setup_value(b'<map><int name="completed" value="1" /></map>')['value'] == 1
+    refuses(lambda: setup_value(b'<map><int name="completed" value="0" /></map>'), 'Setup-completed prerequisite')
+    def process_bytes(present=True, ticks=500, uid=10123, command=APP):
+        header = 'BOOT\n' + '12345678-1234-1234-1234-123456789abc' + '\nHZ\n100\nUPTIME\n10.00 8.00\nUID\n10123\nPIDS\n' + ('123' if present else '') + '\n'
+        if not present: return (header + 'ABSENT\n').encode()
+        fields = ['S', *(['0'] * 18), str(ticks), *(['0'] * 3)]
+        return (header + 'STAT\n123 (saldovault.app) ' + ' '.join(fields) + '\nSTATUS\nName:\tsaldovault.app\nPid:\t123\nUid:\t' + '\t'.join([str(uid)] * 4) + '\nCMDLINE\n').encode() + command.encode() + b'\0\nEND\n'
+    process = parse_process(process_bytes(), 123);assert process['startTicks'] == 500
+    absent = parse_process(process_bytes(False), 123);assert absent['present'] is False
+    refuses(lambda: parse_process(process_bytes(uid=10124), 123), 'Process UID differs')
+    refuses(lambda: parse_process(process_bytes(command='foreign.app'), 123), 'Foreign process command line')
+    assert 'kill -KILL 123' in signal_script(process) and 'am force-stop' not in signal_script(process)
+    with patch.object(q, 'adb', side_effect=AssertionError('Selftest must never use ADB')) as adb:
+        for state in ['owned-or-unknown', 'not-admitted']:
+            with patch(__name__ + '.STATE', state): refuses(lambda: wallet_run(FINAL, [b.WALLET]), 'Wallet reader fenced')
+        with patch.object(b, 'require_inactive', side_effect=AssertionError('active')) as inactive, patch(__name__ + '.bindings') as bound, patch(__name__ + '.process_capture') as capture, patch.object(subprocess, 'check_output') as signal:
+            refuses(lambda: retire_stage1(123), 'active');capture.assert_not_called();signal.assert_not_called()
+        with patch.object(b, 'require_inactive'), patch(__name__ + '.bindings'), patch(__name__ + '.process_capture', return_value=absent), patch(__name__ + '.write_bytes'), patch.object(subprocess, 'check_output') as signal, patch.object(time, 'sleep'):
+            assert retire_stage1(123)['naturalAbsence'] is True;signal.assert_not_called()
+        with patch.object(b, 'require_inactive'), patch(__name__ + '.bindings'), patch(__name__ + '.process_capture', side_effect=[process, absent, absent, absent]), patch(__name__ + '.write_bytes'), patch.object(subprocess, 'check_output') as signal, patch.object(time, 'sleep'):
+            assert retire_stage1(123)['naturalAbsence'] is True;signal.assert_not_called()
+        changed = dict(process, startTicks=501)
+        with patch.object(b, 'require_inactive'), patch(__name__ + '.bindings'), patch(__name__ + '.process_capture', side_effect=[process, changed]), patch.object(subprocess, 'check_output') as signal, patch.object(time, 'sleep'):
+            refuses(lambda: retire_stage1(123), 'PID birth changed');signal.assert_not_called()
+        with patch.object(b, 'require_inactive'), patch(__name__ + '.bindings'), patch(__name__ + '.process_capture', side_effect=[process, process, process, absent, absent]), patch(__name__ + '.write_bytes'), patch.object(subprocess, 'check_output', return_value=b'SCOPED_SIGKILL_SENT\n') as signal, patch.object(time, 'sleep'):
+            assert retire_stage1(123)['scopedSignalSent'] is True;signal.assert_called_once()
+        for cause in ['Suppressed: cleanup failed', 'Caused by: failed', 'TimeoutException: late cleanup']:
+            refuses(lambda: f.require_clean_native_log('OK (1 test)\n' + cause), 'Unexpected native failure or cleanup cause')
+        with TemporaryDirectory() as temp, ExitStack() as patches:
+            for module, field in [(sys.modules[__name__], 'EV'), (b, 'EV'), (q, 'ev'), (f, 'EV')]: patches.enter_context(patch.object(module, field, Path(temp)))
+            patches.enter_context(patch.object(b, 'require_inactive'));patches.enter_context(patch(__name__ + '.bindings'));patches.enter_context(patch.object(q, 'offline', return_value={}))
+            diagnostics = patches.enter_context(patch.object(b, 'timeout_diagnostics'));export = patches.enter_context(patch.object(q, 'export'))
+            process_mock = Mock(pid=999, wait=Mock(side_effect=subprocess.TimeoutExpired('native', 600)))
+            patches.enter_context(patch.object(subprocess, 'Popen', return_value=process_mock))
+            try: run_stage('f18-cold-stage101')
+            except subprocess.TimeoutExpired: pass
+            else: raise AssertionError('Native timeout accepted')
+            process_mock.wait.assert_called_once_with(timeout=600);process_mock.kill.assert_not_called();process_mock.terminate.assert_not_called();export.assert_not_called();diagnostics.assert_called_once()
+            with patch.object(b, 'require_inactive'), patch.object(q, 'adb', return_value=b'<map><int name="completed" value="1" /></map>'):
+                assert setup_capture('setup-before')['completed'] == setup_capture('post-setup')['completed']
+        adb.assert_not_called();b.TIMED_OUT.clear()
+    optimized = subprocess.run([sys.executable, '-O', '-B', __file__, '--self-test'], capture_output=True, timeout=20)
+    assert optimized.returncode != 0 and b'QA assertions require normal Python' in optimized.stderr and not optimized.stdout
+    print(json.dumps({'selftest': 'pass', 'adbInvocations': 0, 'twoStageSchemaPositive': True, 'stageFailureOrCustodyNegatives': 4,
+        'processSchemaPositives': 2, 'processIdentityNegatives': 2, 'setupPositiveAndNegative': True,
+        'walletReaderOwnershipFences': 2, 'activeInstrumentationPreventsSignal': True, 'naturalAbsenceSkipsSignal': True,
+        'changedBirthPreventsSignal': True, 'scopedSignalExactlyOncePositive': True, 'independentSetupCapturePositive': True,
+        'lateCleanupLogNegatives': 3, 'nativeTimeoutPreservedWithoutKill': True,
+        'optimizedRefusal': True, 'pidfdClaim': False, 'allFilesUnchangedClaim': False}))
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--self-test']: selftest()
+    else:
+        assert len(sys.argv) == 4 and sys.argv[1] == 'cold', 'Use cold MANIFEST_BASENAME MANIFEST_SHA256 or --self-test'
+        main(sys.argv[2], sys.argv[3])

@@ -1,0 +1,15 @@
+def privacy_results_valid(result):
+    fields = ("readerEnabled", "headerCheckableAndNamed", "hiddenTreeMasked", "hiddenFlagSecure",
+              "addGateReachedByKeyboard", "gateClosedByKeyboard", "addFocusRestored", "speakReachedByKeyboard",
+              "startReadWithoutActivation", "stopReadWithoutActivation", "rawVoiceWidgetsAbsent",
+              "shownAgainByKeyboard", "financialAndUnownedRowsUnchanged")
+    return (isinstance(result, list) and len(result) == 4 and all(isinstance(r, dict) for r in result)
+            and {(r.get("language"), r.get("theme")) for r in result} == {
+                (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+            and all(all(r.get(field) is True for field in fields)
+                    and all(isinstance(r.get(field), dict) for field in ("hiddenCheckedState", "startState", "stopState"))
+                    and r.get("hiddenCheckedState", {}).get("checkable") is True
+                    and r.get("hiddenCheckedState", {}).get("checked") is True
+                    and r.get("startState", {}).get("enabled") is True
+                    and r.get("stopState", {}).get("enabled") is False
+                    and type(r.get("focusMoves")) is int and r["focusMoves"] > 0 for r in result))

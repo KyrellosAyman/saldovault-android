@@ -1,0 +1,14 @@
+def shortcut_script(code, control=False):
+    if type(code) is not int or code not in KEYS.values() or type(control) is not bool or control and code not in (105, 106):
+        raise ValueError("Invalid fixed evdev shortcut")
+    device_event(DEVICE)
+    releases = [code, 56] + ([29] if control else [])
+    lines = ["release() {", "  primary_status=$?", "  trap - EXIT HUP INT TERM", "  release_failed=0"]
+    for released in releases:
+        lines.append(f"  sendevent {DEVICE} 1 {released} 0 && sendevent {DEVICE} 0 0 0 || {{ echo 'release failed: key{released}' >&2; release_failed=1; }}")
+    lines += ["  if [ \"$primary_status\" -ne 0 ]; then exit \"$primary_status\"; fi", "  exit \"$release_failed\"", "}",
+              "trap release EXIT", "trap 'exit 129' HUP", "trap 'exit 130' INT", "trap 'exit 143' TERM"]
+    for pressed in ([29] if control else []) + [56, code]:
+        lines.append(f"sendevent {DEVICE} 1 {pressed} 1 && sendevent {DEVICE} 0 0 0 || exit $?")
+    lines.append("exit 0")
+    return ("\n".join(lines) + "\n").encode("ascii")

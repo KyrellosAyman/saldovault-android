@@ -1,0 +1,309 @@
+"""Offline merge proof. All SDK/process boundaries are denied unless locally virtualized."""
+import ast
+import contextlib
+import copy
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import types
+from unittest.mock import patch
+import zlib
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native/f19-main08-merge-preimages01'
+AUDIT = Path(__file__).parent
+CANDIDATE = AUDIT.parent / 'f19-main08-run-talkback-candidate01.py'
+source = CANDIDATE.read_text(encoding='utf-8')
+tree = ast.parse(source)
+checks = []
+inputs = []
+
+def passed(name, **details):
+    checks.append(dict(name=name, passed=True, **details))
+    print(name)
+
+def read_json(path):
+    raw = path.read_bytes()
+    inputs.append(dict(path=str(path), bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))
+    return json.loads(raw.decode('utf-8'))
+
+def denied(*args, **kwargs):
+    raise AssertionError('Offline boundary: no SDK/process launch permitted')
+
+with patch.object(subprocess, 'run', denied), patch.object(subprocess, 'Popen', denied), patch.object(os, 'system', denied):
+    spec = importlib.util.spec_from_file_location('f19_reader_candidate', CANDIDATE)
+    driver = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = driver
+    spec.loader.exec_module(driver)
+passed('import_with_process_launch_denied')
+
+with patch.object(subprocess, 'run', denied), patch.object(subprocess, 'Popen', denied), patch.object(os, 'system', denied):
+    with patch.object(sys, 'argv', ['reader', '--help']), contextlib.redirect_stdout(io.StringIO()) as help_text:
+        try:
+            driver.main()
+        except SystemExit as error:
+            assert error.code == 0
+        else:
+            raise AssertionError('Help did not exit')
+    assert 'recurring' in help_text.getvalue() and help_text.getvalue().count('--adb-server-port ADB_SERVER_PORT') == 2
+passed('help_with_process_launch_denied')
+
+flags = types.SimpleNamespace(**{name: getattr(sys.flags, name) for name in dir(sys.flags) if not name.startswith('_')})
+flags.optimize = 1
+with patch.object(subprocess, 'run', denied), patch.object(subprocess, 'Popen', denied), patch.object(sys, 'flags', flags):
+    try:
+        exec(compile(source, str(CANDIDATE), 'exec', optimize=1), {'__name__': 'optimized_refusal'})
+    except SystemExit as error:
+        assert str(error) == 'Run without -O: QA assertions are required'
+    else:
+        raise AssertionError('Optimized code was not refused')
+passed('optimized_code_explicit_refusal_in_process')
+
+# Run the built-in pure/mock checks, explicitly excluding its real-shell block
+# and inherited orchestration that substitutes guards. Separate real-guard proof follows.
+main_node = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main')
+selected = copy.deepcopy(main_node)
+selftest = next(node for node in selected.body if isinstance(node, ast.If) and ast.unparse(node.test) == 'args.self_test')
+removed = []
+keep = []
+skip_shell = skip_legacy = False
+for node in selftest.body:
+    text = ast.get_source_segment(source, node)
+    if isinstance(node, ast.Import) and any(alias.name == 'shutil' for alias in node.names):
+        skip_shell = True
+    if isinstance(node, ast.Import) and any(alias.name == 'tempfile' for alias in node.names):
+        skip_shell = False
+    if text.startswith('original_read_text = pathlib.Path.read_text'):
+        skip_legacy = True
+    if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'reader' for t in node.targets):
+        skip_legacy = False
+    if skip_shell or skip_legacy:
+        removed.append(dict(line=node.lineno, endLine=node.end_lineno, reason='real local shell' if skip_shell else 'inherited orchestration replaces guards'))
+    else:
+        keep.append(node)
+selftest.body = keep
+subset = ast.Module(body=[selected], type_ignores=[])
+ast.fix_missing_locations(subset)
+original_main = driver.main
+exec(compile(subset, str(CANDIDATE), 'exec'), driver.__dict__)
+try:
+    with patch.object(subprocess, 'run', denied), patch.object(subprocess, 'Popen', denied), patch.object(os, 'system', denied), patch.object(sys, 'argv', ['reader', '--self-test']):
+        driver.main()
+finally:
+    driver.main = original_main
+passed('built_in_pure_mock_selftest_subset', excludedStatements=removed)
+
+for label,font in (('normal',1),('large',2)):
+    compact = ROOT / 'docs/evidence/compact-native'
+    statistics_folder = compact / f'reader-f03-statistics14-{label}'
+    statistics = read_json(statistics_folder/'result.json')
+    statistics_preimage = read_json(statistics_folder/'preimage.json')
+    statistics_guard = read_json(statistics_folder/'guard.json')
+    driver.verify_compact_statistics_reader(statistics,statistics_preimage,statistics_guard,font,statistics_preimage['runId'])
+    privacy = read_json(compact/f'reader-f03-privacy10-{label}'/'result.json')
+    assert driver.privacy_results_valid(privacy)
+    rates_folder = compact / ('reader-rates10-normal' if label == 'normal' else 'reader-rates12-large')
+    rates = read_json(rates_folder/'result.json')
+    rates_preimage = read_json(rates_folder/'preimage.json')
+    rates_guard = read_json(rates_folder/'guard.json')
+    rates_keyboard = read_json(rates_folder/'keyboard.json')
+    rates_focus = read_json(rates_folder/'focus.json')
+    rates_native = read_json(rates_folder/'events.json')
+    assert driver.rates_results_valid(rates,font)
+    assert driver.restoration_verified(rates_guard,rates_preimage,rates_keyboard['runId'])
+    assert driver.rates_trace_valid(rates_focus,rates_native,rates_keyboard['events'])
+    assert driver.rates_kernel_valid((rates_folder/'kernel-events.txt').read_bytes().decode('utf-8'),rates_keyboard['events'],rates_keyboard['runId'])
+    for image in (rates_folder/'originals').glob('*.png'):
+        driver.validate_png(image.read_bytes())
+    passed('retained_root_statistics_privacy_rates_' + label)
+
+retained = []
+for relative in ('docs/evidence/f16-recurring/recurring-reader-m10r02/normal', 'docs/evidence/f16-recurring/recurring-reader-m10r03/large'):
+    folder = ROOT / relative
+    result = read_json(folder / 'result.json')
+    focus = read_json(folder / 'focus.json')
+    wallet = read_json(folder / 'wallet.json')
+    preimage = read_json(folder / 'preimage.json')
+    assert len(result) == 4 and {(r['language'],r['theme']) for r in result} == {(l,t) for l in ('en','ar') for t in ('dark','light')}
+    for row in result:
+        driver.validate_recurring_observations(row)
+    for row in focus:
+        driver.validate_focused_observation(row)
+    assert wallet['exactWalletRestored'] is True and wallet['before'] == wallet['after'] == preimage['fingerprint']
+    assert preimage['runId'] in result[0]['focusImage']
+    retained.append((folder,result,focus,wallet,preimage))
+    passed('retained_recurring_exact_schema_' + folder.name, modeCount=len(result), focusedRecords=len(focus))
+
+# Refusals start from actual retained observations, including native role proxies.
+row = retained[-1][1][0]
+refusals = 0
+def reject(label, operation):
+    global refusals
+    try:
+        operation()
+    except (AssertionError, ValueError, KeyError, TypeError):
+        refusals += 1
+    else:
+        raise AssertionError('Invalid retained evidence accepted: ' + label)
+
+for mutation in ('subtree', 'content', 'parent', 'window', 'role', 'state', 'weekday', 'proxy'):
+    bad = copy.deepcopy(row)
+    observations = bad['observations']
+    switch = next(x for x in observations if 'switchProof' in x)
+    if mutation == 'subtree': observations[0]['subtreeComplete'] = False
+    elif mutation == 'content': observations[0]['expectedContent'] = ['unretained exact value']
+    elif mutation == 'parent': observations[0]['focusedSubtree'][0]['parent'] = 0
+    elif mutation == 'window': observations[0]['window'] += 1
+    elif mutation == 'role': switch['focusedSubtree'][0]['class'] = switch['class'] = 'android.widget.Button'
+    elif mutation == 'state': switch['switchProof']['checked'] = not switch['switchProof']['checked']
+    elif mutation == 'weekday': observations[:] = [x for x in observations if x.get('switchProof',{}).get('label') not in ('Monday','الاثنين')]
+    else: switch['switchProof']['proxyIndex'] += 1
+    reject(mutation, lambda: driver.validate_recurring_observations(bad))
+passed('retained_recurring_refusals', count=refusals)
+
+# Full orchestration keeps the driver's identity/device/serial/phase guards,
+# hardware scripts, completion decisions, parsers, and evidence writers real.
+# Only the external subprocess boundary supplies retained, synthetic QA bytes.
+folder,result,focus,wallet,preimage = retained[-1]
+keyboard = read_json(folder / 'keyboard.json')
+run_id = keyboard['runId']
+requests = keyboard['events']
+kernel_bytes = (folder / 'kernel-keys.log').read_bytes()
+remote_files = {f'files/qa03-{run_id}-{suffix}.json': (folder / f'{suffix}.json').read_bytes()
+                for suffix in ('result','focus','preimage','wallet')}
+remote_files.update({f'files/{p.name}':p.read_bytes() for p in folder.glob('*.png')})
+original_source_hash = hashlib.sha256((ROOT / 'scripts/run_talkback_qa.py').read_bytes()).hexdigest()
+
+class VirtualProcess:
+    def __init__(self, kind, state):
+        self.kind, self.state, self.stopped = kind, state, False
+        self.waits = []
+        self.terminations = 0
+    def poll(self):
+        if self.kind == 'trace': return 0 if self.stopped else None
+        if self.state['mode'] == 'poll-error' and self.state['failed']:
+            raise OSError('virtual host poll unavailable')
+        if self.state['mode'] == 'unknown-poll' and self.state['failed']:
+            return 'unknown'
+        return 0 if self.state['index'] == len(requests) else None
+    def wait(self, timeout):
+        self.waits.append(timeout)
+        if self.kind == 'trace': return 0
+        if self.state['mode'] == 'pending': raise subprocess.TimeoutExpired('virtual native',timeout)
+        if self.state['mode'] == 'unknown-wait': return None
+        return 0
+    def terminate(self):
+        self.terminations += 1
+        assert self.kind == 'trace', 'Recurring native host client must not be terminated'
+        self.stopped = True
+
+orchestrations = []
+for mode in ('success','pending','poll-error','unknown-poll','unknown-wait','discovery-shape','invalid-png'):
+    with tempfile.TemporaryDirectory(prefix='f19-reader-') as temporary:
+        fence = Path(temporary).resolve()
+        output = fence / 'evidence'
+        state = dict(mode=mode,index=0,failed=False,started=False)
+        commands, scripts, clients = [], [], []
+        primary = RuntimeError('PRIMARY virtual recurring transport failure')
+        primary.add_note('Original virtual transport detail')
+        def virtual_run(command, **options):
+            assert command[:3] == [str(driver.ADB),'-s','127.0.0.1:18821']
+            assert options['env']['ADB_SERVER_SOCKET'] == 'tcp:127.0.0.1:18828'
+            args = tuple(command[3:]); commands.append(args)
+            response, code = b'', 0
+            if args == ('shell','getprop','ro.boot.qemu.avd_name'): response = b'SaldoVault_Recurring_API36\n'
+            elif args == ('shell','getprop','ro.hardware'): response = b'ranchu\n'
+            elif args == ('shell','id'): response = b'uid=0(root) gid=0(root)\n'
+            elif args == ('shell','cat','/sys/class/input/event13/device/name'): response = b'qwerty2\n'
+            elif args == ('shell','dumpsys','package',driver.PACKAGE): response = b'flags=[ DEBUGGABLE ]\n'
+            elif args == ('shell','settings','get','system','font_scale'): response = b'2.0\n'
+            elif args == ('shell','am','force-stop',driver.PACKAGE):
+                assert not state['started'], 'No recurring stop after native dispatch'
+            elif args == ('shell','-T','sh'):
+                scripts.append(options['input'])
+                current = requests[state['index']]
+                assert options['input'] == driver.shortcut_script(driver.KEYS[current['key']],current.get('control',False))
+            elif args[:2] == ('shell','sendevent'):
+                assert args[-1] == '0', 'Only emergency UP events may use individual sendevent'
+            elif args[:4] == ('shell','-T','run-as',driver.PACKAGE):
+                if args[4] == 'tee':
+                    assert json.loads(options['input']) == requests[state['index']]
+                    state['index'] += 1
+                else:
+                    assert args[4:6] == ('ls','-ld')
+                    code = 1; response = f'ls: {args[-1]}: No such file or directory\n'.encode()
+            elif args[:4] == ('exec-out','run-as',driver.PACKAGE,'cat'):
+                remote = args[4]
+                if remote == 'files/qa03-key-request.json':
+                    if mode != 'success' and mode not in ('invalid-png',):
+                        state['failed'] = True
+                        raise primary
+                    response = json.dumps(requests[state['index']]).encode()
+                else:
+                    response = remote_files.get(remote,b'')
+                    if mode == 'discovery-shape' and remote.endswith('-result.json'): response = b'{"unexpected":"object"}'
+                    if mode == 'invalid-png' and remote.endswith('.png'): response = b'not a png'
+            else:
+                raise AssertionError('Unowned virtual command: ' + repr(args))
+            return subprocess.CompletedProcess(command,code,response,b'')
+        def virtual_popen(command, **options):
+            assert options['env']['ADB_SERVER_SOCKET'] == 'tcp:127.0.0.1:18828'
+            assert Path(options['stdout'].name).resolve().is_relative_to(fence)
+            if command[3:6] == ['shell','getevent','-lt']:
+                options['stdout'].write(kernel_bytes if mode in ('success','invalid-png') else b'')
+                client = VirtualProcess('trace',state)
+            else:
+                assert '.RecurringTalkBackPhase#' in command[command.index('class')+1]
+                assert command[command.index('qaRunId')+1] == run_id
+                options['stdout'].write(b'OK (1 test)\n')
+                state['started'] = True
+                client = VirtualProcess('native',state)
+            clients.append(client)
+            return client
+        saved = driver.SERIAL, driver.AVD, driver.DEVICE, driver.ADB_ENV
+        argv = ['reader','--phase','recurring','--serial','127.0.0.1:18821','--avd','SaldoVault_Recurring_API36',
+                '--adb-server-port','18828','--output-dir',str(output)]
+        try:
+            with patch.object(subprocess,'run',virtual_run), patch.object(subprocess,'Popen',virtual_popen), patch.object(os,'system',denied), \
+                    patch.object(sys,'argv',argv), patch.object(driver.uuid,'uuid4',return_value=run_id):
+                if mode == 'success':
+                    driver.main()
+                elif mode == 'invalid-png':
+                    try: driver.main()
+                    except RuntimeError as error: assert 'focus image' in str(error)
+                    else: raise AssertionError('Invalid focus PNG accepted')
+                else:
+                    try: driver.main()
+                    except RuntimeError as error:
+                        assert error is primary
+                        assert error.__notes__[0] == 'Original virtual transport detail'
+                    else: raise AssertionError('Primary transport failure lost')
+        finally:
+            driver.SERIAL, driver.AVD, driver.DEVICE, driver.ADB_ENV = saved
+        controller = json.loads((output/'controller.json').read_text(encoding='utf-8'))
+        pending = mode in ('pending','poll-error','unknown-poll','unknown-wait')
+        assert controller['nativePhasePending'] is pending
+        assert controller['nativePhaseStopRequested'] is False
+        assert clients[1].terminations == 0
+        assert not any(c[:3] == ('shell','settings','put') or any('network' in arg for arg in c) for c in commands)
+        if pending:
+            assert controller['cleanupFailures']
+            assert primary.__notes__[0] == 'Original virtual transport detail'
+        if mode == 'discovery-shape': assert any('discover focus images' in e for e in controller['cleanupFailures'])
+        if mode == 'invalid-png':
+            assert len(list(output.glob('*.invalid.bin'))) == 4
+            assert not list(output.glob('*.png'))
+        created = sorted(str(p.relative_to(fence)) for p in fence.rglob('*') if p.is_file())
+        assert all((fence/p).resolve().is_relative_to(fence) for p in created)
+        orchestrations.append(dict(mode=mode,virtualCommands=len(commands),acknowledged=len(scripts),files=created,controller=controller))
+        passed('real_guard_tempdir_orchestration_' + mode)
+assert hashlib.sha256((ROOT/'scripts/run_talkback_qa.py').read_bytes()).hexdigest() == original_source_hash
+
+(AUDIT / 'offline-results.json').write_text(json.dumps(dict(candidateSha256=hashlib.sha256(CANDIDATE.read_bytes()).hexdigest(),checks=checks,orchestrations=orchestrations,retainedInputs=inputs,limitations=['No SDK, device, Java, build, Git, or real child process launched.', 'Built-in self-test subset excludes local shell execution and inherited guard-replacing orchestration.', 'Optimized refusal exercised with optimized compiled code and an in-process optimize flag; no -O child process.', 'Root legacy non-recurring finish_instrumentation retains its historical stop fallback unchanged.', 'No live merged TalkBack acceptance is established.']),indent=2)+'\n',encoding='utf-8')

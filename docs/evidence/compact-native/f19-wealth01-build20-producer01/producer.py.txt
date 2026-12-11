@@ -1,0 +1,74 @@
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+from datetime import datetime, timezone
+from pathlib import Path
+import hashlib
+import json
+import os
+import subprocess
+
+root = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev = root / 'docs/evidence/compact-native'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+now = lambda: datetime.now(timezone.utc).isoformat()
+
+def save(path, value):
+    with path.open('x', encoding='utf-8', newline='\n') as stream:
+        json.dump(value, stream, indent=2)
+        stream.write('\n')
+
+adoption = json.loads((ev / 'f19-strict-boundary-fix-adoption20.json').read_bytes())
+assert adoption['specAccepted'] is True and adoption['qualityAccepted'] is True and adoption['runtimeBaselineAccepted'] is True
+assert sha((ev / 'f19-strict-boundary-fix-adoption20.json').read_bytes()) == '5a65286fa3991ea2a7eb774cc4854380834ccf8c5bab3b677a5b235c2a5024cc'
+
+old_path = ev / 'f19-wealth01-strict-source-pins19.json'
+assert sha(old_path.read_bytes()) == '90c482b2c272817a1fef3b8453690ccc68a7de832852a355f546c8f300048a7a'
+old = json.loads(old_path.read_bytes())
+files = []
+changes = []
+for row in old['files']:
+    raw = (root / row['path']).read_bytes()
+    digest = sha(raw)
+    files.append({'path': row['path'], 'bytes': len(raw), 'sha256': digest})
+    if digest != row['sha256']:
+        changes.append(row['path'])
+assert len(files) == 328 and set(changes) == {'app/src/main/java/com/saldovault/app/data/VaultDatabase.kt','app/src/main/java/com/saldovault/app/data/VaultRepository.kt'}
+expected = {'app/src/main/java/com/saldovault/app/data/VaultDatabase.kt':'91da3ba3d931b1a8127979dd2a9dd47d1ecf7a5c8bceaa46e5eaa1c87d388d8f','app/src/main/java/com/saldovault/app/data/VaultRepository.kt':'1cd2f871385968d25e5fd6443c3586345bd24f518df956fd2fc4cd41edae7a18'}
+assert all(next(x for x in files if x['path']==path)['sha256']==digest for path,digest in expected.items())
+source_path = ev / 'f19-wealth01-strict-source-pins20.json'
+save(source_path, {'atUtc': now(), 'scope': 'Shared strict FX/reference/raw restore reader fix; two reviewed production files differ from BUILD19',
+    'head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root).decode().strip(),
+    'baseSourcePins': old_path.name, 'baseSourcePinsSha256': sha(old_path.read_bytes()),
+    'sourceDeltaFrom19': changes, 'files': files})
+environment = os.environ.copy()
+toolchains = ['D:/_Personal_Apps/SaldoVault/toolchains/winlibs14/mingw64/bin',
+    'D:/_Personal_Apps/SaldoVault/toolchains/jdk-17.0.20.1+1/bin',
+    'C:/Users/User/AppData/Local/Android/Sdk/cmake/3.22.1/bin']
+assert all(Path(path).is_dir() for path in toolchains)
+environment['JAVA_HOME'] = str(Path(toolchains[1]).parent)
+environment['PATH'] = os.pathsep.join([*toolchains, environment['PATH']])
+argv = [environment['COMSPEC'], '/d', '/c', str(root / 'gradlew.bat'),
+    ':app:testDebugUnitTest', '--rerun', ':app:assembleDebug', ':app:assembleDebugAndroidTest', ':app:lintDebug',
+    '--console=plain', '--no-daemon', '-Pkotlin.compiler.execution.strategy=in-process']
+started = now()
+log_path = ev / 'f19-wealth01-strict-build20.log'
+with log_path.open('xb') as log:
+    process = subprocess.Popen(argv, cwd=root, env=environment, stdout=log, stderr=subprocess.STDOUT)
+    save(ev / 'f19-wealth01-strict-build20-dispatch.json', {'started': started, 'pid': process.pid, 'argv': argv,
+        'sourcePins': source_path.name, 'sourcePinsSha256': sha(source_path.read_bytes()),
+        'javaHome': environment['JAVA_HOME'], 'prependedPath': toolchains, 'registeredBeforeFirstWait': True})
+    print(json.dumps({'started': 'BUILD20', 'pid': process.pid, 'sourceFiles': 328,
+        'sourcePinsSha256': sha(source_path.read_bytes())}), flush=True)
+    code = process.wait()
+changed = [row['path'] for row in files if sha((root / row['path']).read_bytes()) != row['sha256']]
+record = {'scope': 'Current strict JSON boundary app JVM/build/lint; native33 GREEN pending',
+    'argv': argv, 'pid': process.pid, 'started': started, 'completed': now(), 'returncode': code,
+    'sourceFiles': 328, 'sourcePins': source_path.name, 'sourcePinsSha256': sha(source_path.read_bytes()),
+    'sourceChanged': changed, 'sourceDeltaFrom19': changes,
+    'log': {'bytes': log_path.stat().st_size, 'sha256': sha(log_path.read_bytes())},
+    'nativeExecuted': False}
+save(ev / 'f19-wealth01-strict-build20.json', record)
+print(json.dumps(record), flush=True)
+print(log_path.read_text(encoding='utf-8', errors='replace')[-4500:], flush=True)
+assert code == 0 and not changed, 'Build failed or source changed; retain original log and receipt'

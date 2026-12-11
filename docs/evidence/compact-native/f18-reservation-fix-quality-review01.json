@@ -1,0 +1,446 @@
+{
+  "schema": 1,
+  "ticket": "UX-F18",
+  "at": "2026-10-29T14:32:01.808Z",
+  "review": "Independent source-quality review of external aggregate reservation presentation candidate01, following source-spec review ea8702f3f1c6c9c27d1c56cc08f24ff45baa9d06fa278855113ad3f1d5af8c64",
+  "verdict": "source_quality_pass_external_candidate_only_native_green_unverified",
+  "scope": {
+    "exclusiveOwnedOutput": "docs/evidence/compact-native/f18-reservation-fix-quality-review01.json",
+    "productionSourceAdopted": false,
+    "appSourceWrites": 0,
+    "appBuilds": 0,
+    "adbCalls": 0,
+    "gitCalls": 0,
+    "htmlWrites": 0,
+    "appRuntimeCalls": 0,
+    "walletWrites": 0,
+    "osWrites": 0,
+    "standaloneJdkArithmeticExecutions": 2,
+    "androidAcceptance": false,
+    "activeParentTestOnlyBuild": "Parent-owned BUILD07; not invoked, mutated, or accepted by this source review"
+  },
+  "candidate": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/EditorsF18Reservation01.kt",
+    "bytes": 45277,
+    "sha256": "be11eab5bdec7b57cc5ca3a28c97d02e6841f1e1aa46493b9f92c992cbe9ba21",
+    "intendedDestination": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "originalSha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "exactSubstitutions": 3,
+    "forwardReproducesCandidateBytes": true,
+    "reverseReproducesOriginalBytes": true,
+    "substitutions": [
+      {
+        "before": "import java.math.BigDecimal\r\n",
+        "after": "import java.math.BigDecimal\r\nimport java.math.BigInteger\r\n",
+        "forwardCount": 1,
+        "reverseCount": 1
+      },
+      {
+        "before": ".fold(0L){n,g->Math.addExact(n,g.optLong(\"allocated\",0))}",
+        "after": ".sumOf { BigInteger.valueOf(it.optLong(\"allocated\",0)) }",
+        "forwardCount": 1,
+        "reverseCount": 1
+      },
+      {
+        "before": "            s.balance(account)<reserved",
+        "after": "            BigInteger.valueOf(s.balance(account))<reserved",
+        "forwardCount": 1,
+        "reverseCount": 1
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 1698,
+      "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836",
+      "historicalPreparationPin": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836",
+      "matchesHistoricalPreparationPin": true
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "bytes": 45229,
+      "sha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+      "historicalPreparationPin": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+      "matchesHistoricalPreparationPin": true
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "bytes": 58049,
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+      "historicalPreparationPin": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+      "matchesHistoricalPreparationPin": true
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+      "bytes": 4379,
+      "sha256": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+      "historicalPreparationPin": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+      "matchesHistoricalPreparationPin": true
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Reports.kt",
+      "bytes": 1765,
+      "sha256": "60e6181f32cfe966bb01e9f93f2e40d941f146a06702f23bb8381f19c39f52a2",
+      "historicalPreparationPin": "60e6181f32cfe966bb01e9f93f2e40d941f146a06702f23bb8381f19c39f52a2",
+      "matchesHistoricalPreparationPin": true
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "bytes": 25750,
+      "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+      "historicalPreparationPin": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+      "matchesHistoricalPreparationPin": true
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+      "bytes": 39755,
+      "sha256": "73bf80f067593000b4f02786a17226622826f7e6f5121ef8ba9ef86390644528",
+      "historicalPreparationPin": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970",
+      "matchesHistoricalPreparationPin": false
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "bytes": 7113,
+      "sha256": "de2ea4d701112f87f4a398800e0d4bf8dd336ab7231be64ba7612f7517cc5ae8",
+      "historicalPreparationPin": null,
+      "matchesHistoricalPreparationPin": null
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+      "bytes": 4393,
+      "sha256": "0354638a865125b44bdf06aec35617fa510e5c41f5f7c2599e8d1a8b1fdddce0",
+      "historicalPreparationPin": null,
+      "matchesHistoricalPreparationPin": null
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "bytes": 9048,
+      "sha256": "afe478f63689bb658d539457f67eee8de8eecde3399e17c085c341767593079c",
+      "historicalPreparationPin": null,
+      "matchesHistoricalPreparationPin": null
+    },
+    {
+      "path": "build.gradle.kts",
+      "bytes": 303,
+      "sha256": "c9ac290f15b387933e3d3b3f05aeb9a6d72e2b2bf17b90482ade1b6d87a04f95",
+      "historicalPreparationPin": null,
+      "matchesHistoricalPreparationPin": null
+    }
+  ],
+  "priorSpecPinReadback": {
+    "qualification": "Historical review records are immutable. The current test source has the reviewed phase05 extension; the prior phase04 pin remains available as an external historical file. No assertion that all 25 prior pins still match current files is made.",
+    "total": 25,
+    "physicalMatches": 24,
+    "records": [
+      {
+        "path": "docs/evidence/compact-native/f18-reservation-fix-preparation01.json",
+        "bytes": 10235,
+        "sha256": "e0a2d133199df87f72559de9bc99a82731c3597dbb4a6fb2726d0ac77fd3a988",
+        "priorSpecRecordedSha256": "e0a2d133199df87f72559de9bc99a82731c3597dbb4a6fb2726d0ac77fd3a988",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "D:/_Personal_Apps/SaldoVault/artifacts/EditorsF18Reservation01.kt",
+        "bytes": 45277,
+        "sha256": "be11eab5bdec7b57cc5ca3a28c97d02e6841f1e1aa46493b9f92c992cbe9ba21",
+        "priorSpecRecordedSha256": "be11eab5bdec7b57cc5ca3a28c97d02e6841f1e1aa46493b9f92c992cbe9ba21",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "bytes": 45229,
+        "sha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+        "priorSpecRecordedSha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "AGENTS.md",
+        "bytes": 1698,
+        "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836",
+        "priorSpecRecordedSha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "bytes": 58049,
+        "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+        "priorSpecRecordedSha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+        "bytes": 4379,
+        "sha256": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+        "priorSpecRecordedSha256": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "core/src/main/kotlin/com/saldovault/core/Reports.kt",
+        "bytes": 1765,
+        "sha256": "60e6181f32cfe966bb01e9f93f2e40d941f146a06702f23bb8381f19c39f52a2",
+        "priorSpecRecordedSha256": "60e6181f32cfe966bb01e9f93f2e40d941f146a06702f23bb8381f19c39f52a2",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "bytes": 25750,
+        "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+        "priorSpecRecordedSha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+        "bytes": 39755,
+        "sha256": "73bf80f067593000b4f02786a17226622826f7e6f5121ef8ba9ef86390644528",
+        "priorSpecRecordedSha256": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970",
+        "matchesPriorSpecPhysicalPin": false
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-goal-reservation-range-review01.json",
+        "bytes": 17446,
+        "sha256": "8751efcfab1966af59828fa669a88f0d16dfe399851631fc841d170bb583762a",
+        "priorSpecRecordedSha256": "8751efcfab1966af59828fa669a88f0d16dfe399851631fc841d170bb583762a",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-reservation-native01-packet.json",
+        "bytes": 1554,
+        "sha256": "6a16e3f6288f929525d47833f5f92c85a8c84378f5194198aa357f258debb723",
+        "priorSpecRecordedSha256": "6a16e3f6288f929525d47833f5f92c85a8c84378f5194198aa357f258debb723",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-reservation-root-postflight06.json",
+        "bytes": 1524,
+        "sha256": "43329088d45f776937bf688a4a53e5592970a89b50a30943d7021e79b7a58a77",
+        "priorSpecRecordedSha256": "43329088d45f776937bf688a4a53e5592970a89b50a30943d7021e79b7a58a77",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-goal-presentation-acceptance04.json",
+        "bytes": 6426,
+        "sha256": "1d1781aa4dec2b6596cd93c089f5e694185dc55adab8353f94a306fe7232c3cf",
+        "priorSpecRecordedSha256": "1d1781aa4dec2b6596cd93c089f5e694185dc55adab8353f94a306fe7232c3cf",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+        "bytes": 7113,
+        "sha256": "de2ea4d701112f87f4a398800e0d4bf8dd336ab7231be64ba7612f7517cc5ae8",
+        "priorSpecRecordedSha256": "de2ea4d701112f87f4a398800e0d4bf8dd336ab7231be64ba7612f7517cc5ae8",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+        "bytes": 4393,
+        "sha256": "0354638a865125b44bdf06aec35617fa510e5c41f5f7c2599e8d1a8b1fdddce0",
+        "priorSpecRecordedSha256": "0354638a865125b44bdf06aec35617fa510e5c41f5f7c2599e8d1a8b1fdddce0",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "build.gradle.kts",
+        "bytes": 303,
+        "sha256": "c9ac290f15b387933e3d3b3f05aeb9a6d72e2b2bf17b90482ade1b6d87a04f95",
+        "priorSpecRecordedSha256": "c9ac290f15b387933e3d3b3f05aeb9a6d72e2b2bf17b90482ade1b6d87a04f95",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "app/build.gradle.kts",
+        "bytes": 9048,
+        "sha256": "afe478f63689bb658d539457f67eee8de8eecde3399e17c085c341767593079c",
+        "priorSpecRecordedSha256": "afe478f63689bb658d539457f67eee8de8eecde3399e17c085c341767593079c",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-res-red01.log",
+        "bytes": 28714,
+        "sha256": "3f5f2d6d0200333d638f61fca4fd3b8b7e77653c2ef38dbad80899da06596e09",
+        "priorSpecRecordedSha256": "3f5f2d6d0200333d638f61fca4fd3b8b7e77653c2ef38dbad80899da06596e09",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-res-red01.json",
+        "bytes": 506,
+        "sha256": "174137569577f26204dc51dfebf97c074ba86bba7c006c101808b933b2a5301e",
+        "priorSpecRecordedSha256": "174137569577f26204dc51dfebf97c074ba86bba7c006c101808b933b2a5301e",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-res-red01-native-outcome.json",
+        "bytes": 746,
+        "sha256": "f68fb9e11d7133b4c167d0d62670c34d3a297cd21b84a5217570deb259493dd7",
+        "priorSpecRecordedSha256": "f68fb9e11d7133b4c167d0d62670c34d3a297cd21b84a5217570deb259493dd7",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-res-red01/guard.json",
+        "bytes": 12755,
+        "sha256": "9bc5164fdc9b24fa293dcd3a41e435e53ecde5dce3842f4a27ed8e60ca8355dc",
+        "priorSpecRecordedSha256": "9bc5164fdc9b24fa293dcd3a41e435e53ecde5dce3842f4a27ed8e60ca8355dc",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-res-red01/failure.json",
+        "bytes": 11412,
+        "sha256": "413aa554911719e6a2894edd78f9edca1e4694de6996277d600fc7ed6788362a",
+        "priorSpecRecordedSha256": "413aa554911719e6a2894edd78f9edca1e4694de6996277d600fc7ed6788362a",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "D:/_Personal_Apps/SaldoVault/artifacts/ReservationArithmeticF18Check01.java",
+        "bytes": 2237,
+        "sha256": "cbda2a34d9c6bed9476efbfe7b543d14df4d7a8b20bb28685ee3729ab8a1f5d6",
+        "priorSpecRecordedSha256": "cbda2a34d9c6bed9476efbfe7b543d14df4d7a8b20bb28685ee3729ab8a1f5d6",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "D:/_Personal_Apps/SaldoVault/artifacts/f18-reservation-arithmetic-original01.json",
+        "bytes": 721,
+        "sha256": "1035b485f63c00c8cd2ea05dfcd9b3ce51debb64719a94171f0f141bf5c940ac",
+        "priorSpecRecordedSha256": "1035b485f63c00c8cd2ea05dfcd9b3ce51debb64719a94171f0f141bf5c940ac",
+        "matchesPriorSpecPhysicalPin": true
+      },
+      {
+        "path": "D:/_Personal_Apps/SaldoVault/artifacts/f18-reservation-arithmetic-candidate01.json",
+        "bytes": 720,
+        "sha256": "546b47b30afb726692b5acc6a054fa2c52b6b0b62331a8906d7b4b75ef060f87",
+        "priorSpecRecordedSha256": "546b47b30afb726692b5acc6a054fa2c52b6b0b62331a8906d7b4b75ef060f87",
+        "matchesPriorSpecPhysicalPin": true
+      }
+    ],
+    "additionalInputs": [
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reservation-fix-spec-review01.json",
+        "bytes": 13537,
+        "sha256": "ea8702f3f1c6c9c27d1c56cc08f24ff45baa9d06fa278855113ad3f1d5af8c64"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18GoalsPhase04.kt",
+        "bytes": 33949,
+        "sha256": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18GoalsPhase05.kt",
+        "bytes": 39755,
+        "sha256": "73bf80f067593000b4f02786a17226622826f7e6f5121ef8ba9ef86390644528"
+      }
+    ]
+  },
+  "currentCallerQualification": {
+    "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+    "bytes": 39755,
+    "sha256": "73bf80f067593000b4f02786a17226622826f7e6f5121ef8ba9ef86390644528",
+    "exactExternalPhase05Bytes": true,
+    "priorPhase04Sha256": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970",
+    "diffInspected": "Only the new copiedExtremeNativeEgpHistoryHasWholeTextInFourModes method is added before the class closing brace. Existing PlansPage caller at line 221 and aggregate-goal regression remain unchanged."
+  },
+  "findings": [],
+  "checks": [
+    {
+      "id": "bounded_complete_fix",
+      "status": "pass_source",
+      "evidence": "The existing same-active-account reservation sum is the shared presentation failure point. BigInteger changes only aggregate arithmetic and comparison; no helper, dependency, signature, policy, fixture, schema, export, or new abstraction is introduced. Existing VaultRepository.kt:28 and Ledger.kt:84 use the same sumOf { BigInteger.valueOf(...) } house pattern."
+    },
+    {
+      "id": "exact_integer_semantics",
+      "status": "pass_source_and_standalone_controls",
+      "evidence": "Long allocation values convert exactly before summation, and Long balance converts exactly before comparison. There is no float, clamp, truncation, narrowing, wraparound, or exception-to-funded fallback. Empty sum is zero; equality is funded; balance below reservations is underfunded, including negative balance against zero."
+    },
+    {
+      "id": "aggregate_overflow_and_status_precedence",
+      "status": "pass_source_inference_not_android_acceptance",
+      "evidence": "Two Long.MAX_VALUE allocations sum to 18446744073709551614, above every Long balance. reviewFunding becomes true and existing Review funding status takes precedence over Completed or Partial on both active cards. Each target-minus-allocated remains zero; labels, progress, actions and per-card amount calculations are byte-preserved."
+    },
+    {
+      "id": "same_filter_and_scope",
+      "status": "pass_byte_exact",
+      "evidence": "The goal/account/not-archived filter and goal/account-present condition are unchanged. Reversing precisely the three substitutions reproduces all original source bytes, proving preservation of budget rendering, archive display, accountless handling, labels, amounts, actions, and existing validation."
+    },
+    {
+      "id": "all_callers",
+      "status": "pass_source",
+      "callers": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 175
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+          "line": 221
+        }
+      ],
+      "evidence": "Both callers reach PlansPage. No signature, input, route, or caller migration is required; current test caller was read at phase05 bytes."
+    },
+    {
+      "id": "write_policy_and_storage",
+      "status": "pass_source_and_hashes",
+      "evidence": "FinancialReports.goalCapacity remains checked Long write-policy arithmetic at Reports.kt:23-25. Its two production callers remain SavingsPlans.archive:32 and SavingsPlans.goal:43. No allocation/archive write policy, storage, ledger, currency, schema, backup/restore validation or supported stored Long range changes are introduced."
+    },
+    {
+      "id": "existing_native_regression_is_meaningful",
+      "status": "pass_source_review_only",
+      "evidence": "Current aggregateGoalReservationsRequireFundingReviewInFourModes builds two copied active same-account goals with each target/allocated Long.MAX_VALUE, keeps original accounts/entries and balance 8750, renders real PlansPage, requires exact labels twice, requires Review funding twice, forbids Completed/Partial, and checks native geometry/whole text. English/Arabic and light/dark loops are present. Normal/200% font coverage and successful runtime results remain parent-owned gates."
+    },
+    {
+      "id": "retained_native_red_is_honest",
+      "status": "pass_record_and_raw_log_review",
+      "evidence": "Retained native summary reports runner_completed=true, passed=0, failed=1; raw log shows ArithmeticException -> Math.addExact -> PlansPage(Editors.kt:248). Existing packet/root-postflight reports remain RED, with original guard verified before activity closure, two full raw-wallet matches, 301 binding matches and original OS restoration. Those are historical inspected records, not fresh device/SQL checks by this reviewer."
+    },
+    {
+      "id": "source_quality_cost",
+      "status": "pass_source",
+      "evidence": "BigInteger is the existing supported platform type and avoids the observed aggregate-only overflow. Parsing and per-card aggregation retain their existing structure and complexity; no unrelated optimization or policy broadening is required for this bounded correction."
+    }
+  ],
+  "freshArithmeticVerification": {
+    "scope": "Existing standalone standard-JDK arithmetic source; not Kotlin/app compilation or Android execution",
+    "sourcePath": "D:/_Personal_Apps/SaldoVault/artifacts/ReservationArithmeticF18Check01.java",
+    "sourceSha256": "cbda2a34d9c6bed9476efbfe7b543d14df4d7a8b20bb28685ee3729ab8a1f5d6",
+    "java": "C:/Program Files/Microsoft/jdk-21.0.10.7-hotspot/bin/java.exe",
+    "candidate": {
+      "exitCode": 0,
+      "cases": 5,
+      "passed": 5,
+      "failed": 0,
+      "stdout": "PASS shared-reservations-equal-balance reserved=8750 review=false\r\nPASS shared-reservations-below-balance reserved=8750 review=false\r\nPASS balance-below-shared-reservations reserved=8751 review=true\r\nPASS two-long-max-reservations reserved=18446744073709551614 review=true\r\nPASS negative-balance-zero-reservations reserved=0 review=true\r\nSUMMARY mode=candidate cases=5 passed=5 failed=0\r\n"
+    },
+    "originalControl": {
+      "exitCode": 1,
+      "cases": 5,
+      "passed": 4,
+      "failed": 1,
+      "expectedFailureCase": "two-long-max-reservations",
+      "expectedFailure": "java.lang.ArithmeticException: long overflow",
+      "stdout": "PASS shared-reservations-equal-balance reserved=8750 review=false\r\nPASS shared-reservations-below-balance reserved=8750 review=false\r\nPASS balance-below-shared-reservations reserved=8751 review=true\r\nFAIL two-long-max-reservations java.lang.ArithmeticException: long overflow\r\nPASS negative-balance-zero-reservations reserved=0 review=true\r\nSUMMARY mode=original cases=5 passed=4 failed=1\r\n"
+    },
+    "limits": "Does not execute JSONObject, Kotlin sumOf, Compose, Android lifecycle, Room, restore, accessibility, or persisted writes."
+  },
+  "reviewIntegrity": {
+    "originalEditorsStillUnadopted": true,
+    "mainFileReadbackScope": [
+      "app/src/main/**",
+      "core/src/main/**"
+    ],
+    "mainFileReadbackCount": 163,
+    "mainFileReadbackIncludesResources": true,
+    "mainSnapshotBeforeAndAfterEqual": true,
+    "changedMainFilesDuringReview": [],
+    "qualification": "This is this review's 163-file root snapshot, including resources, rather than a claim about the parent's separately defined 135 binding population. No app source, test source, build files, APK, runtime, financial state or HTML were written by this review."
+  },
+  "remainingParentGates": [
+    "Qualify the current b7 cold-controller path before adopting production source; no cold/process or BUILD07 acceptance is granted here.",
+    "Recheck exact original Editors.kt49f and external candidate be11 bytes immediately before adoption, and preserve historical RED.",
+    "After adoption, compile and bind the new exact production artifact/source population.",
+    "Obtain fresh native green for all 72 prior ordinary copied presentation cases and 8 aggregate cases across English/Arabic, light/dark and normal/200% fonts.",
+    "Independently verify original wallet, OS and installed/local artifact bindings after native runs; keep copied presentation distinct from persistence/restore, reader, cold-process and whole-ticket acceptance."
+  ],
+  "knownLimits": [
+    "Existing FinancialReports.goalCapacity checked Long overflow behavior remains outside this presentation-only change.",
+    "No Kotlin/app build or native green was run by this review; standalone controls and source reasoning do not accept runtime behavior."
+  ],
+  "sourceQualityAccepted": true,
+  "candidateAdoptionAuthorizedByThisReview": false,
+  "nativeGreenAcceptance": false,
+  "wholeTicketAccepted": false
+}

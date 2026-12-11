@@ -1,0 +1,22 @@
+package com.saldovault.core
+
+import java.time.Instant
+
+enum class ManualAssetKind { PROPERTY, INVESTMENT, DEPOSIT, GOLD, OTHER }
+
+data class ManualAssetHeader(
+    val id:String,val name:String,val kind:ManualAssetKind,val currency:Currency,
+    val costBasisMinor:Long?=null,val units:String?=null,val unitLabel:String?=null
+)
+
+object ManualAssets {
+    internal fun valuationEntry(header:ManualAssetHeader,currentMinor:Long,newMinor:Long,journalId:String,operationKey:String,effectiveAt:Instant,evidenceId:String?=null):JournalEntry? {
+        require(currentMinor>=0&&newMinor>=0)
+        val difference=Math.subtractExact(newMinor,currentMinor)
+        if(difference==0L)return null
+        return JournalEntry(journalId,operationKey,EntryKind.ADJUSTMENT,effectiveAt,header.name,listOf(
+            Posting("managed:wealth:${header.id}",difference,header.currency),
+            Posting("system:valuation:${header.currency}",Math.negateExact(difference),header.currency)
+        ),evidenceId=evidenceId)
+    }
+}

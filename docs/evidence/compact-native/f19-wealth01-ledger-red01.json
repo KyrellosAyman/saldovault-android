@@ -1,0 +1,156 @@
+{
+  "scope": "Observed behavioral RED of existing Ledger APIs; no production implementation or native execution",
+  "argv": [
+    "C:\\WINDOWS\\system32\\cmd.exe",
+    "/d",
+    "/c",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\gradlew.bat",
+    ":core:test",
+    "--tests",
+    "com.saldovault.core.JournalOperationsTest",
+    "--rerun",
+    "--console=plain",
+    "--no-daemon",
+    "-Pkotlin.compiler.execution.strategy=in-process"
+  ],
+  "pid": 71068,
+  "started": "2026-10-30T00:39:37.421178+00:00",
+  "completed": "2026-10-30T00:39:54.300984+00:00",
+  "gradleReturncode": 1,
+  "tests": 18,
+  "failures": 7,
+  "errors": 0,
+  "cases": [
+    {
+      "name": "transferRejectsManagedSource",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Managed bookkeeping account must not be funding",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "balancedJournalAllowsExactCancellationAtTheIntegerBoundary",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "paymentRejectsManagedFundingForEverySupportedKind",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Managed bookkeeping account must not be funding",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "equalStatementNeedsNoJournal",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "ordinaryBankAndCreditKeepAllFiveFundingBehaviors",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "splitBalancesAndDebitsAccountOnlyOnce",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "genericReversalStillAcceptsAnArchivedOrdinaryAccount",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "reconciliationHasNoIncomeOrExpense",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "splitRejectsManagedFunding",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Managed bookkeeping account must not be funding",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "splitRejectsOverflow",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "splitRejectsZeroLine",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "reconciliationRejectsManagedFundingEvenForNoDifference",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Managed bookkeeping account must not be funding",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "installmentRejectsManagedFunding",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Managed bookkeeping account must not be funding",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "csvKeepsNativeMoneyAndQuotesAndPreventsFormulaInjection",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "splitRejectsMixedCurrencies",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "balanceUsesTheExactTotalRegardlessOfJournalOrder",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "transferRejectsManagedDestination",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Managed bookkeeping account must not be funding",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "futureManagedNamespaceCannotBypassFundingGuards",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Managed bookkeeping account must not be funding",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "sourcePinsUnchanged": {
+    "core\\src\\main\\kotlin\\com\\saldovault\\core\\Ledger.kt": "de2ea4d701112f87f4a398800e0d4bf8dd336ab7231be64ba7612f7517cc5ae8",
+    "core\\src\\test\\kotlin\\com\\saldovault\\core\\JournalOperationsTest.kt": "67c3c2b3650ec0b24aec300bcbef533282fe2b2203ff4a90dd99c3352f648056"
+  },
+  "logSha256": "e0827dc1928c82aecf344025c357039c32975155a9351503a23a7c5110a99ed3",
+  "xmlSha256": "a7d8103b6b107245732369850dc694bfdee5b45c3702688d90523d248177877e"
+}
