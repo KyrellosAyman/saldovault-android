@@ -51,3 +51,7 @@ A separate local check used 15 synthetic written notes with 34 payments, includi
 ## Private test package
 
 The ARM64 Dev.39 test APK uses the pinned V2 certificate. It passed Android v3 signature, manifest and 16 KB alignment checks. The delivered file matched the signed SHA-256 checksum, and all 666 app payload files matched the unsigned build. No public release was made. The 95% recognition target remains open.
+
+## GitHub archive
+
+The exact signed owner-test file is stored as a [GitHub draft release asset](https://github.com/KyrellosAyman/saldovault-android/releases/tag/untagged-4269270872314ae34615). GitHub reported the matching SHA-256 digest `eeada69524ef1cf1da80a3aa470a293fc6860695a7341e1dd2369457f3652332` (141879552 bytes). The `archive/dev39-tested-source` branch pins the tested application commit `6fc9426474281b9f5c1b47aa367331e685647a77`. The latest source and documentation remain on `release/dev39-voice`. No signing secrets or user recordings were uploaded.
