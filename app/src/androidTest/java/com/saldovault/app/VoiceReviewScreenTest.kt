@@ -27,6 +27,7 @@ class VoiceReviewScreenTest {
             repo.setting("language","ar")
             repo.setting("hideAmounts","false")
             repo.dao.document(DocumentRow(id,"voice",JSONObject().put("status","ready").put("transcript",text).toString()))
+            assertEquals(1,CaptureService(repo).ingest("I paid 87 EGP for a book.", "manual:$id"))
             assertEquals(2,CaptureService(repo).ingest(text,"voice:$id",replaceDraft=true))
         }
         fun waitText(value:String) {
@@ -44,8 +45,11 @@ class VoiceReviewScreenTest {
         ui.onNodeWithText("تجاهل").performScrollTo().performClick()
         waitText("دفعت 20")
         ui.onNodeWithText("تجاهل").performScrollTo().performClick()
-        waitText("تمت المراجعة")
+        waitText("تمت المراجعة لهذا التسجيل")
+        ui.onNodeWithText("87 EGP",substring=true).assertDoesNotExist()
+        assertEquals(1, runBlocking { repo.dao.documentsOfKinds(listOf("candidate")).size })
         ui.onNodeWithContentDescription("رجوع").performClick()
+        waitText("المقاطع الصوتية المحفوظة")
         ui.onNodeWithText("اشتريت تفاح",substring=true).assertDoesNotExist()
     }
 }

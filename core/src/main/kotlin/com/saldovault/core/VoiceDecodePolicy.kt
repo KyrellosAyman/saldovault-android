@@ -31,6 +31,18 @@ object VoiceDecodePolicy {
         !lowMemory && totalBytes >= minimumTotalBytes &&
             availableBytes >= minimumAvailableBytes && availableBytes <= totalBytes
 
+    // Never skip speech based on average loudness. This test only applies
+    // to a short residual tail following an observed pause. The unmodified
+    // recording is retained, and progress still includes these samples.
+    fun quietTail(pcm: ByteArray, afterPause: Boolean): Boolean {
+        if (!afterPause || !validPcmByteCount(pcm.size) || pcm.size > VoiceNoteLimit.sampleRate) return false
+        for (index in pcm.indices step 2) {
+            val sample = (pcm[index].toInt() and 255) or (pcm[index + 1].toInt() shl 8)
+            if (kotlin.math.abs(sample) >= 197) return false
+        }
+        return true
+    }
+
     fun reportSamples(captured: Int): Boolean =
         captured >= 0 && captured % 2048 == 0
 

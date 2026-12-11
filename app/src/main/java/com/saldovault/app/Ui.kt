@@ -139,7 +139,12 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
     val pages=rememberSaveableStateHolder()
     var moreReturn by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(route){if(route=="transactions")parentRoute="home" else if(route in listOf("home","stats","accounts","more"))parentRoute=route}
-    androidx.activity.compose.BackHandler(enabled=route!="home") { route=if(route in listOf("stats","accounts","more"))"home"else parentRoute }
+    val backDestination = when {
+        route=="review" && reviewEvidence!=null -> "voice"
+        route in listOf("stats","accounts","more") -> "home"
+        else -> parentRoute
+    }
+    androidx.activity.compose.BackHandler(enabled=route!="home") { route=backDestination }
     val pageScroll=rememberScrollState()
     val moreScroll=rememberScrollState()
     LaunchedEffect(route){if(route=="more"){if(moreReturn==null)moreScroll.scrollTo(0)}else pageScroll.scrollTo(0)}
@@ -165,7 +170,7 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
                 snackbarHost={SnackbarHost(snackbar)},
                 topBar={if(!shortIme)TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
-                    navigationIcon={if(route !in listOf("home","stats","accounts","more"))IconButton(onClick={route=parentRoute}){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr("Back","رجوع"))}},
+                    navigationIcon={if(route !in listOf("home","stats","accounts","more"))IconButton(onClick={route=backDestination}){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr("Back","رجوع"))}},
                     title={Text(pageTitle,style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.semantics { heading() })},
                     colors=TopAppBarDefaults.topAppBarColors(containerColor=colors.surface),
                     actions={if(route in listOf("home","accounts"))IconToggleButton(checked=amountsHidden,onCheckedChange={if(it)activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);model.setting("hideAmounts",it.toString())}){Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_amount_visibility),tr(if(amountsHidden)"Show amounts"else"Hide amounts",if(amountsHidden)"إظهار المبالغ"else"إخفاء المبالغ"),modifier=Modifier.size(24.dp))};if(route=="home")IconButton(onClick={editor="entry"}){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"),tint=colors.primary)};if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},

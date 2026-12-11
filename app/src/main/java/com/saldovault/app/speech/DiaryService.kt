@@ -464,7 +464,8 @@ class DiaryService:Service() {
                 val bytes=if(skip)raw.copyOfRange(32000,raw.size).also { raw.fill(0) } else raw
                 val result=try {
                     phase(id, "decoding")
-                    var decoded = requireNotNull(decoder).decode(bytes,language,compact,preview=duringCapture&&!captureFinished)
+                    var decoded = if (VoiceDecodePolicy.quietTail(bytes,skip)) byteArrayOf()
+                        else requireNotNull(decoder).decode(bytes,language,compact,preview=duringCapture&&!captureFinished)
                     currentCoroutineContext().ensureActive()
                     if(decoded==null && !forceCompact) {
                         // Retire stale native work before binding a fresh worker, even

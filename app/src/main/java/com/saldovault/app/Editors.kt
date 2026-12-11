@@ -106,19 +106,22 @@ import java.util.UUID
     val captureFocus=remember { FocusRequester() }
     Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=onSaved) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+captureKey) }}) { Box(Modifier.focusRequester(captureFocus)){Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=3)};LaunchedEffect(Unit){captureFocus.requestFocus()};Caption(tr("Review details before posting.","راجع التفاصيل قبل الحفظ.")) }
 }
-@Composable fun ReviewPage(s:VaultState,model:VaultModel,firstEvidence:String?=null,scroll:androidx.compose.foundation.ScrollState?=null) {
-    val rows=remember(s.documents,firstEvidence) {
+@Composable fun ReviewPage(s:VaultState,model:VaultModel,selectedEvidence:String?=null,scroll:androidx.compose.foundation.ScrollState?=null) {
+    val rows=remember(s.documents,selectedEvidence) {
         s.docs("candidate").groupBy { JSONObject(it.payload).optString("evidence") }.entries
-            .sortedWith(compareByDescending<Map.Entry<String,List<DocumentRow>>> { it.key==firstEvidence }
-                .thenByDescending { group -> group.value.maxOf { it.updatedAt } })
+            .filter { selectedEvidence == null || it.key == selectedEvidence }
+            .sortedByDescending { group -> group.value.maxOf { it.updatedAt } }
             .flatMap { group -> group.value.sortedBy { it.id.substringAfterLast(':').toIntOrNull() ?: Int.MAX_VALUE } }
     }
     if(rows.isEmpty()) {
-        SurfaceCard { Text(tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة.")) }
+        SurfaceCard {
+            Text(if (selectedEvidence != null) tr("Recording reviewed", "تمت المراجعة لهذا التسجيل")
+                else tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة."))
+        }
         return
     }
-    var chosen by rememberSaveable(firstEvidence) { mutableStateOf(rows.first().id) }
-    var position by rememberSaveable(firstEvidence) { mutableIntStateOf(0) }
+    var chosen by rememberSaveable(selectedEvidence) { mutableStateOf(rows.first().id) }
+    var position by rememberSaveable(selectedEvidence) { mutableIntStateOf(0) }
     val index=rows.indexOfFirst { it.id==chosen }.takeIf { it>=0 } ?: position.coerceIn(rows.indices)
     val row=rows[index]
     val drafts=androidx.compose.runtime.saveable.rememberSaveableStateHolder()

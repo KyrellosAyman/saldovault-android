@@ -40,5 +40,19 @@ class VoiceDecodePolicyTest {
         assertEquals(1f, VoiceDecodePolicy.progress(Int.MAX_VALUE), 0f)
         assertEquals(0.5f, VoiceDecodePolicy.progress(VoiceNoteLimit.maxSamples/2), 0.00001f)
     }
-}
 
+    @Test fun onlyShortQuietTailsAfterAPauseSkipInference() {
+        val tail = ByteArray(16000)
+        assertTrue(VoiceDecodePolicy.quietTail(tail,true))
+        assertFalse(VoiceDecodePolicy.quietTail(tail,false))
+        assertFalse(VoiceDecodePolicy.quietTail(tail.copyOf(16002),true))
+        assertFalse(VoiceDecodePolicy.quietTail(tail.copyOf(57),true))
+        tail[1] = -1
+        assertFalse(VoiceDecodePolicy.quietTail(tail,true))
+        tail[0] = -1
+        assertTrue(VoiceDecodePolicy.quietTail(tail,true))
+        tail[15998] = 0x45
+        tail[15999] = 1
+        assertFalse(VoiceDecodePolicy.quietTail(tail,true))
+    }
+}
