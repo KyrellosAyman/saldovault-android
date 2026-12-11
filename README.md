@@ -1,5 +1,7 @@
 # SaldoVault Android
 
+**Dev.40 owner-test candidate:** [ledger and account organization](docs/DEV40_LEDGER_EXPERIENCE.md). The ARM64 package is V2-signed and passes package and payload checks; Android runtime and upgrade acceptance remain open. Install over V2 Dev.39 without uninstalling.
+
 **Current development:** [Dev.39 source](https://github.com/KyrellosAyman/saldovault-android/tree/release/dev39-voice) and [owner-test APK archive](https://github.com/KyrellosAyman/saldovault-android/releases/tag/untagged-4269270872314ae34615) (unpublished draft; repository owner access). The signed ARM64 build uses the existing V2 certificate, version code 39. The exact tested source is [6fc9426](https://github.com/KyrellosAyman/saldovault-android/commit/6fc9426474281b9f5c1b47aa367331e685647a77). See [Dev.39 test evidence](docs/DEV39_VOICE_REVIEW.md). The 95% recognition goal remains open. The latest publicly published owner-test is Dev.38. Install in place and keep your wallet data.
 
 The available private test artifacts are the owner-signed [v25-fix01 ARM64 test](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.25-fix01) and the [v24 emulator test](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24). Development 26 work and acceptance are tracked in [the integration record](docs/DEV26_INTEGRATION.md).

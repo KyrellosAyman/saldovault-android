@@ -11,6 +11,7 @@ data class SpendingSummary(
     val totals:CashFlowTotals,
     val byCategory:Map<String,ReportTotal>,
     val byMonth:Map<YearMonth,CashFlowTotals>,
+    val byIncomeCategory:Map<String,ReportTotal> = emptyMap(),
 )
 
 object FinancialReports {
@@ -36,18 +37,19 @@ object FinancialReports {
     }
     /** Aggregate all report sections in one pass, with exact rounding per displayed total. */
     fun spendingSummary(accounts:List<Account>,entries:List<JournalEntry>,snapshots:List<FxSnapshot>,
-        target:Currency,scope:ReportScope,zone:ZoneId
+        target:Currency,scope:ReportScope,zone:ZoneId,monthStart:Int=1
     ):SpendingSummary {
         val accountTypes=accounts.associate { it.id to it.type }
         val fx=snapshots.associateBy { it.id }
         val total=CashFlowAccumulator(target)
         val categories=mutableMapOf<String,ReportAccumulator>()
         val months=mutableMapOf<YearMonth,CashFlowAccumulator>()
+        val incomeCategories=mutableMapOf<String,ReportAccumulator>()
         for(entry in entries) {
             val date=entry.occurredAt.atZone(zone).toLocalDate()
             if(date !in scope.from..scope.through||scope.accountId!=null&&entry.postings.none { it.accountId==scope.accountId })continue
             val snapshot=fx[entry.fxSnapshotId]
-            val month=YearMonth.from(date)
+            val month=LedgerPeriods.monthFor(date,monthStart)
             for(posting in entry.postings) {
                 val type=accountTypes[posting.accountId]
                 if(type!=AccountType.INCOME&&type!=AccountType.EXPENSE)continue
@@ -56,12 +58,12 @@ object FinancialReports {
                 val amount=if(type==AccountType.INCOME)Math.negateExact(posting.signedMinor)else posting.signedMinor
                 total.add(type,amount,posting.currency,snapshot)
                 months.getOrPut(month) { CashFlowAccumulator(target) }.add(type,amount,posting.currency,snapshot)
-                if(type==AccountType.EXPENSE&&posting.accountId.endsWith(":${posting.currency}")) {
-                    categories.getOrPut(group) { ReportAccumulator(target) }.add(amount,posting.currency,snapshot)
+                if(posting.accountId.endsWith(":${posting.currency}")) {
+                    (if(type==AccountType.INCOME)incomeCategories else categories).getOrPut(group) { ReportAccumulator(target) }.add(amount,posting.currency,snapshot)
                 }
             }
         }
-        return SpendingSummary(total.total(),categories.mapValues { it.value.total() },months.mapValues { it.value.total() })
+        return SpendingSummary(total.total(),categories.mapValues { it.value.total() },months.mapValues { it.value.total() },incomeCategories.mapValues { it.value.total() })
     }
 
     fun goalCapacity(balance:Long,otherAllocations:List<Long>):Long {

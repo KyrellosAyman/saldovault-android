@@ -101,6 +101,8 @@ run_suite VoiceReviewScreenTest voice-review-ui.log 1 240 || failed=1
 adb shell pm clear com.saldovault.app
 run_suite 'speech.SpeechDecodeIsolationTest' speech-worker-test.log 4 180 || failed=1
 run_suite DatabaseKeyRecoveryTest key-recovery-test.log 8 || failed=1
+run_suite LedgerOrganizationPersistenceTest ledger-organization-test.log 4 || failed=1
+run_suite LedgerOrganizationUiTest ledger-organization-ui-test.log 1 || failed=1
 run_suite ManualAssetsPersistenceTest holdings-test.log 18 || failed=1
 run_suite ConfirmTransferTest transfer-test.log 9 || failed=1
 run_suite ReportPdfTest pdf-test.log 2 || failed=1

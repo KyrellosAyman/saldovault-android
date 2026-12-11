@@ -23,7 +23,7 @@ suspend fun VaultRepository.correctPayment(original:String,account:String,catego
     reverse(original,reason)
     val a=s.accounts.first { it.id==account }.domain()
     require(kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&amount>0)
-    val counterpart=s.accounts.first { it.id==if(kind==EntryKind.INCOME)"income:${a.currency}"else"$category:${a.currency}" }.domain()
+    val counterpart=s.accounts.first { it.id==if(kind==EntryKind.INCOME)IncomeCategories.counterpart(s,category,a.currency,old)else"$category:${a.currency}" }.domain()
     val oldAccount=s.accounts.first { row->old.postings.any { it.accountId==row.id }&&row.type in listOf("ASSET","LIABILITY") }
     val sameDay=old.occurredAt.atZone(s.homeZone()).toLocalDate()==at.atZone(s.homeZone()).toLocalDate()
     val quote=if(oldAccount.currency==a.currency.name&&sameDay)old.fxSnapshotId else s.fxAt(at)?.id

@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.0-dev.40 — ledger organization candidate
+
+- Grouped accounts and archives, assets/liabilities/net-worth overview, gold estimate details, and card statement balances.
+- Daily/weekly totals, configurable financial periods, income and expense category breakdown, and organized ledger preferences.
+- Existing encrypted schema, native currencies, package and V2 signing retained. See [verification](docs/DEV40_LEDGER_EXPERIENCE.md).
+
 ## 0.1.0-dev.37 — continuous voice transcription candidate
 
 - 7 December 2026. Dev.37 candidate implements one durable ordered live/final voice decoder, automatic completion on stop/timeout, unique-sample progress and foreground background processing. Prior Dev.36 evidence remains scoped. Build, runtime, speed, signing and physical-device gates are pending; see docs/DEV37_CONTINUOUS_VOICE.md.

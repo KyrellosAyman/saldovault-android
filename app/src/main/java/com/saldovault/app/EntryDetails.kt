@@ -52,7 +52,7 @@ import kotlinx.coroutines.withContext
             Text(money(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.testTag("detail-amount-${p.accountId}"))
             Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.titleSmall)
         }
-        category?.let { Text(categoryName(it,arabic)) }
+        if(category!=null)Text(categoryName(category,arabic))else if(entry.kind==EntryKind.INCOME)Text(entryCategoryLabel(s,entry,arabic))
         Caption(displayDateTime(entry.occurredAt,s.homeZone(),arabic))
         if(reversed)Notice(tr("Reversed · original retained in history","معكوس · الأصل محفوظ في التاريخ"))
         if(reimbursement)Caption(tr("Linked reimbursement. Manage its link under More.","هذه المعاملة مرتبطة بمبلغ مستحق. أدر الربط من قائمة المزيد."))

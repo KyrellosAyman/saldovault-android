@@ -63,6 +63,7 @@ import java.util.UUID
             allocationError?.let { Text(it,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite },color=MaterialTheme.colorScheme.error) }
         }else {
         if(!rename) {
+            AccountGroupPicker(s,model,a)
             Text(if(a.type=="LIABILITY")tr("Current debt: ","الدين الحالي: ")+money(debt,currency)else money(balance,currency),style=MaterialTheme.typography.headlineSmall)
             Caption(if(a.type=="LIABILITY")tr("Liability · native balance","التزام · الرصيد بعملة الحساب")else tr("Asset · native balance","أصل · الرصيد بعملة الحساب"))
             if(a.type=="LIABILITY")Caption(money(balance,currency))
@@ -83,7 +84,7 @@ import java.util.UUID
         }
         TextButton(colors=readableTextButtonColors(),enabled=!a.archived&&!LocalBusy.current,onClick={instrumentEditor="new"}){Text(tr("Add payment method","إضافة طريقة دفع"))}
         HorizontalDivider()
-        if(a.type=="LIABILITY") {
+        if(a.type=="LIABILITY" && (AccountOrganizationStore.read(s).assignments[id] !in listOf("loan","overdraft")||card!=null||instruments.any { JSONObject(it.payload).optString("method")=="CREDIT" }||s.docs("statement").any { JSONObject(it.payload).optString("account")==id })) {
             card?.let { j->val cycle=CardCycle(j.getInt("statementDay"),j.getInt("dueDay"),if(j.isNull("limit"))null else j.getLong("limit"));val next=cycle.nextStatement(LocalDate.now(s.homeZone()));Caption(tr("Next expected statement: ","كشف الحساب المتوقع التالي: ")+"\u2066$next\u2069 · "+tr("due ","الاستحقاق ")+"\u2066${cycle.dueFor(next)}\u2069");cycle.creditLimit?.let { n->Text(tr("Utilization: ","استخدام الحد: ")+java.math.BigDecimal(debt).multiply(java.math.BigDecimal(100)).divide(java.math.BigDecimal.valueOf(n),1,java.math.RoundingMode.HALF_EVEN)+"%");LinearProgressIndicator(progress={(debt.toDouble()/n).coerceIn(0.0,1.0).toFloat()},modifier=Modifier.fillMaxWidth()) } }
             Caption(tr("Current debt, statement balance and minimum payment are separate. Enter bank-reported statements; no minimum is inferred and no payment is initiated.","الدين الحالي ورصيد الكشف والحد الأدنى مبالغ منفصلة. أدخل بيانات البنك؛ لا يُستنتج حد أدنى ولا يُنفذ دفع."))
             if(s.docs("statement").none { JSONObject(it.payload).getString("account")==id })Caption(tr("Statement not provided","لم يُدخل كشف الحساب"))

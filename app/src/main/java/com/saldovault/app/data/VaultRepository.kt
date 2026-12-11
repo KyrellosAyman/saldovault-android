@@ -141,6 +141,7 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     suspend fun setting(id:String,value:String) {
         if(id in setOf("homeTimezone","backupZone"))java.time.ZoneId.of(value)
         require(id!="hideAmounts"||value in listOf("true","false"))
+        LedgerPreferences.validate(id,value)
         dao.document(DocumentRow("setting:$id","setting",value))
     }
     suspend fun possiblePayments(account:String,amount:Money,kind:EntryKind,at:Instant)=RecordMatcher.possible(dao.activePayments(account,kind.name,at.minusSeconds(86400).toEpochMilli(),at.plusSeconds(86400).toEpochMilli()).map { it.domain() },account,amount,kind,at)
@@ -325,7 +326,7 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     }
     suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null,tags:List<String> = emptyList()) =ledgerTransaction {
         if(dao.countKey(key)>0)return@ledgerTransaction
-        val state=metadata(listOf("fx","category"));if(kind==EntryKind.EXPENSE)require(state.categoryRows().any { it.id==categoryId&&it.archivedAt==null }) { "Choose an active category" };val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
+        val state=metadata(listOf("fx","category","incomeCategory"));if(kind==EntryKind.EXPENSE)require(state.categoryRows().any { it.id==categoryId&&it.archivedAt==null }) { "Choose an active category" };val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)IncomeCategories.counterpart(state,categoryId,a.currency) else "$categoryId:${a.currency}"
         val category=state.accounts.first { it.id==id }.domain()
         val quote=state.fxAt(at)
         postInside(Ledger.payment(UUID.randomUUID().toString(),key,a,category,Money(amount,a.currency),kind,note,at,quote?.id,evidence))
@@ -428,6 +429,9 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         } }
         require(schema>=2L||docs.none(ManualAssets::ownsDocument)) { "This backup requires the holdings format." }
         require(schema>=3L||docs.none(ReimbursementLinks::owns)) { "This backup requires the reimbursements format." }
+        IncomeCategories.validate(restored)
+        AccountOrganizationStore.validate(restored)
+        LedgerPreferences.validate(restored)
         ManualAssets.validate(restored)
         ManualAssets.validateFunding(restored)
         ReimbursementLinks.validate(restored)
