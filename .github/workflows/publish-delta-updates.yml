@@ -1,0 +1,119 @@
+name: Ensure every signed release has update assets
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Optional published version tag; blank reconciles recent releases
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  select:
+    if: github.repository == 'KyrellosAyman/saldovault-android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tags: ${{ steps.scan.outputs.tags }}
+      needed: ${{ steps.scan.outputs.needed }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REQUESTED_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - id: scan
+        name: Find published versioned releases with compatible APK assets
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          repo = "KyrellosAyman/saldovault-android"
+          version = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?")
+          requested = os.environ.get("REQUESTED_TAG", "")
+          if requested and not version.fullmatch(requested):
+              raise SystemExit("Not a SaldoVault versioned APK release")
+          def eligible(r):
+              tag = r.get("tag_name", "")
+              if r.get("draft") or not version.fullmatch(tag):
+                  return False
+              old = re.match(r"v0\.1\.0-dev\.(\d+)(?:$|-)", tag)
+              if old and int(old.group(1)) < 41:
+                  return False
+              names = {a["name"] for a in r.get("assets", []) if a.get("state") == "uploaded"}
+              candidates = {f"SaldoVault-{tag[1:]}-{abi}{suffix}.apk"
+                  for abi in ("arm64-v8a", "x86_64") for suffix in ("", "-OWNER-TEST")}
+              return bool(names & candidates)
+          if requested:
+              r = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/releases/tags/{requested}"]))
+              tags = [requested] if eligible(r) else []
+          else:
+              releases = json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/releases?per_page=30"]))
+              tags = [r["tag_name"] for r in releases if eligible(r) and
+                      not any(a["name"] == "saldovault-update-v1.json" and a.get("state") == "uploaded" for a in r["assets"])][:5]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("tags=" + json.dumps(tags, separators=(",", ":")) + "\n")
+              out.write("needed=" + str(bool(tags)).lower() + "\n")
+          print("Eligible update releases:", tags)
+          PY
+  prepare:
+    if: needs.select.outputs.needed == 'true'
+    needs: select
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.select.outputs.tags) }}
+    concurrency:
+      group: apk-delta-${{ matrix.tag }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ matrix.tag }}
+    steps:
+      - name: Check out reviewed updater tools (immutable source)
+        uses: actions/checkout@v4
+        with:
+          ref: e39f3a3b9731dcbf753e78fa2dc5bf6229b4140f
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/generate_delta_update.py
+            scripts/publish_delta_assets.py
+            scripts/test_delta_update.py
+          sparse-checkout-cone-mode: false
+      - name: Test delta format and get APK signature tools
+        run: |
+          python3 scripts/test_delta_update.py
+          sdkmanager 'build-tools;36.0.0'
+      - name: Generate and verify update assets
+        run: python3 scripts/publish_delta_assets.py --tag "$RELEASE_TAG" --build-tools "$ANDROID_HOME/build-tools/36.0.0"
+      - name: Verify published manifest and release inventory
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, tempfile
+          repo = "KyrellosAyman/saldovault-android"
+          tag = os.environ["RELEASE_TAG"]
+          release = json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/releases/tags/{tag}"]))
+          assert release["draft"] is False
+          assets = {a["name"]: a for a in release["assets"] if a["state"] == "uploaded"}
+          name = "saldovault-update-v1.json"
+          with tempfile.TemporaryDirectory() as d:
+              subprocess.run(["gh","release","download",tag,"--repo",repo,"--pattern",name,"--dir",d],check=True)
+              raw = (pathlib.Path(d)/name).read_bytes()
+          assert len(raw)==assets[name]["size"] and "sha256:"+hashlib.sha256(raw).hexdigest()==assets[name]["digest"]
+          m=json.loads(raw)
+          assert m["schema"]==1 and m["package"]=="com.saldovault.app" and "v"+m["versionName"]==tag
+          assert isinstance(m["versionCode"],int) and m["versionCode"]>=34 and m["artifacts"]
+          for abi, full in m["artifacts"].items():
+              assert abi in ("arm64-v8a","x86_64")
+              for item in [full, *full["patches"]]:
+                  a=assets[item["name"]]
+                  assert a["size"]==item["bytes"] and a["digest"]=="sha256:"+item["sha256"]
+          print("Manifest and all referenced APK/delta assets verified.")
+          PY
