@@ -26,6 +26,28 @@ All 28 recordings produced text on both passes. Across all 18 mixed recordings t
 
 The English sample uses the six LibriSpeech test-clean speakers and JFK input chosen by scripts/stage_voice_accuracy.py. Arabic uses the three pinned FLEURS ar_eg files. Mixed clips use the six existing Perle-ai ASR_Code_Switch examples and zero-based metadata rows 288–299 from revision 1cc5950241e02500c43e39e8f37cce93c2dca5fb. Model source and converted GGUF both passed the SHA-256 pins in SawtPack. The CPU runtime used transcribe.cpp af4ea6d44ebf23ab6b70b6d698b8bb50d2ec3982 with scripts/sawt/native.patch, four threads, context 256 and no timestamps. Audio was mono 16 kHz signed PCM16. No per-recording vocabulary substitutions were used.
 
-## Verification
+## Android verification
 
-The local Kotlin core suite passed 348 tests. The [earlier Android build](https://github.com/KyrellosAyman/saldovault-android/actions/runs/48773869538) at 7c8fb6e ran unit tests, lint and package checks for both architectures. The final quiet-tail and phrase changes require their own Android result. Physical Galaxy verification, the 95% target, a signed in-place update and distribution are pending.
+The [Android run for 6fc9426](https://github.com/KyrellosAyman/saldovault-android/actions/runs/48777017251) passed 348 core and 73 app unit tests. Lint found zero errors, 57 warnings and two hints. Both architectures passed unsigned package checks. All 150 emulator feature tests passed, including Arabic one-recording navigation, pending sibling protection, last-decision cleanup, and the seven saved-speech cases. The first run failed to open the previous Dev.24 setup screen on the disposable emulator, before installing Dev.39. The rerun on the same revision passed all 572 automated checks. It created a synthetic account and expense in Dev.24, upgraded the installation, verified the key and ledger readback, and started the minified build. This used an emulator-only signing identity on Android 15 x86_64.
+
+The [ARM64 test build](https://github.com/KyrellosAyman/saldovault-android/actions/runs/48777119311) used the same application revision. Seven saved-audio tests passed on each of two physical phones in Firebase Test Lab, Galaxy S25 Ultra (API 36) and Galaxy Z Fold8 (API 37). These checks used public recordings in a fresh debug app with the bundled speech engines. They verified processing, completed progress and transcript availability. They did not exercise the microphone, full-model installation or upgrade on a personal wallet.
+
+### Bundled engine word errors
+
+The emulator recorded edit counts. The physical test summary only established test completion. Sample sizes are small and these are general speech clips. One English and one Arabic clip used explicit language selection. The other clips used automatic selection.
+
+| Speech | Clips | Reference words | Word edits | Word accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| English | 1 | 22 | 0 | 100.00% |
+| Read Arabic | 3 | 69 | 17 | 75.36% |
+| Egyptian Arabic and English | 3 | 53 | 35 | 33.96% |
+
+For the same three mixed clips, the optional Sawt run with the Arabic hint made five edits in 53 words (90.57%) on the host. Its 18-clip score was 85.14%. Bundled results should not be inferred from the host figures. Neither engine has demonstrated 95% on mixed speech.
+
+### Transaction splitting
+
+A separate local check used 15 synthetic written notes with 34 payments, including currency changes, spoken Egyptian prices, mixed-language phrases and repeated transitions. All 34 ordered amount and currency pairs matched. No excerpt duplicated a whole multi-payment note in this check. The input was text, so these results do not measure end-to-end accuracy.
+
+## Private test package
+
+The ARM64 Dev.39 test APK uses the pinned V2 certificate. It passed Android v3 signature, manifest and 16 KB alignment checks. The delivered file matched the signed SHA-256 checksum, and all 666 app payload files matched the unsigned build. No public release was made. The 95% recognition target remains open.
