@@ -1,5 +1,10 @@
 # Change log
 
+## 0.1.0-dev.41 — GitHub delta update candidate
+
+- Automatic checks, in-app download and verification, optional unmetered pre-download, bilingual update UI and user-confirmed installation.
+- Exact signed APK deltas with full APK fallback and public release automation. No wallet schema or signer changes. [Verification](docs/DEV41_GITHUB_UPDATES.md).
+
 ## 0.1.0-dev.40 — ledger organization candidate
 
 - Grouped accounts and archives, assets/liabilities/net-worth overview, gold estimate details, and card statement balances.

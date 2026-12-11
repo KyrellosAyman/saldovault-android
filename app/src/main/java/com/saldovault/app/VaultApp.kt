@@ -18,6 +18,7 @@ class VaultApp:Application() {
         // Native speech runs in a private secondary process; do not open the wallet,
         // migrate data, run recovery, or install jobs in that process.
         if (Application.getProcessName() != packageName) return
+        runCatching { com.saldovault.app.update.GithubUpdates.schedule(this) }.onFailure { android.util.Log.w("SaldoVault","Update check deferred") }
         // Capture before activities; delayed recovery must preserve newly created exports.
         val cache=runCatching { cacheDir.listFiles()?.mapNotNull { file->runCatching { file to android.system.Os.lstat(file.path) }.getOrNull() }?.toMap().orEmpty() }.getOrDefault(emptyMap())
         scope.launch {

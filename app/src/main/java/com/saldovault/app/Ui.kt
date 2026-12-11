@@ -183,6 +183,7 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
             ) { padding ->
                 Column(Modifier.padding(padding).fillMaxSize().then(if(route=="categories")Modifier else Modifier.verticalScroll(if(route=="more")moreScroll else pageScroll)).padding(horizontal=16.dp,vertical=if(shortIme){if(route=="categories")0.dp else 4.dp}else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if(route=="home")com.saldovault.app.update.UpdateBanner(activity) { route="settings" }
                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
                     pages.SaveableStateProvider(route) { if(amountsHidden&&route !in listOf("home","accounts","more","settings","categories","rates","voice","backup","accountGroups","archivedGroups","manageAccounts","archivedAccounts","incomeCategories"))AmountPrivacyNotice({model.setting("hideAmounts","false")})else when(route) {
                         "more"->MorePage(moreReturn) { moreReturn=it;route=it }
@@ -657,6 +658,7 @@ private data class RecordsResult(
     }
     SectionLabel(tr("Access","الأذونات"))
     PermissionSettings(activity)
+    com.saldovault.app.update.UpdateSettings(activity)
     SectionLabel(tr("About","حول التطبيق"))
     LicensesButton()
     Caption("SaldoVault ${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}")

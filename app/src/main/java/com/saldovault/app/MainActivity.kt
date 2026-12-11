@@ -193,7 +193,7 @@ class MainActivity:FragmentActivity() {
         } }
     }
     override fun onSaveInstanceState(outState:Bundle){outState.putInt("accessStep",accessStep);outState.putString("interruptedAction",error?.takeIf { it==EXPORT_INTERRUPTED||it==IMPORT_INTERRUPTED||it==FILE_IMPORT_INTERRUPTED });super.onSaveInstanceState(outState)}
-    override fun onResume(){super.onResume();permissionRevision++}
+    override fun onResume(){super.onResume();permissionRevision++;runCatching { com.saldovault.app.update.GithubUpdates.schedule(this) }}
     override fun onStart() {
         super.onStart()
         openWallet()

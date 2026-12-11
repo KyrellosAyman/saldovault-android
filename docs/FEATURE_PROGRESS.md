@@ -1,5 +1,7 @@
 # Feature tracking
 
+11 December 2026, Cairo. Dev.41 implements signed GitHub delta updates, periodic detection, in-app progress, exact-base SHA-256 matching, V2 signer validation and full APK fallback. Release asset generation is designed for free public standard runners. Runtime update/installation and encrypted-wallet preservation acceptance remain separate; see docs/DEV41_GITHUB_UPDATES.md.
+
 11 December 2026, Cairo. Dev.40 ledger UX candidate adds account grouping and archives, asset/liability/net summaries, gold quantity and credit-statement information, income categories and dual-direction statistics, financial-period navigation and persistent ledger preferences. 426 JVM tests passed (353 core + 73 app); debug/release and Android-test APKs compiled; lint: 0 errors, 42 warnings, 2 hints. Both unsigned packages passed identity/16 KB alignment checks. The ARM64 owner-test APK was signed with pinned V2 and verified (666 identical payload entries). Real Android runtime acceptance and previous speech/OAuth gates remain open. See docs/DEV40_LEDGER_EXPERIENCE.md.
 
 11 December 2026. Dev.39 source 6fc9426 passed 421 JVM and 151 emulator checks, including the upgrade rerun. Seven saved-audio tests passed on each of two physical Galaxy devices. V2-signed ARM64 owner test verified and archived as an unpublished GitHub draft release. Bundled mixed word accuracy was 33.96% on three clips; optional Sawt reached 85.14% on 18 host replays. The 95% goal and microphone evaluation remain open. See docs/DEV39_VOICE_REVIEW.md.
