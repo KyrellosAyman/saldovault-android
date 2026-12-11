@@ -134,6 +134,42 @@ class ManualAssetsPersistenceTest {
         assertEquals(8750L,repo.snapshot().balance(bank))
     }
 
+    @Test fun goldTotalPaidRemainsHistoricalAcrossPriceChangesAndRestore():Unit=runBlocking {
+        val h=CoreManualAssets.normalize(ManualAssetHeader(uuid(),"Synthetic gold",ManualAssetKind.GOLD,Currency.EGP,5_000_000L,"10","g 21K"))
+        val t=at.plusSeconds(1)
+        repo.saveFx(FxSnapshot("synthetic-gold-fx","Synthetic",t,t,null,mapOf(
+            Currency.USD to java.math.BigDecimal.ONE,Currency.EUR to java.math.BigDecimal.ONE,
+            Currency.EGP to java.math.BigDecimal("50"))))
+        suspend fun quote(usd:String) {
+            repo.setting("goldQuote",JSONObject().put("usd",usd).put("quotedAt",t.toString()).put("fetchedAt",t.toString()).toString())
+        }
+        quote("3100")
+        val firstEstimate=requireNotNull(repo.snapshot().goldValue(h))
+        create(h,GoldPurchase.initialRecognitionMinor(h,firstEstimate))
+        var s=repo.snapshot()
+        assertEquals(5_000_000L,s.balance(managed(h)))
+        assertEquals(firstEstimate,s.wealthBalance(managed(h)))
+        assertNotEquals(5_000_000L,firstEstimate)
+        quote("3500")
+        s=repo.snapshot()
+        val nextEstimate=requireNotNull(s.goldValue(h))
+        assertNotEquals(firstEstimate,nextEstimate)
+        assertEquals(nextEstimate,s.wealthBalance(managed(h)))
+        assertEquals(5_000_000L,s.balance(managed(h)))
+        assertEquals(5_000_000L,AppManualAssets.header(s.docs("manualAsset").single()).costBasisMinor)
+        val archive=repo.exportJson()
+        repo.restoreJson(archive);archive.fill(0)
+        db.close();reopen()
+        s=repo.snapshot()
+        val restored=AppManualAssets.header(s.docs("manualAsset").single())
+        assertEquals(h,restored)
+        assertEquals(5_000_000L,s.balance(managed(h)))
+        val sale=repo.applyManualAsset(restored,request(ManualAssetAction.Dispose(6_000_000L,bank),1))
+        assertEquals(6_000_000L,sale.state.disposal!!.proceedsMinor)
+        assertEquals(1_000_000L,sale.state.disposal!!.gainMinor)
+        assertEquals(0L,repo.snapshot().wealthBalance(managed(h)))
+    }
+
     @Test fun g01ExactLifecycleAndKnownUnknownBasis():Unit=runBlocking {
         val h=header();val initial=create(h)
         assertEquals(EntryKind.ADJUSTMENT,initial.journal!!.kind)

@@ -32,6 +32,7 @@ import com.saldovault.core.ManualAssetRequest
 import com.saldovault.core.ManualAssets as AssetLedger
 import com.saldovault.core.ManualReceiptConsent
 import com.saldovault.core.GoldWeight
+import com.saldovault.core.GoldPurchase
 import com.saldovault.core.Money
 import com.saldovault.app.integration.refreshGold
 import java.time.Instant
@@ -64,11 +65,13 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             val ar=LocalArabic.current
             Caption(displayDateTime(current.effectiveAt,s.homeZone(),ar))
             if(!current.disposed) {
+                if(header.kind==ManualAssetKind.GOLD)Caption(if(s.goldValue(header)!=null)tr("Current estimated value","القيمة السوقية التقديرية الحالية")else tr("Last recorded value","آخر قيمة مسجلة"))
                 Text(money(s.wealthBalance(AssetLedger.account(header).id),header.currency),modifier=Modifier.testTag("holding-value-${header.id}"))
                 if(header.kind==ManualAssetKind.GOLD) {
+                    Caption(tr("Total amount paid: ","إجمالي المبلغ المدفوع: ")+(header.costBasisMinor?.let { money(it,header.currency) }?:tr("Unknown","غير معروف")))
                     val quote=s.goldQuote()
                     val karat=s.goldKarat(header)
-                    Caption(if(s.goldValue(header)!=null&&quote!=null)tr("Spot estimate · $karat K · ","تقدير فوري · عيار $karat · ")+displayDateTime(quote.quotedAt,s.homeZone(),ar)+(if(quote.staleAt(Instant.now()))tr(" · stale"," · قديم")else "") else tr("Saved estimate · live price or weight unavailable","تقدير محفوظ · السعر أو الوزن غير متاح"))
+                    Caption(if(s.goldValue(header)!=null&&quote!=null)tr("Spot estimate · $karat K · ","تقدير فوري · عيار $karat · ")+displayDateTime(quote.quotedAt,s.homeZone(),ar)+(if(quote.staleAt(Instant.now()))tr(" · stale"," · قديم")else "") else tr("Live price or weight unavailable","السعر الحالي أو الوزن غير متاح"))
                     if(GoldWeight.karat(header)==null&&s.setting("goldKarat:${header.id}","").isBlank())Caption(tr("Existing weight assumed 24K. Choose actual purity below.","يفترض عيار ٢٤ للوزن السابق. اختر العيار الحقيقي أدناه."))
                     if(GoldWeight.grams(header)!=null)TextButton(onClick={purity=header.id}){Text(tr("Gold purity","عيار الذهب"))}
                 }
@@ -76,7 +79,7 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             current.disposal?.let { sale->
                 Text(tr("Sold","تم البيع"))
                 Caption(tr("Proceeds ","المتحصلات ")+money(sale.proceedsMinor,header.currency))
-                Caption(tr("Cost basis ","التكلفة الأصلية ")+(sale.costBasisMinor?.let { money(it,header.currency) }?:tr("Unknown","غير معروفة")))
+                Caption((if(header.kind==ManualAssetKind.GOLD)tr("Total amount paid: ","إجمالي المبلغ المدفوع: ")else tr("Cost basis ","التكلفة الأصلية "))+(sale.costBasisMinor?.let { money(it,header.currency) }?:tr("Unknown","غير معروفة")))
                 sale.gainMinor?.let { Caption(tr("Gain or loss ","الربح أو الخسارة ")+money(it,header.currency,signed=true)) }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -94,7 +97,9 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
                     val reversed=history[header.id].orEmpty().any { (it.request.action as? ManualAssetAction.Void)?.targetRevision==event.revision }
                     Caption(displayDateTime(event.request.effectiveAt,s.homeZone(),ar))
                     Text(when(entry) {
-                        is ManualAssetAction.Create->tr("Added holding","إضافة الأصل")+" · "+money(entry.valueMinor,header.currency)
+                        is ManualAssetAction.Create->if(header.kind==ManualAssetKind.GOLD) {
+                            tr("Purchase · ","شراء · ")+(header.costBasisMinor?.let { money(it,header.currency) }?:tr("Amount unknown","المبلغ غير معروف"))
+                        }else tr("Added holding","إضافة الأصل")+" · "+money(entry.valueMinor,header.currency)
                         is ManualAssetAction.Estimate->tr("Estimate","تقدير")+" · "+money(entry.valueMinor,header.currency)
                         is ManualAssetAction.Dispose->tr("Sale","بيع")+" · "+money(entry.proceedsMinor,header.currency)
                         is ManualAssetAction.Void->tr("Reversal","عكس المعاملة")
@@ -196,7 +201,7 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
                     require(GoldWeight.grams(item)!=null) { "Enter gold weight in grams." }
                     try { refreshGold(model.repo,force=true) }catch(e:kotlinx.coroutines.CancellationException){throw e}catch(_:Exception){}
                     val latest=model.repo.metadata(listOf("setting","fx"))
-                    latest.goldValue(item)?:item.costBasisMinor?:0L
+                    GoldPurchase.initialRecognitionMinor(item,latest.goldValue(item))
                 }
                 else->Money.parse(value,item.currency).minor
             }
@@ -223,12 +228,14 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             Field(tr("Holding name","اسم الأصل"),title,{title=it;error=null})
             Choice(tr("Type","النوع"),kind.name,ManualAssetKind.entries.map { it.name to holdingKind(it) }){kind=ManualAssetKind.valueOf(it);error=null}
             Choice(tr("Currency","العملة"),currency.name,Currency.entries.map { it.name to it.name }){currency=Currency.valueOf(it);error=null}
-            Field(tr("Cost basis · optional","التكلفة الأصلية · اختياري"),cost,{cost=it;error=null},numeric=true)
             if(kind==ManualAssetKind.GOLD) {
+                Field(tr("Total amount paid","إجمالي المبلغ المدفوع")+" · "+currency.name,cost,{cost=it;error=null},numeric=true)
+                Caption(tr("Full purchase price, including fees; not the price per gram. Leave blank only if unknown.","إجمالي سعر الشراء شاملاً المصنعية والرسوم، وليس سعر الجرام. اتركه فارغاً فقط إذا لم تعرف المبلغ."))
                 Field(tr("Weight · grams","الوزن · جرام"),units,{units=it;error=null},numeric=true)
                 Choice(tr("Purity · karat","العيار"),karat,listOf(24,22,21,18,14,9).map { it.toString() to "$it K" }){karat=it}
-                Caption(tr("Estimated automatically from spot gold and exchange rates. Sale proceeds are entered separately.","يحسَب التقدير تلقائياً بالسعر الفوري وسعر الصرف. تدخل متحصلات البيع بشكل مستقل."))
+                Caption(tr("Current market value is calculated automatically. Enter actual sale proceeds separately when selling.","تحسب القيمة السوقية الحالية تلقائياً. أدخل مبلغ البيع الفعلي بشكل منفصل عند البيع."))
             }else {
+                Field(tr("Cost basis · optional","التكلفة الأصلية · اختياري"),cost,{cost=it;error=null},numeric=true)
                 Field(tr("Quantity · optional","الكمية · اختياري"),units,{units=it;error=null},numeric=true)
                 Field(tr("Unit · optional","الوحدة · اختياري"),label,{label=it;error=null})
             }

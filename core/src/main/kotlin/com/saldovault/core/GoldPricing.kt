@@ -31,3 +31,16 @@ object GoldWeight {
     fun karat(header: ManualAssetHeader): Int? = Regex("""(?:^|\s)(\d{1,2})k$""", RegexOption.IGNORE_CASE)
         .find(header.unitLabel.orEmpty())?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it in 1..24 }
 }
+
+/** Historical recognition of a new gold holding is its entire paid purchase price.
+ * A quote is only a fallback when the original purchase price is unknown.
+ * Current wealth valuation uses GoldQuote independently of the recorded purchase.
+ */
+object GoldPurchase {
+    fun initialRecognitionMinor(header: ManualAssetHeader, spotEstimateMinor: Long?): Long {
+        require(header.kind == ManualAssetKind.GOLD)
+        require(header.costBasisMinor == null || header.costBasisMinor >= 0)
+        require(spotEstimateMinor == null || spotEstimateMinor >= 0)
+        return header.costBasisMinor ?: spotEstimateMinor ?: 0L
+    }
+}

@@ -7,6 +7,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GoldPricingTest {
+    @Test fun totalPaidIsNotMultipliedByGramsOrReplacedBySpotEstimate() {
+        val at=Instant.parse("2026-12-11T13:00:00Z")
+        val quote=GoldQuote(BigDecimal("3100"),at,at)
+        val purchase=Money.parse("50000",Currency.EGP).minor
+        val header=ManualAssetHeader("id","Gold",ManualAssetKind.GOLD,Currency.EGP,purchase,"10","g 21K")
+        val spot=quote.valueMinor(GoldWeight.grams(header)!!,GoldWeight.karat(header)!!,BigDecimal("50"))
+        assertNotEquals(purchase,spot)
+        assertEquals(5_000_000L,GoldPurchase.initialRecognitionMinor(header,spot))
+        assertEquals(purchase,GoldPurchase.initialRecognitionMinor(header.copy(units="20",unitLabel="g 24K"),spot))
+        assertEquals(purchase,GoldPurchase.initialRecognitionMinor(header,null))
+        assertEquals(0L,GoldPurchase.initialRecognitionMinor(header.copy(costBasisMinor=0),spot))
+        assertEquals(spot,GoldPurchase.initialRecognitionMinor(header.copy(costBasisMinor=null),spot))
+        assertEquals(0L,GoldPurchase.initialRecognitionMinor(header.copy(costBasisMinor=null),null))
+    }
+
     @Test fun groupingIsExactAndLocaleIndependent() {
         assertEquals("2,737,286.3",MoneyDisplay.grouped(273728630L))
         assertEquals("-51,577.82",MoneyDisplay.grouped(-5157782L))

@@ -71,6 +71,20 @@ class ManualAssetsTest {
         validate(book)
     }
 
+    @Test fun goldPurchaseAndSaleUseTotalPaidAndActualProceedsNotSpotPrice() {
+        val h=header.copy(costBasisMinor=500_000L,units="10",unitLabel="g 21K")
+        val initial=GoldPurchase.initialRecognitionMinor(h,630_000L)
+        val start=created(initial,h)
+        assertEquals(500_000L,Ledger.balance(managedId,start.journals))
+        val (book,sale)=append(start,request(2,ManualAssetAction.Dispose(575_000L,bank.id)),h)
+        val disposal=sale.state.disposal!!
+        assertEquals(500_000L,disposal.costBasisMinor)
+        assertEquals(575_000L,disposal.proceedsMinor)
+        assertEquals(75_000L,disposal.gainMinor)
+        assertEquals(575_000L,Ledger.balance(bank.id,book.journals))
+        validate(book,h)
+    }
+
     @Test fun disposalSeparatesProceedsCarryingValueAndKnownCostGain() {
         val estimated=append(created(),request(2,ManualAssetAction.Estimate(120000))).first
         val (book,change)=append(estimated,request(3,ManualAssetAction.Dispose(125000,bank.id)))
