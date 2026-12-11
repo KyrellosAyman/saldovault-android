@@ -1,5 +1,12 @@
 # Change log
 
+## 0.1.0-dev.42 — holdings and backup owner-test candidate
+
+- English-digit comma grouping without changing saved precision.
+- Automatically refreshed gold spot estimates, karat selection, manually recorded sale proceeds, transaction history and confirmed deletion.
+- Explicit Google account selection, private folder reuse/creation, keyless Drive backups and Android file/folder picker fallback. Legacy encrypted recovery stays available.
+- [Scope and verification](docs/DEV42_GOLD_AND_BACKUP.md).
+
 ## 0.1.0-dev.41 — GitHub delta update candidate
 
 - Automatic checks, in-app download and verification, optional unmetered pre-download, bilingual update UI and user-confirmed installation.

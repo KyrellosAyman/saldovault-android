@@ -1,5 +1,7 @@
 # Release gates — final release withheld
 
+Dev.42 implements grouped monetary amounts, automatic gold spot valuation, confirmed holdings transaction deletion and keyless account-protected Drive backups with Android picker fallback. Live OAuth, provider-specific folder grants and Android runtime acceptance remain unverified; see docs/DEV42_GOLD_AND_BACKUP.md.
+
 11 December 2026, Cairo. Dev.41 implements signed GitHub delta updates, periodic detection, in-app progress, exact-base SHA-256 matching, V2 signer validation and full APK fallback. Release asset generation is designed for free public standard runners. Runtime update/installation and encrypted-wallet preservation acceptance remain separate; see docs/DEV41_GITHUB_UPDATES.md.
 
 11 December 2026, Cairo. Dev.40 ledger UX candidate adds account grouping and archives, asset/liability/net summaries, gold quantity and credit-statement information, income categories and dual-direction statistics, financial-period navigation and persistent ledger preferences. 426 JVM tests passed (353 core + 73 app); debug/release and Android-test APKs compiled; lint: 0 errors, 42 warnings, 2 hints. Both unsigned packages passed identity/16 KB alignment checks. The ARM64 owner-test APK was signed with pinned V2 and verified (666 identical payload entries). Real Android runtime acceptance and previous speech/OAuth gates remain open. See docs/DEV40_LEDGER_EXPERIENCE.md.

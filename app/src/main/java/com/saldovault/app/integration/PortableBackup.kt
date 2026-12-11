@@ -73,7 +73,7 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
         }
     } } } }
     private fun sha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
-    suspend fun create(password:CharArray,includeAudio:Boolean):File {
+    suspend fun create(password:CharArray,includeAudio:Boolean,accountProtected:Boolean=false):File {
         var owned:File?=null
         // The caller owns the archive only after the IO dispatcher returns successfully.
         try { return withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
@@ -87,7 +87,7 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
             try {
             require(chunks.size<=20000)
             require(json.size<=128*1024*1024) { "Ledger metadata exceeds the supported backup size" }
-            file.outputStream().buffered().use { raw->FramedBackup.encrypt(raw,password).use { encrypted->ZipOutputStream(encrypted).use { zip->
+            file.outputStream().buffered().use { raw->(if(accountProtected)raw else FramedBackup.encrypt(raw,password)).use { encrypted->ZipOutputStream(encrypted).use { zip->
                 fun put(name:String,bytes:ByteArray){zip.putNextEntry(ZipEntry(name));zip.write(bytes);zip.closeEntry()}
                 put("data.json",json);json.fill(0)
                 val manifest=JSONArray()
@@ -113,7 +113,7 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
             currentCoroutineContext().ensureActive();file
         } } }catch(e:Exception){owned?.delete();throw e}finally{password.fill('\u0000')}
     }
-    suspend fun restore(file:File,password:CharArray,expectedFingerprint:String?=null,privacy:BackupPrivacy?=null) {
+    suspend fun restore(file:File,password:CharArray,expectedFingerprint:String?=null,privacy:BackupPrivacy?=null,accountProtected:Boolean=false) {
         try { withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
         val staged=mutableListOf<File>();val root=File(context.noBackupFilesDir,"restore-${UUID.randomUUID()}")
         val execution=currentCoroutineContext()
@@ -125,12 +125,13 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
             if(privacy!=null)repo.guardBackupPrivacy(privacy)
             require(repo.metadata(listOf("voice")).docs("voice").none { JSONObject(it.payload).optString("status") in setOf("recording","processing") }) { "Stop audio capture and processing before restoring" }
             val prefix=ByteArray(8);file.inputStream().use { DataInputStream(it).readFully(prefix) }
-            if(!FramedBackup.isFormat(prefix)) {
+            if(!accountProtected&&!FramedBackup.isFormat(prefix)) {
                 require(file.length()<=128*1024*1024+52);DriveBackup(repo).restore(file.readBytes(),password,expected,privacy);return@withLock
             }
+            if(accountProtected)require(prefix.take(4)==listOf<Byte>(80,75,3,4)) { "Invalid backup envelope" }
             var manifest:JSONObject?=null;var total=0L
             val audio=mutableMapOf<String,Pair<File,String>>();val sizes=mutableMapOf<String,Int>();val seen=mutableSetOf<String>();val secrets=DeviceSecrets(context)
-            file.inputStream().buffered().use { raw->FramedBackup.decrypt(raw,password).use { plain->
+            file.inputStream().buffered().use { raw->(if(accountProtected)raw else FramedBackup.decrypt(raw,password)).use { plain->
                 val zip=ZipInputStream(plain)
                 while(true) {
                     execution.ensureActive()

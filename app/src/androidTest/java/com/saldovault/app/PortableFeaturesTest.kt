@@ -75,6 +75,19 @@ class PortableFeaturesTest {
         repo.dao.document(DocumentRow("chunk:$id:0","voicechunk",JSONObject().put("session",id).put("sequence",0).put("path",file.absolutePath).put("status","done").put("transcript","دفعت 25 euro for coffee").toString()))
         return id to bytes
     }
+    @Test fun accountProtectedBackupRestoresWithoutKeyAndPreservesAudio()=runBlocking {
+        val (session,pcm)=audio()
+        val archive=PortableBackup(context,repo).create(CharArray(0),true,accountProtected=true).also { files+=it }
+        assertEquals(listOf<Byte>(80,75,3,4),archive.inputStream().use { it.readNBytes(4).toList() })
+        val before=repo.snapshot().balance("euro")
+        repo.createAccount("Temporary",Currency.EGP,AccountType.ASSET,500,null,null,"temporary")
+        PortableBackup(context,repo).restore(archive,CharArray(0),accountProtected=true)
+        assertEquals(before,repo.snapshot().balance("euro"))
+        assertFalse(repo.snapshot().accounts.any { it.id=="temporary" })
+        val chunk=repo.dao.document("chunk:$session:0")!!
+        assertArrayEquals(pcm,com.saldovault.app.speech.DiaryAudio.read(context,chunk))
+    }
+
     @Test fun generatedRecoveryKeyRestoresAcrossDifferentDatabaseKeys()=runBlocking {
         val key=BackupRecoveryKey.generate()
         val (session,pcm)=audio()

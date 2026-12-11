@@ -31,6 +31,32 @@ class ManualAssetsTest {
     private fun fails(block:()->Unit) { val failure=runCatching(block).exceptionOrNull();assertTrue("Expected a rejected invalid operation, got $failure",failure is IllegalArgumentException||failure is ArithmeticException) }
     private fun validate(b:Book,h:ManualAssetHeader=header,rows:List<Account> = accounts(h))=ManualAssets.validate(listOf(h),b.events,rows,b.journals)
 
+    @Test fun deleteEstimateRebasesLaterSaleWithoutChangingProceeds() {
+        val start=created()
+        val estimated=append(start,request(2,ManualAssetAction.Estimate(120000))).first
+        val sold=append(estimated,request(3,ManualAssetAction.Dispose(125000,bank.id))).first
+        val revised=ManualAssets.withoutEvent(header,sold.events,2)
+        val result=Book(revised.map { it.event },revised.mapNotNull { it.journal })
+        validate(result)
+        assertEquals(125000L,Ledger.balance(bank.id,result.journals))
+        assertTrue(revised.last().state.disposed)
+        assertEquals(100000L,revised.last().state.disposal!!.carryingMinor)
+        val open=ManualAssets.withoutEvent(header,sold.events,3)
+        assertEquals(120000L,open.last().state.valueMinor)
+        assertFalse(open.last().state.disposed)
+        assertTrue(ManualAssets.withoutEvent(header,sold.events,1).isEmpty())
+    }
+
+    @Test fun deletingReversedEstimateRemovesItsPairedVoid() {
+        val estimated=append(created(),request(2,ManualAssetAction.Estimate(120000))).first
+        val reversed=append(estimated,request(3,ManualAssetAction.Void(2,"Mistaken amount"))).first
+        val final=append(reversed,request(4,ManualAssetAction.Estimate(150000))).first
+        val revised=ManualAssets.withoutEvent(header,final.events,2)
+        validate(Book(revised.map { it.event },revised.mapNotNull { it.journal }))
+        assertEquals(2,revised.size)
+        assertEquals(150000L,revised.last().state.valueMinor)
+    }
+
     @Test fun recognitionAndEstimateUseExactEquityLegsWithoutIncomeOrExpense() {
         val recognition=runCatching { created() }
         assertTrue("Positive recognition must succeed: ${recognition.exceptionOrNull()}",recognition.isSuccess)

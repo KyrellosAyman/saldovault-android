@@ -80,6 +80,8 @@ interface VaultDao {
     @Query("SELECT EXISTS(SELECT 1 FROM entries WHERE evidenceId=:evidence)") suspend fun hasPostedEvidence(evidence:String):Boolean
     @Query("SELECT COUNT(*) FROM entries WHERE idempotencyKey=:key") suspend fun countKey(key:String):Int
     @Query("SELECT idempotencyKey FROM entries WHERE idempotencyKey IN (:keys)") suspend fun existingKeys(keys:List<String>):List<String>
+    @Query("DELETE FROM entries WHERE id=:id") suspend fun deleteEntry(id:String)
+    @Query("DELETE FROM accounts WHERE id=:id") suspend fun deleteAccount(id:String)
     @Query("DELETE FROM documents WHERE id=:id") suspend fun deleteDocument(id:String)
     @Query("DELETE FROM postings") suspend fun clearPostings()
     @Query("DELETE FROM entries") suspend fun clearEntries()

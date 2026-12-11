@@ -146,7 +146,7 @@ import com.saldovault.app.integration.CardStatements
     val grouped=remember(s,organization){s.userAccounts().groupBy { AccountOrganizationStore.groupFor(s,it,organization) }}
     organization.groups.filterNot { it.archived }.forEach { group ->
         val accounts=grouped[group.id].orEmpty();if(accounts.isEmpty())return@forEach
-        val valuation=remember(s,accounts,main){Valuator.total(accounts.map { Money(s.balance(it.id),Currency.valueOf(it.currency)) },main,s.latestFx())}
+        val valuation=remember(s,accounts,main){Valuator.total(accounts.map { Money(s.wealthBalance(it.id),Currency.valueOf(it.currency)) },main,s.latestFx())}
         Surface(shape=RoundedCornerShape(14.dp),color=MaterialTheme.colorScheme.surface) {
             Column {
                 Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -166,7 +166,7 @@ import com.saldovault.app.integration.CardStatements
                             if(a.type=="LIABILITY")Caption(tr("Liability","التزام"))
                         }
                         Column(Modifier.weight(1f),horizontalAlignment=Alignment.End) {
-                            val balance=s.balance(a.id)
+                            val balance=s.wealthBalance(a.id)
                             Text(displayMoney(balance,Currency.valueOf(a.currency)),style=MaterialTheme.typography.titleSmall,color=if(balance<0)expenseColor(s)else incomeColor(s),textAlign=TextAlign.End)
                             if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+displayMoney(it.convert(Money(balance,Currency.valueOf(a.currency)),main).minor,main)) }
                             if(group.id=="credit"&&a.type=="LIABILITY") {
@@ -189,10 +189,8 @@ import com.saldovault.app.integration.CardStatements
         s.docs("manualAsset").map(ManualAssets::header).filter { it.kind==ManualAssetKind.GOLD&&AssetLedger.account(it).id in ids }.mapNotNull { header ->
             val state=histories[header.id]?.let { AssetLedger.replay(header,it) }?:return@mapNotNull null
             if(state.disposed)return@mapNotNull null
-            val label=header.unitLabel?.trim()?.lowercase().orEmpty()
-            val quantity=header.units?.let { runCatching { BigDecimal(Digits.normalize(it)) }.getOrNull() }
-            val grams=if(label in listOf("g","gram","grams","جرام","غرام","جم","غ"))quantity else if(label in listOf("oz","ounce","ounces","troy oz","أونصة","اونصة"))quantity?.multiply(BigDecimal("31.1034768")) else null
-            if(grams!=null&&grams.signum()>0)grams to Money(state.valueMinor,header.currency) else null
+            val grams=com.saldovault.core.GoldWeight.grams(header)
+            if(grams!=null&&grams.signum()>0)grams to Money(s.wealthBalance(AssetLedger.account(header).id),header.currency) else null
         }
     }
     if(gold.isEmpty())return
@@ -201,6 +199,6 @@ import com.saldovault.app.integration.CardStatements
     Column(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp)) {
         Caption(tr("Recorded weight: ","الوزن المسجل: ")+grams.setScale(3,RoundingMode.HALF_EVEN).stripTrailingZeros().toPlainString()+" g")
         if(valuation.complete)Caption(tr("Average recorded estimate / g: ","متوسط التقدير المسجل / جرام: ")+BigDecimal.valueOf(valuation.total.minor,2).divide(grams,2,RoundingMode.HALF_EVEN).toPlainString()+" "+main.name)
-        Caption(tr("Based only on holdings with gram or troy-ounce quantities; not a live gold quote.","يشمل فقط الأصول ذات الكميات بالجرام أو الأونصة؛ ليس سعر الذهب اللحظي."))
+        Caption(tr("Based on recorded weights and available spot-price estimates; excludes dealer premiums.","حسب الأوزان المسجلة وتقديرات السعر الفوري المتاحة دون مصنعية."))
     }
 }

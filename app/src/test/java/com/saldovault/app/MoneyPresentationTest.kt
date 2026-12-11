@@ -11,7 +11,7 @@ class MoneyPresentationTest {
             assertEquals("\u2066+25 ${currency.name}\u2069",money(2500,currency,signed=true))
             assertEquals("\u2066-25.5 ${currency.name}\u2069",money(-2550,currency,signed=true))
             assertEquals("\u20660 ${currency.name}\u2069",money(0,currency,signed=true))
-            assertEquals("\u2066-92233720368547758.08 ${currency.name}\u2069",money(Long.MIN_VALUE,currency,signed=true))
+            assertEquals("\u2066-92,233,720,368,547,758.08 ${currency.name}\u2069",money(Long.MIN_VALUE,currency,signed=true))
             val text="الرصيد "+money(2500,currency,signed=true)
             val bidi=Bidi(text,Bidi.DIRECTION_RIGHT_TO_LEFT)
             assertEquals(0,bidi.getLevelAt(text.indexOf('+'))%2)
@@ -20,10 +20,10 @@ class MoneyPresentationTest {
     }
     @Test fun minimumLiabilityDebtRetainsExactPositiveMagnitude() {
         val debt=java.math.BigInteger.valueOf(Long.MIN_VALUE).negate()
-        Currency.entries.forEach { currency->assertEquals("\u206692233720368547758.08 ${currency.name}\u2069",money(debt,currency)) }
+        Currency.entries.forEach { currency->assertEquals("\u206692,233,720,368,547,758.08 ${currency.name}\u2069",money(debt,currency)) }
     }
     @Test fun nativeMoneyRetainsExactSignedValuesAndHasDirectionIsolation() {
-        val examples=mapOf(0L to "0",2500L to "25",-2550L to "-25.5",Long.MIN_VALUE to "-92233720368547758.08",Long.MAX_VALUE to "92233720368547758.07")
+        val examples=mapOf(0L to "0",2500L to "25",-2550L to "-25.5",Long.MIN_VALUE to "-92,233,720,368,547,758.08",Long.MAX_VALUE to "92,233,720,368,547,758.07")
         Currency.entries.forEach { currency->examples.forEach { (minor,decimal)->assertEquals("\u2066$decimal ${currency.name}\u2069",money(minor,currency)) } }
     }
     @Test fun negativeSignAndCurrencyRemainInAnLtrRunInsideArabic() {

@@ -92,8 +92,8 @@ internal val LocalBusy=staticCompositionLocalOf { false }
 internal val LocalArabic=staticCompositionLocalOf { false }
 @Composable fun tr(en:String,ar:String)=if(LocalArabic.current)ar else en
 // Isolate the complete native amount so signs/currency stay LTR inside Arabic paragraphs.
-internal fun money(minor:Long,c:Currency,signed:Boolean=false)="\u2066${if(signed&&minor>0)"+"else""}${BigDecimal.valueOf(minor,2).stripTrailingZeros().toPlainString()} ${c.name}\u2069"
-internal fun money(minor:java.math.BigInteger,c:Currency)="\u2066${BigDecimal(minor,2).stripTrailingZeros().toPlainString()} ${c.name}\u2069"
+internal fun money(minor:Long,c:Currency,signed:Boolean=false)="\u2066${if(signed&&minor>0)"+"else""}${com.saldovault.core.MoneyDisplay.grouped(minor)} ${c.name}\u2069"
+internal fun money(minor:java.math.BigInteger,c:Currency)="\u2066${com.saldovault.core.MoneyDisplay.grouped(minor)} ${c.name}\u2069"
 internal fun displayDateTime(at:Instant,zone:ZoneId,arabic:Boolean):String =
     DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,java.time.format.FormatStyle.SHORT)
         .withLocale(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).withZone(zone).format(at)
@@ -357,7 +357,7 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { Ledger.isFun
 
 @Composable internal fun AccountsPage(s:VaultState,onAdd:()->Unit,onRates:()->Unit,onTransfer:()->Unit,onAccount:(String)->Unit = {},onManage:(()->Unit)? = null) {
     val main=Currency.valueOf(s.setting("currency","EGP"))
-    val wealth=remember(s,main){wealthBreakdown(s.userAccounts().map { Money(s.balance(it.id),Currency.valueOf(it.currency)) },main,s.latestFx())}
+    val wealth=remember(s,main){wealthBreakdown(s.userAccounts().map { Money(s.wealthBalance(it.id),Currency.valueOf(it.currency)) },main,s.latestFx())}
     val canTransfer=accountOptions(s).size>=2
     AccountBalanceSummary(s,main,wealth)
     s.latestFx()?.let { q->

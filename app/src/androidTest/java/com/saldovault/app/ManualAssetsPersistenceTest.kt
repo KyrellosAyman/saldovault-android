@@ -116,6 +116,24 @@ class ManualAssetsPersistenceTest {
     private suspend fun refuses(h:ManualAssetHeader,r:ManualAssetRequest)=refusal { repo.applyManualAsset(h,r) }
     private fun explicitNull(j:JSONObject,key:String)=assertTrue("Expected explicit JSON null for $key",j.has(key)&&j.isNull(key))
 
+    @Test fun deletingHoldingTransactionsRecalculatesBankAndSurvivesReopen():Unit=runBlocking {
+        val h=header();create(h)
+        repo.applyManualAsset(h,request(ManualAssetAction.Estimate(150000),1))
+        repo.applyManualAsset(h,request(ManualAssetAction.Dispose(180000,bank),2))
+        repo.deleteHoldingEvent(h.id,2,3)
+        assertEquals(188750L,repo.snapshot().balance(bank))
+        repo.deleteHoldingEvent(h.id,2,2)
+        assertEquals(8750L,repo.snapshot().balance(bank))
+        assertEquals(100000L,repo.snapshot().balance(managed(h)))
+        db.close();reopen()
+        assertEquals(100000L,repo.snapshot().balance(managed(h)))
+        repo.deleteHoldingEvent(h.id,1,1)
+        assertTrue(repo.snapshot().docs("manualAsset").isEmpty())
+        assertEquals(8750L,repo.snapshot().balance(bank))
+        val archive=repo.exportJson();repo.restoreJson(archive);archive.fill(0)
+        assertEquals(8750L,repo.snapshot().balance(bank))
+    }
+
     @Test fun g01ExactLifecycleAndKnownUnknownBasis():Unit=runBlocking {
         val h=header();val initial=create(h)
         assertEquals(EntryKind.ADJUSTMENT,initial.journal!!.kind)

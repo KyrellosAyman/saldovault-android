@@ -95,6 +95,27 @@ object ManualAssets {
         return finalHistory.last()
     }
 
+    /** Remove a selected mistaken transaction and rederive balanced subsequent entries.
+     * Initial recognition removes the entire holding; a reversed event removes its paired void.
+     * A void itself is not independently deletable (it could invalidate later events).
+     */
+    fun withoutEvent(header:ManualAssetHeader,events:List<ManualAssetEvent>,revision:Int):List<ManualAssetChange> {
+        val h=normalize(header)
+        changes(h,events)
+        val selected=events.single { it.revision==revision }
+        require(selected.request.action !is ManualAssetAction.Void)
+        if(selected.request.action is ManualAssetAction.Create)return emptyList()
+        val remaining=events.sortedBy { it.revision }.filterNot {
+            it.revision==revision||(it.request.action as? ManualAssetAction.Void)?.targetRevision==revision
+        }
+        val revisions=remaining.mapIndexed { idx,event->event.revision to idx+1 }.toMap()
+        val reindexed=remaining.mapIndexed { idx,event->
+            val action=event.request.action.let { if(it is ManualAssetAction.Void)it.copy(targetRevision=revisions.getValue(it.targetRevision))else it }
+            event.copy(revision=idx+1,request=event.request.copy(expectedRevision=idx,action=action),journalId=null)
+        }
+        return changes(h,reindexed,checkLinks=false).map { it.copy(event=it.event.copy(journalId=it.journal?.id)) }
+    }
+
     fun replay(header:ManualAssetHeader,events:List<ManualAssetEvent>):ManualAssetState {
         val history=changes(normalize(header),events)
         require(history.isNotEmpty()) { "Initial recognition is missing" }

@@ -6,6 +6,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import com.saldovault.app.data.objects
 import java.net.URLEncoder
 
 fun interface DriveJsonTransport {
@@ -22,11 +23,15 @@ internal class DriveFolder(private val transport:DriveJsonTransport=nativeDriveT
     }
     suspend fun find(token:String,guard:suspend ()->Unit={}):String?=withContext(Dispatchers.IO) {
         kotlinx.coroutines.currentCoroutineContext().ensureActive();guard()
-        val q="trashed = false and mimeType = '$mime' and appProperties has { key='app' and value='saldovault' } and appProperties has { key='role' and value='backup-folder' }"
-        val response=JSONObject(String(transport.request("https://www.googleapis.com/drive/v3/files?q=${URLEncoder.encode(q,"UTF-8")}&fields=files(id)&orderBy=createdTime&pageSize=1","GET",token,null)))
+        val q="trashed = false and mimeType = '$mime' and (name = '$name' or (appProperties has { key='app' and value='saldovault' } and appProperties has { key='role' and value='backup-folder' }))"
+        val response=JSONObject(String(transport.request("https://www.googleapis.com/drive/v3/files?q=${URLEncoder.encode(q,"UTF-8")}&fields=files(id,shared,ownedByMe)&orderBy=createdTime&pageSize=100","GET",token,null)))
         kotlinx.coroutines.currentCoroutineContext().ensureActive();guard()
         val files=response.getJSONArray("files")
-        if(files.length()==0)null else checkedId(files.getJSONObject(0).getString("id"))
+        if(files.length()==0)null else {
+            val folder=files.objects().firstOrNull { !it.optBoolean("shared",false)&&it.optBoolean("ownedByMe",true) }
+                ?:throw IllegalArgumentException("Choose a private SaldoVault folder in your Google Drive.")
+            checkedId(folder.getString("id"))
+        }
     }
     suspend fun ensure(token:String,guard:suspend ()->Unit={}):String=withContext(Dispatchers.IO) { lock.withLock {
         find(token,guard)?:run {

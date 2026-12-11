@@ -3,6 +3,7 @@ package com.saldovault.app
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,7 +31,9 @@ import com.saldovault.core.ManualAssetKind
 import com.saldovault.core.ManualAssetRequest
 import com.saldovault.core.ManualAssets as AssetLedger
 import com.saldovault.core.ManualReceiptConsent
+import com.saldovault.core.GoldWeight
 import com.saldovault.core.Money
+import com.saldovault.app.integration.refreshGold
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -41,10 +44,15 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
 @Composable internal fun ManualHoldings(s:VaultState,model:VaultModel) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var action by rememberSaveable { mutableStateOf<HoldingAction?>(null) }
+    var removal by remember { mutableStateOf<Pair<String,Int>?>(null) }
+    var purity by remember { mutableStateOf<String?>(null) }
     val headers=remember(s.documents) { s.docs("manualAsset").map(ManualAssets::header).sortedBy { it.name } }
     val history=remember(s.documents) { s.docs("manualAssetEvent").map(ManualAssets::event).groupBy { it.assetId } }
     Button(onClick={ selected=null;action=HoldingAction.CREATE },modifier=Modifier.testTag("holding-add")) {
         Text(tr("Add holding","إضافة أصل"))
+    }
+    if(headers.any { it.kind==ManualAssetKind.GOLD }) {
+        TextButton(enabled=!LocalBusy.current,onClick={model.execute { refreshGold(model.repo,force=true) }},modifier=Modifier.testTag("holding-refresh-gold")){Text(tr("Refresh gold prices","تحديث أسعار الذهب"))}
     }
     if(headers.isEmpty())Caption(tr("Track dated estimates for gold, property and other holdings.","سجّل تقديرات مؤرخة للذهب والعقارات والأصول الأخرى."))
     for(header in headers) {
@@ -55,7 +63,16 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             header.units?.let { Caption("$it ${header.unitLabel}") }
             val ar=LocalArabic.current
             Caption(displayDateTime(current.effectiveAt,s.homeZone(),ar))
-            if(!current.disposed)Text(money(current.valueMinor,header.currency),modifier=Modifier.testTag("holding-value-${header.id}"))
+            if(!current.disposed) {
+                Text(money(s.wealthBalance(AssetLedger.account(header).id),header.currency),modifier=Modifier.testTag("holding-value-${header.id}"))
+                if(header.kind==ManualAssetKind.GOLD) {
+                    val quote=s.goldQuote()
+                    val karat=s.goldKarat(header)
+                    Caption(if(s.goldValue(header)!=null&&quote!=null)tr("Spot estimate · $karat K · ","تقدير فوري · عيار $karat · ")+displayDateTime(quote.quotedAt,s.homeZone(),ar)+(if(quote.staleAt(Instant.now()))tr(" · stale"," · قديم")else "") else tr("Saved estimate · live price or weight unavailable","تقدير محفوظ · السعر أو الوزن غير متاح"))
+                    if(GoldWeight.karat(header)==null&&s.setting("goldKarat:${header.id}","").isBlank())Caption(tr("Existing weight assumed 24K. Choose actual purity below.","يفترض عيار ٢٤ للوزن السابق. اختر العيار الحقيقي أدناه."))
+                    if(GoldWeight.grams(header)!=null)TextButton(onClick={purity=header.id}){Text(tr("Gold purity","عيار الذهب"))}
+                }
+            }
             current.disposal?.let { sale->
                 Text(tr("Sold","تم البيع"))
                 Caption(tr("Proceeds ","المتحصلات ")+money(sale.proceedsMinor,header.currency))
@@ -64,15 +81,44 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 if(!current.disposed) {
-                    TextButton(onClick={selected=header.id;action=HoldingAction.ESTIMATE}){Text(tr("Update estimate","تحديث التقدير"))}
+                    if(header.kind!=ManualAssetKind.GOLD)TextButton(onClick={selected=header.id;action=HoldingAction.ESTIMATE}){Text(tr("Update estimate","تحديث التقدير"))}
                     TextButton(onClick={selected=header.id;action=HoldingAction.DISPOSE}){Text(tr("Record sale","تسجيل بيع"))}
                 }
                 if(current.undoRevision!=null)TextButton(onClick={selected=header.id;action=HoldingAction.UNDO}) {
                     Text(tr("Reverse last change","عكس آخر تغيير"))
                 }
             }
+            HelpDetails(tr("Transaction history","سجل المعاملات")) {
+                history[header.id].orEmpty().sortedByDescending { it.revision }.forEach { event->
+                    val entry=event.request.action
+                    val reversed=history[header.id].orEmpty().any { (it.request.action as? ManualAssetAction.Void)?.targetRevision==event.revision }
+                    Caption(displayDateTime(event.request.effectiveAt,s.homeZone(),ar))
+                    Text(when(entry) {
+                        is ManualAssetAction.Create->tr("Added holding","إضافة الأصل")+" · "+money(entry.valueMinor,header.currency)
+                        is ManualAssetAction.Estimate->tr("Estimate","تقدير")+" · "+money(entry.valueMinor,header.currency)
+                        is ManualAssetAction.Dispose->tr("Sale","بيع")+" · "+money(entry.proceedsMinor,header.currency)
+                        is ManualAssetAction.Void->tr("Reversal","عكس المعاملة")
+                    }+(if(reversed)tr(" · Reversed"," · معكوسة")else ""))
+                    if(entry !is ManualAssetAction.Void)TextButton(enabled=!LocalBusy.current,onClick={removal=header.id to event.revision},modifier=Modifier.testTag("holding-delete-${event.revision}")) {
+                        Text(if(entry is ManualAssetAction.Create)tr("Delete holding","حذف الأصل")else tr("Delete transaction","حذف المعاملة"),color=MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
         }
     }
+    removal?.let { (id,revision)->
+        val latest=history[id].orEmpty().size
+        AlertDialog(onDismissRequest={removal=null},title={Text(if(revision==1)tr("Delete this holding?","حذف هذا الأصل؟")else tr("Delete this transaction?","حذف هذه المعاملة؟"))},
+            text={Text(if(revision==1)tr("This removes the holding and all its transactions, including recorded sale proceeds. Balances will be recalculated.","سيحذف الأصل وكل معاملاته بما فيها متحصلات البيع المسجلة، ويعاد حساب الأرصدة.")else tr("The selected transaction will be removed and affected balances recalculated. Other transactions remain.","ستحذف المعاملة المحددة ويعاد حساب الأرصدة المتأثرة مع بقاء المعاملات الأخرى."))},
+            confirmButton={TextButton(onClick={removal=null;model.execute { model.repo.deleteHoldingEvent(id,revision,latest) }}){Text(tr("Delete","حذف"),color=MaterialTheme.colorScheme.error)}},
+            dismissButton={TextButton(onClick={removal=null}){Text(tr("Cancel","إلغاء"))}})
+    }
+    purity?.let { id->val h=headers.firstOrNull { it.id==id }; if(h!=null) {
+        var karat by remember(id) { mutableStateOf((s.goldKarat(h)?:24).toString()) }
+        Editor(tr("Gold purity","عيار الذهب"),{purity=null},onSave={model.execute(onSuccess={purity=null}) { model.repo.setting("goldKarat:$id",karat) }}) {
+            Choice(tr("Karat","العيار"),karat,listOf(24,22,21,18,14,9).map { it.toString() to "$it K" }){karat=it}
+        }
+    } }
     action?.let { choice->
         val header=headers.firstOrNull { it.id==selected }
         if(choice==HoldingAction.CREATE||header!=null)HoldingEditor(s,model,choice,header,history[header?.id].orEmpty()) { action=null }
@@ -106,6 +152,7 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
     var cost by rememberSaveable { mutableStateOf("") }
     var units by rememberSaveable { mutableStateOf("") }
     var label by rememberSaveable { mutableStateOf("") }
+    var karat by rememberSaveable { mutableStateOf("24") }
     var date by rememberSaveable { mutableStateOf(LocalDate.now(zone).toString()) }
     var destination by rememberSaveable { mutableStateOf("") }
     var reason by rememberSaveable { mutableStateOf("") }
@@ -135,7 +182,7 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             else { reviewed=needed;reason="" }
         }) {
             val item=header?:ManualAssetHeader(assetId,title,kind,currency,cost.takeIf(String::isNotBlank)?.let { Money.parse(it,currency).minor },
-                units.takeIf(String::isNotBlank),label.takeIf(String::isNotBlank))
+                units.takeIf(String::isNotBlank),if(kind==ManualAssetKind.GOLD)"g ${karat}K" else label.takeIf(String::isNotBlank))
             val effective=if(operation==HoldingAction.UNDO)requireNotNull(current).effectiveAt else {
                 val chosen=LocalDate.parse(Digits.normalize(date))
                 val at=CaptureDates.at(chosen,now,zone)
@@ -143,7 +190,16 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
                 val prior=current?.effectiveAt
                 if(prior!=null&&chosen==prior.atZone(zone).toLocalDate())maxOf(prior,at)else at
             }
-            val amount=if(operation==HoldingAction.UNDO)0L else Money.parse(value,item.currency).minor
+            val amount=when {
+                operation==HoldingAction.UNDO->0L
+                operation==HoldingAction.CREATE&&item.kind==ManualAssetKind.GOLD->{
+                    require(GoldWeight.grams(item)!=null) { "Enter gold weight in grams." }
+                    try { refreshGold(model.repo,force=true) }catch(e:kotlinx.coroutines.CancellationException){throw e}catch(_:Exception){}
+                    val latest=model.repo.metadata(listOf("setting","fx"))
+                    latest.goldValue(item)?:item.costBasisMinor?:0L
+                }
+                else->Money.parse(value,item.currency).minor
+            }
             val requested=when(operation) {
                 HoldingAction.CREATE->ManualAssetAction.Create(amount)
                 HoldingAction.ESTIMATE->ManualAssetAction.Estimate(amount)
@@ -168,12 +224,18 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             Choice(tr("Type","النوع"),kind.name,ManualAssetKind.entries.map { it.name to holdingKind(it) }){kind=ManualAssetKind.valueOf(it);error=null}
             Choice(tr("Currency","العملة"),currency.name,Currency.entries.map { it.name to it.name }){currency=Currency.valueOf(it);error=null}
             Field(tr("Cost basis · optional","التكلفة الأصلية · اختياري"),cost,{cost=it;error=null},numeric=true)
-            Field(tr("Quantity · optional","الكمية · اختياري"),units,{units=it;error=null},numeric=true)
-            Field(tr("Unit · optional","الوحدة · اختياري"),label,{label=it;error=null})
+            if(kind==ManualAssetKind.GOLD) {
+                Field(tr("Weight · grams","الوزن · جرام"),units,{units=it;error=null},numeric=true)
+                Choice(tr("Purity · karat","العيار"),karat,listOf(24,22,21,18,14,9).map { it.toString() to "$it K" }){karat=it}
+                Caption(tr("Estimated automatically from spot gold and exchange rates. Sale proceeds are entered separately.","يحسَب التقدير تلقائياً بالسعر الفوري وسعر الصرف. تدخل متحصلات البيع بشكل مستقل."))
+            }else {
+                Field(tr("Quantity · optional","الكمية · اختياري"),units,{units=it;error=null},numeric=true)
+                Field(tr("Unit · optional","الوحدة · اختياري"),label,{label=it;error=null})
+            }
         }
         if(operation!=HoldingAction.UNDO) {
             DateField(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;changeSaleField()})
-            Field((if(operation==HoldingAction.DISPOSE)tr("Sale proceeds","متحصلات البيع")else tr("Estimated value","القيمة التقديرية"))+" · "+currency.name,
+            if(operation!=HoldingAction.CREATE||kind!=ManualAssetKind.GOLD)Field((if(operation==HoldingAction.DISPOSE)tr("Sale proceeds","متحصلات البيع")else tr("Estimated value","القيمة التقديرية"))+" · "+currency.name,
                 value,{value=it;changeSaleField()},numeric=true)
         }
         if(operation==HoldingAction.DISPOSE) {

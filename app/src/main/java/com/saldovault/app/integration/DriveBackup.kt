@@ -25,7 +25,9 @@ import java.util.concurrent.TimeUnit
 
 object DriveAccess {
     const val scope="https://www.googleapis.com/auth/drive.file"
-    fun request()=AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(scope))).build()
+    fun request(account:android.accounts.Account?=null)=AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(scope))).apply { if(account!=null)setAccount(account) }.build()
+    fun savedAccount(context:Context):android.accounts.Account?=context.getSharedPreferences("drive-connection",Context.MODE_PRIVATE).getString("account",null)?.let { android.accounts.Account(it,"com.google") }
+    fun rememberAccount(context:Context,account:android.accounts.Account) { context.getSharedPreferences("drive-connection",Context.MODE_PRIVATE).edit().putString("account",account.name).apply() }
 }
 internal suspend fun VaultRepository.guardBackupSchedule(generation:String?) {
     kotlinx.coroutines.currentCoroutineContext().ensureActive()
@@ -65,7 +67,7 @@ internal suspend fun VaultRepository.guardBackupPrivacy(expected:BackupPrivacy) 
     if(current.driveAccount!=expected.driveAccount)throw DriveAccountChanged()
     if(current!=expected)throw BackupPrivacyChanged()
 }
-data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false,val snapshotAt:String?=null)
+data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false,val snapshotAt:String?=null,val accountProtected:Boolean=false)
 data class ReviewedDriveCopy(val backup:DriveCopy,val privacy:BackupPrivacy)
 class DriveBackup(private val repo:VaultRepository,private val transport:DriveJsonTransport=nativeDriveTransport) {
     suspend fun encrypted(password:CharArray)=withContext(Dispatchers.IO) { var plain:ByteArray?=null;try { plain=repo.exportJson();BackupCrypto.encrypt(plain,password) }finally{plain?.fill(0);password.fill('\u0000')} }
@@ -112,7 +114,7 @@ class DriveBackup(private val repo:VaultRepository,private val transport:DriveJs
             guard()
             result+=response.getJSONArray("files").objects().map {
                 val props=it.optJSONObject("appProperties")
-                DriveCopy(it.getString("id"),it.getString("name"),it.getString("createdTime"),it.optString("mimeType")=="application/octet-stream"&&it.getString("name").endsWith(".svbackup")&&props?.let { p->p.optString("verified")=="true"&&p.optString("format") in setOf("1","2") }==true,props?.let { p->if(p.has("snapshotAt"))p.optString("snapshotAt")else null })
+                DriveCopy(it.getString("id"),it.getString("name"),it.getString("createdTime"),it.optString("mimeType")=="application/octet-stream"&&it.getString("name").endsWith(".svbackup")&&props?.let { p->p.optString("verified")=="true"&&p.optString("format") in setOf("1","2","3") }==true,props?.let { p->if(p.has("snapshotAt"))p.optString("snapshotAt")else null },props?.optString("format")=="3")
             }
             require(result.size<=10000) { "Too many Drive copies to list safely" };page=response.optional("nextPageToken")
         }while(page!=null)
@@ -181,7 +183,7 @@ object BackupSchedule {
     }
     suspend fun enable(context:Context,repo:VaultRepository,time:String,unit:String,every:Int,weekday:Int,day:Int,wifi:Boolean,password:CharArray,privacy:BackupPrivacy?=null) {
         try {
-            require(password.size>=12)
+            require(password.isEmpty()||password.size>=12)
             changes.withLock {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 val generation=UUID.randomUUID().toString()
@@ -193,10 +195,10 @@ object BackupSchedule {
                         val zone=if(settings.setting("backupEnabled","false")=="true")ZoneId.of(settings.setting("backupZone","Africa/Cairo"))else settings.homeZone()
                         val next=try { BackupCadence.initial(Instant.now(),zone,LocalTime.parse(time),unit,every,DayOfWeek.of(weekday),day) }
                         catch(e:DateTimeException){throw IllegalArgumentException("Invalid backup schedule",e)}
-                        repo.setting("backupGeneration",generation);repo.setting("backupZone",zone.id);repo.setting("backupUnit",unit);repo.setting("backupEvery",every.toString());repo.setting("backupDay",day.toString());repo.setting("backupWeekday",weekday.toString());repo.setting("backupTime",time);repo.setting("backupWifi",wifi.toString());repo.setting("backupEnabled","true")
+                        repo.setting("backupAccountOnly",password.isEmpty().toString());repo.setting("backupGeneration",generation);repo.setting("backupZone",zone.id);repo.setting("backupUnit",unit);repo.setting("backupEvery",every.toString());repo.setting("backupDay",day.toString());repo.setting("backupWeekday",weekday.toString());repo.setting("backupTime",time);repo.setting("backupWifi",wifi.toString());repo.setting("backupEnabled","true")
                         next
                     }
-                    DeviceSecrets(context.applicationContext).rememberRecoverySecret(password)
+                    if(password.isNotEmpty())DeviceSecrets(context.applicationContext).rememberRecoverySecret(password)
                     enqueue(context,next,wifi,replace=true,generation=generation,tag="drive-start:$generation")
                 }catch(e:Exception) {
                     withContext(NonCancellable) {
@@ -225,7 +227,7 @@ object BackupSchedule {
 }
 open class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {
     protected open suspend fun accessToken():String? {
-        val auth=Identity.getAuthorizationClient(applicationContext).authorize(DriveAccess.request()).await()
+        val auth=Identity.getAuthorizationClient(applicationContext).authorize(DriveAccess.request(DriveAccess.savedAccount(applicationContext))).await()
         return auth.accessToken.takeUnless { auth.hasResolution() }
     }
     override suspend fun doWork():Result=withContext(Dispatchers.IO) {
@@ -239,7 +241,8 @@ open class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker
         suspend fun guard() { repo.guardBackupSchedule(generation);repo.guardBackupPrivacy(privacy) }
         try { try {
             privacy.requireDriveConnection()
-            val backupSecret=try { requireNotNull(DeviceSecrets(applicationContext).recoverySecret()) }
+            val accountOnly=s.setting("backupAccountOnly","false")=="true"
+            val backupSecret=try { if(accountOnly)CharArray(0)else requireNotNull(DeviceSecrets(applicationContext).recoverySecret()) }
             catch(e:kotlinx.coroutines.CancellationException){throw e}
             catch(_:Exception){throw BackupSecretUnavailable()}
             password=backupSecret
@@ -252,8 +255,8 @@ open class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker
                 VaultJobs.notice(applicationContext,"backup-auth","Backup needs attention","Open SaldoVault to reconnect Google Drive")
                 scheduleNext();return@withContext Result.success()
             }
-            val id=DriveFiles(applicationContext,repo).upload(token,backupSecret,generation=generation,privacy=privacy)
-            try { DriveBackup(repo).retain(token,id,generation=generation,privacy=privacy);repo.db.withTransaction { guard();repo.setting("backupRetentionError","") } }
+            val id=if(accountOnly)DriveFiles(applicationContext,repo).uploadAccount(token,generation=generation,privacy=privacy)else DriveFiles(applicationContext,repo).upload(token,backupSecret,generation=generation,privacy=privacy)
+            try { if(!accountOnly)DriveBackup(repo).retain(token,id,generation=generation,privacy=privacy);repo.db.withTransaction { guard();repo.setting("backupRetentionError","") } }
             catch(e:kotlinx.coroutines.CancellationException){throw e}
             catch(e:BackupPrivacyChanged){throw e}
             catch(e:Exception){repo.db.withTransaction { guard();repo.setting("backupRetentionError",e.message?:"Older copies were preserved") } }

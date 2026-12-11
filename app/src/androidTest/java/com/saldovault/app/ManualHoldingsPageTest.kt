@@ -39,7 +39,9 @@ class ManualHoldingsPageTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             openHoldings("Holdings")
             ui.onNodeWithTag("holding-add").performScrollTo().performClick()
-            fill("Holding name", "Synthetic gold")
+            fill("Holding name", "Synthetic property")
+            ui.onNodeWithContentDescription("Type").performScrollTo().performClick()
+            ui.onNode(hasText("Property") and hasClickAction()).performScrollTo().performClick()
             ui.onNodeWithContentDescription("Currency").performScrollTo().performClick()
             ui.onNode(hasText("USD") and hasClickAction()).performScrollTo().performClick()
             fill("Cost basis · optional", "800")
@@ -48,7 +50,7 @@ class ManualHoldingsPageTest {
             fill("Date · YYYY-MM-DD", firstDate.toString())
             fill("Estimated value · USD", "1000")
             ui.onNodeWithText("Save").performClick()
-            show("Synthetic gold")
+            show("Synthetic property")
             show("2.5 oz")
             show(money(100_000, Currency.USD))
 

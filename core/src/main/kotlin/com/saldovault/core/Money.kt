@@ -4,6 +4,18 @@ import java.math.BigDecimal
 import java.math.BigInteger
 import java.time.Instant
 
+/** English-digit grouping for display only. Ledger amounts remain exact integer cents. */
+object MoneyDisplay {
+    fun grouped(minor: BigInteger): String {
+        val plain = BigDecimal(minor, 2).stripTrailingZeros().toPlainString()
+        val negative = plain.startsWith("-")
+        val parts = plain.removePrefix("-").split('.')
+        val integer = parts[0].reversed().chunked(3).joinToString(",").reversed()
+        return (if (negative) "-" else "") + integer + (parts.getOrNull(1)?.let { ".$it" } ?: "")
+    }
+    fun grouped(minor: Long) = grouped(BigInteger.valueOf(minor))
+}
+
 enum class Currency { EGP, EUR, USD }
 
 data class Money(val minor: Long, val currency: Currency) {

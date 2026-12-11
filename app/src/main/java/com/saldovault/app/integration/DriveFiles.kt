@@ -129,6 +129,45 @@ class DriveFiles(private val context:Context,private val repo:VaultRepository,pr
             }finally { remote.delete() }
         } } }finally { password.fill('\u0000') }
     }
+    suspend fun uploadAccount(token:String,generation:String?=null,privacy:BackupPrivacy?=null):String=withContext(Dispatchers.IO) { uploads.withLock {
+        val expected=privacy?:repo.backupPrivacy()
+        suspend fun guard() { repo.guardBackupSchedule(generation);repo.guardBackupPrivacy(expected) }
+        verifyAccount(token,expected);guard()
+        val folder=folder(token,expected)
+        val snapshotAt=Instant.now().toString()
+        val archive=PortableBackup(context,repo).create(CharArray(0),expected.audio,accountProtected=true)
+        try {
+            guard()
+            val metadata=JSONObject().put("parents",org.json.JSONArray().put(folder)).put("name","SaldoVault-$snapshotAt.svbackup").put("mimeType","application/octet-stream").put("appProperties",JSONObject().put("app","saldovault").put("format","3").put("verified","false").put("snapshotAt",snapshotAt))
+            val body=metadata.toString().toByteArray(Charsets.UTF_8)
+            val start=transport.request("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id","POST",token,mapOf("Content-Type" to "application/json; charset=UTF-8","X-Upload-Content-Type" to "application/octet-stream","X-Upload-Content-Length" to archive.length().toString()),body.size.toLong(),{it.write(body)})
+            val session=requireNotNull(start.header("Location"));DriveUploadCheckpoint.checkSession(session)
+            var at=0L;var id:String?=null
+            java.io.RandomAccessFile(archive,"r").use { input->
+                while(at<archive.length()&&id==null) {
+                    guard();val count=minOf(1024*1024L,archive.length()-at).toInt();val chunk=ByteArray(count)
+                    input.seek(at);input.readFully(chunk)
+                    val reply=try { transport.request(session,"PUT",token,mapOf("Content-Type" to "application/octet-stream","Content-Range" to "bytes $at-${at+count-1}/${archive.length()}"),count.toLong(),{it.write(chunk)}) }finally { chunk.fill(0) }
+                    if(reply.status in 200..201) {
+                        require(at+count==archive.length())
+                        id=JSONObject(String(reply.bytes,Charsets.UTF_8)).getString("id")
+                    }else {
+                        require(reply.status==308)
+                        val next=requireNotNull(Regex("bytes=0-([0-9]+)").matchEntire(reply.header("Range").orEmpty())).groupValues[1].toLong()+1
+                        require(next in (at+1)..(at+count));at=next
+                    }
+                }
+            }
+            val remoteId=requireNotNull(id);guard()
+            val remote=download(token,remoteId)
+            try { require(DriveUploadCheckpoint.hash(remote)==DriveUploadCheckpoint.hash(archive)) { "Uploaded backup verification failed" } }finally { remote.delete() }
+            guard()
+            val mark=JSONObject().put("appProperties",JSONObject().put("app","saldovault").put("format","3").put("verified","true").put("snapshotAt",snapshotAt)).toString().toByteArray(Charsets.UTF_8)
+            transport.request("https://www.googleapis.com/drive/v3/files/$remoteId","PATCH",token,mapOf("Content-Type" to "application/json"),mark.size.toLong(),{it.write(mark)})
+            repo.db.withTransaction { guard();repo.setting("backupLastSuccess",snapshotAt);repo.setting("backupLastError","") }
+            remoteId
+        } finally { archive.delete() }
+    } }
     suspend fun restore(token:String,reviewed:ReviewedDriveCopy,password:CharArray,expectedFingerprint:String?=null) {
         try {
             val privacy=reviewed.privacy;privacy.requireDriveConnection();repo.guardBackupPrivacy(privacy)
@@ -136,7 +175,7 @@ class DriveFiles(private val context:Context,private val repo:VaultRepository,pr
             if(expectedFingerprint!=null)require(repo.fingerprint()==expected) { "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." }
             verifyAccount(token,privacy)
             val file=download(token,reviewed.backup.id)
-            try { repo.guardBackupPrivacy(privacy);PortableBackup(context,repo).restore(file,password,expected,privacy) }finally { file.delete() }
+            try { repo.guardBackupPrivacy(privacy);PortableBackup(context,repo).restore(file,password,expected,privacy,accountProtected=reviewed.backup.accountProtected) }finally { file.delete() }
         }finally { password.fill('\u0000') }
     }
     private suspend fun download(token:String,id:String):File {

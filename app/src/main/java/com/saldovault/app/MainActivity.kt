@@ -67,6 +67,16 @@ class MainActivity:FragmentActivity() {
         else runCatching { requireNotNull(Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(result.data).accessToken) }
             .onSuccess { action.invoke(it) }.onFailure { authFailure(it as? Exception) }
     }
+    private val chooseDriveAccount=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result->
+        val action=onToken
+        val name=result.data?.getStringExtra(android.accounts.AccountManager.KEY_ACCOUNT_NAME)
+        if(result.resultCode!=RESULT_OK||name.isNullOrBlank()||action==null)authFailure(cancelled=true)
+        else {
+            val account=android.accounts.Account(name,"com.google")
+            onToken={ token->DriveAccess.rememberAccount(this,account);action(token) }
+            authorizeDrive(account,requireNotNull(onToken))
+        }
+    }
     private val credential=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { if(it.resultCode==RESULT_OK){locked=false;lockError=null}else lockError=trDeviceMessage(arabicAppearance,"Unlock cancelled. Try again.","أُلغي فتح القفل. حاول مجدداً.") }
     private val permissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         permissionRevision++
@@ -89,6 +99,16 @@ class MainActivity:FragmentActivity() {
     private var inputHandler:((ByteArray)->Unit)?=null
     private var inputLimit=128*1024*1024+52
     private val picker by lazy { ViewModelProvider(this)[BackupPickerState::class.java] }
+    private var folderAction:((android.net.Uri)->Unit)?=null
+    private val chooseBackupTree=registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri->
+        val action=folderAction;folderAction=null
+        if(uri!=null)action?.invoke(uri)
+    }
+    fun chooseBackupFolder(action:(android.net.Uri)->Unit) {
+        if(folderAction!=null)return
+        folderAction=action
+        try { chooseBackupTree.launch(null) }catch(_:Exception){folderAction=null;error=trDeviceMessage(arabicAppearance,"Android folder picker is unavailable.","محدد مجلدات أندرويد غير متاح.")}
+    }
     private val createArchive=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val operation=picker.export.also { picker.export=null }
         operation?.returned?.invoke()
@@ -100,6 +120,9 @@ class MainActivity:FragmentActivity() {
                     requireNotNull(contentResolver.openOutputStream(uri,"w")).use { out ->
                         operation.file.inputStream().use { input -> input.copyTo(out) }
                     }
+                    val digest=java.security.MessageDigest.getInstance("SHA-256")
+                    requireNotNull(contentResolver.openInputStream(uri)).use { input->val buf=ByteArray(65536);var total=0L;while(true){val n=input.read(buf);if(n<0)break;total+=n;require(total<=operation.file.length());digest.update(buf,0,n)};require(total==operation.file.length()) }
+                    require(digest.digest().joinToString(""){"%02x".format(it)}==DriveUploadCheckpoint.hash(operation.file))
                 }
                 operation.saved()
             } catch(e:CancellationException) {
@@ -193,7 +216,7 @@ class MainActivity:FragmentActivity() {
         } }
     }
     override fun onSaveInstanceState(outState:Bundle){outState.putInt("accessStep",accessStep);outState.putString("interruptedAction",error?.takeIf { it==EXPORT_INTERRUPTED||it==IMPORT_INTERRUPTED||it==FILE_IMPORT_INTERRUPTED });super.onSaveInstanceState(outState)}
-    override fun onResume(){super.onResume();permissionRevision++;runCatching { com.saldovault.app.update.GithubUpdates.schedule(this) }}
+    override fun onResume(){super.onResume();permissionRevision++;runCatching { VaultJobs.refreshNow(this) };runCatching { com.saldovault.app.update.GithubUpdates.schedule(this) }}
     override fun onStart() {
         super.onStart()
         openWallet()
@@ -276,11 +299,17 @@ class MainActivity:FragmentActivity() {
             requestMicrophone()
         }
     }
-    fun drive(action:(String)->Unit) {
+    fun drive(selectAccount:Boolean=false,action:(String)->Unit) {
         if(onToken!=null)return
         onToken=action
+        if(selectAccount) {
+            try { chooseDriveAccount.launch(android.accounts.AccountManager.newChooseAccountIntent(null,null,arrayOf("com.google"),null,null,null,null)) }
+            catch(e:Exception){authFailure(e)}
+        }else authorizeDrive(DriveAccess.savedAccount(this),action)
+    }
+    private fun authorizeDrive(account:android.accounts.Account?,action:(String)->Unit) {
         try {
-            Identity.getAuthorizationClient(this).authorize(DriveAccess.request()).addOnSuccessListener { result ->
+            Identity.getAuthorizationClient(this).authorize(DriveAccess.request(account)).addOnSuccessListener { result ->
                 if(onToken!==action)return@addOnSuccessListener
                 if(isDestroyed){onToken=null;return@addOnSuccessListener}
                 try {
@@ -302,7 +331,7 @@ class MainActivity:FragmentActivity() {
     fun exportArchive(file:java.io.File,zone:java.time.ZoneId,onSaved:()->Unit={},onReturn:()->Unit={})=lifecycleScope.launch {
         if(picker.export!=null) { file.delete(); return@launch }
         picker.export=BackupPickerState.Export(file,onReturn,onSaved)
-        try { createArchive.launch("SaldoVault-${java.time.LocalDate.now(zone)}.svbackup") }
+        try { createArchive.launch("SaldoVault-${java.time.Instant.now().toString().replace(':','-')}.svbackup") }
         catch(_:Exception) {
             picker.export=null;file.delete();onReturn()
             error=trDeviceMessage(arabicAppearance,"Android's file picker is unavailable. Reopen the app and try again.","محدد ملفات أندرويد غير متاح. أعد فتح التطبيق وحاول مجدداً.")

@@ -21,10 +21,11 @@ object VaultJobs {
     fun install(context:Context) {
         val work=WorkManager.getInstance(context)
         work.enqueueUniquePeriodicWork("fx-refresh",ExistingPeriodicWorkPolicy.KEEP,PeriodicWorkRequestBuilder<FxWorker>(12,TimeUnit.HOURS).setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build())
+        work.enqueueUniquePeriodicWork("gold-refresh",ExistingPeriodicWorkPolicy.KEEP,PeriodicWorkRequestBuilder<GoldWorker>(1,TimeUnit.HOURS).setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build())
         work.enqueueUniquePeriodicWork("financial-due-check",ExistingPeriodicWorkPolicy.KEEP,PeriodicWorkRequestBuilder<DueWorker>(1,TimeUnit.HOURS).build())
         work.enqueueUniqueWork("fx-startup",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build())
     }
-    fun refreshNow(context:Context) { WorkManager.getInstance(context).enqueueUniqueWork("fx-foreground",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build()) }
+    fun refreshNow(context:Context) { WorkManager.getInstance(context).enqueueUniqueWork("gold-foreground",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<GoldWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()); WorkManager.getInstance(context).enqueueUniqueWork("fx-foreground",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build()) }
     fun recheckDue(context:Context) { WorkManager.getInstance(context).enqueueUniqueWork("financial-due-refresh",ExistingWorkPolicy.REPLACE,OneTimeWorkRequestBuilder<DueWorker>().build()) }
     suspend fun notice(context:Context,key:String,title:String,message:String,silentMigration:Boolean=false):Boolean {
         if(Build.VERSION.SDK_INT>=33&&context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return false
@@ -60,4 +61,11 @@ class DueWorker(context:Context,params:WorkerParameters):CoroutineWorker(context
         } catch(e:CancellationException) { throw e }
         catch(e:Exception) { if(runAttemptCount<5)Result.retry()else Result.failure() }
     }
+}
+
+
+class GoldWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {
+    override suspend fun doWork():Result=try {
+        refreshGold((applicationContext as VaultApp).repository);Result.success()
+    }catch(e:Exception){if(e is CancellationException)throw e;if(runAttemptCount<3)Result.retry()else Result.failure()}
 }

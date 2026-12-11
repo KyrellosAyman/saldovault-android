@@ -59,7 +59,27 @@ data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:Li
         if(exact.bitLength()>63)throw ArithmeticException("Balance exceeds supported integer range")
         return exact.toLong()
     }
-    fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf("ASSET","LIABILITY") }.map { Money(balance(it.id),Currency.valueOf(it.currency)) },target,latestFx())
+    fun goldQuote(): GoldQuote? = documentsById["setting:goldQuote"]?.let { row ->
+        runCatching { val j=JSONObject(row.payload); GoldQuote(j.getString("usd").toBigDecimal(),Instant.parse(j.getString("quotedAt")),Instant.parse(j.getString("fetchedAt"))) }.getOrNull()
+    }
+    fun goldKarat(header:ManualAssetHeader):Int?=setting("goldKarat:${header.id}","").toIntOrNull()?.takeIf { it in 1..24 } ?: GoldWeight.karat(header) ?: 24.takeIf { GoldWeight.grams(header)!=null }
+    fun goldValue(header:ManualAssetHeader):Long? {
+        val quote=goldQuote()?:return null
+        val grams=GoldWeight.grams(header)?:return null
+        val karat=goldKarat(header)?:return null
+        val rate=if(header.currency==Currency.USD)java.math.BigDecimal.ONE else latestFx()?.perUsd?.get(header.currency)?:return null
+        return runCatching { quote.valueMinor(grams,karat,rate) }.getOrNull()
+    }
+    private val liveGold by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val grouped=docs("manualAssetEvent").map(ManualAssets::event).groupBy { it.assetId }
+        docs("manualAsset").map(ManualAssets::header).filter { it.kind==ManualAssetKind.GOLD }.mapNotNull { header ->
+            val events=grouped[header.id]?:return@mapNotNull null
+            if(AssetLedger.replay(header,events).disposed)return@mapNotNull null
+            goldValue(header)?.let { AssetLedger.account(header).id to it }
+        }.toMap()
+    }
+    fun wealthBalance(id:String):Long=liveGold[id]?:balance(id)
+    fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf("ASSET","LIABILITY") }.map { Money(wealthBalance(it.id),Currency.valueOf(it.currency)) },target,latestFx())
     fun categoryRows():List<Category> = docs("category").map { val j=JSONObject(it.payload);Category(it.id,j.getString("en"),j.getString("ar"),j.getString("icon"),j.getString("accent"),(0 until j.getJSONArray("aliases").length()).map { n->j.getJSONArray("aliases").getString(n) },j.optional("parent"),j.optString("notes"),if(j.has("archivedAt")&&!j.isNull("archivedAt"))j.getLong("archivedAt")else null,j.optInt("revision",1)) }
 }
 class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Unit)?=null) {
@@ -292,6 +312,49 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         change.journal?.let { postInside(it,managed=true) }
         ManualAssets.validate(snapshot())
         change
+    }
+    suspend fun deleteHoldingEvent(assetId:String,revision:Int,expectedRevision:Int)=ledgerTransaction {
+        val before=snapshot()
+        ManualAssets.validate(before)
+        val header=ManualAssets.header(before.docs("manualAsset").single { it.id=="manualAsset:$assetId" })
+        val old=before.docs("manualAssetEvent").map(ManualAssets::event).filter { it.assetId==assetId }
+        require(old.size==expectedRevision) { "The holding changed; review it again" }
+        val revised=AssetLedger.withoutEvent(header,old,revision)
+        val oldJournalIds=old.mapNotNull { it.journalId }.toSet()
+        val newJournals=revised.mapNotNull { it.journal }
+        val newIds=newJournals.map { it.id }.toSet()
+        val removed=oldJournalIds-newIds
+        val assetAccount=AssetLedger.account(header).id
+        val otherEntries=before.entries.filterNot { it.id in oldJournalIds }
+        // Do not orphan external journal references or reviewed receipts.
+        require(otherEntries.none { it.reversesId in oldJournalIds })
+        val otherDocs=before.documents.filterNot { it.kind in setOf("manualAsset","manualAssetEvent") && (it.id=="manualAsset:$assetId" || old.any { event->it.id=="manualAssetEvent:${event.request.eventId}" }) }
+        require(otherDocs.none { it.kind !in setOf("entrymeta","manualAssetEvent","accountOrganization") && (removed.any { id->it.payload.contains(id) } || revised.isEmpty() && it.payload.contains(assetAccount)) }) { "This holding is referenced by another record." }
+        val headers=before.docs("manualAsset").map(ManualAssets::header).filterNot { revised.isEmpty()&&it.id==assetId }
+        val otherEvents=before.docs("manualAssetEvent").map(ManualAssets::event).filter { it.assetId!=assetId }
+        val equity=AssetLedger.equity(header.currency).id
+        val removeEquity=revised.isEmpty()&&headers.none { it.currency==header.currency }
+        val accounts=before.accounts.filterNot { revised.isEmpty()&&(it.id==assetAccount||removeEquity&&it.id==equity) }
+        val entries=otherEntries+newJournals
+        AssetLedger.validate(headers,otherEvents+revised.map { it.event },accounts.map { it.domain() },entries)
+        if(revised.isEmpty())AccountOrganizationStore.update(this) { it.copy(assignments=it.assignments-assetAccount) }
+        oldJournalIds.forEach { id->dao.deleteEntry(id);if(id in removed)dao.deleteDocument("entrymeta:$id") }
+        old.forEach { dao.deleteDocument("manualAssetEvent:${it.request.eventId}") }
+        if(revised.isEmpty()) {
+            dao.deleteDocument("manualAsset:$assetId")
+            dao.deleteDocument("setting:goldKarat:$assetId")
+            dao.deleteAccount(assetAccount)
+            if(removeEquity)dao.deleteAccount(equity)
+        }
+        revised.forEach { change->dao.document(ManualAssets.eventRow(change.event));change.journal?.let { j->dao.entry(j.toEntryRow());dao.postings(j.toPostingRows()) } }
+        val after=snapshot()
+        ManualAssets.validate(after)
+        AccountOrganizationStore.validate(after)
+        ReimbursementLinks.validate(after)
+        com.saldovault.app.integration.CardStatements.validate(after)
+        entries.flatMap { it.postings.map { p->p.accountId } }.distinct().forEach { require(exactBalance(it).bitLength()<=63) }
+        // Invalidate the append-only journal reader and any stale backup review.
+        dao.document(DocumentRow("device:restoreEpoch","device",UUID.randomUUID().toString()))
     }
     suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=ledgerTransaction {
         val s=metadata(listOf("fx","category"));val account=s.accounts.first { it.id==accountId }.domain()

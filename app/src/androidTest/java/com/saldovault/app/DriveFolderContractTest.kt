@@ -23,6 +23,15 @@ class DriveFolderContractTest {
         })
         assertEquals("folder_test",service.ensure("synthetic-token"));assertEquals(1,count)
     }
+    @Test fun existingPrivateNamedFolderReusedAndSharedFolderRejected()=runBlocking {
+        val existing=DriveFolder(DriveJsonTransport { url,method,_,_->
+            assertEquals("GET",method);assertTrue(URLDecoder.decode(url,"UTF-8").contains("name = 'SaldoVault'"))
+            """{"files":[{"id":"shared","ownedByMe":true,"shared":true},{"id":"private","ownedByMe":true,"shared":false}]}""".toByteArray()
+        })
+        assertEquals("private",existing.ensure("token"))
+        val shared=DriveFolder(DriveJsonTransport { _,_,_,_->"""{"files":[{"id":"shared","ownedByMe":false,"shared":true}]}""".toByteArray() })
+        assertTrue(runCatching { shared.ensure("token") }.isFailure)
+    }
     @Test fun missingFolderCreatesMarkedRootFolderWithExpectedName()=runBlocking {
         var count=0
         val service=DriveFolder(DriveJsonTransport { _,method,_,body->

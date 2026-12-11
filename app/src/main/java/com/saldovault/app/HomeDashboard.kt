@@ -72,6 +72,10 @@ internal fun HomeDashboard(
                     if (rates.staleAt(Instant.now())) Text(tr("Exchange rates are out of date", "أسعار الصرف قديمة"),
                         style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
                 }
+                if(state.docs("manualAsset").any { org.json.JSONObject(it.payload).optString("kind")=="GOLD" }) {
+                    val quote=state.goldQuote()
+                    Text(if(quote==null)tr("Gold: saved estimate; live price unavailable","الذهب: تقدير محفوظ؛ السعر غير متاح") else tr("Gold spot quote: ","سعر الذهب الفوري: ")+displayDateTime(quote.quotedAt,state.homeZone(),LocalArabic.current)+(if(quote.staleAt(Instant.now()))tr(" · stale"," · قديم")else ""),style=MaterialTheme.typography.bodySmall,color=colors.onPrimaryContainer)
+                }
                 if (accounts.isNotEmpty()) {
                     HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = .15f))
                     // A vertical list keeps long names, native currencies and large text readable.
@@ -79,7 +83,7 @@ internal fun HomeDashboard(
                         Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { onAccount(account.id) }
                             .padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(account.name, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
-                            Text(displayMoney(state.balance(account.id), Currency.valueOf(account.currency)),
+                            Text(displayMoney(state.wealthBalance(account.id), Currency.valueOf(account.currency)),
                                 style = MaterialTheme.typography.titleLarge, color = colors.onPrimaryContainer)
                             if (account.type == "LIABILITY") Text(tr("Liability", "التزام"),
                                 style = MaterialTheme.typography.bodySmall, color = colors.onPrimaryContainer)

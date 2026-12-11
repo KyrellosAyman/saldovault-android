@@ -32,6 +32,9 @@ internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secr
 
 /** Only exact app-owned messages may reach the UI; unknown exceptions can contain financial input. */
 private val operationFailureTranslations=listOf(
+    "Enter gold weight in grams." to "أدخل وزن الذهب بالجرام.",
+    "This holding is referenced by another record." to "هذا الأصل مرتبط بقيد آخر.",
+    "Choose a private SaldoVault folder in your Google Drive." to "اختر مجلد SaldoVault خاصاً في Google Drive.",
     "Enter a valid number." to "أدخل رقماً صالحاً.",
     "Cannot divide by zero." to "لا يمكن القسمة على صفر.",
     "The result must be greater than zero." to "يجب أن تكون النتيجة أكبر من صفر.",

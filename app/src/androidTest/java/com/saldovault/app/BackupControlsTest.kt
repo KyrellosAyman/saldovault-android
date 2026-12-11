@@ -46,6 +46,7 @@ class BackupControlsTest {
         ui.onNodeWithContentDescription("Settings").performClick()
         ui.onNodeWithTag("settings-drive-backup").performScrollTo().performClick()
         ui.onNodeWithTag("backup-google-sign-in").assertIsDisplayed()
+        ui.onNodeWithText("Legacy encrypted and local backups").performScrollTo().performClick()
         ui.onNodeWithTag("backup-local-export").performScrollTo().performTouchInput { click() }
         ui.onNodeWithTag("generated-recovery-key").assertIsDisplayed()
         ui.onNodeWithText("Cancel").performClick()
@@ -57,6 +58,7 @@ class BackupControlsTest {
     @Test fun generatedKeyRequiresFullConfirmationInEnglishAndArabic() {
         val before=runBlocking { repo.snapshot().entries }
         openBackup()
+        ui.onNodeWithText("Legacy encrypted and local backups").performScrollTo().performClick()
         for(arabic in listOf(false,true)) {
             val language=if(arabic)"ar" else "en"
             runBlocking { repo.setting("language",language) }

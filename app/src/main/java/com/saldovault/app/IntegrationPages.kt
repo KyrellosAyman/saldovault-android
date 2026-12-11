@@ -168,11 +168,13 @@ import kotlinx.coroutines.withContext
             tr("Sign in to link backup to your Google account.","سجّل الدخول لربط النسخ الاحتياطي بحساب جوجل."))
         Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!activity.authorizingDrive,onClick={
             copies=emptyList();selected=null;model.reviewBackup(null)
-            activity.drive { token -> model.execute(failureMessage=::driveConnectFailureMessage) {
+            activity.drive(selectAccount=true) { token -> model.execute(failureMessage=::driveConnectFailureMessage) {
                 val files=DriveFiles(activity.applicationContext,model.repo)
                 val privacy=files.connect(token,prepareFolder=true)
                 model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") }
                 model.reviewBackup(files.pending(token))
+                val found=DriveBackup(model.repo).list(token,folderOnly=true,privacy=privacy)
+                withContext(Dispatchers.Main){copies=found.map { ReviewedDriveCopy(it,privacy) }}
                 model.report("Google Drive connected.","تم ربط Google Drive.")
             } }
         },modifier=Modifier.fillMaxWidth().testTag("backup-google-sign-in")) {
@@ -192,6 +194,15 @@ import kotlinx.coroutines.withContext
         }
         if(backupRun!=BackupRun.IDLE)OutlinedButton(colors=readableOutlinedButtonColors(),enabled=backupRun==BackupRun.RUNNING,onClick=model::cancelBackup,modifier=Modifier.fillMaxWidth()){Text(tr("Cancel backup","إلغاء النسخ"))}
     }
+    Caption(tr("New Drive backups use your Google account for access. They do not require a recovery key and are not independently encrypted by SaldoVault. Keep your Drive folder private.","تستخدم نسخ Drive الجديدة حساب جوجل للوصول. لا تتطلب مفتاح استعادة ولا تُشفّر بشكل مستقل بواسطة التطبيق. احتفظ بمجلد Drive خاصاً."))
+    Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!activity.authorizingDrive&&s.setting("driveConnected","false")=="true",onClick={connectedDrive { token,privacy->model.startBackup {
+        DriveFiles(activity.applicationContext,model.repo).uploadAccount(token,privacy=privacy)
+        val found=DriveBackup(model.repo).list(token,folderOnly=true,privacy=privacy)
+        withContext(Dispatchers.Main){copies=found.map { ReviewedDriveCopy(it,privacy) }}
+        model.report("Backup verified and saved to Drive.","تم التحقق من النسخة وحفظها في Drive.")
+    } }},modifier=Modifier.fillMaxWidth().testTag("backup-account-now")){Text(tr("Back up now","نسخ الآن"))}
+    BackupFolderFallback(s,model,activity)
+    HelpDetails(tr("Legacy encrypted and local backups","النسخ القديمة المشفرة والمحلية")) {
     SectionLabel(tr("Protect your backups","حماية النسخ"))
     Box(Modifier.bringIntoViewRequester(secretTarget)) {
         Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
@@ -249,6 +260,7 @@ import kotlinx.coroutines.withContext
             }
         }){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelLocalRestore){Text(tr("Cancel","إلغاء"))}})
     }
+    }
     SectionLabel(tr("Drive backup copies","النسخ الاحتياطية على Drive"))
     pending?.let { copy->SurfaceCard {
         Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
@@ -260,19 +272,18 @@ import kotlinx.coroutines.withContext
     LocalBackupAction(tr("Start a new backup","بدء نسخة جديدة"),"backup-restart",!LocalBusy.current,returnRestartFocus,{returnRestartFocus=false}) {if(valid(newBackup=true)){focusManager.clearFocus();restart=copy}}
     } }
     if(restart!=null)VaultDialog(onDismissRequest=cancelRestart,title={DialogHeading(tr("Start a new backup?","بدء نسخة جديدة؟"))},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(colors=readableButtonColors(),onClick={val copy=requireNotNull(restart);restart=null;if(valid(newBackup=true))connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelRestart){Text(tr("Cancel","إلغاء"))}})
-    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid(newBackup=true))connectedDrive { token,privacy->upload(token,privacy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={connectedDrive { token,privacy->model.execute {
         val files=DriveFiles(activity.applicationContext,model.repo);files.folder(token,privacy)
         model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") }
-        model.reviewBackup(files.pending(token));val found=DriveBackup(model.repo).list(token,privacy=privacy)
+        model.reviewBackup(files.pending(token));val found=DriveBackup(model.repo).list(token,folderOnly=true,privacy=privacy)
         model.repo.guardBackupPrivacy(privacy);withContext(Dispatchers.Main){copies=found.map { ReviewedDriveCopy(it,privacy) }}
     } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
-    copies.forEach { copy->MenuRow(copy.backup.name){if(!model.busy.value&&valid())model.execute {
+    copies.filter { it.backup.verified }.forEach { copy->MenuRow(copy.backup.name+if(copy.backup.accountProtected)""else" · "+tr("Legacy encrypted","مشفر قديم")){if(!model.busy.value&&(copy.backup.accountProtected||valid()))model.execute {
         model.repo.guardBackupPrivacy(copy.privacy);val fingerprint=model.repo.fingerprint()
         withContext(Dispatchers.Main){selected=copy to fingerprint}
     }} }
-    if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
-        DriveFiles(activity,model.repo).restore(token,copy,password.toCharArray(),expectedFingerprint=fingerprint)
+    if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(copy.backup.accountProtected||valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
+        DriveFiles(activity,model.repo).restore(token,copy,if(copy.backup.accountProtected)CharArray(0)else password.toCharArray(),expectedFingerprint=fingerprint)
         withContext(Dispatchers.Main){copies=emptyList();model.reviewBackup(null)}
     } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})
     HelpDetails(tr("Automatic backup & options","النسخ التلقائي والخيارات")) {
@@ -324,9 +335,9 @@ import kotlinx.coroutines.withContext
         LaunchedEffect(scheduleError) { if(scheduleError)scheduleFeedback.bringIntoView() }
         Column(Modifier.bringIntoViewRequester(scheduleFeedback),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(scheduleError)Text(tr("Check the backup time, interval and day.","تحقق من وقت النسخ والتكرار واليوم."),color=MaterialTheme.colorScheme.error,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite })
-        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid(newBackup=true)) {
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={run {
             val normalizedTime=Digits.normalize(time);val normalizedEvery=Digits.normalize(every);val normalizedDay=Digits.normalize(day)
-            val selectedUnit=frequency;val selectedWeekday=weekday;val selectedWifi=wifi;val selectedSecret=password
+            val selectedUnit=frequency;val selectedWeekday=weekday;val selectedWifi=wifi;val selectedSecret=""
             val validSchedule=try { BackupCadence.initial(Instant.now(),scheduleZone,LocalTime.parse(normalizedTime),selectedUnit,normalizedEvery.toInt(),DayOfWeek.of(selectedWeekday.toInt()),normalizedDay.toInt());true }
                 catch(_:IllegalArgumentException){false}catch(_:DateTimeException){false}
             scheduleError=!validSchedule

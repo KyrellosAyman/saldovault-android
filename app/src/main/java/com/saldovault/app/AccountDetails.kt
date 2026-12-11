@@ -27,7 +27,7 @@ import java.util.UUID
 @Composable internal fun AccountDetails(s:VaultState,model:VaultModel,id:String,close:()->Unit) {
     val a=s.accounts.firstOrNull { it.id==id }?:return
     val currency=Currency.valueOf(a.currency);val card=s.documents.firstOrNull { it.id=="card:$id" }?.let { JSONObject(it.payload) }
-    val balance=s.balance(id);val debt=java.math.BigInteger.valueOf(balance).negate().max(java.math.BigInteger.ZERO)
+    val balance=s.wealthBalance(id);val debt=java.math.BigInteger.valueOf(balance).negate().max(java.math.BigInteger.ZERO)
     var rename by rememberSaveable(id) { mutableStateOf(false) }
     var name by rememberSaveable(id) { mutableStateOf(a.name) }
     var nameError by rememberSaveable(id) { mutableStateOf<String?>(null) };val renameScope=rememberCoroutineScope()
