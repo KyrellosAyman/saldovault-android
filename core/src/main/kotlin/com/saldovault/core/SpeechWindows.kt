@@ -1,6 +1,6 @@
 package com.saldovault.core
 
-data class AudioSlice(val samples:ShortArray,val overlapSamples:Int,val startSample:Long,val newSamples:Int)
+data class AudioSlice(val samples:ShortArray,val overlapSamples:Int,val startSample:Long,val newSamples:Int,val startsAfterPause:Boolean=false)
 
 /** Pause-aware cuts retain every input sample; VAD never deletes quiet speech or original audio. */
 class SpeechWindows {
@@ -11,6 +11,7 @@ class SpeechWindows {
     private var speechSeen=false
     private var quietFrames=0
     private var finished=false
+    private var startsAfterPause=false
     fun accept(frame:ShortArray,speech:Boolean):AudioSlice? {
         check(!finished);require(frame.size==512)
         frame.copyInto(buffer,used);used+=frame.size;total+=frame.size
@@ -26,11 +27,13 @@ class SpeechWindows {
     private fun emit():AudioSlice {
         val samples=ShortArray(overlap.size+used)
         overlap.copyInto(samples);buffer.copyInto(samples,overlap.size,0,used)
-        val result=AudioSlice(samples,overlap.size,total-used-overlap.size,used)
+        val result=AudioSlice(samples,overlap.size,total-used-overlap.size,used,startsAfterPause)
         // Overlap protects words cut in half by the hard limit. After a real
         // pause it can replay a complete amount into the following sentence.
         overlap.fill(0)
-        overlap=if(quietFrames>=15)ShortArray(0) else buffer.copyOfRange(maxOf(0,used-16000),used)
+        startsAfterPause=quietFrames>=15
+        // Playback and portable backups retain exactly one second of overlap.
+        overlap=buffer.copyOfRange(maxOf(0,used-16000),used)
         buffer.fill(0);used=0;speechSeen=false;quietFrames=0
         return result
     }

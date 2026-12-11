@@ -83,19 +83,22 @@ run_real_voice_regression() (
   adb shell run-as "$pkg" mkdir -p files/voice-regression || return 1
   for input in qa/voice-regression/*; do
     name=$(basename "$input")
-    [[ "$name" =~ ^(english|arabic|mixed)\.pcm$|^manifest\.json$ ]] || return 1
+    [[ "$name" =~ ^(english|arabic[12]?|mixed[12]?)\.pcm$|^manifest\.json$ ]] || return 1
     adb shell -T "run-as $pkg sh -c 'cat > files/voice-regression/$name'" < "$input" || return 1
   done
   # The test must call the real offline decoder, not an online provider.
   trap 'adb shell svc wifi enable || true; adb shell svc data enable || true' EXIT
   adb shell svc wifi disable || return 1
   adb shell svc data disable || return 1
-  run_suite VoiceSavedAudioRegressionTest real-speech-regression.log 3 800 || return 1
+  run_suite VoiceSavedAudioRegressionTest real-speech-regression.log 7 1400 || return 1
 )
 failed=0
 # Run the regression before long feature suites; capture actual speech failures.
 run_real_voice_regression || failed=1
 run_suite DiaryDraftIntegrationTest diary-cleanup-test.log 6 240 || failed=1
+adb shell pm clear com.saldovault.app
+run_suite VoiceReviewScreenTest voice-review-ui.log 1 240 || failed=1
+adb shell pm clear com.saldovault.app
 run_suite 'speech.SpeechDecodeIsolationTest' speech-worker-test.log 4 180 || failed=1
 run_suite DatabaseKeyRecoveryTest key-recovery-test.log 8 || failed=1
 run_suite ManualAssetsPersistenceTest holdings-test.log 18 || failed=1

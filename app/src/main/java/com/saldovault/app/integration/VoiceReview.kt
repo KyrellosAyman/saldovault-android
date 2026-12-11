@@ -34,7 +34,9 @@ internal suspend fun VaultRepository.finishCandidate(candidateId: String, draft:
     if (!note.has("draftEvidence") && note.optString("transcript") != JSONObject(source.payload).optString("text")) return
     if (dao.documentsOfKinds(listOf("candidate")).any { JSONObject(it.payload).optString("evidence") == evidence }) return
     note.put("reviewComplete", true).put("draftEvidence", evidence)
-    clearReviewedVoice(row, note)
+    if (note.optString("status")=="processing") {
+        dao.document(row.copy(payload=note.toString()))
+    } else clearReviewedVoice(row, note)
 }
 
 private suspend fun VaultRepository.clearReviewedVoice(row: DocumentRow, note: JSONObject) {
@@ -47,6 +49,14 @@ private suspend fun VaultRepository.clearReviewedVoice(row: DocumentRow, note: J
         payload.remove("transcript")
         payload.remove("automaticPreview")
         dao.document(chunk.copy(payload = payload.toString()))
+    }
+    // An all-dismissed session has no financial evidence to retain.
+    val evidence=note.optional("draftEvidence")
+    if(evidence!=null && note.optBoolean("reviewComplete") && !dao.hasPostedEvidence(evidence) &&
+        dao.documentsOfKinds(listOf("captureLink")).none { JSONObject(it.payload).optString("evidence")==evidence }) {
+        val original=dao.document(evidence)
+        if(original?.kind=="source" && voiceSession(JSONObject(original.payload).optString("sourceId"))==row.id)
+            dao.deleteDocument(evidence)
     }
     note.remove("originalTranscript")
     note.put("transcript", "").put("transcriptCleared", true)

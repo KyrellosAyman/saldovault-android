@@ -274,7 +274,7 @@ object FinancialParser {
             (amountUnit(prefix)!=amountUnit(suffixUnit)||currency(prefix)!=currency(suffixUnit))
         AmountToken(if(malformed)"0" else amountValue(value,unit),currency(explicit),m.range.first,end,conflict||malformed,unit)
     }.toList()
-    val spoken=NumberWords.find(part).filter { !excluded(it.start,it.value.toPlainString())&&(!diaryHints||digits.none { d->it.start<d.end&&it.end>d.start }) }.mapNotNull { number->
+    val spoken=NumberWords.find(part,diaryHints).filter { !excluded(it.start,it.value.toPlainString())&&(!diaryHints||digits.none { d->it.start<d.end&&it.end>d.start }) }.mapNotNull { number->
         val after=part.substring(number.end);val before=part.substring(0,number.start)
         val suffixMatch=Regex("(?i)^\\s*($spokenCurrency)(?![\\p{L}\\p{M}])").find(after)
         val prefixMatch=Regex("(?i)(?<![\\p{L}\\p{N}])(EGP|EUR|USD|€|\\$)\\s*$").find(before)

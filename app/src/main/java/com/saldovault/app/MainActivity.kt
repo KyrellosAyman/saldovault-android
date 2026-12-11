@@ -258,12 +258,13 @@ class MainActivity:FragmentActivity() {
         else if(android.os.Build.VERSION.SDK_INT>=33)requestFeaturePermissions(listOf(Manifest.permission.POST_NOTIFICATIONS))
     }
     fun requestMicrophone()=requestFeaturePermissions(listOf(Manifest.permission.RECORD_AUDIO))
-    internal fun startVoiceNote(onFailure: (String) -> Unit) {
+    internal fun startVoiceNote(language:String="auto",onFailure: (String) -> Unit) {
         if (accessSetupBusy) return
         val start = {
             try {
                 startForegroundService(Intent(this, com.saldovault.app.speech.DiaryService::class.java)
-                    .setAction("start").putExtra("arabic", arabicAppearance))
+                    .setAction("start").putExtra("arabic", arabicAppearance)
+                    .putExtra(com.saldovault.app.speech.VoiceLanguage.extra,language))
             } catch (_: Exception) {
                 onFailure("Microphone capture interrupted")
             }

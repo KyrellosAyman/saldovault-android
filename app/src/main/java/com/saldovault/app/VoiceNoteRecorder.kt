@@ -10,6 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.saldovault.app.speech.VoiceLanguage
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +37,7 @@ internal fun voiceNoteTime(samples: Int): String {
 
 @Composable
 internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: MainActivity) {
+    var language by rememberSaveable { mutableStateOf(VoiceLanguage.AUTOMATIC.id) }
     val live by DiaryService.liveNote.collectAsState()
     val arabic = LocalArabic.current
     val notes = remember(state.documents) { state.docs("voice").map { JSONObject(it.payload) } }
@@ -139,8 +142,11 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(tr("Pause processing", "إيقاف التفريغ مؤقتاً")) }
         } else {
             Text(tr("New voice note", "مقطع صوتي جديد"), style = MaterialTheme.typography.titleMedium)
-            Caption(tr("Speak naturally in Arabic, English or both.", "تحدث بالعربية أو الإنجليزية أو كليهما."))
-            Button(onClick = { activity.startVoiceNote { error -> model.report(voiceFailureMessage(error, arabic)) } },
+            Choice(tr("Spoken language","لغة التسجيل"),language,listOf(
+                "auto" to tr("Arabic + English","عربي وإنجليزي"),
+                "ar" to tr("Arabic","العربية"),"en" to tr("English","الإنجليزية")
+            )) { language=it }
+            Button(onClick = { activity.startVoiceNote(language) { error -> model.report(voiceFailureMessage(error, arabic)) } },
                 enabled = "recording" !in status && !LocalBusy.current, colors = readableButtonColors(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("voice-note-start")) { Text(tr("Start recording", "بدء التسجيل")) }
             Caption(tr("2 minutes max · Saved securely · Offline", "دقيقتان كحد أقصى · حفظ آمن · دون إنترنت"))

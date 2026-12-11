@@ -33,6 +33,11 @@ class VoiceSavedAudioRegressionTest {
     @Test fun arabicVoiceProgressAndFinalTranscript() = exercise("arabic", VoiceLanguage.ARABIC, true, false)
     @Test fun mixedVoiceProgressAndFinalTranscript() = exercise("mixed", VoiceLanguage.AUTOMATIC, true, true)
 
+    @Test fun additionalArabicOne() = exercise("arabic1", VoiceLanguage.AUTOMATIC, false, false)
+    @Test fun additionalArabicTwo() = exercise("arabic2", VoiceLanguage.AUTOMATIC, false, false)
+    @Test fun additionalMixedOne() = exercise("mixed1", VoiceLanguage.AUTOMATIC, false, false)
+    @Test fun additionalMixedTwo() = exercise("mixed2", VoiceLanguage.AUTOMATIC, false, false)
+
     private fun exercise(name: String, language: VoiceLanguage, arabic: Boolean, latin: Boolean): Unit = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
@@ -64,26 +69,32 @@ class VoiceSavedAudioRegressionTest {
             repo.dao.document(DocumentRow(id, "voice", JSONObject().put("status", "interrupted")
                 .put("startedAt", System.currentTimeMillis()).put("transcript", "").put("reviewAudio", true)
                 .put("durationSamples", pcm.size / 2).put("processedSamples", 0).toString()))
-            // Real recording window contract. Preserve one-second overlap but count
-            // only unique audio; never fabricate percentage based on elapsed time.
-            var offset = 0
-            var sequence = 0
-            while (offset < pcm.size / 2) {
-                val fresh = minOf(128_000, pcm.size / 2 - offset)
-                val overlap = minOf(offset, 16_000)
-                val start = offset - overlap
-                val raw = pcm.copyOfRange(start * 2, (offset + fresh) * 2)
+            val windows=com.saldovault.core.SpeechWindows()
+            val samples=java.nio.ByteBuffer.wrap(pcm).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+            val frame=ShortArray(512)
+            var sequence=0
+            suspend fun store(slice:com.saldovault.core.AudioSlice) {
+                val bytes=java.nio.ByteBuffer.allocate(slice.samples.size*2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                slice.samples.forEach(bytes::putShort)
+                val raw=bytes.array()
                 check(VoiceDecodePolicy.validPcmByteCount(raw.size))
-                val file = File(dir, "$sequence.pcm.aes")
-                try { file.writeBytes(DeviceSecrets(context).seal(raw)) } finally { raw.fill(0) }
+                val file=File(dir,"$sequence.pcm.aes")
+                try { file.writeBytes(DeviceSecrets(context).seal(raw)) } finally { raw.fill(0);slice.samples.fill(0) }
                 val chunkId = "chunk:$id:$sequence"
                 chunks += chunkId
                 repo.dao.document(DocumentRow(chunkId, "voicechunk", JSONObject().put("session", id)
                     .put("sequence", sequence).put("path", file.absolutePath).put("status", "queued")
-                    .put("startSample", start).put("newSamples", fresh).put("overlapSamples", overlap).toString()))
-                offset += fresh
+                    .put("startSample",slice.startSample).put("newSamples",slice.newSamples)
+                    .put("overlapSamples",slice.overlapSamples).put("startsAfterPause",slice.startsAfterPause).toString()))
                 sequence++
             }
+            while(samples.remaining()>=512) {
+                samples.get(frame)
+                windows.accept(frame,com.saldovault.core.VoiceNoteLimit.rms(frame,512)>=0.006f)?.let { store(it) }
+            }
+            val tail=ShortArray(samples.remaining())
+            samples.get(tail)
+            windows.finish(tail)?.let { store(it) }
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity { it.startForegroundService(Intent(it, DiaryService::class.java).setAction("resume")
                     .putExtra("session", id).putExtra(VoiceLanguage.extra, language.id)) }
@@ -109,8 +120,10 @@ class VoiceSavedAudioRegressionTest {
                 assertEquals(pcm.size / 2, complete.getInt("processedSamples"))
                 assertEquals(pcm.size / 2, complete.getInt("durationSamples"))
                 val transcript = complete.getString("transcript")
-                // Diagnostic only. Three smoke clips cannot certify a language.
-                fun words(value:String)=Regex("""[\p{L}\p{N}]+""").findAll(value.lowercase(java.util.Locale.ROOT)).map { it.value }.toList()
+                // Diagnostic only. Seven smoke clips cannot certify a language.
+                fun words(value:String)=java.text.Normalizer.normalize(value,java.text.Normalizer.Form.NFKC)
+                    .lowercase(java.util.Locale.ROOT).replace(Regex("""[\p{M}ـ]"""),"")
+                    .split(Regex("""[\p{P}\p{S}\s]+""")).filter { it.isNotEmpty() }
                 val expected=words(fixture.getString("reference"))
                 val heard=words(transcript)
                 var distance=IntArray(heard.size+1){it}

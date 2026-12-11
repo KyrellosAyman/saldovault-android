@@ -35,23 +35,26 @@ def stage(name, source, expected, reference):
 proof = Path("docs/evidence/dev13")
 mixed_doc = json.loads((proof / "codeswitch-eg-provenance.json").read_text())
 arabic_doc = json.loads((proof / "fleurs-ar-eg-provenance.json").read_text())
-mixed = mixed_doc["files"][0]
-arabic = arabic_doc["files"][0]
 with tempfile.TemporaryDirectory() as work:
     work = Path(work)
-    mixed_path = work / "mixed.mp3"
-    fetch(f"https://huggingface.co/datasets/Perle-ai/ASR_Code_Switch/resolve/{mixed_doc['revision']}/data/egyptian_arabic_english/audio/{mixed['sourceFile']}", mixed_path)
-    stage("mixed", mixed_path, mixed["sourceSha256"], mixed["reference"])
+    for index, clip in enumerate(mixed_doc["files"]):
+        mixed_path = work / clip["sourceFile"]
+        fetch(f"https://huggingface.co/datasets/Perle-ai/ASR_Code_Switch/resolve/{mixed_doc['revision']}/data/egyptian_arabic_english/audio/{clip['sourceFile']}", mixed_path)
+        stage("mixed" + (str(index) if index else ""), mixed_path, clip["sourceSha256"], clip["reference"])
     archive = work / "arabic.tar.gz"
     fetch(f"https://huggingface.co/datasets/google/fleurs/resolve/{arabic_doc['revision']}/data/ar_eg/audio/test.tar.gz", archive)
+    wanted = {clip["file"]: (index, clip) for index, clip in enumerate(arabic_doc["files"])}
     with tarfile.open(archive, "r|gz") as data:
         for item in data:
-            if item.isfile() and Path(item.name).name == arabic["file"]:
-                source = work / "arabic.wav"
+            name = Path(item.name).name
+            if item.isfile() and name in wanted:
+                index, clip = wanted.pop(name)
+                source = work / name
                 source.write_bytes(data.extractfile(item).read())
-                stage("arabic", source, arabic["sourceSha256"], arabic["reference"])
-                break
-    if "arabic" not in manifest:
+                stage("arabic" + (str(index) if index else ""), source, clip["sourceSha256"], clip["reference"])
+                if not wanted:
+                    break
+    if wanted:
         raise ValueError("Pinned Arabic clip missing")
 stage("english", Path("third_party/whisper.cpp/bindings/go/samples/jfk.wav"),
       "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e",

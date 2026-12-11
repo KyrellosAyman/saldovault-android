@@ -8,7 +8,7 @@ class SpeechWindowsTest {
     @Test fun continuousSpeechKeepsHardBoundAndExactOneSecondOverlap() {
         val buffer=SpeechWindows();val slices=mutableListOf<AudioSlice>()
         repeat(300){buffer.accept(frame,true)?.let(slices::add)};buffer.finish()?.let(slices::add)
-        assertEquals(2,slices.size);assertEquals(128000,slices[0].samples.size);assertEquals(16000,slices[1].overlapSamples)
+        assertFalse(slices[1].startsAfterPause);assertEquals(2,slices.size);assertEquals(128000,slices[0].samples.size);assertEquals(16000,slices[1].overlapSamples)
         assertEquals(300*512,slices.sumOf { it.newSamples });assertEquals(112000L,slices[1].startSample)
         assertTrue(slices.all { it.samples.size<=144000 })
     }
@@ -19,7 +19,10 @@ class SpeechWindowsTest {
         repeat(14){assertNull(buffer.accept(frame,false))}
         assertEquals(195*512,buffer.accept(frame,false)!!.newSamples)
         buffer.accept(frame,true)
-        assertEquals(0,buffer.finish()!!.overlapSamples)
+        val next=buffer.finish()!!
+        assertEquals(16000,next.overlapSamples)
+        assertTrue(next.startsAfterPause)
+        assertEquals(512,next.samples.size-next.overlapSamples)
     }
     @Test fun quietAudioIsRetainedAndNeverSkipped() {
         val buffer=SpeechWindows();var result:AudioSlice?=null

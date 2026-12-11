@@ -144,7 +144,7 @@ import java.time.*
         }
     } }
     if(rows.size>visible)OutlinedButton(onClick={visible+=10}){Text(tr("Show 10 more diaries","عرض ١٠ يوميات أخرى"))}
-    if(archived.isNotEmpty()) HelpDetails(tr("Reviewed recordings","التسجيلات التي تمت مراجعتها")) {
+    if(archived.any { !JSONObject(it.payload).has("audioRemovedAt") }) HelpDetails(tr("Reviewed recordings","التسجيلات التي تمت مراجعتها")) {
         archived.forEach { row -> key(row.id) {
             val exists by remember(row.id) { model.repo.dao.observeAudioExists("chunk:${row.id}:%") }.collectAsState(initial=false)
             if(exists) {
@@ -173,7 +173,7 @@ import java.time.*
     HelpDetails(tr("Audio storage","تخزين الصوت")) {
     Field(tr("Keep original audio · days · 0 means forever","الاحتفاظ بالصوت الأصلي · أيام · صفر دائماً"),retention,{retention=it},numeric=true)
     OutlinedButton(onClick={model.execute { val days=retention.toInt();require(days in 0..3650);model.repo.setting("audioRetentionDays",days.toString());DiaryAudio.prune(activity,model.repo,days) }}){Text(tr("Save audio retention","حفظ مدة الاحتفاظ بالصوت"))}
-    Caption(tr("Retention removes only finished original audio. Transcripts and financial records remain. Interrupted audio stays available for recovery.","تزيل مدة الاحتفاظ الصوت المكتمل فقط. تبقى النصوص والمعاملات المالية. يبقى الصوت المتوقف متاحاً للاستكمال."))
+    Caption(tr("Reviewed transcripts clear automatically. This setting controls original recordings. Interrupted audio stays available.","يُحذف النص بعد مراجعة كل المعاملات. تتحكم هذه المدة في التسجيلات الأصلية فقط. تظل التسجيلات المتوقفة متاحة."))
     }
     OfflineVoiceModel(activity, enabled = ready && !recording && !LocalBusy.current)
     discard?.let { id -> VaultDialog(onDismissRequest={discard=null},title={DialogHeading(tr("Discard this recording?","حذف هذا المقطع؟"))},

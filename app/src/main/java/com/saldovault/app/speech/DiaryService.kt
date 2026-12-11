@@ -293,6 +293,7 @@ class DiaryService:Service() {
                 val metadata = JSONObject().put("session", id).put("sequence", sequence)
                     .put("path", file.baseFile.absolutePath).put("status", "queued")
                     .put("startSample", slice.startSample).put("newSamples", slice.newSamples).put("overlapSamples", slice.overlapSamples)
+                    .put("startsAfterPause",slice.startsAfterPause)
                 try { repo.dao.document(DocumentRow("chunk:$id:$sequence", "voicechunk", metadata.toString())) }
                 catch (e: Exception) { file.delete(); throw e }
                 sequence++
@@ -457,7 +458,10 @@ class DiaryService:Service() {
                 val j=JSONObject(queued.payload)
                 val file=File(j.getString("path")).canonicalFile
                 require(file.path.startsWith(File(noBackupFilesDir,"voice/$id").canonicalPath+File.separator)){"Invalid saved audio path"}
-                val bytes=secrets.unseal(AtomicFile(file).readFully())
+                val raw=secrets.unseal(AtomicFile(file).readFully())
+                val skip=j.optBoolean("startsAfterPause") && j.optInt("overlapSamples")==16000 &&
+                    j.optInt("newSamples")>0 && raw.size==32000+j.optInt("newSamples")*2
+                val bytes=if(skip)raw.copyOfRange(32000,raw.size).also { raw.fill(0) } else raw
                 val result=try {
                     phase(id, "decoding")
                     var decoded = requireNotNull(decoder).decode(bytes,language,compact,preview=duringCapture&&!captureFinished)
@@ -479,7 +483,7 @@ class DiaryService:Service() {
                     VoiceText.clean(String(result,Charsets.UTF_8))
                 }finally{result.fill(0)}
                 j.remove("automaticPreview")
-                transcript=VoiceText.clean(if(j.optInt("overlapSamples",16000)>0)
+                transcript=VoiceText.clean(if(!skip && j.optInt("overlapSamples",16000)>0)
                     TranscriptJoiner.append(transcript,text) else "$transcript $text")
                 val nextProcessed=(processed+j.optInt("newSamples")).coerceIn(0,VoiceNoteLimit.maxSamples)
                 currentCoroutineContext().ensureActive()

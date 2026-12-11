@@ -22,16 +22,17 @@ object NumberWords {
     }
     private val scales=mapOf("hundred" to 100L,"مية" to 100L,"ميه" to 100L,"مائة" to 100L,"مئة" to 100L,"thousand" to 1000L,"thousands" to 1000L,"الف" to 1000L,"الاف" to 1000L,"الفين" to 2000L,"million" to 1000000L,"مليون" to 1000000L,"مليونين" to 2000000L,"ملايين" to 1000000L,"billion" to 1000000000L,"مليار" to 1000000000L)
     private val fractions=mapOf("half" to BigDecimal("0.5"),"نص" to BigDecimal("0.5"),"نصف" to BigDecimal("0.5"),"quarter" to BigDecimal("0.25"),"ربع" to BigDecimal("0.25"))
-    private fun key(raw:String):String {
+    private fun key(raw:String,diary:Boolean):String {
         val n=CategoryResolver.normalize(raw)
         if(n.startsWith("و")&&(n.drop(1) in small||n.drop(1) in scales||n.drop(1) in fractions))return n.drop(1)
         // Egyptian price prefix, as in بعشرين and بمائتين. Only strip
         // it from an attested number, never from arbitrary Arabic words.
-        if(n.startsWith("ب") && (n.drop(1) in small || n.drop(1) in scales)) return n.drop(1)
+        if(diary && n.startsWith("ب") && (n.drop(1) in small || n.drop(1) in scales)) return n.drop(1)
         return n
     }
     private fun numeric(k:String)=k in small||k in scales||k in fractions
-    fun find(text:String):List<WordNumber> {
+    fun find(text:String,diary:Boolean=false):List<WordNumber> {
+        fun key(raw:String)=key(raw,diary)
         val words=Regex("\\p{L}[\\p{L}\\p{M}\\u0640]*").findAll(text).toList();val out=mutableListOf<WordNumber>();var i=0
         while(i<words.size) {
             if(!numeric(key(words[i].value))){i++;continue}

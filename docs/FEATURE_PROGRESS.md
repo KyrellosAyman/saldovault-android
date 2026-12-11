@@ -1,5 +1,7 @@
 # Feature tracking
 
+11 December 2026, Cairo. Dev.39 candidate builds on Dev.38. Voice review shows one payment excerpt at a time. Completed diary and chunk transcripts clear after the final decision. Original audio follows the independent retention setting. Ledger evidence and the edit audit remain encrypted. Longer pause-aware windows, mixed-script checks, language selection, Egyptian price parsing and a shared interface refresh are implemented. Local Kotlin core suite passed 345 tests. Android tests and release verification are separate. The new 95% per-group recognition target is unverified. No signed Dev.39 release.
+
 8 December 2026, Cairo. Owner reproduced the Dev.37 transcription stall at 0%. Dev.38 candidate changes isolated decoder timeout/recovery, durable transcript commit and accurate phase/progress states. Real-speech Android regression tests are implemented for English, Arabic and code-switching, but not executed. GitHub-hosted Android testing was rejected before execution by the Actions budget; the active Codespace has no accessible KVM or connected Android device. No reviewed or signed Dev.38 APK is released. Existing V2, offline speech and encrypted wallet remain unchanged. See docs/DEV38_VOICE_STALL.md.
 
 7 December 2026. Dev.37 candidate implements one durable ordered live/final voice decoder, automatic completion on stop/timeout, unique-sample progress and foreground background processing. Prior Dev.36 evidence remains scoped. Build, runtime, speed, signing and physical-device gates are pending; see docs/DEV37_CONTINUOUS_VOICE.md.
