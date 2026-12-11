@@ -18,13 +18,16 @@ object NumberWords {
         add(0,"zero","صفر");add(1,"one","واحد","واحدة","احد","إحدى");add(2,"two","اثنين","اثنان","اتنين","اثنا","اثنتا","اثنتي","اثنتان","اثنتين");add(3,"three","ثلاثة","تلاتة","تلاته","ثلاث","تلات");add(4,"four","اربعة","اربعه","اربع");add(5,"five","خمسة","خمسه","خمس");add(6,"six","ستة","سته","ست");add(7,"seven","سبعة","سبعه","سبع");add(8,"eight","ثمانية","تمانية","تمانيه","تمنية","ثمان","تمان");add(9,"nine","تسعة","تسعه","تسع");add(10,"ten","عشرة","عشره","عشر")
         add(11,"eleven","حداشر","احدعشر");add(12,"twelve","اتناشر");add(13,"thirteen","تلاتاشر");add(14,"fourteen","اربعتاشر");add(15,"fifteen","خمستاشر");add(16,"sixteen","ستاشر");add(17,"seventeen","سبعتاشر");add(18,"eighteen","تمنتاشر");add(19,"nineteen","تسعتاشر")
         add(20,"twenty","عشرين","عشرون");add(30,"thirty","تلاتين","ثلاثين","ثلاثون");add(40,"forty","اربعين","اربعون");add(50,"fifty","خمسين","خمسون");add(60,"sixty","ستين","ستون");add(70,"seventy","سبعين","سبعون");add(80,"eighty","تمانين","ثمانين","ثمانون");add(90,"ninety","تسعين","تسعون")
-        add(200,"ميتين","متين","مائتين","مئتين","مئتان","مائتان","مئتا","مائتا");add(300,"تلتمية","تلتميه","ثلاثمائة","ثلاثمئة");add(400,"ربعمية","اربعمية","اربعمائة","أربعمئة");add(500,"خمسمية","خمسمائة","خمسمئة");add(600,"ستمية","ستمائة","ستمئة");add(700,"سبعمية","سبعمائة","سبعمئة");add(800,"تمنمية","ثمانمائة","ثمانمئة");add(900,"تسعمية","تسعمائة","تسعمئة")
+        add(200,"ميتين","متين","مائتين","مئتين","مئتان","مائتان","مئتا","مائتا");add(300,"تلتمية","تلتميه","تلاتمية","تلاتميه","ثلاثمائة","ثلاثمئة");add(400,"ربعمية","اربعمية","اربعمائة","أربعمئة");add(500,"خمسمية","خمسميه","خمسمائة","خمسمئة");add(600,"ستمية","ستمائة","ستمئة");add(700,"سبعمية","سبعمائة","سبعمئة");add(800,"تمنمية","ثمانمائة","ثمانمئة");add(900,"تسعمية","تسعمائة","تسعمئة")
     }
     private val scales=mapOf("hundred" to 100L,"مية" to 100L,"ميه" to 100L,"مائة" to 100L,"مئة" to 100L,"thousand" to 1000L,"thousands" to 1000L,"الف" to 1000L,"الاف" to 1000L,"الفين" to 2000L,"million" to 1000000L,"مليون" to 1000000L,"مليونين" to 2000000L,"ملايين" to 1000000L,"billion" to 1000000000L,"مليار" to 1000000000L)
     private val fractions=mapOf("half" to BigDecimal("0.5"),"نص" to BigDecimal("0.5"),"نصف" to BigDecimal("0.5"),"quarter" to BigDecimal("0.25"),"ربع" to BigDecimal("0.25"))
     private fun key(raw:String):String {
         val n=CategoryResolver.normalize(raw)
         if(n.startsWith("و")&&(n.drop(1) in small||n.drop(1) in scales||n.drop(1) in fractions))return n.drop(1)
+        // Egyptian price prefix, as in بعشرين and بمائتين. Only strip
+        // it from an attested number, never from arbitrary Arabic words.
+        if(n.startsWith("ب") && (n.drop(1) in small || n.drop(1) in scales)) return n.drop(1)
         return n
     }
     private fun numeric(k:String)=k in small||k in scales||k in fractions

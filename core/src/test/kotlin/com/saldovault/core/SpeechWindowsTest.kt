@@ -12,9 +12,14 @@ class SpeechWindowsTest {
         assertEquals(300*512,slices.sumOf { it.newSamples });assertEquals(112000L,slices[1].startSample)
         assertTrue(slices.all { it.samples.size<=144000 })
     }
-    @Test fun pauseCutsAfterFourSecondsAnd480MsOfSilence() {
-        val buffer=SpeechWindows();repeat(120){assertNull(buffer.accept(frame,true))};repeat(14){assertNull(buffer.accept(frame,false))}
-        assertEquals(135*512,buffer.accept(frame,false)!!.newSamples)
+    @Test fun pauseCutKeepsLongerContextAndDoesNotReplayLastAmount() {
+        val buffer=SpeechWindows();repeat(120){assertNull(buffer.accept(frame,true))}
+        repeat(15){assertNull(buffer.accept(frame,false))}
+        repeat(45){assertNull(buffer.accept(frame,true))}
+        repeat(14){assertNull(buffer.accept(frame,false))}
+        assertEquals(195*512,buffer.accept(frame,false)!!.newSamples)
+        buffer.accept(frame,true)
+        assertEquals(0,buffer.finish()!!.overlapSamples)
     }
     @Test fun quietAudioIsRetainedAndNeverSkipped() {
         val buffer=SpeechWindows();var result:AudioSlice?=null

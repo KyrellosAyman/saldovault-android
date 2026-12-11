@@ -15,7 +15,7 @@ class SpeechWindows {
         check(!finished);require(frame.size==512)
         frame.copyInto(buffer,used);used+=frame.size;total+=frame.size
         if(speech){speechSeen=true;quietFrames=0}else quietFrames++
-        return if(used==buffer.size||used>=64000&&speechSeen&&quietFrames>=15)emit()else null
+        return if(used==buffer.size||used>=96000&&speechSeen&&quietFrames>=15)emit()else null
     }
     fun finish(tail:ShortArray=ShortArray(0)):AudioSlice? {
         if(finished)return null
@@ -27,7 +27,10 @@ class SpeechWindows {
         val samples=ShortArray(overlap.size+used)
         overlap.copyInto(samples);buffer.copyInto(samples,overlap.size,0,used)
         val result=AudioSlice(samples,overlap.size,total-used-overlap.size,used)
-        overlap.fill(0);overlap=buffer.copyOfRange(maxOf(0,used-16000),used)
+        // Overlap protects words cut in half by the hard limit. After a real
+        // pause it can replay a complete amount into the following sentence.
+        overlap.fill(0)
+        overlap=if(quietFrames>=15)ShortArray(0) else buffer.copyOfRange(maxOf(0,used-16000),used)
         buffer.fill(0);used=0;speechSeen=false;quietFrames=0
         return result
     }

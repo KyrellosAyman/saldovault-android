@@ -5,6 +5,7 @@ import ai.moonshine.voice.JNI
 import ai.moonshine.voice.Transcriber
 import ai.moonshine.voice.TranscriberOption
 import com.saldovault.core.VoiceNoteLimit
+import com.saldovault.core.VoiceText
 import org.json.JSONObject
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
@@ -69,8 +70,8 @@ class DiaryRecognizer(context:Context, private val compactOnly:Boolean = false):
             val multilingual = if (mode == VoiceLanguage.AUTOMATIC)
                 WhisperNative.transcribe(handle, input, threads) else null
             if (cancelled.get()) { multilingual?.fill(0); return null }
-            val scripts = multilingual?.toString(Charsets.UTF_8).orEmpty()
-            val mixed = hasBothScripts(scripts)
+            val scripts = VoiceText.clean(multilingual?.toString(Charsets.UTF_8).orEmpty())
+            val mixed = VoiceText.mixed(scripts)
             val useArabic = mode == VoiceLanguage.ARABIC ||
                 mode == VoiceLanguage.AUTOMATIC && (scripts.any { it in '\u0600'..'\u06ff' && it.isLetter() } ||
                     !scripts.any { it in 'A'..'Z' || it in 'a'..'z' } && WhisperNative.detectLanguage(handle, input, threads) == "ar")
@@ -81,7 +82,8 @@ class DiaryRecognizer(context:Context, private val compactOnly:Boolean = false):
             // Prefer its output when both scripts survive; fall back to the multilingual
             // candidate when the stronger model transliterates the entire utterance.
             val preferred = when {
-                mixed && nativeResult != null && !hasBothScripts(nativeResult.toString(Charsets.UTF_8)) -> {
+                nativeResult != null && scripts.isNotBlank() && (VoiceText.clean(nativeResult.toString(Charsets.UTF_8)).isBlank() ||
+                    mixed && !VoiceText.mixed(nativeResult.toString(Charsets.UTF_8))) -> {
                     nativeResult.fill(0)
                     multilingual
                 }
@@ -103,10 +105,6 @@ class DiaryRecognizer(context:Context, private val compactOnly:Boolean = false):
             if (input !== samples) input.fill(0f)
         }
     }
-
-    private fun hasBothScripts(text: String): Boolean =
-        text.any { it in '\u0600'..'\u06ff' && it.isLetter() } &&
-            text.any { it in 'A'..'Z' || it in 'a'..'z' }
 
     private fun transcribeArabic(samples: FloatArray): ByteArray? = try {
             synchronized(arabicRuntime) {

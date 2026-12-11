@@ -388,9 +388,9 @@ private fun RecoveryKeyDialog(key: String, activity: MainActivity, onDismiss: ()
         }
     )
 }
-@Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity) {
+@Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity,onReview:(String)->Unit={}) {
     val ar=LocalArabic.current
     s.setting("speechAttention","").takeIf { it.isNotBlank() }?.let { Notice(voiceFailureMessage(it,ar)) }
     VoiceNoteRecorder(s,model,activity)
-    if(LocalAmountsHidden.current)AmountPrivacyNotice({model.setting("hideAmounts","false")})else VoiceSessions(s,model,activity,true)
+    if(LocalAmountsHidden.current)AmountPrivacyNotice({model.setting("hideAmounts","false")})else VoiceSessions(s,model,activity,true,onReview)
 }

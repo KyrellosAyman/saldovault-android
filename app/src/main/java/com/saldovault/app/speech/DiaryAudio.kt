@@ -67,9 +67,9 @@ object DiaryAudio {
         paths.forEach { file -> AtomicFile(file).delete();file.parentFile?.delete() }
     } }
     suspend fun remove(context:Context,repo:VaultRepository,session:String)=lock.withLock {
+        repo.db.withTransaction {
         val voice=requireNotNull(repo.dao.document(session));val j=JSONObject(voice.payload)
         require(j.optString("status") !in setOf("recording","processing","interrupted")) { "Finish processing before removing original audio" }
-        repo.db.withTransaction {
             repo.dao.documentsByPrefix("voicechunk","chunk:$session:%").forEach { row->
                 val p=JSONObject(row.payload);val file=path(context,session,p.getString("path"));if(file.exists())check(file.delete()) { "Audio file could not be removed" }
                 repo.dao.deleteDocument(row.id)

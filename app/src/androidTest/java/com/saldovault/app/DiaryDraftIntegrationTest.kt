@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.CaptureService
+import com.saldovault.app.integration.clearCompletedTranscripts
 import com.saldovault.core.*
 import kotlinx.coroutines.runBlocking
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
@@ -124,5 +125,49 @@ class DiaryDraftIntegrationTest {
         assertEquals(5000L,after.balance("usd"))
         assertEquals(500000L,after.balance("egp"))
         assertEquals(1,after.entries.count { it.kind==EntryKind.TRANSFER })
+    }
+
+    @Test fun onlyFinalDecisionClearsTranscriptAndPreservesAudioAndMoney() = runBlocking {
+        val id=UUID.randomUUID().toString()
+        val text="I paid 25 EGP for coffee. I paid 40 EGP for bread."
+        val note=JSONObject().put("status","ready").put("transcript",text)
+        repo.dao.document(DocumentRow(id,"voice",note.toString()))
+        val chunk="chunk:$id:0"
+        repo.dao.document(DocumentRow(chunk,"voicechunk",JSONObject().put("status","done").put("path","sample").put("transcript",text).toString()))
+        repo.createAccount("Cash desk",Currency.EGP,AccountType.ASSET,10000,PaymentMethod.CASH,null,"desk")
+        assertEquals(2,capture.ingest(text,"voice:$id",replaceDraft=true))
+        val rows=repo.snapshot().docs("candidate").sortedBy { it.id }
+        assertFalse(JSONObject(rows[0].payload).getString("text").contains("bread"))
+        assertFalse(JSONObject(rows[1].payload).getString("text").contains("coffee"))
+        capture.confirm(rows[0].id,"desk","food",Money(2500,Currency.EGP),EntryKind.EXPENSE,Instant.now(),expectedPayload=rows[0].payload)
+        repo.clearCompletedTranscripts()
+        assertEquals(text,JSONObject(repo.dao.document(id)!!.payload).getString("transcript"))
+        assertTrue(runCatching { capture.ignore(rows[1].id,"stale") }.isFailure)
+        assertNotNull(repo.dao.document(rows[1].id))
+        capture.ignore(rows[1].id,rows[1].payload)
+        assertTrue(JSONObject(repo.dao.document(id)!!.payload).getBoolean("transcriptCleared"))
+        assertEquals("",JSONObject(repo.dao.document(id)!!.payload).getString("transcript"))
+        assertFalse(JSONObject(repo.dao.document(chunk)!!.payload).has("transcript"))
+        assertEquals("sample",JSONObject(repo.dao.document(chunk)!!.payload).getString("path"))
+        assertEquals(7500L,repo.snapshot().balance("desk"))
+    }
+
+    @Test fun ignoreAllAndUnrecognizedAndInterruptedAreDistinct() = runBlocking {
+        for(status in listOf("ready","interrupted","partial")) {
+            val id=UUID.randomUUID().toString()
+            val text="I paid 12 EGP for coffee"
+            repo.dao.document(DocumentRow(id,"voice",JSONObject().put("status",status).put("transcript",text).toString()))
+            capture.ingest(text,"voice:$id",replaceDraft=true)
+            val draft=repo.snapshot().docs("candidate").single()
+            capture.ignore(draft.id,draft.payload)
+            assertEquals(status=="ready",JSONObject(repo.dao.document(id)!!.payload).optBoolean("transcriptCleared"))
+        }
+        val id=UUID.randomUUID().toString()
+        val text="Good afternoon"
+        repo.dao.document(DocumentRow(id,"voice",JSONObject().put("status","ready").put("transcript",text).toString()))
+        assertEquals(0,capture.ingest(text,"voice:$id",replaceDraft=true))
+        repo.clearCompletedTranscripts()
+        assertEquals(text,JSONObject(repo.dao.document(id)!!.payload).getString("transcript"))
+        assertTrue(repo.snapshot().entries.isEmpty())
     }
 }

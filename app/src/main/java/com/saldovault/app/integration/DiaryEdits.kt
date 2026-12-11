@@ -11,7 +11,7 @@ suspend fun CaptureService.editDiary(repo:VaultRepository,id:String,text:String,
     if(repo.dao.document(revisionId)!=null)return@withTransaction
     require(reason.isNotBlank()&&reason.length<=500&&text.length<=2_000_000)
     val row=requireNotNull(repo.dao.document(id));require(row.kind=="voice")
-    val voice=JSONObject(row.payload);require(voice.optString("status") in setOf("ready","restored","partial")) { "Finish processing before editing the transcript" }
+    val voice=JSONObject(row.payload);require(!voice.optBoolean("transcriptCleared"));require(voice.optString("status") in setOf("ready","restored","partial")) { "Finish processing before editing the transcript" }
     val s=repo.snapshot();val sources=s.docs("source").filter { source->val name=JSONObject(source.payload).optString("sourceId");name=="voice:$id"||name.startsWith("voice:$id:revision:") }.map { it.id }.toSet()
     val posted=s.entries.any { it.evidenceId in sources }||s.docs("captureLink").any { JSONObject(it.payload).getString("evidence") in sources }
     val before=voice.optString("transcript")

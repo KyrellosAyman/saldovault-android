@@ -134,6 +134,7 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
     }
     val colors=vaultColorScheme(dark)
     var route by rememberSaveable { mutableStateOf("home") };var editor by rememberSaveable { mutableStateOf<String?>(null) };var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var reviewEvidence by rememberSaveable { mutableStateOf<String?>(null) }
     var parentRoute by rememberSaveable { mutableStateOf("more") }
     val pages=rememberSaveableStateHolder()
     var moreReturn by rememberSaveable { mutableStateOf<String?>(null) }
@@ -156,7 +157,7 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
             SideEffect { activity.title=pageTitle }
             val snackbar=remember { SnackbarHostState() }
             LaunchedEffect(message,amountsHidden){message?.let { snackbar.showSnackbar(if(amountsHidden){if(ar)"أظهر المبالغ لمراجعة تفاصيل الرسالة."else"Show amounts to review message details."}else it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
-            LaunchedEffect(route){model.clearMessage()}
+            LaunchedEffect(route){model.clearMessage();if(route!="review")reviewEvidence=null}
             LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
             // Keep the inset read in a stable call position when an editor opens or closes.
             val configuration=LocalConfiguration.current;val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
@@ -168,7 +169,7 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
                     title={Text(pageTitle,style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.semantics { heading() })},
                     colors=TopAppBarDefaults.topAppBarColors(containerColor=colors.surface),
                     actions={if(route in listOf("home","accounts"))IconToggleButton(checked=amountsHidden,onCheckedChange={if(it)activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);model.setting("hideAmounts",it.toString())}){Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_amount_visibility),tr(if(amountsHidden)"Show amounts"else"Hide amounts",if(amountsHidden)"إظهار المبالغ"else"إخفاء المبالغ"),modifier=Modifier.size(24.dp))};if(route=="home")IconButton(onClick={editor="entry"}){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"),tint=colors.primary)};if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
-                bottomBar={if(!shortIme)WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){moreReturn=null;route=it}}
+                bottomBar={if(!shortIme && imeBottom==0 && route!="review")WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){moreReturn=null;route=it}}
             ) { padding ->
                 Column(Modifier.padding(padding).fillMaxSize().then(if(route=="categories")Modifier else Modifier.verticalScroll(if(route=="more")moreScroll else pageScroll)).padding(horizontal=16.dp,vertical=if(shortIme){if(route=="categories")0.dp else 4.dp}else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -185,12 +186,12 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
                         "settings"->SettingsPage(state,model,activity) { route="backup" }
                         "categories"->CategoriesPage(state,model){selectedId=it;editor="category"}
                         "audit"->AuditPage(state,model)
-                        "review"->ReviewPage(state,model)
+                        "review"->ReviewPage(state,model,reviewEvidence,pageScroll)
                         "bills"->BillsPage(state,model,{selectedId=null;editor="recurring"},{selectedId=it;editor="settle"},{selectedId=it;editor="recurring"})
                         "budgets","goals"->PlansPage(state,model,route,{selectedId=null;editor=route},{selectedId=it;editor=route},{selectedId=it;editor="detail"})
                         "rules"->RulesPage(state,model,activity)
                         "backup"->BackupPage(state,model,activity)
-                        "voice"->VoicePage(state,model,activity)
+                        "voice"->VoicePage(state,model,activity){reviewEvidence=it;route="review"}
                     } }
                     if(route in listOf("home","transactions","stats","accounts","rates","budgets","goals")&&state.fxSnapshots().any { it.provider=="ExchangeRate-API" }) {
                         val uri=androidx.compose.ui.platform.LocalUriHandler.current
@@ -220,9 +221,9 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
 }
 
 @Composable internal fun Title(text:String)=Text(text,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.semantics { heading() })
-@Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+@Composable internal fun Caption(text:String)=Text(text,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
-@Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
+@Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant.copy(alpha=.22f)),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp),content=content)}
 @Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,visualTransformation:VisualTransformation=VisualTransformation.None,minLines:Int=lines) {
     val keyboard=LocalSoftwareKeyboardController.current
     val errorTarget=remember { BringIntoViewRequester() }
@@ -259,15 +260,15 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
     val keyboard=LocalSoftwareKeyboardController.current
     var expanded by rememberSaveable { mutableStateOf(false) }
     val displayValue=options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر")
-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,border=if(focused)BorderStroke(2.dp,MaterialTheme.colorScheme.onSurface)else null,modifier=Modifier.fillMaxWidth().onFocusChanged { focused=it.isFocused }.focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }.clearAndSetSemantics {
+    Surface(shape=RoundedCornerShape(12.dp),color=MaterialTheme.colorScheme.surfaceContainerLow,border=if(focused)BorderStroke(2.dp,MaterialTheme.colorScheme.primary)else BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant.copy(alpha=.36f)),modifier=Modifier.fillMaxWidth().onFocusChanged { focused=it.isFocused }.focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }.clearAndSetSemantics {
         contentDescription=label;stateDescription=displayValue
         this[SemanticsProperties.Text]=listOf(AnnotatedString(label),AnnotatedString(displayValue))
     }) {
-        FlowRow(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            Text(label,modifier=Modifier.padding(end=12.dp).width(IntrinsicSize.Max))
+        FlowRow(Modifier.fillMaxWidth().heightIn(min=48.dp).padding(horizontal=12.dp,vertical=12.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            Text(label,style=MaterialTheme.typography.bodyMedium,modifier=Modifier.padding(end=12.dp).width(IntrinsicSize.Max))
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 Text(displayValue,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f,fill=false).width(IntrinsicSize.Max),textAlign=TextAlign.End)
-                Text("⌄",color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Default.ArrowDropDown,null,tint=MaterialTheme.colorScheme.primary,modifier=Modifier.size(20.dp))
             }
         }
     }

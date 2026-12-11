@@ -76,7 +76,11 @@ import kotlinx.coroutines.withContext
         s.docs("correction").map { JSONObject(it.payload) }.filter { it.optString("original")==id||it.optString("corrected")==id }.forEach { Caption(tr("Correction: ","التصحيح: ")+it.getString("reason")) }
         sourceIds.forEach { sourceId->evidence[sourceId]?.let { source->
             Text(if(sourceId==entry.evidenceId)tr("Original evidence","الدليل الأصلي")else tr("Linked evidence","دليل مرتبط"))
-            PagedEvidence(source.optString("text"),"evidence:$id:$sourceId")
+            val excerpt=if(source.optString("sourceId").startsWith("voice:")) {
+                if(sourceId==entry.evidenceId)entry.note else links.map { JSONObject(it.payload) }
+                    .firstOrNull { it.optString("evidence")==sourceId }?.optional("excerpt")
+            } else null
+            PagedEvidence(excerpt?.takeIf { it.isNotBlank() } ?: source.optString("text"),"evidence:$id:$sourceId")
             links.filter { JSONObject(it.payload).getString("evidence")==sourceId }.forEach { link->
                 if(JSONObject(link.payload).optBoolean("voided"))Caption(tr("Link undone · original retained","أُلغي الربط · الأصل محفوظ"))
                 else key(link.id) {

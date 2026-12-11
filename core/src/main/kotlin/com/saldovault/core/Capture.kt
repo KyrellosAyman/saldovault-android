@@ -301,6 +301,13 @@ object FinancialParser {
         fun insideNumber(pos:Int)=amounts.any { pos>it.start&&pos<it.end }
         val cuts=sortedSetOf<Int>()
         for(i in part.indices) if(part[i] in ",،") { if(!(i>0&&part[i-1].isDigit()&&i+1<part.length&&part[i+1].isDigit())&&!insideNumber(i+1))cuts+=i+1 }
+        if(diaryHints) {
+            val transition = Regex("""(?iu)(?<=\s)(?:و?بعدين|و?بعد\s+كده|و?بعدها|و?سحبت|و?حولت|و?أودعت|و?اتغديت|و?طلبت|و?اشتريت|و?دفعت|و?قبضت|و?صرفت|و?جبت|و?استلمت)(?=\s|\d)""")
+            for(m in transition.findAll(part)) if(!insideNumber(m.range.first) &&
+                amounts.any { it.end <= m.range.first } && amounts.any { it.start > m.range.last } &&
+                !Regex("""(?:بعدين|بعدها|بعد كده|مش|ما|لا|قصدي)\s*$""").containsMatchIn(part.substring(0,m.range.first)))
+                cuts+=m.range.first
+        }
         for(m in clauseWord.findAll(part)) if(!insideNumber(m.range.first))cuts+=m.range.first
         if(cuts.isEmpty())return listOf(Triple(part,false,false))
         val bounds=listOf(0)+cuts.filter { it>0&&it<part.length }+listOf(part.length)

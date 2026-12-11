@@ -6,6 +6,8 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.runtime.*
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.cancel
@@ -104,9 +106,42 @@ import java.util.UUID
     val captureFocus=remember { FocusRequester() }
     Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=onSaved) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+captureKey) }}) { Box(Modifier.focusRequester(captureFocus)){Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=3)};LaunchedEffect(Unit){captureFocus.requestFocus()};Caption(tr("Review details before posting.","راجع التفاصيل قبل الحفظ.")) }
 }
-@Composable fun ReviewPage(s:VaultState,model:VaultModel) {
-    if(s.docs("candidate").isEmpty())Caption(tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة."))
-    s.docs("candidate").forEach { row -> key(row.id,row.payload) {
+@Composable fun ReviewPage(s:VaultState,model:VaultModel,firstEvidence:String?=null,scroll:androidx.compose.foundation.ScrollState?=null) {
+    val rows=remember(s.documents,firstEvidence) {
+        s.docs("candidate").groupBy { JSONObject(it.payload).optString("evidence") }.entries
+            .sortedWith(compareByDescending<Map.Entry<String,List<DocumentRow>>> { it.key==firstEvidence }
+                .thenByDescending { group -> group.value.maxOf { it.updatedAt } })
+            .flatMap { group -> group.value.sortedBy { it.id.substringAfterLast(':').toIntOrNull() ?: Int.MAX_VALUE } }
+    }
+    if(rows.isEmpty()) {
+        SurfaceCard { Text(tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة.")) }
+        return
+    }
+    var chosen by rememberSaveable(firstEvidence) { mutableStateOf(rows.first().id) }
+    var position by rememberSaveable(firstEvidence) { mutableIntStateOf(0) }
+    val index=rows.indexOfFirst { it.id==chosen }.takeIf { it>=0 } ?: position.coerceIn(rows.indices)
+    val row=rows[index]
+    val drafts=androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    LaunchedEffect(row.id) {
+        if(chosen!=row.id && rows.none { it.id==chosen }) drafts.removeState(chosen)
+        chosen=row.id
+        position=index
+        scroll?.scrollTo(0)
+    }
+    if(rows.size>1) {
+        Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+            IconButton(enabled=index>0,onClick={chosen=rows[index-1].id}) {
+                Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowLeft,tr("Previous entry","المعاملة السابقة"))
+            }
+            Text(tr("Entry ${index+1} of ${rows.size}","المعاملة ${index+1} من ${rows.size}"),
+                style=MaterialTheme.typography.titleSmall,textAlign=androidx.compose.ui.text.style.TextAlign.Center,
+                modifier=Modifier.weight(1f).semantics { heading() })
+            IconButton(enabled=index<rows.lastIndex,onClick={chosen=rows[index+1].id}) {
+                Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,tr("Next entry","المعاملة التالية"))
+            }
+        }
+    }
+    drafts.SaveableStateProvider(row.id) { key(row.id,row.payload) {
         val j=JSONObject(row.payload)
         var retry by remember { mutableIntStateOf(0) }
         val original by produceState<Result<JSONObject?>?>(null,j.getString("evidence"),retry) { value=null;value=withContext(Dispatchers.IO){runCatching { model.repo.dao.document(j.getString("evidence"))?.let { JSONObject(it.payload) } }} }
@@ -161,29 +196,32 @@ import java.util.UUID
         var separate by rememberSaveable(account,amount,kind,date,toAccount) { mutableStateOf(false) }
         var details by rememberSaveable { mutableStateOf(false) }
         SurfaceCard {
-            val siblings=s.docs("candidate").filter { runCatching { JSONObject(it.payload).optString("evidence") }.getOrNull()==j.optString("evidence") }.sortedBy { it.id }
-            Text(tr("Not posted yet","لم يُسجل بعد")+if(siblings.size>1)" · "+tr("Entry ${siblings.indexOfFirst { it.id==row.id }+1} of ${siblings.size}","المعاملة ${siblings.indexOfFirst { it.id==row.id }+1} من ${siblings.size}")else "",fontWeight=androidx.compose.ui.text.font.FontWeight.Bold)
-            if(siblings.size>1)Caption(tr("Each entry is confirmed or ignored on its own. Nothing here is saved together.","كل معاملة تُؤكد أو تُتجاهل على حدة. لا يُحفظ شيء منها معاً."))
-            if(j.isNull("minor")&&j.optional("rawAmount")!=null)Caption(tr("Amount heard: ","المبلغ المسموع: ")+j.optional("rawAmount")+tr(" · currency was not stated. Pre-filled, not confirmed. Choose the account and check the amount."," · لم تُذكر العملة. معبأ مسبقاً وغير مؤكد. اختر الحساب وراجع المبلغ."))
-            Text(tr("Original source","المصدر الأصلي"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
             if(source!=null) {
-                Caption(source.optional("sender")?.let { tr("SMS · ","رسالة نصية · ")+it }?:when {
-                    source.optString("sourceId").startsWith("voice:")->tr("Voice diary","اليومية الصوتية")
-                    source.optString("sourceId").startsWith("manual-text:")->tr("Written diary","اليومية المكتوبة")
-                    else->tr("Captured source","مصدر مسجل")
-                })
-                PagedEvidence(source.getString("text"),row.id)
+                val bank=source.optional("sender")
+                val voice=source.optString("sourceId").startsWith("voice:")
+                val excerpt=if(bank!=null)source.getString("text") else j.getString("text")
+                Surface(color=MaterialTheme.colorScheme.primaryContainer,
+                    shape=androidx.compose.foundation.shape.RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text(if(bank!=null)tr("SMS · ","رسالة نصية · ")+bank else if(voice)
+                            tr("Voice diary","اليومية الصوتية") else tr("Written diary","اليومية المكتوبة"),
+                            style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier=Modifier.semantics { heading() })
+                        PagedEvidence(if(voice)VoiceText.clean(excerpt) else excerpt,"candidate:${row.id}")
+                    }
+                }
             }else if(original==null)Caption(tr("Loading original…","جارٍ تحميل الأصل…"))
             else {
                 Text(tr("Original unavailable. Retry before confirming.","الأصل غير متاح. أعد المحاولة قبل التأكيد."),color=MaterialTheme.colorScheme.error)
                 TextButton(onClick={retry++}){Text(tr("Retry","إعادة المحاولة"))}
             }
-            if(source!=null&&source.getString("text")!=j.getString("text")) {
-                Text(tr("Reviewing this part","مراجعة هذا الجزء"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
-                PagedEvidence(j.getString("text"),"candidate:${row.id}")
-            }
+            if(j.isNull("minor")&&j.optional("rawAmount")!=null)Caption(tr("Amount heard: ","المبلغ المسموع: ")+j.optional("rawAmount")+tr(" · currency was not stated. Pre-filled, not confirmed. Choose the account and check the amount."," · لم تُذكر العملة. معبأ مسبقاً وغير مؤكد. اختر الحساب وراجع المبلغ."))
             if(j.optBoolean("provisional",false))Caption(tr("Live draft · stop recording to confirm the full diary","مسودة مباشرة · أوقف التسجيل لتأكيد اليومية كاملة"))
-            if(j.getJSONArray("issues").length()>0)Caption(tr("Check the amount, date, intent, account and category carefully.","راجع المبلغ والتاريخ ونوع المعاملة والحساب والفئة بعناية."))
+            val warnings=(0 until issues.length()).map { issues.getString(it) }
+            if(warnings.any { it in setOf("possible_self_correction","number_phrase_needs_review","multiple_amounts_require_review","repeated_amount_in_recording") })
+                Caption(tr("Check the spoken amount before saving.","تأكد من المبلغ المسموع قبل الحفظ."))
+            if(warnings.any { it in setOf("negation_or_future_intent","not_a_confirmed_payment","deposit_direction_review") })
+                Caption(tr("Confirm only if the transaction took place.","أكّد المعاملة فقط إذا تمت بالفعل."))
             if(matches.isNotEmpty())TextButton(onClick={details=!details}){Text(if(details)tr("Fewer details","تفاصيل أقل")else tr("Review details","مراجعة التفاصيل"))}
             if(matches.isEmpty()||details||!categoryReady||needsCurrencyReview) {
                 Choice(tr("Type","نوع المعاملة"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","مبلغ مسترد"),"TRANSFER" to tr("Transfer between my accounts","تحويل بين حساباتي"))){kind=it;saveError=null}
@@ -266,7 +304,7 @@ import java.util.UUID
                         if(!posted)saveError=if(arabic)"تمت معالجة هذه المعاملة بالفعل. تعرض القائمة الحالة الحالية."else "This entry was already handled. The list now shows the current state."
                     }else CaptureService(model.repo).confirm(row.id,account,category,requireNotNull(value),requireNotNull(type),requireNotNull(at),existing.ifBlank { null },separate,approve,needsCurrencyReview&&currencyReviewed,row.payload)
                 }}){Text(if(type==EntryKind.TRANSFER)tr("Confirm transfer","تأكيد التحويل")else if(existing.isNotBlank())tr("Link without adding money","ربط دون تكرار المبلغ")else tr("Confirm actual entry","تأكيد المعاملة الفعلية"))}
-                TextButton(colors=readableTextButtonColors(),enabled=!LocalBusy.current,onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
+                TextButton(colors=readableTextButtonColors(),enabled=!LocalBusy.current&&!j.optBoolean("provisional"),onClick={model.execute { CaptureService(model.repo).ignore(row.id,row.payload) }}){Text(tr("Ignore","تجاهل"))}
               }
               saveError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
             }

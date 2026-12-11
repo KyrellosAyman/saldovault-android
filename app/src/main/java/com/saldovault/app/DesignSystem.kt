@@ -8,7 +8,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -36,10 +36,10 @@ import androidx.compose.ui.unit.sp
 @Composable internal fun compactTypography(arabic:Boolean):Typography {
     val font=remember(arabic) { if(arabic)FontFamily(Font(R.font.noto_arabic_400),Font(R.font.noto_arabic_500,FontWeight.Medium),Font(R.font.noto_arabic_600,FontWeight.SemiBold),Font(R.font.noto_arabic_700,FontWeight.Bold))else FontFamily(Font(R.font.manrope_400),Font(R.font.manrope_500,FontWeight.Medium),Font(R.font.manrope_600,FontWeight.SemiBold),Font(R.font.manrope_700,FontWeight.Bold)) }
     fun style(size:Int,line:Int,weight:FontWeight=FontWeight.Normal)=TextStyle(fontFamily=font,fontSize=size.sp,lineHeight=line.sp,fontWeight=weight,textDirection=TextDirection.Content)
-    return Typography(displayLarge=style(32,40,FontWeight.Bold),displayMedium=style(28,36,FontWeight.Bold),displaySmall=style(24,32,FontWeight.Bold),headlineLarge=style(24,32,FontWeight.Bold),headlineMedium=style(22,30,FontWeight.Bold),headlineSmall=style(20,28,FontWeight.SemiBold),titleLarge=style(18,26,FontWeight.Bold),titleMedium=style(15,23,FontWeight.SemiBold),titleSmall=style(14,22,FontWeight.SemiBold),bodyLarge=style(14,22),bodyMedium=style(13,21),bodySmall=style(12,20),labelLarge=style(13,21,FontWeight.SemiBold),labelMedium=style(12,20,FontWeight.Medium),labelSmall=style(11,18,FontWeight.Medium))
+    return Typography(displayLarge=style(32,40,FontWeight.Bold),displayMedium=style(28,36,FontWeight.Bold),displaySmall=style(24,32,FontWeight.Bold),headlineLarge=style(24,32,FontWeight.Bold),headlineMedium=style(22,30,FontWeight.Bold),headlineSmall=style(20,28,FontWeight.SemiBold),titleLarge=style(18,26,FontWeight.Bold),titleMedium=style(15,23,FontWeight.SemiBold),titleSmall=style(14,22,FontWeight.SemiBold),bodyLarge=style(14,22),bodyMedium=style(13,20),bodySmall=style(12,18),labelLarge=style(13,21,FontWeight.SemiBold),labelMedium=style(12,20,FontWeight.Medium),labelSmall=style(11,18,FontWeight.Medium))
 }
 
-@Composable internal fun SectionLabel(text:String) { Text(text,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(start=4.dp,top=8.dp,bottom=2.dp).semantics { heading() }) }
+@Composable internal fun SectionLabel(text:String) { Text(text,style=MaterialTheme.typography.titleSmall,color=MaterialTheme.colorScheme.primary,modifier=Modifier.padding(start=4.dp,top=10.dp,bottom=2.dp).semantics { heading() }) }
 @Composable internal fun SettingToggle(title:String,subtitle:String?=null,checked:Boolean,onChange:(Boolean)->Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min=56.dp).toggleable(value=checked,role=Role.Switch,onValueChange=onChange).padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)){Text(title);if(subtitle!=null)Caption(subtitle)}
@@ -48,13 +48,15 @@ import androidx.compose.ui.unit.sp
 }
 @Composable internal fun MenuRow(label:String,modifier:Modifier=Modifier,icon:Int?=null,value:String?=null,onClick:()->Unit) {
     var focused by remember { mutableStateOf(false) }
-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,border=if(focused)BorderStroke(2.dp,MaterialTheme.colorScheme.onSurface)else null,modifier=modifier.fillMaxWidth().onFocusChanged { focused=it.isFocused }.clickable(role=Role.Button,onClick=onClick)) {
+    Surface(shape=RoundedCornerShape(14.dp),color=MaterialTheme.colorScheme.surface,border=if(focused)BorderStroke(2.dp,MaterialTheme.colorScheme.onSurface)else null,modifier=modifier.fillMaxWidth().onFocusChanged { focused=it.isFocused }.clickable(role=Role.Button,onClick=onClick)) {
         Row(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            if(icon!=null)Icon(painterResource(icon),contentDescription=null,tint=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.size(20.dp))
+            if(icon!=null)Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.primaryContainer) {
+                Icon(painterResource(icon),contentDescription=null,tint=MaterialTheme.colorScheme.onPrimaryContainer,modifier=Modifier.padding(7.dp).size(19.dp))
+            }
             Text(label,modifier=Modifier.weight(1f))
             if(value!=null)Text(value,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             // Bidi mirrors this neutral glyph in RTL.
-            Text("›",color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,null,tint=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.size(20.dp))
         }
     }
 }
@@ -97,7 +99,7 @@ import androidx.compose.ui.unit.sp
                     Row(Modifier.fillMaxWidth()) {
                         row.forEach { i->
                             val key=listOf("home","stats","accounts","more")[i]
-                            NavigationBarItem(selected=route==key||(key=="more"&&route !in listOf("home","stats","accounts")),onClick={open(key)},modifier=Modifier.testTag("nav-$key"),colors=NavigationBarItemDefaults.colors(selectedIconColor=MaterialTheme.colorScheme.primary,selectedTextColor=MaterialTheme.colorScheme.primary),icon={if(i==0)Icon(Icons.Default.Home,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else if(i==3)Icon(Icons.Default.Menu,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else Icon(painterResource(icons[i]),null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))},label={Text(labels[i],style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().testTag("nav-label-$key"))})
+                            NavigationBarItem(selected=route==key||(key=="more"&&route !in listOf("home","stats","accounts")),onClick={open(key)},modifier=Modifier.testTag("nav-$key"),colors=NavigationBarItemDefaults.colors(selectedIconColor=MaterialTheme.colorScheme.onPrimary,indicatorColor=MaterialTheme.colorScheme.primary,selectedTextColor=MaterialTheme.colorScheme.primary),icon={if(i==0)Icon(Icons.Default.Home,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else if(i==3)Icon(Icons.Default.Menu,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else Icon(painterResource(icons[i]),null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))},label={Text(labels[i],style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().testTag("nav-label-$key"))})
                         }
                     }
                 }

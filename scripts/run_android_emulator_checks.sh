@@ -95,6 +95,7 @@ run_real_voice_regression() (
 failed=0
 # Run the regression before long feature suites; capture actual speech failures.
 run_real_voice_regression || failed=1
+run_suite DiaryDraftIntegrationTest diary-cleanup-test.log 6 240 || failed=1
 run_suite 'speech.SpeechDecodeIsolationTest' speech-worker-test.log 4 180 || failed=1
 run_suite DatabaseKeyRecoveryTest key-recovery-test.log 8 || failed=1
 run_suite ManualAssetsPersistenceTest holdings-test.log 18 || failed=1

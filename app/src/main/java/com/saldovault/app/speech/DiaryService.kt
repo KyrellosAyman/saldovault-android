@@ -13,7 +13,9 @@ import androidx.room.withTransaction
 import com.saldovault.app.*
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.CaptureService
+import com.saldovault.app.integration.clearCompletedTranscripts
 import com.saldovault.core.TranscriptJoiner
+import com.saldovault.core.VoiceText
 import com.saldovault.core.SpeechWindows
 import com.saldovault.core.AudioSlice
 import com.saldovault.core.VoiceNoteLimit
@@ -474,10 +476,11 @@ class DiaryService:Service() {
                 } finally { bytes.fill(0) }
                 val text=try {
                     currentCoroutineContext().ensureActive()
-                    String(result,Charsets.UTF_8).trim().let { if (it == "[BLANK_AUDIO]") "" else it }
+                    VoiceText.clean(String(result,Charsets.UTF_8))
                 }finally{result.fill(0)}
                 j.remove("automaticPreview")
-                transcript=TranscriptJoiner.append(transcript,text)
+                transcript=VoiceText.clean(if(j.optInt("overlapSamples",16000)>0)
+                    TranscriptJoiner.append(transcript,text) else "$transcript $text")
                 val nextProcessed=(processed+j.optInt("newSamples")).coerceIn(0,VoiceNoteLimit.maxSamples)
                 currentCoroutineContext().ensureActive()
                 // Persist speech before parsing financial fields. A parser/storage
@@ -508,6 +511,11 @@ class DiaryService:Service() {
                 j.remove("processingError")
                 if (!draftReady) j.put("processingError", "Transcript saved. Edit the transcript to retry financial suggestions.")
                 repo.dao.document(DocumentRow(id,"voice",j.toString()))
+            }
+            if (draftReady && transcript.isNotBlank()) {
+                try { repo.clearCompletedTranscripts() }
+                catch (e: CancellationException) { throw e }
+                catch (_: Exception) { Log.w("SaldoVoice", "Transcript cleanup deferred") }
             }
             publishProgress(processed,processed,complete=true)
             return true

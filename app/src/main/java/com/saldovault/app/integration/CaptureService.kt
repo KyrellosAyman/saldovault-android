@@ -48,6 +48,8 @@ class CaptureService(private val repo:VaultRepository) {
         val zone=s.homeZone()
         val drafts=if(sender==null)DiaryCapture.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned)
             else FinancialParser.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned,splitClauses=false).map { DiaryDraft(it) }
+        val voice = sender == null && sourceId.startsWith("voice:")
+        val excerpts = if (voice) VoiceText.excerpts(text,drafts) else emptyList()
         val candidates=drafts.map { draft->
             val parsed=draft.payment
             val dateHint=CaptureDates.resolve(if(sender==null)parsed.text else text,occurredAt,zone)
@@ -64,6 +66,7 @@ class CaptureService(private val repo:VaultRepository) {
             if(replaceDraft)repo.dao.documentsByPrefix("candidate","candidate:$evidenceId:%").forEach { repo.dao.deleteDocument(it.id) }
             repo.dao.document(DocumentRow(evidenceId,"source",JSONObject().put("text",text).put("sender",sender).put("sourceId",sourceId).put("seenAt",occurredAt.toEpochMilli()).toString()))
             if(sender!=null)repo.dao.document(DocumentRow(indexId,"sourceIndex",JSONObject().put("seenAt",occurredAt.toEpochMilli()).put("evidence",evidenceId).toString()))
+            if (voice && !provisional) repo.rememberVoiceDrafts(sourceId,evidenceId,candidates.size)
             for((index,dated) in candidates.withIndex()) {
                 val (c,eventAt,draft)=dated
                 val key="candidate:$evidenceId:$index"
@@ -71,7 +74,7 @@ class CaptureService(private val repo:VaultRepository) {
                 if(automatic!=null) {
                     repo.postPayment(automatic.accountId!!,automatic.categoryId!!,automatic.amount!!.minor,automatic.kind!!,automatic.text,eventAt,key,evidenceId)
                     repo.dao.document(DocumentRow("capture-result:$key","captureResult",JSONObject().put("evidence",evidenceId).put("status","automatically_posted").put("key",key).toString()))
-                }else repo.dao.document(DocumentRow(key,"candidate",JSONObject().put("evidence",evidenceId).put("provisional",provisional).put("occurredAt",eventAt.toEpochMilli()).put("text",c.text).put("minor",c.amount?.minor).put("rawAmount",c.rawAmount)
+                }else repo.dao.document(DocumentRow(key,"candidate",JSONObject().put("evidence",evidenceId).put("provisional",provisional).put("occurredAt",eventAt.toEpochMilli()).put("text",if(voice) excerpts[index] else c.text).put("minor",c.amount?.minor).put("rawAmount",c.rawAmount)
                     .put("currency",if(draft.spokenCurrency!=null)null else (c.amount?.currency?:c.currencyHint)?.name)
                     .put("kind",c.kind?.name).put("method",c.method?.name).put("account",c.accountId).put("category",c.categoryId)
                     .put("issues",JSONArray(c.issues.toList())).put("suggestedAccount",draft.accountSuggestion)
@@ -91,6 +94,11 @@ class CaptureService(private val repo:VaultRepository) {
         val evidence=j.optional("evidence")
         require(if(evidence==null)allowMissingEvidence else repo.dao.document(evidence)?.kind=="source") { "Original source is unavailable." }
         return j
+    }
+
+    suspend fun ignore(candidateId: String, expectedPayload: String) = repo.ledgerTransaction {
+        val draft = reviewable(candidateId, expectedPayload, allowMissingEvidence = true)
+        repo.finishCandidate(candidateId, draft)
     }
 
     /** The user explicitly creates or selects a matching account while the draft remains intact. */
@@ -155,7 +163,7 @@ class CaptureService(private val repo:VaultRepository) {
         if(existingEntryId!=null) {
             require(matches.any { it.id==existingEntryId }){"The selected record changed. Review it again."}
             val review=JSONObject().put("account",account).put("category",category).put("minor",amount.minor).put("currency",amount.currency.name).put("kind",kind.name).put("occurredAt",at.toEpochMilli())
-            repo.dao.document(DocumentRow("capture-link:$candidateId","captureLink",JSONObject().put("entry",existingEntryId).put("evidence",j.getString("evidence")).put("candidate",candidateId).put("review",review).toString()))
+            repo.dao.document(DocumentRow("capture-link:$candidateId","captureLink",JSONObject().put("entry",existingEntryId).put("evidence",j.getString("evidence")).put("candidate",candidateId).put("excerpt",j.optString("text")).put("review",review).toString()))
         }else {
             require(matches.isEmpty()||separatePayment){"A similar payment already exists. Link it or confirm this was a separate payment."}
             repo.postPayment(account,category,amount.minor,kind,j.getString("text"),at,candidateId,j.getString("evidence"))
@@ -167,7 +175,7 @@ class CaptureService(private val repo:VaultRepository) {
             val savedAt=maxOf(System.currentTimeMillis(),Math.incrementExact(previous));require(savedAt<Long.MAX_VALUE-1)
             repo.dao.document(DocumentRow("capture-learning:$candidateId","captureLearning",JSONObject().put("entry",entry).put("evidence",j.getString("evidence")).put("phrase",CategoryResolver.normalize(j.getString("text"))).put("category",category).toString(),savedAt))
         }
-        repo.dao.deleteDocument(candidateId)
+        repo.finishCandidate(candidateId,j)
     }
     /**
      * Confirms a reviewed candidate as an own-account transfer. Direction (from/to) is always the user's choice.
@@ -197,7 +205,7 @@ class CaptureService(private val repo:VaultRepository) {
         val fx=repo.metadata(listOf("fx")).fxAt(at)
         val entry=CaptureTransfer.build(UUID.randomUUID().toString(),candidateId,evidence,from,to,debit,received,at,j.optString("text"),fx?.id)
         repo.post(entry)
-        repo.dao.deleteDocument(candidateId)
+        repo.finishCandidate(candidateId,j)
         true
     }
     suspend fun unlink(linkId:String)=repo.ledgerTransaction {
@@ -209,7 +217,7 @@ class CaptureService(private val repo:VaultRepository) {
         val original=JSONObject(source.payload)
         // Older links have no reviewed fields; reopen them unresolved rather than guessing money.
         val review=link.optJSONObject("review")?.let { JSONObject(it.toString()) }?:JSONObject().put("occurredAt",original.optLong("seenAt",source.updatedAt))
-        review.put("text",original.getString("text")).put("evidence",evidence).put("provisional",false).put("issues",JSONArray().put("link_removed"))
+        review.put("text",link.optional("excerpt") ?: original.getString("text")).put("evidence",evidence).put("provisional",false).put("issues",JSONArray().put("link_removed"))
         val candidate="candidate:$evidence:unlinked:"+FinancialParser.fingerprint(linkId)
         require(repo.dao.document(candidate)==null)
         val now=System.currentTimeMillis()

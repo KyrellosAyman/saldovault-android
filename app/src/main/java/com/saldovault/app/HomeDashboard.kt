@@ -91,29 +91,28 @@ internal fun HomeDashboard(
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onVoice, enabled = !LocalBusy.current, shape = RoundedCornerShape(18.dp),
-                contentPadding = PaddingValues(18.dp), colors = readableButtonColors(),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).testTag("home-voice")) {
-                Icon(painterResource(R.drawable.ic_voice_entry), contentDescription = null, modifier = Modifier.size(28.dp))
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(if (activeVoice) tr("Open active voice diary", "فتح اليومية الصوتية الجارية") else tr("Add with your voice", "سجّل بصوتك"),
-                        style = MaterialTheme.typography.titleMedium)
-                    Text(tr("Speak · review · save", "تحدث · راجع · احفظ"),
-                        style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            OutlinedButton(onClick = onAdd, enabled = !LocalBusy.current, colors = readableOutlinedButtonColors(),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-manual-entry")) {
-                Text(tr("Add manually", "إضافة معاملة يدويًا"))
+        if (pending > 0) Surface(onClick=onReview,shape=RoundedCornerShape(14.dp),
+            color=colors.tertiaryContainer,modifier=Modifier.fillMaxWidth().testTag("home-review")) {
+            Row(Modifier.padding(horizontal=16.dp,vertical=14.dp),verticalAlignment=Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.lc_receipt),null,modifier=Modifier.size(22.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(tr("Review drafts", "مراجعة المسودات"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.weight(1f))
+                Text(pending.toString(),style=MaterialTheme.typography.titleMedium)
             }
         }
 
-        if (pending > 0) SurfaceCard {
-            Text(tr("Ready for your review", "جاهز للمراجعة"), style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = onReview, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-review")) {
-                Text(tr("Review drafts", "مراجعة المسودات") + " · " + pending)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+            Button(onClick=onVoice, enabled=!LocalBusy.current,shape=RoundedCornerShape(14.dp),
+                contentPadding=PaddingValues(10.dp),colors=readableButtonColors(),
+                modifier=Modifier.weight(1f).heightIn(min=56.dp).testTag("home-voice")) {
+                Icon(painterResource(R.drawable.ic_voice_entry),null,modifier=Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(if(activeVoice)tr("Open active voice diary","فتح اليومية الصوتية الجارية")else tr("Add with your voice","سجّل بصوتك"))
+            }
+            OutlinedButton(onClick=onAdd,enabled=!LocalBusy.current,shape=RoundedCornerShape(14.dp),
+                contentPadding=PaddingValues(10.dp),colors=readableOutlinedButtonColors(),
+                modifier=Modifier.weight(1f).heightIn(min=56.dp).testTag("home-manual-entry")) {
+                Text(tr("Add manually", "إضافة معاملة يدويًا"))
             }
         }
 

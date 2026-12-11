@@ -109,6 +109,20 @@ class VoiceSavedAudioRegressionTest {
                 assertEquals(pcm.size / 2, complete.getInt("processedSamples"))
                 assertEquals(pcm.size / 2, complete.getInt("durationSamples"))
                 val transcript = complete.getString("transcript")
+                // Diagnostic only. Three smoke clips cannot certify a language.
+                fun words(value:String)=Regex("""[\p{L}\p{N}]+""").findAll(value.lowercase(java.util.Locale.ROOT)).map { it.value }.toList()
+                val expected=words(fixture.getString("reference"))
+                val heard=words(transcript)
+                var distance=IntArray(heard.size+1){it}
+                for((i,word) in expected.withIndex()) {
+                    val next=IntArray(heard.size+1)
+                    next[0]=i+1
+                    for(j in heard.indices)next[j+1]=minOf(next[j]+1,distance[j+1]+1,distance[j]+if(word==heard[j])0 else 1)
+                    distance=next
+                }
+                instrumentation.sendStatus(0,android.os.Bundle().apply {
+                    putString("voice_word_errors","$name edits=${distance.last()} referenceWords=${expected.size}")
+                })
                 assertTrue("Real speech produced no transcript", transcript.isNotBlank())
                 if (arabic) assertTrue("Arabic script missing from real speech", transcript.any { it in '\u0600'..'\u06ff' && it.isLetter() })
                 if (latin) assertTrue("English script missing from real speech", transcript.any { it in 'A'..'Z' || it in 'a'..'z' })
