@@ -1,0 +1,41 @@
+name: Publish signed APK delta assets
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing published signed SaldoVault release tag
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: apk-delta-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    # Standard free runner on the public SaldoVault repository, no signing secrets.
+    if: github.repository == 'KyrellosAyman/saldovault-android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check out trusted update generator
+        uses: actions/checkout@v4
+        with:
+          ref: 6bd0c131c52000772cf04661364cace8d9c6b597
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/generate_delta_update.py
+            scripts/publish_delta_assets.py
+            scripts/test_delta_update.py
+          sparse-checkout-cone-mode: false
+      - name: Test delta format and get official APK verification tools
+        run: |
+          python3 scripts/test_delta_update.py
+          sdkmanager 'build-tools;36.0.0'
+      - name: Verify signatures and publish delta assets
+        run: python3 scripts/publish_delta_assets.py --tag "$RELEASE_TAG" --build-tools "$ANDROID_HOME/build-tools/36.0.0"
