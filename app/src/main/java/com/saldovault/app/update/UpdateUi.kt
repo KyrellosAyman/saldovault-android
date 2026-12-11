@@ -58,13 +58,19 @@ internal fun UpdateSettings(activity: MainActivity) {
     SectionLabel(tr("App updates", "تحديثات التطبيق"))
     SurfaceCard(Modifier.testTag("github-update-settings")) {
         SettingToggle(tr("Automatically check for updates", "التحقق تلقائياً من التحديثات"),
-            tr("Checks GitHub after opening the app and periodically in the background.", "يتحقق من GitHub عند فتح التطبيق ودورياً في الخلفية."),
+            tr("Checks GitHub on opening (at most once per minute) and periodically in the background.", "يتحقق من GitHub عند فتح التطبيق (مرة في الدقيقة كحد أقصى) ودورياً في الخلفية."),
             prefs.getBoolean("enabled", true)) { GithubUpdates.enable(activity, it) }
         HorizontalDivider()
         SettingToggle(tr("Auto-download on unmetered networks", "التنزيل التلقائي عبر الشبكات غير المحدودة"),
             tr("Verified standard releases only; test releases always need your approval.", "للإصدارات المعتمدة فقط؛ تتطلب النسخ التجريبية موافقتك."),
             prefs.getBoolean("wifi", false)) { GithubUpdates.setWifiDownload(activity, it) }
         Caption(tr("Installed: ", "الإصدار المثبت: ") + BuildConfig.VERSION_NAME)
+        val lastCheck=prefs.getLong("checked",0L)
+        if(lastCheck>0)Caption(tr("Last checked: ","آخر تحقق: ")+java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT).format(java.util.Date(lastCheck)))
+        if(GithubUpdates.notificationsBlocked(activity)) {
+            Caption(tr("Update notifications are disabled by Android. The Home update banner still works.","إشعارات التحديث معطلة في أندرويد. يظل تنبيه الصفحة الرئيسية متاحاً."))
+            TextButton(onClick={GithubUpdates.openNotificationSettings(activity)}){Text(tr("Notification settings","إعدادات الإشعارات"))}
+        }
         if (plan != null) {
             Text(tr("Available: ", "متاح: ") + plan.versionName, style = MaterialTheme.typography.titleSmall)
             if (plan.ownerTest) Caption(tr("Owner-test prerelease. Back up your wallet before installing.",

@@ -98,6 +98,8 @@ import kotlinx.coroutines.withContext
         if(backupRun==BackupRun.RUNNING){withFrameNanos { };runningTarget.bringIntoView()}
     }
     val pending by model.pendingBackup.collectAsState()
+    var keylessAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    KeylessBackupConsent(keylessAction){keylessAction=null}
     var password by remember { mutableStateOf("") }
     var generatedKey by remember { mutableStateOf<String?>(null) }
     var exportAfterKey by remember { mutableStateOf(false) }
@@ -195,12 +197,12 @@ import kotlinx.coroutines.withContext
         if(backupRun!=BackupRun.IDLE)OutlinedButton(colors=readableOutlinedButtonColors(),enabled=backupRun==BackupRun.RUNNING,onClick=model::cancelBackup,modifier=Modifier.fillMaxWidth()){Text(tr("Cancel backup","إلغاء النسخ"))}
     }
     Caption(tr("New Drive backups use your Google account for access. They do not require a recovery key and are not independently encrypted by SaldoVault. Keep your Drive folder private.","تستخدم نسخ Drive الجديدة حساب جوجل للوصول. لا تتطلب مفتاح استعادة ولا تُشفّر بشكل مستقل بواسطة التطبيق. احتفظ بمجلد Drive خاصاً."))
-    Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!activity.authorizingDrive&&s.setting("driveConnected","false")=="true",onClick={connectedDrive { token,privacy->model.startBackup {
+    Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!activity.authorizingDrive&&s.setting("driveConnected","false")=="true",onClick={keylessAction={connectedDrive { token,privacy->model.startBackup {
         DriveFiles(activity.applicationContext,model.repo).uploadAccount(token,privacy=privacy)
         val found=DriveBackup(model.repo).list(token,folderOnly=true,privacy=privacy)
         withContext(Dispatchers.Main){copies=found.map { ReviewedDriveCopy(it,privacy) }}
         model.report("Backup verified and saved to Drive.","تم التحقق من النسخة وحفظها في Drive.")
-    } }},modifier=Modifier.fillMaxWidth().testTag("backup-account-now")){Text(tr("Back up now","نسخ الآن"))}
+    } }}},modifier=Modifier.fillMaxWidth().testTag("backup-account-now")){Text(tr("Back up now","نسخ الآن"))}
     BackupFolderFallback(s,model,activity)
     HelpDetails(tr("Legacy encrypted and local backups","النسخ القديمة المشفرة والمحلية")) {
     SectionLabel(tr("Protect your backups","حماية النسخ"))
@@ -335,7 +337,7 @@ import kotlinx.coroutines.withContext
         LaunchedEffect(scheduleError) { if(scheduleError)scheduleFeedback.bringIntoView() }
         Column(Modifier.bringIntoViewRequester(scheduleFeedback),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(scheduleError)Text(tr("Check the backup time, interval and day.","تحقق من وقت النسخ والتكرار واليوم."),color=MaterialTheme.colorScheme.error,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite })
-        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={run {
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={keylessAction={
             val normalizedTime=Digits.normalize(time);val normalizedEvery=Digits.normalize(every);val normalizedDay=Digits.normalize(day)
             val selectedUnit=frequency;val selectedWeekday=weekday;val selectedWifi=wifi;val selectedSecret=""
             val validSchedule=try { BackupCadence.initial(Instant.now(),scheduleZone,LocalTime.parse(normalizedTime),selectedUnit,normalizedEvery.toInt(),DayOfWeek.of(selectedWeekday.toInt()),normalizedDay.toInt());true }

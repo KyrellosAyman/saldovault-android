@@ -1,6 +1,6 @@
 # Feature tracking
 
-Dev.42 implements grouped monetary amounts, automatic gold spot valuation, confirmed holdings transaction deletion and keyless account-protected Drive backups with Android picker fallback. Live OAuth, provider-specific folder grants and Android runtime acceptance remain unverified; see docs/DEV42_GOLD_AND_BACKUP.md.
+Dev.42 implements grouped monetary amounts, automatic gold spot valuation, confirmed holdings transaction deletion, opt-in keyless Drive backups with Android picker fallback, and one-minute foreground update checks with reliable pending-update reminders. Live OAuth, provider-specific folder grants and Android runtime acceptance remain unverified; see docs/DEV42_GOLD_AND_BACKUP.md.
 
 11 December 2026, Cairo. Dev.41 implements signed GitHub delta updates, periodic detection, in-app progress, exact-base SHA-256 matching, V2 signer validation and full APK fallback. Release asset generation is designed for free public standard runners. Runtime update/installation and encrypted-wallet preservation acceptance remain separate; see docs/DEV41_GITHUB_UPDATES.md.
 

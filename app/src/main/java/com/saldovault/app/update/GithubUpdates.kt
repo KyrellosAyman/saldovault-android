@@ -13,6 +13,7 @@ import androidx.work.*
 import com.saldovault.app.*
 import com.saldovault.app.speech.DiaryService
 import com.saldovault.core.ApkDelta
+import com.saldovault.core.UpdateCheckPolicy
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
@@ -51,7 +52,8 @@ internal object GithubUpdates {
         work(context).enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<UpdateCheckWorker>(12, TimeUnit.HOURS).setConstraints(connected)
                 .setInitialDelay(12, TimeUnit.HOURS).build())
-        if (System.currentTimeMillis() - prefs(context).getLong("checked", 0L) >= TimeUnit.HOURS.toMillis(6))
+        // Do not let a check before a release was published hide that release for six hours.
+        if (UpdateCheckPolicy.due(System.currentTimeMillis(),prefs(context).getLong("checked",0L)))
             check(context)
     }
     fun enable(context: Context, value: Boolean) {
@@ -78,11 +80,12 @@ internal object GithubUpdates {
         if (enabled) plan(context)?.takeUnless { it.ownerTest || ready(context, it) }?.let { download(context, it, true) }
         else if (prefs(context).getBoolean("wifiPending", false)) work(context).cancelUniqueWork(DOWNLOAD)
     }
-    fun notify(context: Context, plan: UpdatePlan, ready: Boolean, arabic: Boolean) {
+    fun notify(context: Context, plan: UpdatePlan, ready: Boolean, arabic: Boolean):Boolean {
         val manager = context.getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        if (!manager.areNotificationsEnabled()) return
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
+        if (!manager.areNotificationsEnabled()) return false
         manager.createNotificationChannel(NotificationChannel(CHANNEL, if (arabic) "تحديثات التطبيق" else "App updates", NotificationManager.IMPORTANCE_DEFAULT))
+        if(manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE)return false
         val pending = PendingIntent.getActivity(context, 1001, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val title = if (ready) { if (arabic) "التحديث جاهز للتثبيت" else "Update ready to install" }
@@ -91,6 +94,17 @@ internal object GithubUpdates {
         manager.notify("github-update", 1001, NotificationCompat.Builder(context, CHANNEL).setSmallIcon(com.saldovault.app.R.drawable.ic_vault)
             .setContentTitle(title).setContentText(text).setContentIntent(pending).setAutoCancel(true)
             .setOnlyAlertOnce(true).build())
+        prefs(context).edit().putString("notifiedSha",plan.full.sha).putLong("notifiedAt",System.currentTimeMillis()).apply()
+        return true
+    }
+    fun notificationActive(context:Context):Boolean =
+        context.getSystemService(NotificationManager::class.java).activeNotifications.any { it.tag=="github-update"&&it.id==1001 }
+    fun notificationsBlocked(context:Context):Boolean {
+        val manager=context.getSystemService(NotificationManager::class.java)
+        return !manager.areNotificationsEnabled()||manager.getNotificationChannel(CHANNEL)?.importance==NotificationManager.IMPORTANCE_NONE
+    }
+    fun openNotificationSettings(context:Context) {
+        context.startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,context.packageName))
     }
 
     /** No credentials, telemetry, financial records or arbitrary URL input. */
@@ -149,6 +163,8 @@ internal object GithubUpdates {
         val base = File(context.applicationInfo.sourceDir)
         val sha = ApkDelta.sha256(base, cancelled)
         var newest: UpdatePlan? = null
+        var successfullyRead=0
+        var lastFailure:Exception?=null
         for (release in candidates) {
             cancelled()
             val assets = release.getJSONArray("assets")
@@ -156,10 +172,14 @@ internal object GithubUpdates {
                 .associate { it.getString("name") to it.getLong("size") }
             if (UPDATE_MANIFEST !in sizes) continue
             val tag = release.getString("tag_name")
-            val manifest = JSONObject(small("https://github.com/$UPDATE_REPOSITORY/releases/download/$tag/$UPDATE_MANIFEST", 262144))
-            UpdatePlan.fromManifest(manifest, tag, abi, BuildConfig.VERSION_CODE, sha, base.length(),
-                release.getBoolean("prerelease"), sizes)?.let { if (it.version > (newest?.version ?: 0)) newest = it }
+            try {
+                val manifest = JSONObject(small("https://github.com/$UPDATE_REPOSITORY/releases/download/$tag/$UPDATE_MANIFEST", 262144))
+                UpdatePlan.fromManifest(manifest, tag, abi, BuildConfig.VERSION_CODE, sha, base.length(),
+                    release.getBoolean("prerelease"), sizes)?.let { if (it.version > (newest?.version ?: 0)) newest = it }
+                successfullyRead++
+            }catch(e:CancellationException){throw e}catch(e:Exception){lastFailure=e}
         }
+        if(newest==null&&successfullyRead==0&&lastFailure!=null)throw lastFailure
         return newest
     }
 
@@ -277,13 +297,14 @@ class UpdateCheckWorker(context: Context, parameters: WorkerParameters): Corouti
         try {
             val job = currentCoroutineContext()
             val plan = GithubUpdates.checkMutex.withLock { GithubUpdates.discover(ctx) { job.ensureActive() } }
-            val previous = GithubUpdates.plan(ctx)
             prefs.edit().putString("plan", plan?.json()).putLong("checked", System.currentTimeMillis())
                 .remove("checkError").apply()
             if (plan != null) {
                 val ar = runCatching { (ctx as VaultApp).repository.metadata(listOf("setting")).setting("language", "en") == "ar" }.getOrDefault(false)
-                if (previous?.version != plan.version || previous.full.sha != plan.full.sha)
-                    GithubUpdates.notify(ctx, plan, GithubUpdates.ready(ctx, plan), ar)
+                // If permission was missing on the first detection, retry notification once allowed.
+                val changed=prefs.getString("notifiedSha",null)!=plan.full.sha
+                if(UpdateCheckPolicy.remind(System.currentTimeMillis(),prefs.getLong("notifiedAt",0L),changed,GithubUpdates.notificationActive(ctx)))
+                    GithubUpdates.notify(ctx,plan,GithubUpdates.ready(ctx,plan),ar)
                 // Test/prerelease builds require an explicit download decision.
                 if (prefs.getBoolean("enabled", true) && prefs.getBoolean("wifi", false) && !plan.ownerTest && !GithubUpdates.ready(ctx, plan))
                     GithubUpdates.download(ctx, plan, true)
@@ -291,8 +312,9 @@ class UpdateCheckWorker(context: Context, parameters: WorkerParameters): Corouti
             Result.success()
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) {
-            prefs.edit().putBoolean("checkError", true).apply()
-            Result.failure()
+            // Keep the last known compatible plan rather than falsely reporting no new version.
+            prefs.edit().putBoolean("checkError",true).apply()
+            if(runAttemptCount<2)Result.retry()else Result.failure()
         }
     }
 }

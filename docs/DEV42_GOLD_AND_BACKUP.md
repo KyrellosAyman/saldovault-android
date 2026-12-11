@@ -7,3 +7,9 @@
 - Android document-tree fallback lets users select a backup location; if a Drive provider supplies directory access, it finds/creates SaldoVault and remembers that grant. Individual document picker is available when the provider does not expose folder access. Provider-specific sync and folder access require real-device acceptance.
 - No billing, paid quote API or new signing identity. The Google Cloud OAuth registration for the existing V2 certificate could not be inspected in the current browser (HTTP 403); do not describe live Google sign-in as verified. App-specific scopes are retained. A real Android installation with Google Play services and authorized test account is required to validate OAuth and backup/restore.
 - Core numerical/event tests and Android compilation were executed; added device tests for persistent asset deletion, account-only backup recovery with audio, and private-folder reuse. Final runtime tests remain separate.
+
+## Follow-up: foreground notifications and backup consent
+
+- The previous Dev.41 update check was throttled to six hours, and Dev.42 had not been published. Foreground checks now use a one-minute interval, separate from the periodic background schedule; transient failures retry without discarding a known update. Failed notification permission no longer records a successful alert. Pending updates remain visible in Home and Settings. Android notification settings and last successful check are visible in the app.
+- A new release must include its signed APK, exact-base delta(s), and compatible update manifest as assets before publication, so existing Dev.41 installs can detect it.
+- Account-only archives are explicitly opt-in at the backup or scheduling action, with a warning about independent encryption. The local wallet and prior encrypted backups retain their existing protection. No account identifier is hardcoded.
