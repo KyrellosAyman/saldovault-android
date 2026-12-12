@@ -1,0 +1,80 @@
+name: Publish verified SaldoVault prerelease
+on:
+  workflow_run:
+    workflows: [Android release checks]
+    types: [completed]
+    branches: ['release/dev*']
+  workflow_dispatch:
+    inputs:
+      check_run:
+        description: Successful owner-push Android release checks run ID
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: saldovault-owner-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'KyrellosAyman/saldovault-android' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login == github.repository_owner))
+    runs-on: ubuntu-latest
+    environment: saldovault-signing
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Load trusted publisher from the default branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/auto_publish.py
+            /scripts/test_auto_publish.py
+      - name: Load reviewed V2 tooling independently of the candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: dacf584fc02532f7221f5b88176b070ec3b718b6
+          path: trusted
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/*.py
+            /app/src/main/assets/speech-ar/manifest.json
+            /docs/evidence/release-certificate-v2.json
+            /docs/evidence/dev34-owner-release-inputs.json
+      - name: Test publication gates and check signing tools
+        run: |
+          cp scripts/{auto_publish,test_auto_publish}.py trusted/scripts/
+          cd trusted
+          python3 -m unittest discover -s scripts -p test_auto_publish.py
+          python3 -m unittest discover -s scripts -p test_delta_update.py
+          python3 -m unittest discover -s scripts -p test_owner_release.py
+          python3 -m unittest discover -s scripts -p test_cloud_signer.py
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          if [[ ! -x "$tools/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          fi
+          test -x "$tools/apksigner" && test -x "$tools/aapt2" && test -x "$tools/zipalign"
+      - name: Verify exact CI package, sign, test deltas and publish validated draft
+        working-directory: trusted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.check_run }}
+          SALDOVAULT_RELEASE_SIGNER_V2: ${{ secrets.SALDOVAULT_RELEASE_SIGNER_V2 }}
+        run: |
+          [[ "$RUN_ID" =~ ^[1-9][0-9]+$ ]]
+          python3 -I scripts/auto_publish.py "$RUN_ID" --build-tools "$ANDROID_HOME/build-tools/36.0.0"
