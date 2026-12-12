@@ -74,7 +74,7 @@ internal fun HomeDashboard(
                 }
                 if(state.docs("manualAsset").any { org.json.JSONObject(it.payload).optString("kind")=="GOLD" }) {
                     val quote=state.goldQuote()
-                    Text(if(quote==null)tr("Gold: saved estimate; live price unavailable","الذهب: تقدير محفوظ؛ السعر غير متاح") else tr("Gold spot quote: ","سعر الذهب الفوري: ")+displayDateTime(quote.quotedAt,state.homeZone(),LocalArabic.current)+(if(quote.staleAt(Instant.now()))tr(" · stale"," · قديم")else ""),style=MaterialTheme.typography.bodySmall,color=colors.onPrimaryContainer)
+                    Text(if(quote==null)tr("Gold: saved estimate; live price unavailable","الذهب: تقدير محفوظ؛ السعر غير متاح") else tr("iSagha Egypt · dealer buy · ","آي صاغة مصر · شراء التاجر · ")+displayDateTime(quote.quotedAt,state.homeZone(),LocalArabic.current)+(if(quote.staleAt(Instant.now()))tr(" · stale"," · قديم")else ""),style=MaterialTheme.typography.bodySmall,color=colors.onPrimaryContainer)
                 }
                 if (accounts.isNotEmpty()) {
                     HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = .15f))
@@ -82,7 +82,7 @@ internal fun HomeDashboard(
                     accounts.take(2).forEach { account ->
                         Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { onAccount(account.id) }
                             .padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(account.name, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
+                            Text(state.goldAccountName(account.id) ?: account.name, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
                             Text(displayMoney(state.wealthBalance(account.id), Currency.valueOf(account.currency)),
                                 style = MaterialTheme.typography.titleLarge, color = colors.onPrimaryContainer)
                             if (account.type == "LIABILITY") Text(tr("Liability", "التزام"),

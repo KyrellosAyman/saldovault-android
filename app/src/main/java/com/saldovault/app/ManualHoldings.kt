@@ -59,19 +59,25 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
     for(header in headers) {
         val current=history[header.id]?.let { AssetLedger.replay(header,it) }?:continue
         SurfaceCard {
-            Text(header.name,style=MaterialTheme.typography.titleMedium)
+            Text(s.goldName(header),style=MaterialTheme.typography.titleMedium)
             Text(holdingKind(header.kind))
-            header.units?.let { Caption("$it ${header.unitLabel}") }
+            if(GoldWeight.grams(header)==null)header.units?.let { Caption("$it ${header.unitLabel}") }
             val ar=LocalArabic.current
             Caption(displayDateTime(current.effectiveAt,s.homeZone(),ar))
             if(!current.disposed) {
-                if(header.kind==ManualAssetKind.GOLD)Caption(if(s.goldValue(header)!=null)tr("Current estimated value","القيمة السوقية التقديرية الحالية")else tr("Last recorded value","آخر قيمة مسجلة"))
+                if(header.kind==ManualAssetKind.GOLD)Caption(if(s.goldValue(header)!=null)tr("Estimated resale value","قيمة إعادة البيع التقديرية")else tr("Last recorded value","آخر قيمة مسجلة"))
                 Text(money(s.wealthBalance(AssetLedger.account(header).id),header.currency),modifier=Modifier.testTag("holding-value-${header.id}"))
                 if(header.kind==ManualAssetKind.GOLD) {
                     Caption(tr("Total amount paid: ","إجمالي المبلغ المدفوع: ")+(header.costBasisMinor?.let { money(it,header.currency) }?:tr("Unknown","غير معروف")))
                     val quote=s.goldQuote()
                     val karat=s.goldKarat(header)
-                    Caption(if(s.goldValue(header)!=null&&quote!=null)tr("Spot estimate · $karat K · ","تقدير فوري · عيار $karat · ")+displayDateTime(quote.quotedAt,s.homeZone(),ar)+(if(quote.staleAt(Instant.now()))tr(" · stale"," · قديم")else "") else tr("Live price or weight unavailable","السعر الحالي أو الوزن غير متاح"))
+                    if(quote!=null && karat!=null && s.goldValue(header)!=null) {
+                        val rate=quote.buyEgpPerGram[karat]
+                        val label=if(rate!=null)tr("iSagha Egypt · dealer buy","آي صاغة مصر · شراء التاجر")
+                            else tr("Estimate from iSagha Egypt 24K","تقدير من عيار 24 في آي صاغة مصر")
+                        Caption(label+" · "+money(quote.valueMinor(java.math.BigDecimal.ONE,karat,Currency.EGP),Currency.EGP)+tr("/g","/جرام"))
+                        Caption(displayDateTime(quote.quotedAt,s.homeZone(),ar)+(if(quote.staleAt(Instant.now()))tr(" · stale"," · قديم")else ""))
+                    } else Caption(tr("Egypt price, weight or exchange rate unavailable","سعر الذهب في مصر أو الوزن أو سعر الصرف غير متاح"))
                     if(GoldWeight.karat(header)==null&&s.setting("goldKarat:${header.id}","").isBlank())Caption(tr("Existing weight assumed 24K. Choose actual purity below.","يفترض عيار ٢٤ للوزن السابق. اختر العيار الحقيقي أدناه."))
                     if(GoldWeight.grams(header)!=null)TextButton(onClick={purity=header.id}){Text(tr("Gold purity","عيار الذهب"))}
                 }
@@ -186,8 +192,11 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             if(needed.isEmpty())close()
             else { reviewed=needed;reason="" }
         }) {
-            val item=header?:ManualAssetHeader(assetId,title,kind,currency,cost.takeIf(String::isNotBlank)?.let { Money.parse(it,currency).minor },
-                units.takeIf(String::isNotBlank),if(kind==ManualAssetKind.GOLD)"g ${karat}K" else label.takeIf(String::isNotBlank))
+            val item=header ?: run {
+                val paid=cost.takeIf(String::isNotBlank)?.let { Money.parse(it,currency).minor }
+                if(kind==ManualAssetKind.GOLD) GoldWeight.newHolding(assetId,units,karat.toInt(),currency,paid)
+                else ManualAssetHeader(assetId,title,kind,currency,paid,units.takeIf(String::isNotBlank),label.takeIf(String::isNotBlank))
+            }
             val effective=if(operation==HoldingAction.UNDO)requireNotNull(current).effectiveAt else {
                 val chosen=LocalDate.parse(Digits.normalize(date))
                 val at=CaptureDates.at(chosen,now,zone)
@@ -225,16 +234,20 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
         }
     },error=error) {
         if(operation==HoldingAction.CREATE) {
-            Field(tr("Holding name","اسم الأصل"),title,{title=it;error=null})
             Choice(tr("Type","النوع"),kind.name,ManualAssetKind.entries.map { it.name to holdingKind(it) }){kind=ManualAssetKind.valueOf(it);error=null}
             Choice(tr("Currency","العملة"),currency.name,Currency.entries.map { it.name to it.name }){currency=Currency.valueOf(it);error=null}
             if(kind==ManualAssetKind.GOLD) {
-                Field(tr("Total amount paid","إجمالي المبلغ المدفوع")+" · "+currency.name,cost,{cost=it;error=null},numeric=true)
-                Caption(tr("Full purchase price, including fees; not the price per gram. Leave blank only if unknown.","إجمالي سعر الشراء شاملاً المصنعية والرسوم، وليس سعر الجرام. اتركه فارغاً فقط إذا لم تعرف المبلغ."))
                 Field(tr("Weight · grams","الوزن · جرام"),units,{units=it;error=null},numeric=true)
                 Choice(tr("Purity · karat","العيار"),karat,listOf(24,22,21,18,14,9).map { it.toString() to "$it K" }){karat=it}
-                Caption(tr("Current market value is calculated automatically. Enter actual sale proceeds separately when selling.","تحسب القيمة السوقية الحالية تلقائياً. أدخل مبلغ البيع الفعلي بشكل منفصل عند البيع."))
+                val preview=remember(units,karat) {
+                    runCatching { GoldWeight.newHolding(assetId,units,karat.toInt(),currency,null).name }.getOrNull()
+                }
+                if(preview!=null)Text(preview,style=MaterialTheme.typography.titleMedium)
+                Field(tr("Total amount paid","إجمالي المبلغ المدفوع")+" · "+currency.name,cost,{cost=it;error=null},numeric=true)
+                Caption(tr("Full purchase price, including fees; not the price per gram. Leave blank only if unknown.","إجمالي سعر الشراء شاملاً المصنعية والرسوم، وليس سعر الجرام. اتركه فارغاً فقط إذا لم تعرف المبلغ."))
+                Caption(tr("Resale value uses iSagha Egypt dealer buy prices. Enter actual proceeds when you sell.","قيمة إعادة البيع حسب سعر شراء التاجر في آي صاغة مصر. أدخل المبلغ الفعلي عند البيع."))
             }else {
+                Field(tr("Holding name","اسم الأصل"),title,{title=it;error=null})
                 Field(tr("Cost basis · optional","التكلفة الأصلية · اختياري"),cost,{cost=it;error=null},numeric=true)
                 Field(tr("Quantity · optional","الكمية · اختياري"),units,{units=it;error=null},numeric=true)
                 Field(tr("Unit · optional","الوحدة · اختياري"),label,{label=it;error=null})

@@ -137,20 +137,22 @@ class ManualAssetsPersistenceTest {
     @Test fun goldTotalPaidRemainsHistoricalAcrossPriceChangesAndRestore():Unit=runBlocking {
         val h=CoreManualAssets.normalize(ManualAssetHeader(uuid(),"Synthetic gold",ManualAssetKind.GOLD,Currency.EGP,5_000_000L,"10","g 21K"))
         val t=at.plusSeconds(1)
-        repo.saveFx(FxSnapshot("synthetic-gold-fx","Synthetic",t,t,null,mapOf(
-            Currency.USD to java.math.BigDecimal.ONE,Currency.EUR to java.math.BigDecimal.ONE,
-            Currency.EGP to java.math.BigDecimal("50"))))
-        suspend fun quote(usd:String) {
-            repo.setting("goldQuote",JSONObject().put("usd",usd).put("quotedAt",t.toString()).put("fetchedAt",t.toString()).toString())
+        repo.setting("goldQuote",JSONObject().put("usd","3100").put("quotedAt",t.toString()).put("fetchedAt",t.toString()).toString())
+        assertNull(repo.snapshot().goldValue(h))
+        suspend fun quote(bid:String) {
+            val prices=mapOf(14 to "3933.25",18 to "5057.25",21 to bid,22 to "6181",24 to "6742.75")
+            repo.setting("goldQuote",com.saldovault.app.data.encodeGoldQuote(GoldQuote(prices.mapValues { it.value.toBigDecimal() },t,t)))
         }
-        quote("3100")
+        quote("5900")
         val firstEstimate=requireNotNull(repo.snapshot().goldValue(h))
         create(h,GoldPurchase.initialRecognitionMinor(h,firstEstimate))
         var s=repo.snapshot()
         assertEquals(5_000_000L,s.balance(managed(h)))
         assertEquals(firstEstimate,s.wealthBalance(managed(h)))
         assertNotEquals(5_000_000L,firstEstimate)
-        quote("3500")
+        assertEquals(5_900_000L,firstEstimate)
+        assertEquals("10 g · 21K",s.goldAccountName(managed(h)))
+        quote("6000")
         s=repo.snapshot()
         val nextEstimate=requireNotNull(s.goldValue(h))
         assertNotEquals(firstEstimate,nextEstimate)
@@ -163,6 +165,7 @@ class ManualAssetsPersistenceTest {
         s=repo.snapshot()
         val restored=AppManualAssets.header(s.docs("manualAsset").single())
         assertEquals(h,restored)
+        assertEquals(6_000_000L,s.wealthBalance(managed(h)))
         assertEquals(5_000_000L,s.balance(managed(h)))
         val sale=repo.applyManualAsset(restored,request(ManualAssetAction.Dispose(6_000_000L,bank),1))
         assertEquals(6_000_000L,sale.state.disposal!!.proceedsMinor)

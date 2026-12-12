@@ -198,7 +198,7 @@ import com.saldovault.app.integration.CardStatements
     val valuation=Valuator.total(gold.map { it.second },main,s.latestFx())
     Column(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp)) {
         Caption(tr("Recorded weight: ","الوزن المسجل: ")+grams.setScale(3,RoundingMode.HALF_EVEN).stripTrailingZeros().toPlainString()+" g")
-        if(valuation.complete)Caption(tr("Average recorded estimate / g: ","متوسط التقدير المسجل / جرام: ")+BigDecimal.valueOf(valuation.total.minor,2).divide(grams,2,RoundingMode.HALF_EVEN).toPlainString()+" "+main.name)
-        Caption(tr("Based on recorded weights and available spot-price estimates; excludes dealer premiums.","حسب الأوزان المسجلة وتقديرات السعر الفوري المتاحة دون مصنعية."))
+        if(valuation.complete)Caption(tr("Average value / g: ","متوسط القيمة / جرام: ")+BigDecimal.valueOf(valuation.total.minor,2).divide(grams,2,RoundingMode.HALF_EVEN).toPlainString()+" "+main.name)
+        Caption(tr("Uses iSagha Egypt dealer buy prices when available, otherwise recorded values.","حسب أسعار شراء التجار في آي صاغة مصر عند توفرها، وإلا تُستخدم القيم المسجلة."))
     }
 }

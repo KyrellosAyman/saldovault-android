@@ -59,16 +59,27 @@ data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:Li
         if(exact.bitLength()>63)throw ArithmeticException("Balance exceeds supported integer range")
         return exact.toLong()
     }
-    fun goldQuote(): GoldQuote? = documentsById["setting:goldQuote"]?.let { row ->
-        runCatching { val j=JSONObject(row.payload); GoldQuote(j.getString("usd").toBigDecimal(),Instant.parse(j.getString("quotedAt")),Instant.parse(j.getString("fetchedAt"))) }.getOrNull()
+    private val localGold by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        documentsById["setting:goldQuote"]?.payload?.let(::decodeGoldQuote)
+    }
+    fun goldQuote(): GoldQuote? = localGold
+    fun goldName(header:ManualAssetHeader):String {
+        val grams=GoldWeight.grams(header) ?: return header.name
+        return GoldWeight.name(grams, goldKarat(header) ?: return header.name)
+    }
+    fun goldAccountName(id:String):String? {
+        if (!id.startsWith("managed:wealth:")) return null
+        val row=documentsById["manualAsset:" + id.removePrefix("managed:wealth:")] ?: return null
+        val header=ManualAssets.header(row)
+        return if (header.kind==ManualAssetKind.GOLD) goldName(header) else null
     }
     fun goldKarat(header:ManualAssetHeader):Int?=setting("goldKarat:${header.id}","").toIntOrNull()?.takeIf { it in 1..24 } ?: GoldWeight.karat(header) ?: 24.takeIf { GoldWeight.grams(header)!=null }
     fun goldValue(header:ManualAssetHeader):Long? {
         val quote=goldQuote()?:return null
         val grams=GoldWeight.grams(header)?:return null
         val karat=goldKarat(header)?:return null
-        val rate=if(header.currency==Currency.USD)java.math.BigDecimal.ONE else latestFx()?.perUsd?.get(header.currency)?:return null
-        return runCatching { quote.valueMinor(grams,karat,rate) }.getOrNull()
+        val fx=if(header.currency==Currency.EGP) null else latestFx() ?: return null
+        return runCatching { quote.valueMinor(grams,karat,header.currency,fx) }.getOrNull()
     }
     private val liveGold by lazy(LazyThreadSafetyMode.PUBLICATION) {
         val grouped=docs("manualAssetEvent").map(ManualAssets::event).groupBy { it.assetId }

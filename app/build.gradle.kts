@@ -36,8 +36,8 @@ android {
         applicationId = "com.saldovault.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 43
-        versionName = "0.1.0-dev.43"
+        versionCode = 44
+        versionName = "0.1.0-dev.44"
         buildConfigField("boolean", "SAWT_RUNTIME_ENABLED", sawtRuntime.isPresent.toString())
         testInstrumentationRunner = "com.saldovault.app.VaultTestRunner"
         if (!prebuiltNative) externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += listOf("vaultwhisper","moonshine-jni"); arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }
@@ -170,6 +170,7 @@ dependencies {
     add(moonshineArchive.name,"ai.moonshine:moonshine-voice:0.1.5@aar")
     implementation(files(moonshineInputs.map { it.file("moonshine-java.aar") }).builtBy(prepareMoonshineRuntime))
     implementation(project(":core"))
+    implementation("org.jsoup:jsoup:1.24.1")
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.compose.material3:material3")

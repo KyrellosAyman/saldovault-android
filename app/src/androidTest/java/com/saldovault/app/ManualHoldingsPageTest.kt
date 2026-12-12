@@ -2,6 +2,11 @@ package com.saldovault.app
 
 import android.content.pm.ApplicationInfo
 import android.os.Build
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
+import com.saldovault.app.data.VaultState
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -18,6 +23,27 @@ import java.time.LocalDate
 
 class ManualHoldingsPageTest {
     @get:Rule val ui = createEmptyComposeRule()
+
+    @Test fun goldNameFollowsWeightAndKaratWithoutANameField() {
+        ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val model=VaultModel(activity.application)
+                activity.setContent {
+                    CompositionLocalProvider(LocalArabic provides false) {
+                        Column { ManualHoldings(VaultState(),model) }
+                    }
+                }
+            }
+            ui.onNodeWithTag("holding-add").performClick()
+            ui.onNodeWithText("Holding name").assertDoesNotExist()
+            fill("Weight · grams","10.50")
+            ui.onNodeWithText("10.5 g · 24K").assertExists()
+            ui.onNodeWithContentDescription("Purity · karat").performScrollTo().performClick()
+            ui.onNode(hasText("21 K") and hasClickAction()).performScrollTo().performClick()
+            ui.onNodeWithText("10.5 g · 21K").assertExists()
+            ui.onNodeWithText("10.5 g · 24K").assertDoesNotExist()
+        }
+    }
 
     @Test fun datedForeignCurrencyHoldingCanBeValuedAndSoldThroughBilingualEditors() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -39,9 +65,10 @@ class ManualHoldingsPageTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             openHoldings("Holdings")
             ui.onNodeWithTag("holding-add").performScrollTo().performClick()
-            fill("Holding name", "Synthetic property")
+            ui.onNodeWithText("Holding name").assertDoesNotExist()
             ui.onNodeWithContentDescription("Type").performScrollTo().performClick()
             ui.onNode(hasText("Property") and hasClickAction()).performScrollTo().performClick()
+            fill("Holding name", "Synthetic property")
             ui.onNodeWithContentDescription("Currency").performScrollTo().performClick()
             ui.onNode(hasText("USD") and hasClickAction()).performScrollTo().performClick()
             fill("Cost basis · optional", "800")

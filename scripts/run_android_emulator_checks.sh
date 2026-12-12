@@ -93,6 +93,8 @@ run_real_voice_regression() (
   run_suite VoiceSavedAudioRegressionTest real-speech-regression.log 7 1400 || return 1
 )
 failed=0
+run_suite ManualAssetsPersistenceTest holdings-test.log 20 || failed=1
+run_suite 'ManualHoldingsPageTest#goldNameFollowsWeightAndKaratWithoutANameField' gold-editor.log 1 || failed=1
 # Run the regression before long feature suites; capture actual speech failures.
 run_real_voice_regression || failed=1
 run_suite DiaryDraftIntegrationTest diary-cleanup-test.log 6 240 || failed=1
@@ -104,7 +106,6 @@ run_suite DatabaseKeyRecoveryTest key-recovery-test.log 8 || failed=1
 run_suite LedgerOrganizationPersistenceTest ledger-organization-test.log 4 || failed=1
 run_suite UpdateProtocolTest update-protocol-test.log 3 || failed=1
 run_suite LedgerOrganizationUiTest ledger-organization-ui-test.log 1 || failed=1
-run_suite ManualAssetsPersistenceTest holdings-test.log 19 || failed=1
 run_suite "DriveFolderContractTest#existingPrivateNamedFolderReusedAndSharedFolderRejected" private-drive-folder-test.log 1 || failed=1
 run_suite ConfirmTransferTest transfer-test.log 9 || failed=1
 run_suite ReportPdfTest pdf-test.log 2 || failed=1

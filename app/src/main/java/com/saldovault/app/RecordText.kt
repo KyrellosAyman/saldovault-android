@@ -42,6 +42,7 @@ internal fun entryDisplayNote(entry:JournalEntry,arabic:Boolean):String {
 
 internal fun accountDisplayName(state:VaultState,id:String,arabic:Boolean):String {
     val row=state.accounts.firstOrNull { it.id==id }?:return trDeviceMessage(arabic,"Account unavailable","الحساب غير متاح")
+    state.goldAccountName(id)?.let { return it }
     if(Reimbursements.ownsAccount(id))return trDeviceMessage(arabic,"Reimbursements","المبالغ المستحقة")
     if(row.type=="EXPENSE")state.categoryRows().firstOrNull { "${it.id}:${row.currency}"==id }?.let { return categoryName(it,arabic) }
     return when(id) {
