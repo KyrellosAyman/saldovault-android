@@ -36,6 +36,12 @@ jobs:
       - name: Test delta format and get official APK verification tools
         run: |
           python3 scripts/test_delta_update.py
-          sdkmanager 'build-tools;36.0.0'
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          if [[ ! -x "$tools/apksigner" || ! -x "$tools/aapt" ]]; then
+            manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if [[ ! -x "$manager" ]]; then manager="$(command -v sdkmanager)"; fi
+            "$manager" 'build-tools;36.0.0'
+          fi
+          test -x "$tools/apksigner" && test -x "$tools/aapt"
       - name: Verify signatures and publish delta assets
         run: python3 scripts/publish_delta_assets.py --tag "$RELEASE_TAG" --build-tools "$ANDROID_HOME/build-tools/36.0.0"
