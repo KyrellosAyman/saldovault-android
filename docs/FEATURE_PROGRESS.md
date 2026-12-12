@@ -1,6 +1,6 @@
 # Feature tracking
 
-12 December 2026, Cairo. Dev.45 groups active gold by exact weight and purity while retaining piece-level sales. Offline Egyptian Arabic and English use a quantized bilingual model and local vocabulary scoring. 451 JVM tests passed during development. Android execution, signed release and microphone acceptance remain separate. [Scope and reproduction](DEV45_GOLD_VOICE.md)
+12 December 2026, Cairo. Dev.45 groups active gold by exact weight and purity while retaining piece-level sales. Offline Egyptian Arabic and English use a quantized bilingual model and local vocabulary scoring. The signed ARM64 owner-test prerelease passed 452 JVM tests, the Android API 35 emulator workflow including an in-place Dev.24 upgrade, and validation of three delta patches. Physical microphone accuracy is unverified. [Scope and reproduction](DEV45_GOLD_VOICE.md)
 
 Dev.42 implements grouped monetary amounts, automatic gold spot valuation, confirmed holdings transaction deletion, opt-in keyless Drive backups with Android picker fallback, and one-minute foreground update checks with reliable pending-update reminders. Live OAuth, provider-specific folder grants and Android runtime acceptance remain unverified; see docs/DEV42_GOLD_AND_BACKUP.md.
 

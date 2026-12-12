@@ -1,6 +1,6 @@
 # Release gates — final release withheld
 
-12 December 2026, Cairo. Dev.45 groups active gold by exact weight and purity while retaining piece-level sales. Offline Egyptian Arabic and English use a quantized bilingual model and local vocabulary scoring. 451 JVM tests passed during development. Android execution, signed release and microphone acceptance remain separate. [Scope and reproduction](DEV45_GOLD_VOICE.md)
+12 December 2026, Cairo. Dev.45 groups active gold by exact weight and purity while retaining piece-level sales. Offline Egyptian Arabic and English use a quantized bilingual model and local vocabulary scoring. The signed ARM64 owner-test prerelease passed 452 JVM tests, the Android API 35 emulator workflow including an in-place Dev.24 upgrade, and validation of three delta patches. Physical microphone accuracy is unverified. [Scope and reproduction](DEV45_GOLD_VOICE.md)
 
 12 December 2026, Cairo. Dev.44 uses iSagha Egypt dealer buy prices by karat, estimates unlisted purities from local 24K and generates gold names from weight and karat. Six focused JVM tests and a live five-karat parse with cache round-trip passed. Android persistence, editor, signing and phone acceptance are tracked separately. Historical purchases and manual sale proceeds are unchanged.
 
