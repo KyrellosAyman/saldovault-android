@@ -36,8 +36,8 @@ android {
         applicationId = "com.saldovault.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 44
-        versionName = "0.1.0-dev.44"
+        versionCode = 45
+        versionName = "0.1.0-dev.45"
         buildConfigField("boolean", "SAWT_RUNTIME_ENABLED", sawtRuntime.isPresent.toString())
         testInstrumentationRunner = "com.saldovault.app.VaultTestRunner"
         if (!prebuiltNative) externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += listOf("vaultwhisper","moonshine-jni"); arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }
@@ -85,28 +85,38 @@ android {
 val prepareBundledSpeech by tasks.registering {
     val folder=layout.buildDirectory.dir("generated/speechAssets")
     doLast {
-        val target=folder.get().file("ggml-base-q5_1.bin").asFile
-        val expected="422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"
-        fun valid(file:File):Boolean {
-            if(!file.isFile||file.length()!=59707625L)return false
-            val digest=MessageDigest.getInstance("SHA-256")
-            file.inputStream().use { input->val buffer=ByteArray(65536);while(true){val n=input.read(buffer);if(n<0)break;digest.update(buffer,0,n)} }
-            return digest.digest().joinToString(""){"%02x".format(it)}==expected
+        fun stage(model:String, size:Long, expected:String) {
+            val target=folder.get().file(model).asFile
+            fun valid(file:File):Boolean {
+                if(!file.isFile||file.length()!=size)return false
+                val digest=MessageDigest.getInstance("SHA-256")
+                file.inputStream().use { input->val buffer=ByteArray(65536);while(true){val n=input.read(buffer);if(n<0)break;digest.update(buffer,0,n)} }
+                return digest.digest().joinToString(""){"%02x".format(it)}==expected
+            }
+            if(!valid(target)) {
+                check(!gradle.startParameter.isOffline){"The pinned speech model must be cached before an offline build"}
+                target.parentFile.mkdirs();val part=File(target.path+".partial")
+                try {
+                    if(model=="ggml-egyptian-q5_1.bin") {
+                        val converter=rootProject.file("scripts/egyptian_model.py")
+                        val tokenizer=folder.get().file("ggml-base-q5_1.bin").asFile
+                        check(ProcessBuilder("python3",converter.absolutePath,tokenizer.absolutePath,part.absolutePath)
+                            .inheritIO().start().waitFor()==0) { "Egyptian model conversion failed" }
+                    } else {
+                        val url=URI("https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/$model").toURL()
+                        val connection=url.openConnection().apply { connectTimeout=15000;readTimeout=45000 }
+                        connection.getInputStream().use { input->part.outputStream().use { out->
+                            val buffer=ByteArray(65536);var count=0L
+                            while(true){val n=input.read(buffer);if(n<0)break;count+=n;check(count<=size);out.write(buffer,0,n)}
+                        } }
+                    }
+                    check(valid(part)){"Pinned bundled speech model failed integrity verification"}
+                    Files.move(part.toPath(),target.toPath(),StandardCopyOption.REPLACE_EXISTING)
+                }finally{part.delete()}
+            }
         }
-        if(!valid(target)) {
-            check(!gradle.startParameter.isOffline){"The pinned speech model must be cached before an offline build"}
-            target.parentFile.mkdirs();val part=File(target.path+".partial")
-            try {
-                val url=URI("https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin").toURL()
-                val connection=url.openConnection().apply { connectTimeout=15000;readTimeout=45000 }
-                connection.getInputStream().use { input->part.outputStream().use { out->
-                    val buffer=ByteArray(65536);var count=0L
-                    while(true){val n=input.read(buffer);if(n<0)break;count+=n;check(count<=59707625L);out.write(buffer,0,n)}
-                } }
-                check(valid(part)){"Pinned bundled speech model failed integrity verification"}
-                Files.move(part.toPath(),target.toPath(),StandardCopyOption.REPLACE_EXISTING)
-            }finally{part.delete()}
-        }
+        stage("ggml-base-q5_1.bin",59707625L,"422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898")
+        stage("ggml-egyptian-q5_1.bin",190085487L,"932a7076513c5eced3dcb1353d1722c2eca090d47a290abe4b7709958875ca71")
     }
 }
 tasks.named("preBuild").configure { dependsOn(prepareBundledSpeech) }

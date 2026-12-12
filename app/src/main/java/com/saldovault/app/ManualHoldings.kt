@@ -56,10 +56,14 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
         TextButton(enabled=!LocalBusy.current,onClick={model.execute { refreshGold(model.repo,force=true) }},modifier=Modifier.testTag("holding-refresh-gold")){Text(tr("Refresh gold prices","تحديث أسعار الذهب"))}
     }
     if(headers.isEmpty())Caption(tr("Track dated estimates for gold, property and other holdings.","سجّل تقديرات مؤرخة للذهب والعقارات والأصول الأخرى."))
-    for(header in headers) {
-        val current=history[header.id]?.let { AssetLedger.replay(header,it) }?:continue
+    val pieces=remember(s){s.goldPieces()}
+    val grouped=remember(pieces){groupGold(pieces)}
+    val accounted=remember(pieces){pieces.mapTo(hashSetOf()) { it.header.id }}
+    val main=Currency.valueOf(s.setting("currency","EGP"))
+    @Composable fun Piece(header:ManualAssetHeader, index:Int?=null) {
+        val current=history[header.id]?.let { AssetLedger.replay(header,it) }?:return
         SurfaceCard {
-            Text(s.goldName(header),style=MaterialTheme.typography.titleMedium)
+            Text((if(index==null) "" else tr("Piece $index · ","قطعة $index · "))+s.goldName(header),style=MaterialTheme.typography.titleMedium)
             Text(holdingKind(header.kind))
             if(GoldWeight.grams(header)==null)header.units?.let { Caption("$it ${header.unitLabel}") }
             val ar=LocalArabic.current
@@ -91,7 +95,7 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 if(!current.disposed) {
                     if(header.kind!=ManualAssetKind.GOLD)TextButton(onClick={selected=header.id;action=HoldingAction.ESTIMATE}){Text(tr("Update estimate","تحديث التقدير"))}
-                    TextButton(onClick={selected=header.id;action=HoldingAction.DISPOSE}){Text(tr("Record sale","تسجيل بيع"))}
+                    TextButton(modifier=Modifier.testTag("holding-sell-${header.id}"),onClick={selected=header.id;action=HoldingAction.DISPOSE}){Text(tr("Record sale","تسجيل بيع"))}
                 }
                 if(current.undoRevision!=null)TextButton(onClick={selected=header.id;action=HoldingAction.UNDO}) {
                     Text(tr("Reverse last change","عكس آخر تغيير"))
@@ -116,6 +120,18 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
                 }
             }
         }
+    }
+    if(grouped.isNotEmpty()) SurfaceCard {
+        Text(tr("Gold","ذهب"),style=MaterialTheme.typography.titleMedium)
+        Caption(tr("Open a group to sell or edit one piece.","افتح المجموعة لبيع قطعة واحدة أو تعديلها."))
+        grouped.forEach { group -> androidx.compose.runtime.key(group.name) {
+            GoldGroupRow(s,group,main,"holdings") { piece, index -> Piece(piece.header,index) }
+        } }
+    }
+    headers.filterNot { it.id in accounted }.forEach { h -> androidx.compose.runtime.key(h.id) { Piece(h) } }
+    val sold=pieces.filter { it.sold }
+    if(sold.isNotEmpty()) HelpDetails(tr("Sold gold","الذهب المباع")+" · "+sold.size) {
+        sold.forEach { p -> androidx.compose.runtime.key(p.header.id) { Piece(p.header) } }
     }
     removal?.let { (id,revision)->
         val latest=history[id].orEmpty().size
@@ -259,6 +275,11 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
                 value,{value=it;changeSaleField()},numeric=true)
         }
         if(operation==HoldingAction.DISPOSE) {
+            if(header!=null && header.kind==ManualAssetKind.GOLD) {
+                Text(tr("Selling one piece · ","بيع قطعة واحدة · ")+s.goldName(header))
+                header.costBasisMinor?.let { Caption(tr("Paid ","المدفوع ")+money(it,header.currency)) }
+                events.minByOrNull { it.revision }?.let { Caption(displayDateTime(it.request.effectiveAt,zone,arabic)) }
+            }
             val accounts=s.accounts.filter { Ledger.isFundingAccount(it.domain())&&it.type=="ASSET"&&it.currency==currency.name }
             Choice(tr("Receiving account","حساب الاستلام"),destination,accounts.map { it.id to it.name }){destination=it;changeSaleField()}
             if(reviewed.isNotEmpty()) {

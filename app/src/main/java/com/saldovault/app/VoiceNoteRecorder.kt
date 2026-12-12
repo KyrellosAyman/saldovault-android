@@ -143,7 +143,7 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
         } else {
             Text(tr("New voice note", "مقطع صوتي جديد"), style = MaterialTheme.typography.titleMedium)
             Choice(tr("Spoken language","لغة التسجيل"),language,listOf(
-                "auto" to tr("Arabic + English","عربي وإنجليزي"),
+                "auto" to tr("Egyptian Arabic + English","مصري وإنجليزي"),
                 "ar" to tr("Arabic","العربية"),"en" to tr("English","الإنجليزية")
             )) { language=it }
             Button(onClick = { activity.startVoiceNote(language) { error -> model.report(voiceFailureMessage(error, arabic)) } },

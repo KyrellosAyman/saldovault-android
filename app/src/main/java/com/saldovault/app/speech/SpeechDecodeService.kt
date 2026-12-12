@@ -33,6 +33,7 @@ class SpeechDecodeService : Service() {
     private lateinit var endpoint: Messenger
     @Volatile private var engine: DiaryRecognizer? = null
     private var engineCompact: Boolean? = null
+    private var engineLanguage: VoiceLanguage? = null
     @Volatile private var engineSession: String? = null
     @Volatile private var activeSession: String? = null
     @Volatile private var cancelledSession: String? = null
@@ -105,10 +106,11 @@ class SpeechDecodeService : Service() {
                 result = byteArrayOf()
                 return
             }
-            if (engine == null || engineCompact != compact || engineSession != session) {
+            if (engine == null || engineCompact != compact || engineSession != session || engineLanguage != language) {
                 engine?.close()
                 engine = null
-                engine = DiaryRecognizer(applicationContext, compactOnly = compact)
+                engine = DiaryRecognizer(applicationContext, compactOnly = compact, englishOnly = language == VoiceLanguage.ENGLISH)
+                engineLanguage = language
                 engineCompact = compact
                 engineSession = session
             }

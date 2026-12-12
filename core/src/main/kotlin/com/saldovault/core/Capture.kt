@@ -156,16 +156,21 @@ object FinancialParser {
             val notSettled=Regex("(?i)\\b(?:declined|rejected|failed|pending|preauthori[sz](?:ation|ed)|authori[sz]ation|unsuccessful|cancelled|canceled)\\b|مرفوض|رفض|فشل|قيد الانتظار|معلق|حجز مؤقت|الغاء|إلغاء").containsMatchIn(intentText)
             val refund=Regex("(?i)\\b(?:refund(?:ed)?|cashback|reimbursement|reimbursed)\\b|استرداد|مسترد|مرتجع|كاش باك").containsMatchIn(intentText)
             val negated=Regex("(?i)\\b(?:not paid|not spent|did(?: not|n t|nt) (?:pay|spend)|have not (?:paid|spent)|haven t (?:paid|spent)|do not log|don t (?:log|add)|tomorrow|will (?:pay|spend))\\b|(?:^| )(?:ما دفعتش|لم ادفع|لن ادفع|ما دفعت|ما صرفتش|ما صرفت|مدفعتش|مصرفتش|مش دفعت|لسه مدفعتش|هدفع|هصرف|بكره|بكرة|سوف|مش مسجل)(?: |$)").containsMatchIn(intentText)||purchaseReviewPattern.containsMatchIn(intentText)
-            val income=Regex("(?i)\\b(?:received|credited|salary|income)\\b|استلمت|تم ايداع|تم إيداع|راتب|مرتب").containsMatchIn(intentText)
+            val income=(diaryHints && Regex("""(?:^| )و?قبضت(?= |$)""").containsMatchIn(intentText) && !Regex("""(?:^| )(?:مش|ما|لو)(?= |$)""").containsMatchIn(intentText)) || Regex("(?i)\\b(?:received|credited|salary|income)\\b|استلمت|تم ايداع|تم إيداع|راتب|مرتب").containsMatchIn(intentText)
             val outgoing=Regex("(?i)\\b(?:paid|spent|bought|purchased|purchase|withdrawal|debited)\\b|دفعت|شراء|خصم|سداد|(?:^| )(?:و)?(?:اشتريت|صرفت)(?= |\\p{N}|$)").containsMatchIn(intentText)
+            val colloquialPurchase=diaryHints && Regex("""(?:^| )(?:و)?(?:جبت|اشتريتلي|طلبت|اتغديت|اتعشيت|فطرت)(?= |$)""").containsMatchIn(intentText) &&
+                !Regex("""(?:^| )(?:مش|ما|لسه|ممكن|لو|بكره|بكرة)(?= |$)""").containsMatchIn(intentText)
             val ownTransfer=Regex("(?i)own account|between my accounts|transfer|withdrawal|تحويل|حولت|سحب").containsMatchIn(intentText)
-            val deposit=Regex("(?i)\\bdeposit(?:s|ed|ing)?\\b|(?<!تم )ايداع|اودعت|ودعت").containsMatchIn(intentText)
+            val deposit=(diaryHints && Regex("""(?:^| )(?:ديبوزيت|ديبوسيت)(?= |$)""").containsMatchIn(intentText)) || Regex("(?i)\\bdeposit(?:s|ed|ing)?\\b|(?<!تم )ايداع|اودعت|ودعت").containsMatchIn(intentText)
             // An elliptical later clause ("I paid 500 for gas, 300 for groceries") may inherit ONLY an explicit outgoing verb
             // from the previous clause of the same sentence, and only when it has no other intent cue. It stays flagged.
             val inherited=soft&&carryOutgoing&&!outgoing&&!income&&!refund&&!deposit&&!ownTransfer&&!notSettled&&!negated
-            val outgoingEff=outgoing||inherited
+            val outgoingEff=outgoing||inherited||colloquialPurchase
             carryOutgoing=outgoingEff&&!income&&!deposit&&!ownTransfer&&!negated&&!notSettled&&!refund
-            val methods=buildSet { if(Regex("(?i)\\bcash\\b|كاش|نقدي").containsMatchIn(n))add(PaymentMethod.CASH)
+            val methods=buildSet {
+                if(diaryHints && Regex("""(?:^| )(?:كريدت كارد|كريديت كارد)(?= |$)""").containsMatchIn(n))add(PaymentMethod.CREDIT)
+                if(diaryHints && Regex("""(?:^| )(?:ديبت كارد|ديبيت كارد)(?= |$)""").containsMatchIn(n))add(PaymentMethod.DEBIT)
+                if(Regex("(?i)\\bcash\\b|كاش|نقدي").containsMatchIn(n))add(PaymentMethod.CASH)
                 if(Regex("(?i)\\bdebit(?: card)?\\b|خصم مباشر").containsMatchIn(n))add(PaymentMethod.DEBIT)
                 if(Regex("(?i)\\bcredit card\\b|بطاقة ائتمان|بالائتمان").containsMatchIn(n))add(PaymentMethod.CREDIT) }
             val suffix=cardSuffix(part)

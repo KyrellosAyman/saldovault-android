@@ -144,8 +144,13 @@ import com.saldovault.app.integration.CardStatements
 @Composable internal fun GroupedAccountRows(s:VaultState,main:Currency,onAccount:(String)->Unit) {
     val organization=remember(s.documents,s.accounts){AccountOrganizationStore.read(s)}
     val grouped=remember(s,organization){s.userAccounts().groupBy { AccountOrganizationStore.groupFor(s,it,organization) }}
+    val gold=remember(s){s.goldPieces().associateBy { it.accountId }}
     organization.groups.filterNot { it.archived }.forEach { group ->
         val accounts=grouped[group.id].orEmpty();if(accounts.isEmpty())return@forEach
+        val pieces=accounts.mapNotNull { gold[it.id] }
+        val others=accounts.filterNot { it.id in gold }
+        val active=groupGold(pieces)
+        if(active.isEmpty() && others.isEmpty())return@forEach
         val valuation=remember(s,accounts,main){Valuator.total(accounts.map { Money(s.wealthBalance(it.id),Currency.valueOf(it.currency)) },main,s.latestFx())}
         Surface(shape=RoundedCornerShape(14.dp),color=MaterialTheme.colorScheme.surface) {
             Column {
@@ -156,8 +161,9 @@ import com.saldovault.app.integration.CardStatements
                         if(!valuation.complete)Caption(tr("Partial","جزئي"))
                     }
                 }
-                if(group.id=="gold"&&!LocalAmountsHidden.current)GoldQuantitySummary(s,accounts,main)
-                accounts.forEach { a ->
+                if(active.isNotEmpty()&&!LocalAmountsHidden.current)GoldQuantitySummary(s,pieces.filterNot { it.sold },main)
+                GoldAccountGroups(s, active, main, "accounts", onAccount)
+                others.forEach { a ->
                     HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=.5f))
                     Row(Modifier.fillMaxWidth().heightIn(min=56.dp).clickable(role=Role.Button){onAccount(a.id)}.padding(horizontal=12.dp,vertical=10.dp).testTag("account-row-${a.id}"),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                         Column(Modifier.weight(1f)) {
@@ -182,20 +188,9 @@ import com.saldovault.app.integration.CardStatements
     }
 }
 
-@Composable private fun GoldQuantitySummary(s:VaultState,accounts:List<AccountRow>,main:Currency) {
-    val gold=remember(s.documents,accounts) {
-        val ids=accounts.map { it.id }.toSet()
-        val histories=s.docs("manualAssetEvent").map(ManualAssets::event).groupBy { it.assetId }
-        s.docs("manualAsset").map(ManualAssets::header).filter { it.kind==ManualAssetKind.GOLD&&AssetLedger.account(it).id in ids }.mapNotNull { header ->
-            val state=histories[header.id]?.let { AssetLedger.replay(header,it) }?:return@mapNotNull null
-            if(state.disposed)return@mapNotNull null
-            val grams=com.saldovault.core.GoldWeight.grams(header)
-            if(grams!=null&&grams.signum()>0)grams to Money(s.wealthBalance(AssetLedger.account(header).id),header.currency) else null
-        }
-    }
-    if(gold.isEmpty())return
-    val grams=gold.fold(BigDecimal.ZERO){total,item->total+item.first}
-    val valuation=Valuator.total(gold.map { it.second },main,s.latestFx())
+@Composable private fun GoldQuantitySummary(s:VaultState,gold:List<GoldPiece>,main:Currency) {
+    val grams=gold.fold(BigDecimal.ZERO){total,item->total+item.grams}
+    val valuation=Valuator.total(gold.map { it.value },main,s.latestFx())
     Column(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp)) {
         Caption(tr("Recorded weight: ","الوزن المسجل: ")+grams.setScale(3,RoundingMode.HALF_EVEN).stripTrailingZeros().toPlainString()+" g")
         if(valuation.complete)Caption(tr("Average value / g: ","متوسط القيمة / جرام: ")+BigDecimal.valueOf(valuation.total.minor,2).divide(grams,2,RoundingMode.HALF_EVEN).toPlainString()+" "+main.name)

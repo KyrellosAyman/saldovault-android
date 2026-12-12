@@ -94,6 +94,7 @@ run_real_voice_regression() (
 )
 failed=0
 run_suite ManualAssetsPersistenceTest holdings-test.log 20 || failed=1
+run_suite GoldGroupsUiTest gold-groups.log 1 || failed=1
 run_suite 'ManualHoldingsPageTest#goldNameFollowsWeightAndKaratWithoutANameField' gold-editor.log 1 || failed=1
 # Run the regression before long feature suites; capture actual speech failures.
 run_real_voice_regression || failed=1

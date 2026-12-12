@@ -27,6 +27,10 @@ object VoiceDecodePolicy {
     fun validPcmByteCount(bytes: Int): Boolean =
         bytes in 2..maxPcmBytes && bytes % 2 == 0
 
+    // Leave room for the Android UI, encrypted ledger and CPU inference buffers.
+    fun canAttemptBilingual(totalBytes:Long, availableBytes:Long, lowMemory:Boolean) =
+        !lowMemory && totalBytes >= 3_000_000_000L && availableBytes in 1_400_000_000L..totalBytes
+
     fun canAttemptFull(totalBytes: Long, availableBytes: Long, lowMemory: Boolean): Boolean =
         !lowMemory && totalBytes >= minimumTotalBytes &&
             availableBytes >= minimumAvailableBytes && availableBytes <= totalBytes

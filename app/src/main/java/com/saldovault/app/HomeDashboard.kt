@@ -46,6 +46,9 @@ internal fun HomeDashboard(
     val main = Currency.valueOf(state.setting("currency", "EGP"))
     val valuation = remember(state, main) { state.currentValuation(main) }
     val accounts = remember(state) { state.userAccounts().filter { !it.archived } }
+    val gold = remember(state, accounts) { state.goldPieces(accounts) }
+    val goldIds = remember(gold) { gold.mapTo(hashSetOf()) { it.accountId } }
+    val goldGroups = remember(gold) { groupGold(gold) }
     val pending = state.docs("candidate").size
     val activeVoice = state.docs("voice").any { row ->
         runCatching { JSONObject(row.payload).optString("status") in setOf("recording", "processing") }.getOrDefault(false)
@@ -72,14 +75,15 @@ internal fun HomeDashboard(
                     if (rates.staleAt(Instant.now())) Text(tr("Exchange rates are out of date", "أسعار الصرف قديمة"),
                         style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
                 }
-                if(state.docs("manualAsset").any { org.json.JSONObject(it.payload).optString("kind")=="GOLD" }) {
+                if(goldGroups.isNotEmpty()) {
                     val quote=state.goldQuote()
                     Text(if(quote==null)tr("Gold: saved estimate; live price unavailable","الذهب: تقدير محفوظ؛ السعر غير متاح") else tr("iSagha Egypt · dealer buy · ","آي صاغة مصر · شراء التاجر · ")+displayDateTime(quote.quotedAt,state.homeZone(),LocalArabic.current)+(if(quote.staleAt(Instant.now()))tr(" · stale"," · قديم")else ""),style=MaterialTheme.typography.bodySmall,color=colors.onPrimaryContainer)
                 }
                 if (accounts.isNotEmpty()) {
                     HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = .15f))
                     // A vertical list keeps long names, native currencies and large text readable.
-                    accounts.take(2).forEach { account ->
+                    GoldAccountGroups(state, goldGroups, main, "home", onAccount)
+                    accounts.filterNot { it.id in goldIds }.take(2).forEach { account ->
                         Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { onAccount(account.id) }
                             .padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(state.goldAccountName(account.id) ?: account.name, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)

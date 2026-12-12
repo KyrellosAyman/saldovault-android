@@ -44,7 +44,9 @@ app_identity() {
 }
 adb logcat -b crash -c
 adb install --no-incremental "$work/old.apk"
-timeout 310s python3 scripts/seed_published_android_wallet.py
+# Avoid a system permission prompt obscuring the legacy UI on API 35.
+adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS || true
+timeout 380s python3 scripts/seed_published_android_wallet.py
 for attempt in 1 2 3; do
   adb root || true
   timeout 15s adb wait-for-device || true

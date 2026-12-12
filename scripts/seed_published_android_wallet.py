@@ -139,7 +139,16 @@ def main():
     shell("wm", "dismiss-keyguard")
     shell("svc", "power", "stayon", "true")
     shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=30)
-    choice = wait_for("first-run choice", first_run_action)
+    try:
+        choice = wait_for("first-run choice", first_run_action)
+    except RuntimeError:
+        # On a shared CI emulator a late keyguard or notification can cover
+        # the activity. Retry before entering anything, without clearing data.
+        shell("input", "keyevent", "KEYCODE_WAKEUP")
+        shell("wm", "dismiss-keyguard")
+        shell("cmd", "statusbar", "collapse")
+        shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=30)
+        choice = wait_for("first-run choice after wake", first_run_action)
     if "Not now" in (choice.get("text"), choice.get("content-desc")):
         tap(choice)
     click("Create account")

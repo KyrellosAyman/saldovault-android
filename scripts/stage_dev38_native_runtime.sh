@@ -38,3 +38,10 @@ with zipfile.ZipFile(work / "SaldoVault-0.1.0-dev.37-arm64-v8a-OWNER-TEST.apk") 
         target.write_bytes(data)
 print(f"Verified {len(pins)} native runtime inputs against checked-in pins.")
 PY
+
+# Host-side deterministic conversion only. No Python runtime ships in Android.
+if ! python3 -c 'import numpy' 2>/dev/null; then
+    python3 -m venv "$out-python"
+    "$out-python/bin/python" -m pip install --only-binary=:all: numpy==2.3.5
+    echo "$out-python/bin" >> "${GITHUB_PATH:?}"
+fi

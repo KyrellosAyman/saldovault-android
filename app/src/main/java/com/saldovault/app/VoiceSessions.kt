@@ -24,7 +24,7 @@ import org.json.JSONObject
 import java.time.*
 
 @Composable private fun voiceLanguageLabel(language: VoiceLanguage): String = when (language) {
-    VoiceLanguage.AUTOMATIC -> tr("Automatic", "تلقائي")
+    VoiceLanguage.AUTOMATIC -> tr("Egyptian Arabic + English", "مصري وإنجليزي")
     VoiceLanguage.ARABIC -> tr("Arabic", "العربية")
     VoiceLanguage.ENGLISH -> tr("English", "الإنجليزية")
 }
@@ -133,7 +133,7 @@ import java.time.*
                             }
                         }
                     }
-                    Caption(tr("Choose Automatic if the note mixes Arabic and English.", "اختر تلقائي إذا كان المقطع يجمع بين العربية والإنجليزية."))
+                    Caption(tr("Choose Egyptian Arabic + English for mixed speech.", "اختر مصري وإنجليزي للمقاطع المختلطة."))
                     Button(colors=readableButtonColors(),onClick=resume,enabled=ready&&!recording&&!LocalBusy.current,
                         modifier=Modifier.testTag("voice-note-transcribe")) { Text(tr("Transcribe voice note","تفريغ المقطع الصوتي")) }
                     TextButton(enabled=!recording&&!LocalBusy.current,onClick={discard=row.id}) { Text(tr("Discard voice note","حذف المقطع الصوتي")) }

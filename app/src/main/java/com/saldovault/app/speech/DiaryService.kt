@@ -430,11 +430,10 @@ class DiaryService:Service() {
                 repo.dao.document(row.copy(payload=payload.toString()))
                 selected
             } ?: return false
-            val memory = ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
-            // Respect current memory pressure before loading the optional heavy model.
             processingPhase="waiting"
-            var compact = forceCompact || memory.lowMemory || (SawtPack.installed(this) != null &&
-                !VoiceDecodePolicy.canAttemptFull(memory.totalMem,memory.availMem,memory.lowMemory))
+            // Re-evaluate after each durable window. A single timeout should not
+            // downgrade all remaining audio. Repeated failures keep the safe route.
+            var failures=0
             fun newDecoder(): SpeechDecodeClient = SpeechDecodeClient(this).also {
                 decoder=it;activeDecoder=it
             }
@@ -462,19 +461,23 @@ class DiaryService:Service() {
                 val skip=j.optBoolean("startsAfterPause") && j.optInt("overlapSamples")==16000 &&
                     j.optInt("newSamples")>0 && raw.size==32000+j.optInt("newSamples")*2
                 val bytes=if(skip)raw.copyOfRange(32000,raw.size).also { raw.fill(0) } else raw
+                val memory = ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+                var compact = failures>=2 || (forceCompact && processed==0) ||
+                    !VoiceDecodePolicy.canAttemptBilingual(memory.totalMem,memory.availMem,memory.lowMemory)
                 val result=try {
                     phase(id, "decoding")
                     var decoded = if (VoiceDecodePolicy.quietTail(bytes,skip)) byteArrayOf()
-                        else requireNotNull(decoder).decode(bytes,language,compact,preview=duringCapture&&!captureFinished)
+                        else requireNotNull(decoder).decode(bytes,language,compact,preview=false)
                     currentCoroutineContext().ensureActive()
-                    if(decoded==null && !forceCompact) {
+                    if(decoded==null && (!forceCompact || !compact)) {
                         // Retire stale native work before binding a fresh worker, even
                         // if the previous request already used the compact model.
                         phase(id, "retrying")
                         decoder?.close()
+                        failures++
                         compact=true
                         delay(VoiceDecodePolicy.reconnectDelayMillis)
-                        decoded=newDecoder().decode(bytes,language,compact=true,preview=duringCapture&&!captureFinished)
+                        decoded=newDecoder().decode(bytes,language,compact=true,preview=false)
                         if (decoded != null) phase(id, "decoding")
                     }
                     requireNotNull(decoded){"Local transcription failed"}

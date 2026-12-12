@@ -41,7 +41,7 @@ def fingerprint(archive, name):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def check_consumer(archive, abi):
+def check_consumer(archive, abi, version_code=0):
     abis = {name.split("/")[1] for name in archive.namelist()
             if name.startswith("lib/") and name.endswith(".so")}
     require(abis == {abi}, f"Unexpected ABI set: {sorted(abis)}; expected only {abi}")
@@ -50,6 +50,10 @@ def check_consumer(archive, abi):
         require(f"lib/{abi}/{name}" in archive.namelist(), f"Missing runtime library: {name}")
     require(fingerprint(archive, f"assets/{WHISPER_MODEL}") == WHISPER_SHA256,
             "Bundled Whisper model hash differs")
+    if version_code >= 45:
+        require(fingerprint(archive, "assets/ggml-egyptian-q5_1.bin") ==
+                "932a7076513c5eced3dcb1353d1722c2eca090d47a290abe4b7709958875ca71",
+                "Bilingual Whisper model hash differs")
     root = pathlib.Path(__file__).resolve().parents[1]
     source_manifest = root / "app/src/main/assets/speech-ar/manifest.json"
     with archive.open("assets/speech-ar/manifest.json") as file:
@@ -133,7 +137,7 @@ def main():
         require(len(archive.namelist()) == len(set(archive.namelist())), "APK contains duplicate ZIP entries")
         result["libraries"] = native_alignment(archive)
         if args.consumer_abi:
-            check_consumer(archive, args.consumer_abi)
+            check_consumer(archive, args.consumer_abi, int(args.version_code))
     run("zipalign", "-c", "-P", "16", "4", args.apk)
     result["zip_alignment_16kb"] = True
     if not args.unsigned:

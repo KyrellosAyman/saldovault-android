@@ -23,7 +23,11 @@ object NumberWords {
     private val scales=mapOf("hundred" to 100L,"مية" to 100L,"ميه" to 100L,"مائة" to 100L,"مئة" to 100L,"thousand" to 1000L,"thousands" to 1000L,"الف" to 1000L,"الاف" to 1000L,"الفين" to 2000L,"million" to 1000000L,"مليون" to 1000000L,"مليونين" to 2000000L,"ملايين" to 1000000L,"billion" to 1000000000L,"مليار" to 1000000000L)
     private val fractions=mapOf("half" to BigDecimal("0.5"),"نص" to BigDecimal("0.5"),"نصف" to BigDecimal("0.5"),"quarter" to BigDecimal("0.25"),"ربع" to BigDecimal("0.25"))
     private fun key(raw:String,diary:Boolean):String {
-        val n=CategoryResolver.normalize(raw)
+        val normalized=CategoryResolver.normalize(raw)
+        val n=if(diary) normalized.replace(Regex("ميه$"),"مية")
+             .replace(Regex("^(و|ب)?(?:تمنمية|تمانمية|تمنمايه)$"),"$1تمنمية")
+            .replace(Regex("^(و|ب)?(?:تلاتمائة|تلتمائة|تلتومية|تلاتومية)$"),"$1تلتمية")
+            .replace(Regex("^(و|ب)?(?:ميتين|ماتين|مائتين|ميتان)$"),"$1ميتين") else normalized
         if(n.startsWith("و")&&(n.drop(1) in small||n.drop(1) in scales||n.drop(1) in fractions))return n.drop(1)
         // Egyptian price prefix, as in بعشرين and بمائتين. Only strip
         // it from an attested number, never from arbitrary Arabic words.

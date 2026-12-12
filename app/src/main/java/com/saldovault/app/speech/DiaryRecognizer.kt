@@ -6,20 +6,30 @@ import ai.moonshine.voice.Transcriber
 import ai.moonshine.voice.TranscriberOption
 import com.saldovault.core.VoiceNoteLimit
 import com.saldovault.core.VoiceText
+import com.saldovault.core.EgyptianSpeech
+import com.saldovault.core.VoiceDecodePolicy
+import android.app.ActivityManager
 import org.json.JSONObject
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** One diary worker owns inference and close; cancellation never waits on its native call. */
-class DiaryRecognizer(context:Context, private val compactOnly:Boolean = false):AutoCloseable {
+class DiaryRecognizer(context:Context, private val compactOnly:Boolean = false, englishOnly:Boolean = false):AutoCloseable {
     companion object {
         // Moonshine's native handle registry is shared across recognizer instances.
         private val arabicRuntime=Any()
     }
     private val cancelled=AtomicBoolean(false)
     private var closed=false
-    private val sawt = if (compactOnly) null else SawtRecognizer(context)
-    private val handle=BundledSpeech.open(context).also { check(it!=0L){"Bundled speech could not load"} }
+    private val memory = ActivityManager.MemoryInfo().also {
+        context.getSystemService(ActivityManager::class.java).getMemoryInfo(it)
+    }
+    private val sawt = if (!compactOnly && SawtPack.installed(context)!=null &&
+        VoiceDecodePolicy.canAttemptFull(memory.totalMem,memory.availMem,memory.lowMemory)) SawtRecognizer(context) else null
+    // Keep the small routing model beside Sawt. Otherwise use the stronger bundled weights.
+    private val enhanced = !englishOnly && !compactOnly && sawt==null &&
+        VoiceDecodePolicy.canAttemptBilingual(memory.totalMem,memory.availMem,memory.lowMemory)
+    private val handle=BundledSpeech.open(context, enhanced).also { check(it!=0L){"Bundled speech could not load"} }
     private val arabic=lazy(LazyThreadSafetyMode.NONE) {
         val models=linkedMapOf<String,ByteArray>()
         val pins=JSONObject(context.assets.open("speech-ar/manifest.json").bufferedReader().use { it.readText() }).getJSONArray("files")
@@ -54,53 +64,38 @@ class DiaryRecognizer(context:Context, private val compactOnly:Boolean = false):
         // Give native language detection enough input for short confirmations and amounts.
         val input = if (samples.size < VoiceNoteLimit.sampleRate) samples.copyOf(VoiceNoteLimit.sampleRate) else samples
         try {
-            // A lightweight preview/recovery pass must never load the multi-gigabyte model.
-            if (compactOnly) {
-                val result = when (mode) {
-                    VoiceLanguage.AUTOMATIC -> WhisperNative.transcribe(handle, input, threads)
-                    VoiceLanguage.ARABIC -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = true)
-                    VoiceLanguage.ENGLISH -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = false)
-                }
-                if (cancelled.get()) { result?.fill(0); return null }
-                return result
+            fun consume(bytes: ByteArray?): String = try {
+                VoiceText.clean(bytes?.toString(Charsets.UTF_8).orEmpty())
+            } finally { bytes?.fill(0) }
+            val auto = mode == VoiceLanguage.AUTOMATIC
+            val raw = when(mode) {
+                // The Egyptian checkpoint uses its Arabic task token for both scripts.
+                VoiceLanguage.AUTOMATIC -> if (enhanced) WhisperNative.transcribeWithLanguage(handle,input,threads,true)
+                    else WhisperNative.transcribe(handle,input,threads)
+                VoiceLanguage.ARABIC -> if (compactOnly || enhanced) WhisperNative.transcribeWithLanguage(handle,input,threads,true) else null
+                VoiceLanguage.ENGLISH -> if (sawt==null) WhisperNative.transcribeWithLanguage(handle,input,threads,false) else null
             }
-            // The dedicated Sawt decoders accept a single target language. Decode
-            // automatic windows with the multilingual model first, retaining both scripts.
-            // For single-language utterances keep the high-accuracy dedicated decoder.
-            val multilingual = if (mode == VoiceLanguage.AUTOMATIC)
-                WhisperNative.transcribe(handle, input, threads) else null
-            if (cancelled.get()) { multilingual?.fill(0); return null }
-            val scripts = VoiceText.clean(multilingual?.toString(Charsets.UTF_8).orEmpty())
-            val mixed = VoiceText.mixed(scripts)
-            val useArabic = mode == VoiceLanguage.ARABIC ||
-                mode == VoiceLanguage.AUTOMATIC && (scripts.any { it in '\u0600'..'\u06ff' && it.isLetter() } ||
-                    !scripts.any { it in 'A'..'Z' || it in 'a'..'z' } && WhisperNative.detectLanguage(handle, input, threads) == "ar")
-            if (cancelled.get()) { multilingual?.fill(0); return null }
-            val nativeResult = sawt?.transcribe(input, threads, useArabic)
-            if (cancelled.get()) { nativeResult?.fill(0); multilingual?.fill(0); return null }
-            // Sawt is trained for code-switched speech with its Arabic language token.
-            // Prefer its output when both scripts survive; fall back to the multilingual
-            // candidate when the stronger model transliterates the entire utterance.
-            val preferred = when {
-                nativeResult != null && scripts.isNotBlank() && (VoiceText.clean(nativeResult.toString(Charsets.UTF_8)).isBlank() ||
-                    mixed && !VoiceText.mixed(nativeResult.toString(Charsets.UTF_8))) -> {
-                    nativeResult.fill(0)
-                    multilingual
-                }
-                nativeResult != null -> nativeResult
-                mixed -> multilingual
-                useArabic -> transcribeArabic(input)
-                else -> null
+            val first=consume(raw)
+            if(cancelled.get())return null
+            val useArabic = mode==VoiceLanguage.ARABIC || auto && (
+                first.any { it in '\u0600'..'\u06ff' && it.isLetter() } ||
+                !first.any { it in 'A'..'Z' || it in 'a'..'z' } && WhisperNative.detectLanguage(handle,input,threads)=="ar")
+            if(cancelled.get())return null
+            val specialized = consume(sawt?.transcribe(input,threads,useArabic))
+            if(cancelled.get())return null
+            val best = when {
+                specialized.isNotBlank() -> if(auto && VoiceText.mixed(first) && !VoiceText.mixed(specialized))
+                    EgyptianSpeech.select(specialized, first) else specialized
+                compactOnly || !useArabic || VoiceText.mixed(first) -> first
+                else -> EgyptianSpeech.select(first, consume(transcribeArabic(input)))
             }
-            if (cancelled.get()) { preferred?.fill(0); multilingual?.fill(0); return null }
-            val result = preferred ?: when (mode) {
-                VoiceLanguage.ARABIC -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = true)
-                VoiceLanguage.ENGLISH -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = false)
-                VoiceLanguage.AUTOMATIC -> multilingual
-            } ?: return null
-            if (result !== multilingual) multilingual?.fill(0)
-            if (cancelled.get()) { result.fill(0); return null }
-            return result
+            if(cancelled.get())return null
+            val text = if(best.isNotBlank() || raw!=null) best else {
+                if(auto || compactOnly) return null
+                consume(WhisperNative.transcribeWithLanguage(handle,input,threads,useArabic) ?: return null)
+            }
+            if(cancelled.get())return null
+            return (if(auto) EgyptianSpeech.bilingual(text) else text).toByteArray(Charsets.UTF_8)
         } finally {
             if (input !== samples) input.fill(0f)
         }
