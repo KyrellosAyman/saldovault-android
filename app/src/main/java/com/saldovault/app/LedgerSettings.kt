@@ -19,11 +19,10 @@ import java.util.Locale
     MenuRow(tr("Archived groups","المجموعات المؤرشفة")){open("archivedGroups")}
     MenuRow(tr("Archived accounts","الحسابات المؤرشفة")){open("archivedAccounts")}
     SurfaceCard {
-        SettingToggle(tr("Show transfers in records","عرض التحويلات في المعاملات"),tr("Transfer principal is never income or spending; recorded fees still count.","أصل التحويل لا يُحسب دخلاً أو مصروفاً؛ الرسوم المسجلة تحتسب."),s.enabled("showTransfers",true)){model.setting("showTransfers",it.toString())}
+        SettingToggle(tr("Show transfers in records","عرض التحويلات في المعاملات"),tr("Only transfer fees count as expenses.","رسوم التحويل فقط تُحسب كمصروفات."),s.enabled("showTransfers",true)){model.setting("showTransfers",it.toString())}
         HorizontalDivider()
         Text(tr("Card expense timing","توقيت مصروفات البطاقة"),style=MaterialTheme.typography.titleSmall)
-        Caption(tr("Purchases count on the transaction date. Statement repayment is a transfer, not spending again. View due balances in Accounts.","تُحسب المشتريات بتاريخ المعاملة. سداد الكشف تحويل وليس مصروفاً جديداً. راجع المبالغ المستحقة في الحسابات."))
-        TextButton(onClick={open("manageAccounts")}){Text(tr("Manage card statements","إدارة كشوف البطاقات"))}
+        Caption(tr("Purchases count on their date. Card repayments are transfers.","تُحسب المشتريات بتاريخها. سداد البطاقة يُسجّل كتحويل."))
     }
     SectionLabel(tr("Categories & planning","الفئات والتخطيط"))
     MenuRow(tr("Income categories","فئات الدخل"),modifier=Modifier.testTag("settings-income-categories")){open("incomeCategories")}

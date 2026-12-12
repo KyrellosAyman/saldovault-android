@@ -63,11 +63,11 @@ import java.util.UUID
             allocationError?.let { Text(it,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite },color=MaterialTheme.colorScheme.error) }
         }else {
         if(!rename) {
-            AccountGroupPicker(s,model,a)
             Text(if(a.type=="LIABILITY")tr("Current debt: ","الدين الحالي: ")+money(debt,currency)else money(balance,currency),style=MaterialTheme.typography.headlineSmall)
             Caption(if(a.type=="LIABILITY")tr("Liability · native balance","التزام · الرصيد بعملة الحساب")else tr("Asset · native balance","أصل · الرصيد بعملة الحساب"))
             if(a.type=="LIABILITY")Caption(money(balance,currency))
             if(a.archived)Caption(tr("Archived account","حساب مؤرشف"))
+            AccountGroupPicker(s,model,a)
         }
         TextButton(modifier=Modifier.focusRequester(renameFocus).focusProperties { canFocus=!busy },colors=readableTextButtonColors(),enabled=!busy,onClick={if(rename)closeRename()else {name=a.name;nameError=null;rename=true}}){Text(if(rename)tr("Cancel rename","إلغاء تغيير الاسم")else tr("Rename account","تغيير اسم الحساب"))}
         if(rename)Field(tr("Account name","اسم الحساب"),name,{name=it;nameError=null},error=nameError)else {

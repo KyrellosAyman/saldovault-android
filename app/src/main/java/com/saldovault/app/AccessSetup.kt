@@ -26,10 +26,10 @@ internal object AccessPlan {
     var microphone by rememberSaveable { mutableStateOf(true) }
     var notifications by rememberSaveable { mutableStateOf(true) }
     if(activity.needsAccessSetup)ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),onDismissRequest={if(!activity.accessSetupBusy)activity.finishAccessSetup()},dragHandle=null) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Text(tr("Make entry effortless","إدخال أسهل"),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.semantics { heading() })
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            PanelHeading(R.drawable.lc_shield_check,tr("Make entry effortless","إدخال أسهل"))
             Choice("Language / اللغة",language,listOf("en" to "English","ar" to "العربية"),onLanguage)
-            Caption(tr("Access is optional. You can add entries manually and change access later in Settings.","الأذونات اختيارية. يمكنك إضافة المعاملات يدوياً وتغيير الأذونات لاحقاً من الإعدادات."))
+            Caption(tr("All permissions are optional. Change them anytime in Settings.","كل الأذونات اختيارية. يمكنك تغييرها من الإعدادات في أي وقت."))
             SettingToggle(tr("Bank SMS","رسائل البنك"),tr("Read-only transaction capture from banks you enable.","قراءة معاملات البنوك التي تفعّلها فقط."),sms){sms=it}
             SettingToggle(tr("Microphone","الميكروفون"),tr("Record Arabic and English voice entries.","سجّل معاملات بالعربية والإنجليزية."),microphone){microphone=it}
             if(Build.VERSION.SDK_INT>=33)SettingToggle(tr("Notifications","التنبيهات"),tr("Bills, backup status and recording progress.","مواعيد الفواتير وحالة النسخ والتسجيل."),notifications){notifications=it}
@@ -37,7 +37,7 @@ internal object AccessPlan {
                 if(sms)add(Manifest.permission.READ_SMS)
                 if(microphone)add(Manifest.permission.RECORD_AUDIO)
                 if(notifications)add(Manifest.permission.POST_NOTIFICATIONS)
-            })},modifier=Modifier.fillMaxWidth().testTag("setup-allow")){Text(tr("Allow & continue","السماح والمتابعة"))}
+            })},modifier=Modifier.fillMaxWidth().testTag("setup-allow")){Text(if(sms||microphone||(Build.VERSION.SDK_INT>=33&&notifications))tr("Allow & continue","السماح والمتابعة")else tr("Continue","متابعة"))}
             TextButton(colors=readableTextButtonColors(),enabled=!activity.accessSetupBusy,onClick=activity::finishAccessSetup,modifier=Modifier.fillMaxWidth().testTag("setup-skip")){Text(tr("Not now","ليس الآن"))}
         }
     }

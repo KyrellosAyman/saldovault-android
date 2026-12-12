@@ -76,6 +76,12 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
         val activeFilters=listOfNotNull(s.userAccounts().firstOrNull { it.id==account }?.let { it.name+" · "+it.currency },categoryLabel(s,category,ar).takeIf { category.isNotBlank() },tag.takeIf { it.isNotBlank() })
         if(activeFilters.isNotEmpty())Text(activeFilters.joinToString(" · "),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("report-active-filters"))
     }
+    if(account.isNotBlank() || category.isNotBlank() || tag.isNotBlank() || rangeMode=="custom") {
+        TextButton(modifier=Modifier.testTag("report-reset"),onClick={
+            account="";category="";tag="";rangeMode="monthly";filtersExpanded=false
+            reportMonth=accountingMonth.toString();from=initialBounds.start.toString();through=today.toString()
+        }){Text(tr("Reset to this month","العودة للشهر الحالي"))}
+    }
     if(showFilters) {
         DateField(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it;rangeMode="custom"});DateField(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it;rangeMode="custom"})
         Choice(tr("Account","الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+s.userAccounts().map { it.id to (it.name+" · "+it.currency) }){account=it}
@@ -116,10 +122,8 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
     val complete=income.complete&&expense.complete
     SurfaceCard {
         listOf(Triple(tr("Income","الدخل"),BigInteger.valueOf(income.amount.minor),incomeColor(s)),Triple(tr("Expenses after refunds","المصروفات بعد الاستردادات"),BigInteger.valueOf(expense.amount.minor),expenseColor(s)),Triple(tr("Income less expenses","الدخل ناقص المصروفات"),BigInteger.valueOf(income.amount.minor)-BigInteger.valueOf(expense.amount.minor),MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
-            Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true){},verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                Text(label,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f))
-                Text(money(value,currency),style=MaterialTheme.typography.titleLarge,color=color,textAlign=TextAlign.End,modifier=Modifier.weight(1f).testTag("report-amount-$i"))
-            }
+            if(i==2)HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=.45f))
+            ValueLine(label,money(value,currency),color=color,valueModifier=Modifier.testTag("report-amount-$i"),emphasized=i==2)
         }
         Caption(tr("Transaction-date rates · transfers and opening balances excluded.","أسعار تاريخ المعاملة · التحويلات والأرصدة الافتتاحية مستبعدة."))
         if(!complete)Notice(tr("Incomplete · some historical rates are missing. Do not treat this as a complete total.","غير مكتمل · بعض الأسعار التاريخية مفقودة. لا تعتبره إجمالياً كاملاً."))
@@ -139,18 +143,18 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
     val palette=listOf(0xFF208578,0xFF607EBB,0xFFE0A552,0xFFB56D9C,0xFF7F9F58,0xFFB77C54,0xFF7786B1)
     val categoryColors=data.mapIndexed { i,(id,_)->id to Color(ChartColors.visible(categoryRows[id]?.let { android.graphics.Color.parseColor(it.accent) }?:palette[i%palette.size].toInt(),chartSurface)) }.toMap()
     val displayedTotal=if(selectedKind)income else expense
-    if(sum.signum()>0)Box(Modifier.fillMaxWidth().height(192.dp),contentAlignment=Alignment.Center) {
-        Canvas(Modifier.fillMaxSize().testTag("category-chart-reports")) {
-            val stroke=minOf(32.dp.toPx(),size.width/5,size.height/5)
+    if(sum.signum()>0)Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(164.dp).testTag("category-chart-reports")) {
+            val stroke=minOf(22.dp.toPx(),size.width/5,size.height/5)
             var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2)
             data.filter { it.value.amount.minor>0 }.forEach { (id,total)->val sweep=(total.amount.minor.toDouble()/sum.toDouble()*360).toFloat();drawArc(categoryColors.getValue(id),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep }
         }
-        Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.widthIn(max=124.dp)) {
+        Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.fillMaxWidth()) {
             Caption(if(selectedKind)tr("Income","الدخل")else tr("Net spending","صافي الإنفاق"))
             Text(money(displayedTotal.amount.minor,currency),style=MaterialTheme.typography.titleSmall,textAlign=TextAlign.Center)
         }
     }
-    if(data.isEmpty())Caption(if(selectedKind)tr("No income in this scope.","لا يوجد دخل في هذا النطاق.")else tr("No expenses in this scope.","لا توجد مصروفات في هذا النطاق."))
+    if(data.isEmpty())EmptyPanel(R.drawable.lc_chart_no_axes_combined,if(selectedKind)tr("No income in this scope.","لا يوجد دخل في هذا النطاق.")else tr("No expenses in this scope.","لا توجد مصروفات في هذا النطاق."))
     data.forEach { (id,total)->
         val label=categoryRows[id]?.let { categoryName(it,ar) } ?: incomeNames[id] ?: categoryLabel(s,id,ar)
         val share=if(total.amount.minor>0&&sum.signum()>0)"${BigDecimal.valueOf(total.amount.minor).multiply(BigDecimal(100)).divide(BigDecimal(sum),1,RoundingMode.HALF_EVEN)}%"else null

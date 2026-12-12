@@ -122,13 +122,13 @@ import com.saldovault.app.integration.CardStatements
 }
 
 @Composable internal fun AccountBalanceSummary(s:VaultState,main:Currency,wealth:WealthBreakdown) {
+    BalancePanel {
+        Text(tr("Net worth · current rates","صافي الثروة · الأسعار الحالية"),color=androidx.compose.ui.graphics.Color(0xFFEAD39F))
+        Text(displayMoney(wealth.net.total.minor,main),style=MaterialTheme.typography.displayMedium,modifier=Modifier.fillMaxWidth().testTag("accounts-total"))
+    }
     SurfaceCard {
-        Caption(tr("Net worth · current rates","صافي الثروة · الأسعار الحالية"))
-        Text(displayMoney(wealth.net.total.minor,main),style=MaterialTheme.typography.headlineMedium,modifier=Modifier.fillMaxWidth().testTag("accounts-total"))
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f)) { Caption(tr("Assets","الأصول"));Text(displayMoney(wealth.assets.total.minor,main),style=MaterialTheme.typography.titleMedium,color=incomeColor(s),modifier=Modifier.testTag("accounts-assets")) }
-            Column(Modifier.weight(1f)) { Caption(tr("Liabilities","الالتزامات"));Text(displayMoney(BigInteger.valueOf(wealth.liabilities.total.minor).negate(),main),style=MaterialTheme.typography.titleMedium,color=expenseColor(s),modifier=Modifier.testTag("accounts-liabilities")) }
-        }
+        ValueLine(tr("Assets","الأصول"),displayMoney(wealth.assets.total.minor,main),color=incomeColor(s),valueModifier=Modifier.testTag("accounts-assets"))
+        ValueLine(tr("Liabilities","الالتزامات"),displayMoney(BigInteger.valueOf(wealth.liabilities.total.minor).negate(),main),color=expenseColor(s),valueModifier=Modifier.testTag("accounts-liabilities"))
         val extra=s.setting("secondaryCurrency","").takeIf { it.isNotEmpty()&&it!=main.name }?.let(Currency::valueOf)
         if(extra!=null) {
             val secondary=s.currentValuation(extra)
@@ -138,8 +138,8 @@ import com.saldovault.app.integration.CardStatements
     }
 }
 
-@Composable internal fun incomeColor(s:VaultState)=if(s.setting("flowColors","standard")=="neutral")MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.secondary
-@Composable internal fun expenseColor(s:VaultState)=if(s.setting("flowColors","standard")=="neutral")MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
+@Composable internal fun incomeColor(s:VaultState)=if(LocalAmountsHidden.current||s.setting("flowColors","standard")=="neutral")MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.secondary
+@Composable internal fun expenseColor(s:VaultState)=if(LocalAmountsHidden.current||s.setting("flowColors","standard")=="neutral")MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
 
 @Composable internal fun GroupedAccountRows(s:VaultState,main:Currency,onAccount:(String)->Unit) {
     val organization=remember(s.documents,s.accounts){AccountOrganizationStore.read(s)}
@@ -155,6 +155,14 @@ import com.saldovault.app.integration.CardStatements
         Surface(shape=RoundedCornerShape(14.dp),color=MaterialTheme.colorScheme.surface) {
             Column {
                 Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    VaultGlyph(when(group.id) {
+                        "gold" -> R.drawable.lc_gem
+                        "bank" -> R.drawable.lc_landmark
+                        "cash" -> R.drawable.lc_banknote
+                        "credit","debit","prepaid" -> R.drawable.lc_credit_card
+                        "savings" -> R.drawable.lc_piggy_bank
+                        else -> R.drawable.lc_wallet
+                    },group.id=="gold")
                     Text(groupLabel(group),style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f))
                     Column(horizontalAlignment=Alignment.End,modifier=Modifier.weight(1f)) {
                         Text(displayMoney(valuation.total.minor,main),style=MaterialTheme.typography.titleMedium,color=if(valuation.total.minor<0)expenseColor(s)else incomeColor(s),textAlign=TextAlign.End)

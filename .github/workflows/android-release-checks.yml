@@ -143,6 +143,9 @@ jobs:
         with:
           name: android-test-evidence-${{ github.sha }}
           path: |
+            dashboard-screens/*.png
+            adaptive-interface.log
+            dashboard-test.log
             real-speech-regression.log
             speech-worker-test.log
             voice-note-limit-test.log
@@ -158,3 +161,14 @@ jobs:
           test "${{ steps.packaging_checks.outcome }}" = success
           test "${{ steps.native_checks.outcome }}" = success
 
+      - name: Retain verified unsigned ARM64 candidate for the isolated signer
+        if: success() && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/dev') && github.repository == 'KyrellosAyman/saldovault-android'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-arm64-${{ github.sha }}
+          path: |
+            app/build/outputs/apk/release/*arm64-v8a*.apk
+            apk-checks/arm64-v8a.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1

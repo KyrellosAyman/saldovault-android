@@ -51,7 +51,7 @@ import java.time.*
         .filterNot { it.optBoolean("provisional") }.groupingBy { it.optString("evidence") }.eachCount() }
     val recording=rows.any { JSONObject(it.payload).optString("status") in setOf("recording","processing") }
     SectionLabel(tr("Saved voice notes","المقاطع الصوتية المحفوظة"))
-    if (rows.isEmpty()) Caption(tr("Your saved recordings appear here.", "ستظهر تسجيلاتك المحفوظة هنا."))
+    if (rows.isEmpty()) EmptyPanel(R.drawable.ic_voice_entry,tr("Your saved recordings appear here.", "ستظهر تسجيلاتك المحفوظة هنا."))
     rows.take(visible).forEach { row->key(row.id) {
         val j=JSONObject(row.payload);val transcript=VoiceText.clean(j.optString("transcript"))
         val evidence=remember(row.id,row.payload) { j.optional("draftEvidence") ?: ("source:"+FinancialParser.fingerprint("voice:"+row.id)) }
@@ -67,7 +67,7 @@ import java.time.*
                     modifier=Modifier.testTag("voice-note-preview").semantics { heading() })
                 Text(voiceNoteTime(j.optInt("durationSamples")),style=MaterialTheme.typography.bodyMedium.copy(textDirection=TextDirection.Ltr))
             } else Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-                Text(Instant.ofEpochMilli(j.optLong("startedAt",row.updatedAt)).atZone(s.homeZone()).toLocalDate().toString(),
+                Text(displayDateTime(Instant.ofEpochMilli(j.optLong("startedAt",row.updatedAt)),s.homeZone(),ar),
                     style=MaterialTheme.typography.titleSmall,modifier=Modifier.weight(1f))
                 Text(voiceNoteTime(j.optInt("durationSamples")),style=MaterialTheme.typography.labelLarge.copy(textDirection=TextDirection.Ltr),
                     color=MaterialTheme.colorScheme.primary)

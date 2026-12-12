@@ -99,8 +99,11 @@ import java.util.UUID
         if(original==null)model.repo.postPayment(account,selectedCategory,value.minor,EntryKind.valueOf(kind),text,at,key=entryKey,tags=parsedTags)
         else model.repo.correctPayment(original.id,account,selectedCategory,value.minor,EntryKind.valueOf(kind),text,at,reason,entryKey,parsedTags)
     }},error=saveError,scrollTitle=androidx.compose.ui.platform.LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
-        Field(tr("Amount","المبلغ")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it;saveError=null},numeric=true)
-        TextButton(onClick={showCalculator=true},enabled=entryCurrency!=null){Text(tr("Calculator","الآلة الحاسبة"))}
+        Field(tr("Amount","المبلغ")+" · "+(entryCurrency?.name?:""),amount,{amount=it;saveError=null},numeric=true,prominent=true,trailing={
+            IconButton(onClick={showCalculator=true},enabled=entryCurrency!=null){
+                Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_calculator),tr("Calculator","الآلة الحاسبة"))
+            }
+        })
         Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
         Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it;saveError=null}
         if(kind=="INCOME")Choice(tr("Income category","فئة الدخل"),incomeCategory,listOf("income" to tr("Uncategorized income","دخل غير مصنف"))+IncomeCategories.read(s).filter { !it.archived||it.id==incomeCategory }.map { it.id to it.name }){incomeCategory=it;saveError=null}
@@ -145,10 +148,8 @@ import java.util.UUID
             .flatMap { group -> group.value.sortedBy { it.id.substringAfterLast(':').toIntOrNull() ?: Int.MAX_VALUE } }
     }
     if(rows.isEmpty()) {
-        SurfaceCard {
-            Text(if (selectedEvidence != null) tr("Recording reviewed", "تمت المراجعة لهذا التسجيل")
+        EmptyPanel(R.drawable.lc_receipt,if (selectedEvidence != null) tr("Recording reviewed", "تمت المراجعة لهذا التسجيل")
                 else tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة."))
-        }
         return
     }
     var chosen by rememberSaveable(selectedEvidence) { mutableStateOf(rows.first().id) }
@@ -374,7 +375,7 @@ import java.util.UUID
     val unpaid=rows.filter { PlanCodec.installment(it.id,JSONObject(it.payload)).remaining()>0 }
     var unpaidLimit by rememberSaveable { mutableStateOf(30) };var historyLimit by rememberSaveable { mutableStateOf(12) }
     val hasPaymentAccount=accountOptions(s).isNotEmpty()
-    Button(enabled=hasPaymentAccount,onClick=onAdd){Text(tr("New recurring expense","مصروف متكرر جديد"))}
+    Button(modifier=Modifier.fillMaxWidth(),enabled=hasPaymentAccount,onClick=onAdd){Text(tr("New recurring expense","مصروف متكرر جديد"))}
     if(!hasPaymentAccount)Notice(tr("Add an account from Accounts before creating a recurring expense.","أضف حساباً من الحسابات قبل إنشاء مصروف متكرر."))
     if(funding.isFailure)Text(operationFailureMessage(funding.exceptionOrNull()?.message,arabic),color=MaterialTheme.colorScheme.error)
     if(suggestions.isNotEmpty()) {
@@ -558,13 +559,19 @@ internal fun recurringPreview(r:Recurrence,today:LocalDate):List<Occurrence> {
     }
 }
 @Composable fun PlansPage(s:VaultState,model:VaultModel,kind:String,onAdd:()->Unit,onEdit:(String)->Unit,onEntry:(String)->Unit) {
-    Button(onClick=onAdd){Text(if(kind=="budgets")tr("New budget","ميزانية جديدة")else tr("New savings goal","هدف ادخار جديد"))}
+    Button(modifier=Modifier.fillMaxWidth(),onClick=onAdd){Text(if(kind=="budgets")tr("New budget","ميزانية جديدة")else tr("New savings goal","هدف ادخار جديد"))}
     val month=YearMonth.now(s.homeZone())
     var details by rememberSaveable { mutableStateOf<String?>(null) }
     details?.let { BudgetDetails(s,it,onEntry){details=null} }
     var showArchived by rememberSaveable(kind) { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=showArchived,role=Role.Checkbox,onValueChange={showArchived=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(showArchived,onCheckedChange=null);Text(tr("Show archived plans","عرض الخطط المؤرشفة"),modifier=Modifier.weight(1f)) }
-    s.docs(kind).filter { showArchived||!JSONObject(it.payload).optBoolean("archived",false) }.forEach { row->
+    val plans=s.docs(kind)
+    if(plans.isEmpty()) EmptyPanel(if(kind=="budgets")R.drawable.lc_wallet else R.drawable.lc_piggy_bank,
+        if(kind=="budgets")tr("Set a monthly limit for a category or account.","حدّد سقفاً شهرياً لفئة أو حساب.")
+        else tr("Set a target and allocate money you’ve saved.","حدّد هدفاً وخصّص له من مدخراتك."))
+    if(plans.any { JSONObject(it.payload).optBoolean("archived",false) }) {
+        Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=showArchived,role=Role.Checkbox,onValueChange={showArchived=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(showArchived,onCheckedChange=null);Text(tr("Show archived plans","عرض الخطط المؤرشفة"),modifier=Modifier.weight(1f)) }
+    }
+    plans.filter { showArchived||!JSONObject(it.payload).optBoolean("archived",false) }.forEach { row->
         val j=JSONObject(row.payload);val currency=Currency.valueOf(j.getString("currency"));val account=j.optional("account");val category=j.optional("category")
         val calculation=if(kind=="budgets")runCatching { BudgetPlans.periods(s,row,month).lastOrNull() }else null
         val period=calculation?.getOrNull()
@@ -578,7 +585,7 @@ internal fun recurringPreview(r:Recurrence,today:LocalDate):List<Occurrence> {
         val editLabel=tr("Edit plan","تعديل الخطة")+": "+j.getString("name")
         val archiveAction=if(j.optBoolean("archived",false))tr("Restore plan","استعادة الخطة")else tr("Archive plan","أرشفة الخطة")
         SurfaceCard {
-            Text(j.getString("name"));if(j.optBoolean("archived",false))Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"))
+            Text(j.getString("name"),style=MaterialTheme.typography.titleMedium);if(j.optBoolean("archived",false))Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"))
             if(kind=="budgets")Caption(tr("Period: ","الفترة: ")+"\u2066$month\u2069")
             if(calculation?.isFailure==true)Notice(tr("Budget history is unavailable. Open history to retry.","تاريخ الميزانية غير متاح. افتح التاريخ لإعادة المحاولة."))else {
                 if(kind=="goals") {
@@ -595,7 +602,10 @@ internal fun recurringPreview(r:Recurrence,today:LocalDate):List<Occurrence> {
                 val remaining=allowance.toBigInteger()-current.toBigInteger()
                 Text(if(remaining.signum()<0)tr("Over budget by ","تجاوز الميزانية بـ ")+money(remaining.negate(),currency)else tr("Remaining: ","المتبقي: ")+money(remaining,currency),color=if(remaining.signum()<0)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
             }
-            LinearProgressIndicator(progress={ (if(allowance>0)current.toDouble()/allowance else 0.0).coerceIn(0.0,1.0).toFloat() },modifier=Modifier.fillMaxWidth())
+            if(kind=="goals"||period?.complete==true) LinearProgressIndicator(
+                progress={ (if(allowance>0)current.toDouble()/allowance else 0.0).coerceIn(0.0,1.0).toFloat() },
+                color=if(kind=="budgets"&&current>allowance)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                modifier=Modifier.fillMaxWidth().height(7.dp))
             }
             account?.let { id->Caption(s.accounts.firstOrNull { it.id==id }?.name?:tr("Account unavailable","الحساب غير متاح")) }
             if(kind=="goals") {
@@ -648,7 +658,12 @@ internal fun recurringPreview(r:Recurrence,today:LocalDate):List<Occurrence> {
 }
 @Composable fun AuditPage(s:VaultState,model:VaultModel) {
     var selected by remember { mutableStateOf<JournalEntry?>(null) };var reason by rememberSaveable { mutableStateOf("") }
-    Notice(tr("Open a transaction to correct it atomically. Originals and reversals remain here. Installment allocations have their own correction workflow.","افتح المعاملة لتصحيحها كوحدة واحدة. تبقى الأصول والقيود العكسية هنا. تخصيصات الأقساط لها مسار تصحيح منفصل."))
-    s.entries.take(100).forEach { e->SurfaceCard { Text(auditPostingSummary(s,e,LocalArabic.current),style=MaterialTheme.typography.titleSmall);Text(entryDisplayNote(e,LocalArabic.current));Caption(displayDateTime(e.occurredAt,s.homeZone(),LocalArabic.current));if(e.kind!=EntryKind.REVERSAL&&s.entries.none { it.reversesId==e.id })TextButton(onClick={reason="";selected=e}){Text(tr("Reverse record","عكس القيد"))}else Caption(tr("Audit history retained","تم الاحتفاظ بتاريخ المراجعة")) } }
-    selected?.let { e->Editor(tr("Reverse this record?","عكس هذا القيد؟"),{selected=null},{model.execute { model.repo.reverse(e.id,reason) };selected=null}){Text(auditPostingSummary(s,e,LocalArabic.current),style=MaterialTheme.typography.titleSmall);Text(entryDisplayNote(e,LocalArabic.current));Caption(displayDateTime(e.occurredAt,s.homeZone(),LocalArabic.current));Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it})} }
+    Notice(tr("Edit transactions from their details. This history keeps originals and reversals.","عدّل المعاملة من تفاصيلها. يحتفظ السجل بالقيود الأصلية والعكسية."))
+    var limit by rememberSaveable { mutableIntStateOf(40) }
+    val reversed=remember(s.entries) { s.entries.mapNotNullTo(hashSetOf()) { it.reversesId } }
+    val history=remember(s.entries) { s.entries.sortedByDescending { it.occurredAt } }
+    if(history.isEmpty())EmptyPanel(R.drawable.lc_book_open,tr("No transactions yet.","لا توجد معاملات بعد."))
+    history.take(limit).forEach { e->SurfaceCard { Text(auditPostingSummary(s,e,LocalArabic.current),style=MaterialTheme.typography.titleSmall);Text(entryDisplayNote(e,LocalArabic.current));Caption(displayDateTime(e.occurredAt,s.homeZone(),LocalArabic.current));if(e.kind!=EntryKind.REVERSAL&&e.id !in reversed)TextButton(onClick={reason="";selected=e}){Text(tr("Reverse record","عكس القيد"))}else Caption(tr("Audit history retained","تم الاحتفاظ بتاريخ المراجعة")) } }
+    if(limit<history.size)OutlinedButton(onClick={limit+=40}){Text(tr("Show more","عرض المزيد"))}
+    selected?.let { e->Editor(tr("Reverse this record?","عكس هذا القيد؟"),{selected=null},{model.execute(onSuccess={selected=null}) { model.repo.reverse(e.id,reason) }}){Text(auditPostingSummary(s,e,LocalArabic.current),style=MaterialTheme.typography.titleSmall);Text(entryDisplayNote(e,LocalArabic.current));Caption(displayDateTime(e.occurredAt,s.homeZone(),LocalArabic.current));Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it})} }
 }

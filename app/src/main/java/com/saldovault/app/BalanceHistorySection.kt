@@ -33,13 +33,24 @@ import java.time.LocalDate
         Canvas(Modifier.fillMaxWidth().height(190.dp)) {
             fun point(index:Int,p:BalancePoint)=Offset(12+(size.width-24)*(index.toFloat()/maxOf(1,values.lastIndex)),if(high==low)size.height/2 else (size.height-16-(p.total.minor-low)/(high-low)*(size.height-32)).toFloat())
             drawLine(grid,Offset(12f,size.height-16),Offset(size.width-12,size.height-16),1f)
-            values.zipWithNext().forEachIndexed { i,(a,b)->if(a.complete&&b.complete)drawLine(line,point(i,a),point(i+1,b),4f) }
-            if(values.size==1&&values[0].complete)drawCircle(line,5f,point(0,values[0]))
+            values.zipWithNext().forEachIndexed { i,(a,b)->if(a.complete&&b.complete)drawLine(line,point(i,a),point(i+1,b),2.dp.toPx()) }
+            values.forEachIndexed { i, day ->
+                if(day.complete && (values.getOrNull(i-1)?.complete!=true || values.getOrNull(i+1)?.complete!=true))
+                    drawCircle(line,3.dp.toPx(),point(i,day))
+            }
         }
-        SurfaceCard { Text(tr("First known: ","أول رصيد معلوم: ")+money(complete.first().total.minor,complete.first().total.currency));Text(tr("Last known: ","آخر رصيد معلوم: ")+money(complete.last().total.minor,complete.last().total.currency)) }
+        SurfaceCard {
+            ValueLine(tr("First known","أول رصيد معلوم"),money(complete.first().total.minor,complete.first().total.currency))
+            ValueLine(tr("Last known","آخر رصيد معلوم"),money(complete.last().total.minor,complete.last().total.currency))
+        }
     }
     if(values.any { !it.complete })Notice(tr("Some days have no complete historical conversion. Gaps are not zero balances.","بعض الأيام ليس لها تحويل تاريخي كامل. الفجوات لا تعني رصيداً صفراً."))
     var shown by rememberSaveable(from.toString(),through.toString(),account,currency) { mutableIntStateOf(14) }
-    values.asReversed().take(shown).forEach { p->SurfaceCard { Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) { Text(p.day.toString());Text(if(p.complete)money(p.total.minor,p.total.currency)else tr("Rates missing","أسعار مفقودة")) } } }
+    if(values.isNotEmpty())SurfaceCard {
+        values.asReversed().take(shown).forEachIndexed { i,p ->
+            if(i>0)HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=.35f))
+            ValueLine(p.day.toString(),if(p.complete)money(p.total.minor,p.total.currency)else tr("Rates missing","أسعار مفقودة"))
+        }
+    }
     if(values.size>shown)OutlinedButton(onClick={shown+=30}){Text(tr("Show 30 more days","عرض ٣٠ يوماً أخرى"))}
 }

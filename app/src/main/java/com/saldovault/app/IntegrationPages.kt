@@ -44,11 +44,17 @@ import kotlinx.coroutines.withContext
 @Composable fun RulesPage(s:VaultState,model:VaultModel,activity:MainActivity) {
     var sender by remember { mutableStateOf("") }
     Caption(tr("Enabled banks only · read only · unclear entries go to Review","البنوك المفعّلة فقط · قراءة فقط · المعاملات غير الواضحة للمراجعة"))
-    Button(onClick=activity::requestSms){Text(tr("Allow read-only SMS capture","السماح بقراءة الرسائل"))}
+    OutlinedButton(modifier=Modifier.fillMaxWidth(),onClick=activity::requestSms){Text(tr("Allow read-only SMS capture","السماح بقراءة الرسائل"))}
     Field(tr("Bank sender ID · exact name","مصدر البنك · الاسم كما يظهر"),sender,{sender=it})
-    Button(onClick={model.execute { require(sender.isNotBlank());model.repo.dao.document(DocumentRow("sender:"+com.saldovault.core.FinancialParser.fingerprint(sender),"sender",JSONObject().put("sender",sender.trim()).put("enabled",true).toString())) };sender=""}){Text(tr("Enable sender","تفعيل المصدر"))}
+    Button(modifier=Modifier.fillMaxWidth(),enabled=sender.isNotBlank()&&!LocalBusy.current,onClick={
+        val name=sender.trim()
+        model.execute(onSuccess={if(sender.trim()==name)sender=""}) {
+            model.repo.dao.document(DocumentRow("sender:"+com.saldovault.core.FinancialParser.fingerprint(name),"sender",
+                JSONObject().put("sender",name).put("enabled",true).toString()))
+        }
+    }){Text(tr("Enable sender","تفعيل المصدر"))}
     s.docs("sender").forEach { row -> val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Disable sender","إيقاف المصدر"))} } }
-    Button(onClick={model.execute { val count=CaptureService(model.repo).importEnabledMessages(activity);model.report("Messages processed from enabled senders in the last 30 days: $count.","الرسائل التي تمت معالجتها من المصادر المفعلة خلال آخر ٣٠ يوماً: $count.") }}){Text(tr("Import last 30 days · enabled senders","استيراد آخر ٣٠ يوماً · المصادر المفعلة"))}
+    OutlinedButton(modifier=Modifier.fillMaxWidth(),enabled=s.docs("sender").isNotEmpty()&&!LocalBusy.current,onClick={model.execute { val count=CaptureService(model.repo).importEnabledMessages(activity);model.report("Messages processed from enabled senders in the last 30 days: $count.","الرسائل التي تمت معالجتها من المصادر المفعلة خلال آخر ٣٠ يوماً: $count.") }}){Text(tr("Import last 30 days · enabled senders","استيراد آخر ٣٠ يوماً · المصادر المفعلة"))}
     s.docs("smsTemplate").forEach { row->val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));Caption((s.accounts.firstOrNull { it.id==j.getString("account") }?.name?:tr("Account unavailable","الحساب غير متاح"))+" · "+j.getString("currency"));SettingToggle(tr("Automatic recognition","التعرف التلقائي"),checked=j.optBoolean("enabled"),onChange={ enabled->model.execute { model.repo.dao.document(row.copy(payload=j.put("enabled",enabled).toString())) } }) } }
     s.documents.firstOrNull { it.id=="setting:captureAttention"&&it.payload.isNotBlank() }?.let { Notice(tr("A financial message could not be processed. Check the source message before entering it manually.","تعذرت معالجة رسالة مالية. راجع الرسالة الأصلية قبل إدخالها يدوياً.")) }
     Caption(tr("Card suffixes and currencies are mapped when creating accounts. Unclear cards, amounts or categories stay in Review.","تُربط أرقام البطاقة والعملات عند إنشاء الحساب. البطاقات أو المبالغ أو الفئات غير الواضحة تظل للمراجعة."))
@@ -164,11 +170,11 @@ import kotlinx.coroutines.withContext
         }
     }
     SurfaceCard {
-        Text("Google Drive",style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
+        PanelHeading(R.drawable.lc_shield_check,"Google Drive")
         val connected=s.setting("driveConnected","false")=="true"
-        Caption(if(connected) tr("Connected for automatic backup","مرتبط للنسخ الاحتياطي التلقائي") else
+        Caption(if(connected) tr("Google account linked","حساب جوجل مرتبط") else
             tr("Sign in to link backup to your Google account.","سجّل الدخول لربط النسخ الاحتياطي بحساب جوجل."))
-        Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!activity.authorizingDrive,onClick={
+        Button(colors=if(connected)ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.secondaryContainer,contentColor=MaterialTheme.colorScheme.onSecondaryContainer)else readableButtonColors(),enabled=!LocalBusy.current&&!activity.authorizingDrive,onClick={
             copies=emptyList();selected=null;model.reviewBackup(null)
             activity.drive(selectAccount=true) { token -> model.execute(failureMessage=::driveConnectFailureMessage) {
                 val files=DriveFiles(activity.applicationContext,model.repo)
@@ -327,7 +333,7 @@ import kotlinx.coroutines.withContext
         var wifi by remember { mutableStateOf(s.setting("backupWifi","true")=="true") }
         var scheduleError by remember { mutableStateOf(false) }
         Choice(tr("Backup frequency","تكرار النسخ"),frequency,listOf("daily" to tr("Daily","يومي"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"))){frequency=it;scheduleError=false}
-        DateField(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(scheduleZone,arabic),time,{time=it;scheduleError=false})
+        Field(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(scheduleZone,arabic),time,{time=it;scheduleError=false},leftToRight=true)
         SettingToggle(tr("Custom interval","فاصل مخصص"),checked=custom){custom=it;if(!it)every="1";scheduleError=false}
         if(custom)Field(tr("Every N periods","كل عدد من الفترات"),every,{every=it;scheduleError=false},numeric=true)
         if(frequency=="monthly")Field(tr("Day of month","اليوم من الشهر"),day,{day=it;scheduleError=false},numeric=true)

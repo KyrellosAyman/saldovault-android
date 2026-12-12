@@ -49,8 +49,8 @@ import kotlinx.coroutines.withContext
     val category=s.categoryRows().firstOrNull { c->entry.postings.any { it.accountId=="${c.id}:${it.currency}" } }
     VaultDialog(onDismissRequest={if(unlinkId!=null)unlinkId=null else if(reversing)reversing=false else close()},title={DialogHeading(tr("Transaction details","تفاصيل المعاملة"))},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
         entry.postings.filter { it.accountId in accounts }.forEach { p->
-            Text(money(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.testTag("detail-amount-${p.accountId}"))
-            Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.titleSmall)
+            Text(money(p.signedMinor,p.currency,signed=true),color=if(p.signedMinor<0)expenseColor(s)else incomeColor(s),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.testTag("detail-amount-${p.accountId}"))
+            Text(accountDisplayName(s,p.accountId,arabic),style=MaterialTheme.typography.titleSmall)
         }
         if(category!=null)Text(categoryName(category,arabic))else if(entry.kind==EntryKind.INCOME)Text(entryCategoryLabel(s,entry,arabic))
         Caption(displayDateTime(entry.occurredAt,s.homeZone(),arabic))
@@ -116,7 +116,7 @@ import kotlinx.coroutines.withContext
     val shown=tree.filter { (c,_)->(archived||c.archivedAt==null)&&(normalized.isBlank()||CategoryResolver.normalize((listOf(c.english,c.arabic)+c.aliases).joinToString(" ")).contains(normalized)) }
     LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("category-list")) {
         item {
-            Button(modifier=Modifier.padding(bottom=12.dp),onClick={edit(null)}){Text(tr("New category","فئة جديدة"))}
+            Button(modifier=Modifier.fillMaxWidth().padding(bottom=12.dp),onClick={edit(null)}){Text(tr("New category","فئة جديدة"))}
         }
         item {
             Box(Modifier.padding(bottom=12.dp).testTag("category-search")){Field(tr("Search categories","ابحث في الفئات"),query,{query=it})}
@@ -126,14 +126,14 @@ import kotlinx.coroutines.withContext
                 Checkbox(checked=archived,onCheckedChange=null);Text(tr("Show archived categories","عرض الفئات المؤرشفة"),modifier=Modifier.weight(1f))
             }
         }
-        if(shown.isEmpty())item { Caption(tr("No matching categories","لا توجد فئات مطابقة")) }
+        if(shown.isEmpty())item { EmptyPanel(R.drawable.lc_shopping_cart,tr("No matching categories","لا توجد فئات مطابقة")) }
         items(shown,key={it.first.id}) { (c,depth)->
             val name=categoryName(c,LocalArabic.current)
             val level=tr("Level ","المستوى ")+(depth+1)
             val editLabel=tr("Edit category: ","تعديل الفئة: ")+name
-            Column(Modifier.fillMaxWidth().padding(start=(minOf(depth,4)*12).dp,top=8.dp).testTag("category-row-${c.id}")) {
+            SurfaceCard(Modifier.padding(start=(minOf(depth,4)*12).dp,top=8.dp).testTag("category-row-${c.id}")) {
                 Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
-                    CategoryIcon(c,s)
+                    Surface(shape=vaultShapes.small,color=MaterialTheme.colorScheme.surfaceContainerLow){ CategoryIcon(c,s,modifier=Modifier.padding(6.dp)) }
                     Column(Modifier.weight(1f)) {
                         Text(name,style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { stateDescription=level })
                         c.parentId?.let { names[it] }?.let { Caption(tr("Within: ","ضمن: ")+categoryName(it,LocalArabic.current)) }
@@ -145,7 +145,6 @@ import kotlinx.coroutines.withContext
                     val action=if(c.archivedAt==null)tr("Archive","أرشفة")else tr("Restore category","استعادة الفئة")
                     TextButton(modifier=Modifier.semantics { contentDescription=action+": "+name },onClick={model.execute { model.repo.archiveCategory(c.id,c.archivedAt==null) }}){Text(action)}
                 }
-                HorizontalDivider()
             }
         }
     }

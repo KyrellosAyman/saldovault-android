@@ -2,6 +2,9 @@ package com.saldovault.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -27,10 +30,10 @@ import java.util.UUID
     val busy = LocalBusy.current
     fun open(type: String, id: String? = null) { action = type; target = id }
 
-    Button(colors = readableButtonColors(), enabled = !busy, onClick = { open("claim") }) {
+    Button(modifier=Modifier.fillMaxWidth(),colors = readableButtonColors(), enabled = !busy, onClick = { open("claim") }) {
         Text(tr("Link a shared expense", "ربط مصروف مشترك"))
     }
-    if (links.isEmpty()) Caption(tr("No linked reimbursements", "لا توجد مبالغ مستحقة مرتبطة"))
+    if (links.isEmpty()) EmptyPanel(R.drawable.lc_handshake,tr("No linked reimbursements", "لا توجد مبالغ مستحقة مرتبطة"))
     for ((outlay, group) in links) {
         val claim = group.singleOrNull { it.isOutlay } ?: continue
         val entry = entries[outlay] ?: continue
@@ -44,7 +47,7 @@ import java.util.UUID
                 Caption(displayDateTime(entry.occurredAt, state.homeZone(), arabic))
                 Text(tr("Gross paid", "إجمالي المدفوع") + " · " + money(payment.amount, currency))
                 Text(tr("Your share", "نصيبك") + " · " + money(payment.amount - claim.minor, currency))
-                Text(tr("Outstanding", "المتبقي للتحصيل") + " · " + money(outstanding, currency))
+                Text(tr("Outstanding", "المتبقي للتحصيل") + " · " + money(outstanding, currency),style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.primary)
                 OutlinedButton(enabled = !busy, colors = readableOutlinedButtonColors(), onClick = { details(outlay) }) {
                     Text(tr("Original expense", "المصروف الأصلي"))
                 }

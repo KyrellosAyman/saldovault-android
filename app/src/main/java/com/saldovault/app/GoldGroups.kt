@@ -3,6 +3,11 @@ package com.saldovault.app
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -62,9 +67,10 @@ internal fun VaultState.goldPieces(accounts: List<AccountRow>? = null): List<Gol
     val hidden = LocalAmountsHidden.current
     var expanded by rememberSaveable(label) { mutableStateOf(false) }
     val total = remember(group, main, s) { Valuator.total(group.pieces.map { it.value }, main, s.latestFx()) }
+    val stateLabel=if(expanded)tr("Expanded","موسعة")else tr("Collapsed","مطوية")
     HorizontalDivider(color = LocalContentColor.current.copy(alpha = .12f))
     Row(Modifier.fillMaxWidth().testTag("gold-$surface-$label")
-        .clickable(role = Role.Button, onClickLabel = if (expanded) tr("Collapse", "طي") else tr("Show pieces", "عرض القطع")) { expanded = !expanded }
+        .semantics { if(!hidden)stateDescription=stateLabel }.clickable(enabled=!hidden,role = Role.Button, onClickLabel = if (expanded) tr("Collapse", "طي") else tr("Show pieces", "عرض القطع")) { expanded = !expanded }
         .heightIn(min = 60.dp).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
@@ -77,9 +83,9 @@ internal fun VaultState.goldPieces(accounts: List<AccountRow>? = null): List<Gol
                 color = if (surface == "home") LocalContentColor.current else incomeColor(s), textAlign = TextAlign.End)
             if (!total.complete) Text(tr("Partial · missing rates","جزئي · أسعار غير متاحة"), style = MaterialTheme.typography.bodySmall)
         }
-        Text(if (expanded) "−" else "+", style = MaterialTheme.typography.titleMedium)
+        if(!hidden)Icon(if(expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,null,tint=MaterialTheme.colorScheme.primary)
     }
-    if (expanded) group.pieces.forEachIndexed { i, piece -> key(piece.header.id) { content(piece, i + 1) } }
+    if (expanded && !hidden) group.pieces.forEachIndexed { i, piece -> key(piece.header.id) { content(piece, i + 1) } }
 }
 
 @Composable internal fun GoldAccountGroups(s: VaultState, groups: List<GoldGroup>, main: Currency,

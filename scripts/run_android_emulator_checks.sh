@@ -95,6 +95,7 @@ run_real_voice_regression() (
 failed=0
 run_suite ManualAssetsPersistenceTest holdings-test.log 20 || failed=1
 run_suite GoldGroupsUiTest gold-groups.log 1 || failed=1
+run_suite AdaptiveInterfaceTest adaptive-interface.log 1 || failed=1
 run_suite 'ManualHoldingsPageTest#goldNameFollowsWeightAndKaratWithoutANameField' gold-editor.log 1 || failed=1
 # Run the regression before long feature suites; capture actual speech failures.
 run_real_voice_regression || failed=1
@@ -114,6 +115,12 @@ run_suite SplitTemplatePersistenceTest split-template-test.log 2 || failed=1
 run_suite ReimbursementPersistenceTest reimbursement-test.log 2 || failed=1
 run_suite RecurringFundingTest recurrence-funding-test.log 8 420 || failed=1
 run_suite HomeDashboardVisualPhase dashboard-test.log 1 || failed=1
+mkdir -p dashboard-screens
+for mode in en-light en-dark ar-light ar-dark; do
+  for panel in home chart; do
+    adb exec-out run-as com.saldovault.app cat "files/qa-home-dashboard/$mode-$panel.png" > "dashboard-screens/$mode-$panel.png" || failed=1
+  done
+done
 adb shell pm clear com.saldovault.app
 run_suite ReimbursementPageTest reimbursement-ui-test.log 1 || failed=1
 run_suite PortableFeaturesTest portable-backup-test.log 40 540 || failed=1

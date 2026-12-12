@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.work.WorkInfo
 import com.saldovault.app.*
+import com.saldovault.app.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -34,7 +35,7 @@ internal fun UpdateBanner(activity: MainActivity, open: () -> Unit) {
     val plan = prefs.getString("plan", null)?.let { runCatching { UpdatePlan.parse(it) }.getOrNull() }
         ?.takeIf { it.version > BuildConfig.VERSION_CODE } ?: return
     SurfaceCard(Modifier.testTag("update-home-banner")) {
-        Text(tr("App update available", "تحديث التطبيق متاح"), style = MaterialTheme.typography.titleSmall)
+        PanelHeading(R.drawable.lc_smartphone,tr("App update available", "تحديث التطبيق متاح"))
         Caption(plan.versionName + " · " + if (plan.ownerTest) tr("Test release", "نسخة تجريبية") else tr("New release", "إصدار جديد"))
         TextButton(onClick = open) { Text(tr("View update", "عرض التحديث")) }
     }
@@ -55,7 +56,6 @@ internal fun UpdateSettings(activity: MainActivity) {
     var installing by remember { mutableStateOf(false) }
     var installMessage by remember { mutableStateOf<String?>(null) }
     val ar = LocalArabic.current
-    SectionLabel(tr("App updates", "تحديثات التطبيق"))
     SurfaceCard(Modifier.testTag("github-update-settings")) {
         SettingToggle(tr("Automatically check for updates", "التحقق تلقائياً من التحديثات"),
             tr("Checks GitHub on opening (at most once per minute) and periodically in the background.", "يتحقق من GitHub عند فتح التطبيق (مرة في الدقيقة كحد أقصى) ودورياً في الخلفية."),

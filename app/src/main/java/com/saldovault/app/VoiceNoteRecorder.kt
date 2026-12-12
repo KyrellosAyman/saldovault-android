@@ -3,6 +3,9 @@ package com.saldovault.app
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
@@ -76,8 +79,9 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                     modifier = Modifier.testTag("voice-note-timer"))
             }
             LinearProgressIndicator(progress = { VoiceDecodePolicy.progress(sample.samples) },
+                color=MaterialTheme.colorScheme.error,
                 modifier = Modifier.fillMaxWidth().height(4.dp))
-            val activeColor = MaterialTheme.colorScheme.primary
+            val activeColor = MaterialTheme.colorScheme.error
             val emptyColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             Canvas(Modifier.fillMaxWidth().height(38.dp).clearAndSetSemantics { }) {
                 val step = size.width / 24
@@ -89,6 +93,10 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                     drawLine(if (index < leading) emptyColor else activeColor, Offset(x, center.y - height), Offset(x, center.y + height),
                         strokeWidth = minOf(3.dp.toPx(), step * 0.55f), cap = StrokeCap.Round)
                 }
+            }
+            Button(onClick = ::stop, enabled = !sample.stopping, colors = ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error,contentColor=MaterialTheme.colorScheme.onError),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("voice-note-stop")) {
+                Text(if (sample.stopping) tr("Saving…", "جارٍ الحفظ…") else tr("Stop recording", "إيقاف التسجيل"))
             }
             Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()) {
@@ -118,10 +126,6 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                             style = MaterialTheme.typography.labelSmall)
                 }
             }
-            Button(onClick = ::stop, enabled = !sample.stopping, colors = readableButtonColors(),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("voice-note-stop")) {
-                Text(if (sample.stopping) tr("Saving…", "جارٍ الحفظ…") else tr("Stop recording", "إيقاف التسجيل"))
-            }
         } else if (processing) {
             val note=requireNotNull(processingNote)
             Text(when(note.optString("processingPhase", "waiting")) {
@@ -137,18 +141,21 @@ internal fun VoiceNoteRecorder(state: VaultState, model: VaultModel, activity: M
                 modifier=Modifier.testTag("voice-note-transcription-percent"))
             if (percent == 0) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             else LinearProgressIndicator(progress={percent/100f}, modifier = Modifier.fillMaxWidth())
-            Caption(tr("Your recording is saved. Transcription continues in the background. You can pause and resume.", "تسجيلك محفوظ. يستمر التفريغ في الخلفية. يمكنك إيقاف التفريغ واستكماله."))
+            Caption(tr("Saved on this phone. You can leave while transcription finishes.", "تم حفظ التسجيل على هاتفك. يمكنك المغادرة أثناء التفريغ."))
             OutlinedButton(onClick = ::stop, colors = readableOutlinedButtonColors(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(tr("Pause processing", "إيقاف التفريغ مؤقتاً")) }
         } else {
-            Text(tr("New voice note", "مقطع صوتي جديد"), style = MaterialTheme.typography.titleMedium)
+            PanelHeading(R.drawable.ic_voice_entry,tr("New voice note", "مقطع صوتي جديد"))
             Choice(tr("Spoken language","لغة التسجيل"),language,listOf(
                 "auto" to tr("Egyptian Arabic + English","مصري وإنجليزي"),
                 "ar" to tr("Arabic","العربية"),"en" to tr("English","الإنجليزية")
             )) { language=it }
             Button(onClick = { activity.startVoiceNote(language) { error -> model.report(voiceFailureMessage(error, arabic)) } },
                 enabled = "recording" !in status && !LocalBusy.current, colors = readableButtonColors(),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("voice-note-start")) { Text(tr("Start recording", "بدء التسجيل")) }
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("voice-note-start")) {
+                Icon(painterResource(R.drawable.ic_voice_entry),null,Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(tr("Start recording", "بدء التسجيل")) }
             Caption(tr("2 minutes max · Saved securely · Offline", "دقيقتان كحد أقصى · حفظ آمن · دون إنترنت"))
         }
     }

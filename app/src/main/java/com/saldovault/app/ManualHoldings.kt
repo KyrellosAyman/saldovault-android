@@ -1,6 +1,8 @@
 package com.saldovault.app
 
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.AlertDialog
@@ -49,13 +51,13 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
     var purity by remember { mutableStateOf<String?>(null) }
     val headers=remember(s.documents) { s.docs("manualAsset").map(ManualAssets::header).sortedBy { it.name } }
     val history=remember(s.documents) { s.docs("manualAssetEvent").map(ManualAssets::event).groupBy { it.assetId } }
-    Button(onClick={ selected=null;action=HoldingAction.CREATE },modifier=Modifier.testTag("holding-add")) {
+    Button(onClick={ selected=null;action=HoldingAction.CREATE },modifier=Modifier.fillMaxWidth().testTag("holding-add")) {
         Text(tr("Add holding","إضافة أصل"))
     }
     if(headers.any { it.kind==ManualAssetKind.GOLD }) {
         TextButton(enabled=!LocalBusy.current,onClick={model.execute { refreshGold(model.repo,force=true) }},modifier=Modifier.testTag("holding-refresh-gold")){Text(tr("Refresh gold prices","تحديث أسعار الذهب"))}
     }
-    if(headers.isEmpty())Caption(tr("Track dated estimates for gold, property and other holdings.","سجّل تقديرات مؤرخة للذهب والعقارات والأصول الأخرى."))
+    if(headers.isEmpty())EmptyPanel(R.drawable.lc_gem,tr("Track dated estimates for gold, property and other holdings.","سجّل تقديرات مؤرخة للذهب والعقارات والأصول الأخرى."))
     val pieces=remember(s){s.goldPieces()}
     val grouped=remember(pieces){groupGold(pieces)}
     val accounted=remember(pieces){pieces.mapTo(hashSetOf()) { it.header.id }}
@@ -64,13 +66,13 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
         val current=history[header.id]?.let { AssetLedger.replay(header,it) }?:return
         SurfaceCard {
             Text((if(index==null) "" else tr("Piece $index · ","قطعة $index · "))+s.goldName(header),style=MaterialTheme.typography.titleMedium)
-            Text(holdingKind(header.kind))
+            if(index==null)Caption(holdingKind(header.kind))
             if(GoldWeight.grams(header)==null)header.units?.let { Caption("$it ${header.unitLabel}") }
             val ar=LocalArabic.current
             Caption(displayDateTime(current.effectiveAt,s.homeZone(),ar))
             if(!current.disposed) {
                 if(header.kind==ManualAssetKind.GOLD)Caption(if(s.goldValue(header)!=null)tr("Estimated resale value","قيمة إعادة البيع التقديرية")else tr("Last recorded value","آخر قيمة مسجلة"))
-                Text(money(s.wealthBalance(AssetLedger.account(header).id),header.currency),modifier=Modifier.testTag("holding-value-${header.id}"))
+                Text(money(s.wealthBalance(AssetLedger.account(header).id),header.currency),style=MaterialTheme.typography.titleLarge,modifier=Modifier.testTag("holding-value-${header.id}"))
                 if(header.kind==ManualAssetKind.GOLD) {
                     Caption(tr("Total amount paid: ","إجمالي المبلغ المدفوع: ")+(header.costBasisMinor?.let { money(it,header.currency) }?:tr("Unknown","غير معروف")))
                     val quote=s.goldQuote()
@@ -95,7 +97,7 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 if(!current.disposed) {
                     if(header.kind!=ManualAssetKind.GOLD)TextButton(onClick={selected=header.id;action=HoldingAction.ESTIMATE}){Text(tr("Update estimate","تحديث التقدير"))}
-                    TextButton(modifier=Modifier.testTag("holding-sell-${header.id}"),onClick={selected=header.id;action=HoldingAction.DISPOSE}){Text(tr("Record sale","تسجيل بيع"))}
+                    OutlinedButton(modifier=Modifier.testTag("holding-sell-${header.id}"),onClick={selected=header.id;action=HoldingAction.DISPOSE}){Text(tr("Record sale","تسجيل بيع"))}
                 }
                 if(current.undoRevision!=null)TextButton(onClick={selected=header.id;action=HoldingAction.UNDO}) {
                     Text(tr("Reverse last change","عكس آخر تغيير"))
@@ -122,8 +124,19 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
         }
     }
     if(grouped.isNotEmpty()) SurfaceCard {
-        Text(tr("Gold","ذهب"),style=MaterialTheme.typography.titleMedium)
-        Caption(tr("Open a group to sell or edit one piece.","افتح المجموعة لبيع قطعة واحدة أو تعديلها."))
+        PanelHeading(R.drawable.lc_gem,tr("Gold","ذهب"),gold=true)
+        val held=grouped.flatMap { it.pieces }
+        val value=remember(s,main){com.saldovault.core.Valuator.total(held.map { it.value },main,s.latestFx())}
+        val grams=held.fold(java.math.BigDecimal.ZERO){sum,piece->sum+piece.grams}.stripTrailingZeros().toPlainString()
+        ValueLine("\u2066$grams g\u2069 · "+tr("${held.size} pieces","${held.size} قطعة"),
+            displayMoney(value.total.minor,main),emphasized=true)
+        if(!value.complete) Caption(tr("Partial · missing rates","جزئي · أسعار غير متاحة"))
+        val quote=s.goldQuote()
+        Caption(if(quote==null)tr("Saved values · live price unavailable","قيم محفوظة · السعر الحالي غير متاح")
+            else tr("iSagha Egypt · dealer buy · ","آي صاغة مصر · شراء التاجر · ")+displayDateTime(quote.quotedAt,s.homeZone(),LocalArabic.current)+
+                if(quote.staleAt(Instant.now()))tr(" · stale"," · قديم")else "")
+        if(quote!=null&&held.any { s.goldValue(it.header)==null })Caption(tr("Includes saved values","يشمل قيماً محفوظة"))
+
         grouped.forEach { group -> androidx.compose.runtime.key(group.name) {
             GoldGroupRow(s,group,main,"holdings") { piece, index -> Piece(piece.header,index) }
         } }
