@@ -462,12 +462,15 @@ class DiaryService:Service() {
                     j.optInt("newSamples")>0 && raw.size==32000+j.optInt("newSamples")*2
                 val bytes=if(skip)raw.copyOfRange(32000,raw.size).also { raw.fill(0) } else raw
                 val memory = ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
-                var compact = failures>=2 || (forceCompact && processed==0) ||
+                val capturing = duringCapture && !captureFinished
+                val catchUp = duringCapture && VoiceDecodePolicy.compactForCapture(
+                    capturing, Runtime.getRuntime().availableProcessors(), total - processed)
+                var compact = catchUp || failures>=2 || (forceCompact && processed==0) ||
                     !VoiceDecodePolicy.canAttemptBilingual(memory.totalMem,memory.availMem,memory.lowMemory)
                 val result=try {
                     phase(id, "decoding")
                     var decoded = if (VoiceDecodePolicy.quietTail(bytes,skip)) byteArrayOf()
-                        else requireNotNull(decoder).decode(bytes,language,compact,preview=false)
+                        else requireNotNull(decoder).decode(bytes,language,compact,preview=capturing && !compact)
                     currentCoroutineContext().ensureActive()
                     if(decoded==null && (!forceCompact || !compact)) {
                         // Retire stale native work before binding a fresh worker, even

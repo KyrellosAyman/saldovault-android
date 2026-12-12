@@ -31,6 +31,13 @@ object VoiceDecodePolicy {
     fun canAttemptBilingual(totalBytes:Long, availableBytes:Long, lowMemory:Boolean) =
         !lowMemory && totalBytes >= 3_000_000_000L && availableBytes in 1_400_000_000L..totalBytes
 
+    // Leave CPU for AudioRecord and encryption. Catch up if a live decode
+    // falls more than one full window behind. A short stopped note or a
+    // saved-audio review can still use the bilingual decoder.
+    fun compactForCapture(capturing:Boolean, processors:Int, pendingSamples:Int):Boolean =
+        (capturing && processors <= previewThreads) ||
+            pendingSamples >= 2 * 8 * VoiceNoteLimit.sampleRate
+
     fun canAttemptFull(totalBytes: Long, availableBytes: Long, lowMemory: Boolean): Boolean =
         !lowMemory && totalBytes >= minimumTotalBytes &&
             availableBytes >= minimumAvailableBytes && availableBytes <= totalBytes

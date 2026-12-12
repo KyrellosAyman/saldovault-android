@@ -22,6 +22,17 @@ class VoiceDecodePolicyTest {
         assertTrue(VoiceDecodePolicy.bindTimeoutMillis < VoiceDecodePolicy.compactTimeoutMillis)
     }
 
+    @Test fun protectRecordingWhileKeepingBilingualForStoppedNotesAndCaughtUpQueues() {
+        val window=8*VoiceNoteLimit.sampleRate
+        assertTrue(VoiceDecodePolicy.compactForCapture(true,2,window))
+        assertFalse(VoiceDecodePolicy.compactForCapture(false,2,window))
+        assertFalse(VoiceDecodePolicy.compactForCapture(true,8,window))
+        assertTrue(VoiceDecodePolicy.compactForCapture(true,8,2*window))
+        assertTrue(VoiceDecodePolicy.compactForCapture(false,8,3*window))
+        assertFalse(VoiceDecodePolicy.compactForCapture(false,8,window))
+        assertEquals(25_000L,VoiceDecodePolicy.requestTimeoutMillis(false,true))
+    }
+
     @Test fun fullModelRequiresConservativeMemoryHeadroom() {
         assertTrue(VoiceDecodePolicy.canAttemptFull(12_000_000_000L, 5_000_000_000L, false))
         assertFalse(VoiceDecodePolicy.canAttemptFull(12_000_000_000L, 3_999_999_999L, false))
