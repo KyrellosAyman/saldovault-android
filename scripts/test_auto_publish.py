@@ -39,6 +39,24 @@ class Gates(unittest.TestCase):
         with self.assertRaises(ValueError):
             auto.eligible(self.run, self.jobs)
 
+    def test_manifest_metadata_and_tampered_payloads(self):
+        with tempfile.TemporaryDirectory() as root:
+            out = Path(root)
+            apk, patch_file = out / "app.apk", out / "delta.svd.gz"
+            apk.write_bytes(b"test payload")
+            patch_file.write_bytes(b"test delta")
+            patch_row = dict(auto.delta.asset(patch_file), baseBytes=123, baseSha256="a" * 64)
+            entry = dict(auto.delta.asset(apk), patches=[patch_row])
+            manifest, report = out / "manifest.json", out / "report.json"
+            self.assertEqual(auto.verified_assets(out, manifest, report, entry),
+                             [manifest, report, apk, patch_file])
+            for file in (apk, patch_file):
+                original = file.read_bytes()
+                file.write_bytes(b"X" * len(original))
+                with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                    auto.verified_assets(out, manifest, report, entry)
+                file.write_bytes(original)
+
     def test_partial_upload_must_be_exact_subset(self):
         expected = {"app": (42, "hash"), "patch": (20, "digest")}
         row = dict(name="app", size=42, digest="hash", state="uploaded")

@@ -137,10 +137,15 @@ def prepare(run_id, sha, code, bases, work, tools, secret):
     manifest = out / updates.MANIFEST
     entry = json.loads(manifest.read_text())["artifacts"][ABI]
     check(len(entry["patches"]) == len(bases), "Missing verified delta")
+    return verified_assets(out, manifest, report, entry)
+
+
+def verified_assets(out, manifest, report, entry):
     files = [manifest, report]
     for item in [entry, *entry["patches"]]:
         path = out / item["name"]
-        check(path.parent == out and delta.asset(path) == item, "Manifest digest mismatch")
+        expected = {key: item[key] for key in ("name", "bytes", "sha256")}
+        check(path.parent == out and delta.asset(path) == expected, "Manifest digest mismatch")
         files.append(path)
     return files
 
