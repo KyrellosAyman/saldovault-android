@@ -58,6 +58,9 @@ class GoldGroupsUiTest {
             ui.onNodeWithTag("gold-accounts-6.4 g · 24K").performScrollTo().performClick()
             ui.onNodeWithTag("account-row-$account").performScrollTo().performClick()
             ui.runOnIdle { assertEquals(account,opened) }
+            // Collapse the account view so only the sale editor shows this purchase price.
+            ui.onNodeWithTag("gold-accounts-6.4 g · 24K").performScrollTo().performClick()
+            ui.onNodeWithTag("account-row-$account").assertDoesNotExist()
             ui.onNodeWithTag("holding-sell-${selected.id}").assertDoesNotExist()
             ui.onNodeWithTag("gold-holdings-6.4 g · 24K").performScrollTo().performClick()
             ui.onNodeWithTag("holding-sell-${pieces[2].id}").assertDoesNotExist()
